@@ -13,7 +13,16 @@ type Q = (text: string, params?: unknown[]) => Promise<Row[]>;
 let qPromise: Promise<Q | null> | null = null;
 let schemaReady: Promise<void> | null = null;
 
-const URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.DATABASE_URL_UNPOOLED || "";
+/** Finds the connection string, including when Vercel was given a custom prefix (e.g. STORAGE_DATABASE_URL). */
+function findUrl() {
+  for (const k of ["DATABASE_URL", "POSTGRES_URL", "DATABASE_URL_UNPOOLED", "POSTGRES_URL_NON_POOLING"]) if (process.env[k]) return process.env[k]!;
+  for (const [k, v] of Object.entries(process.env)) if (/(DATABASE_URL|POSTGRES_URL)$/.test(k) && /^postgres(ql)?:\/\//.test(v ?? "")) return v!;
+  return "";
+}
+const URL = findUrl();
+
+/** Names (never values) of database-looking variables this deployment can see, for the setup screen. */
+export const dbVarNames = () => Object.keys(process.env).filter((k) => /(DATABASE_URL|POSTGRES_URL|PGHOST|NEON)/.test(k)).sort();
 
 export const dbEnabled = () => !!URL || process.env.LOCAL_DB === "1";
 

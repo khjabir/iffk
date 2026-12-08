@@ -86,7 +86,7 @@ function Tile({ label, value, sub }: { label: string; value: string; sub?: strin
 
 /* ---------------- login / setup ---------------- */
 function Gate({ onKey }: { onKey: (k: string) => void }) {
-  const [state, setState] = useState<{ db: boolean; claimed: boolean; env: boolean } | null>(null);
+  const [state, setState] = useState<{ db: boolean; claimed: boolean; env: boolean; vercelEnv?: string; vars?: string[]; error?: string | null } | null>(null);
   const [key, setKey] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -110,6 +110,17 @@ function Gate({ onKey }: { onKey: (k: string) => void }) {
           <li><b>Redeploy</b> the latest deployment, then come back to this page.</li>
         </ol>
         <p className="note">Tables are created automatically on first use.</p>
+        <div className="notice" style={{ margin: "18px 0 0" }}>
+          <h2>What this deployment sees</h2>
+          <p>Environment: <b>{state.vercelEnv}</b>. Database variables: <b>{state.vars?.length ? state.vars.join(", ") : "none"}</b>.</p>
+          {state.vars?.length && state.error ? <p className="formerr">The database variable is there but connecting failed: {state.error}</p> : null}
+          {!state.vars?.length && state.vercelEnv === "preview" && (
+            <p style={{ marginTop: 8 }}>This is a <b>Preview</b> deployment, and the database is only connected to Production. In Vercel open <b>Settings → Environment Variables</b>, edit <code>DATABASE_URL</code> and tick <b>Preview</b> (or reconnect the database with Preview ticked), then redeploy this branch.</p>
+          )}
+          {!state.vars?.length && state.vercelEnv === "production" && (
+            <p style={{ marginTop: 8 }}>The database variable isn’t in this deployment yet. Variables only reach deployments made after they were added, so redeploy.</p>
+          )}
+        </div>
       </div>
     );
   }

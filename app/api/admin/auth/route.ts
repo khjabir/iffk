@@ -1,5 +1,5 @@
 import { claimOrCheck } from "@/lib/server/admin";
-import { db, json } from "@/lib/server/db";
+import { db, dbVarNames, json } from "@/lib/server/db";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +12,9 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  const q = await db().catch(() => null);
-  if (!q) return json({ db: false, claimed: false, env: !!process.env.ADMIN_KEY });
+  let error: string | null = null;
+  const q = await db().catch((e) => { error = String((e as Error)?.message ?? e).slice(0, 200); return null; });
+  if (!q) return json({ db: false, claimed: false, env: !!process.env.ADMIN_KEY, vercelEnv: process.env.VERCEL_ENV ?? "local", vars: dbVarNames(), error });
   const [row] = await q(`SELECT 1 AS x FROM settings WHERE key = 'admin_hash'`);
   return json({ db: true, claimed: !!row || !!process.env.ADMIN_KEY, env: !!process.env.ADMIN_KEY });
 }
