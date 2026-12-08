@@ -1,0 +1,69 @@
+"use client";
+import Link from "next/link";
+import { FILMS, META, filmsHref, facetCounts, fmtRuntime } from "@/lib/data";
+import { Shelf } from "@/components/ui";
+import { useStore } from "@/lib/store";
+
+const bySec = (name: string) => FILMS.filter((f) => f.sec === name);
+const countries = facetCounts("country").length;
+const sections = META.sections.filter((s) => s.count > 0).length;
+
+export default function Home() {
+  const list = useStore((s) => s.list);
+  const mine = FILMS.filter((f) => list[f.s] && list[f.s].pick !== "seen").sort((a, b) => (list[a.s].pick === "must" ? -1 : 1) - (list[b.s].pick === "must" ? -1 : 1));
+  const winners = FILMS.filter((f) => f.win > 0 && f.era.startsWith("New")).sort((a, b) => b.win - a.win);
+  const rated = FILMS.filter((f) => f.sc != null && f.era.startsWith("New")).sort((a, b) => b.sc! - a.sc!);
+  const classics = FILMS.filter((f) => f.grp === "Retrospectives & Classics" || f.grp === "Masters & Awards");
+  const streaming = FILMS.filter((f) => f.ott.length > 0);
+  const short = FILMS.filter((f) => f.rt && f.rt <= 90 && f.era.startsWith("New")).sort((a, b) => a.rt! - b.rt!);
+  const sectionList = facetCounts("section");
+
+  return (
+    <main>
+      <header className="hero-home">
+        <div className="kicker">International Film Festival of Kerala</div>
+        <h1>IFFK 2026</h1>
+        <p>Plan your festival. Every film in the programme, with trailers, credits, ratings and where each one has played before. Screening times arrive when the festival publishes the schedule.</p>
+      </header>
+
+      <div className="stats ui">
+        <Link href="/films/" className="press"><b>{FILMS.length}</b><span>films</span></Link>
+        <Link href="/browse/country/" className="press"><b>{countries}</b><span>countries</span></Link>
+        <Link href="/browse/section/" className="press"><b>{sections}</b><span>sections</span></Link>
+      </div>
+
+      {mine.length > 0 && <Shelf title="Your shortlist" href="/list/" films={mine} />}
+
+      <Shelf title="International Competition" sub="The films competing for the Golden Crow Pheasant." href={filmsHref({ section: ["International Competition"] })} films={bySec("International Competition")}
+        tileSub={(f) => [f.c[0], f.d[0]].filter(Boolean).join(", ")} />
+      <Shelf title="Malayalam Cinema Today" href={filmsHref({ section: ["Malayalam Cinema Today"] })} films={bySec("Malayalam Cinema Today")} tileSub={(f) => f.d[0] ?? ""} />
+      <Shelf title="Indian Cinema Now" href={filmsHref({ section: ["Indian Cinema Now"] })} films={bySec("Indian Cinema Now")} tileSub={(f) => f.l[0] ?? ""} />
+      <Shelf title="Prize winners elsewhere" sub="New films that have already won at other festivals." href={filmsHref({ honours: ["Won awards elsewhere"], era: ["New (2025–26)"] }, "festivals")} films={winners}
+        tileSub={(f) => `${f.win} award${f.win > 1 ? "s" : ""}`} />
+      <Shelf title="Best reviewed new films" sub="Averaged from IMDb, Letterboxd and MUBI audiences." href={filmsHref({ era: ["New (2025–26)"] }, "rating")} films={rated}
+        tileSub={(f) => `★ ${f.sc!.toFixed(1)}  ${f.c[0] ?? ""}`} />
+      <Shelf title="Festival Winners" href={filmsHref({ section: ["Festival Winners"] })} films={bySec("Festival Winners")} />
+      <Shelf title="Masters and retrospectives" sub="Almodóvar, Wajda, Makhmalbaf, Sciamma, Prem Nazir and more." href={filmsHref({ group: ["Retrospectives & Classics", "Masters & Awards"] }, "year-old")} films={classics}
+        tileSub={(f) => [f.d[0], f.y].filter(Boolean).join(", ")} />
+      <Shelf title="Short on time" sub="New films that run 90 minutes or less." href={filmsHref({ runtime: ["Under 60 min", "60–90 min"], era: ["New (2025–26)"] }, "runtime-short")} films={short}
+        tileSub={(f) => fmtRuntime(f.rt) ?? ""} />
+      <Shelf title="Streaming in India" sub="Missed a screening? These can be watched online." href="/browse/streaming/" films={streaming} tileSub={(f) => f.ott[0]} />
+
+      <section className="shelf">
+        <div className="shelf-head"><h2>All sections</h2></div>
+        <div className="group">
+          {sectionList.map((s) => (
+            <Link key={s.value} href={filmsHref({ section: [s.value] })} className="cell press">
+              <div className="main"><b>{s.value}</b></div>
+              <span className="count">{s.count}</span>
+              <svg viewBox="0 0 24 24" className="chev" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m9 6 6 6-6 6" /></svg>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <p className="note" style={{ padding: "18px var(--pad) 0" }}>
+        Programme from iffk.in. Details matched from IMDb, Letterboxd, MUBI, JustWatch and Wikidata. Some new films are not listed on those sites yet.
+      </p>
+    </main>
+  );
+}

@@ -1,0 +1,7 @@
+node_modules
+.next
+out
+data/index.json
+scripts/pipeline/raw
+scripts/pipeline/*.log
+scripts/pipeline/__pycache__

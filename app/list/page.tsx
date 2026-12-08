@@ -1,0 +1,96 @@
+"use client";
+import { useRef, useState } from "react";
+import { FILMS, fmtRuntime } from "@/lib/data";
+import { Row, toast } from "@/components/ui";
+import { actions, useStore, type Pick } from "@/lib/store";
+import Link from "next/link";
+
+const TABS: { key: Pick; label: string; empty: string }[] = [
+  { key: "must", label: "Must see", empty: "Films you won’t miss. Open any film and tap Must see on its ticket." },
+  { key: "maybe", label: "Maybe", empty: "Films you’d catch if the timing works." },
+  { key: "seen", label: "Seen", empty: "Mark films as seen to rate them and keep notes." },
+];
+
+export default function MyFestival() {
+  const list = useStore((s) => s.list);
+  const [tab, setTab] = useState<Pick>("must");
+  const file = useRef<HTMLInputElement>(null);
+  const films = FILMS.filter((f) => list[f.s]?.pick === tab).sort((a, b) => (list[b.s].added ?? 0) - (list[a.s].added ?? 0));
+  const counts = Object.fromEntries(TABS.map((t) => [t.key, FILMS.filter((f) => list[f.s]?.pick === t.key).length]));
+  const minutes = films.reduce((n, f) => n + (f.rt ?? 0), 0);
+  const unknown = films.filter((f) => !f.rt).length;
+
+  const exportList = async () => {
+    const text = actions.exportJson();
+    const blob = new Blob([text], { type: "application/json" });
+    const fileObj = new File([blob], "iffk-2026-my-festival.json", { type: "application/json" });
+    if (navigator.canShare?.({ files: [fileObj] })) {
+      try { await navigator.share({ files: [fileObj], title: "My IFFK 2026 list" }); return; } catch {}
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "iffk-2026-my-festival.json";
+    a.click();
+  };
+  const shareText = async () => {
+    const lines = TABS.filter((t) => t.key !== "seen").flatMap((t) => {
+      const fs = FILMS.filter((f) => list[f.s]?.pick === t.key);
+      return fs.length ? [`${t.label}:`, ...fs.map((f) => `• ${f.t}${f.y ? ` (${f.y})` : ""} — ${f.sec}`), ""] : [];
+    });
+    const text = `My IFFK 2026 list\n\n${lines.join("\n")}`;
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch {} }
+    await navigator.clipboard.writeText(text);
+    toast("List copied");
+  };
+  const importList = async (f: File) => {
+    try { const n = actions.importJson(await f.text()); toast(`Imported ${n} films`); }
+    catch (e) { toast((e as Error).message || "Could not read that file"); }
+  };
+
+  return (
+    <main>
+      <div className="largetitle" style={{ paddingTop: "calc(var(--safe-top) + 26px)" }}>
+        <h1>My festival</h1>
+        <p>{counts.must} must see, {counts.maybe} maybe, {counts.seen} seen. Saved on this device.</p>
+      </div>
+      <div className="seg ui" role="group" aria-label="List">
+        {TABS.map((t) => (
+          <button key={t.key} aria-pressed={tab === t.key} onClick={() => setTab(t.key)}>{t.label} {counts[t.key] ? counts[t.key] : ""}</button>
+        ))}
+      </div>
+      {films.length > 0 && (
+        <p className="note" style={{ padding: "12px var(--pad) 0" }}>
+          {films.length} {films.length === 1 ? "film" : "films"}, about {fmtRuntime(minutes) ?? "0m"} of cinema{unknown ? ` (running time unknown for ${unknown})` : ""}.
+        </p>
+      )}
+      <div className="rows">
+        {films.map((f) => (
+          <div key={f.s}>
+            <Row f={f} />
+            {tab === "seen" && list[f.s]?.stars ? <p className="stars" style={{ marginTop: -6, paddingBottom: 8, paddingLeft: 78 }}>{"★".repeat(list[f.s].stars!)}</p> : null}
+          </div>
+        ))}
+      </div>
+      {!films.length && (
+        <div className="empty">
+          <h2>{TABS.find((t) => t.key === tab)!.label} is empty</h2>
+          <p>{TABS.find((t) => t.key === tab)!.empty}</p>
+          <Link href="/" className="btn primary press">Explore the programme</Link>
+        </div>
+      )}
+      <h2 className="group-title">Your list</h2>
+      <div className="group">
+        <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={shareText}>
+          <div className="main"><b>Share as text</b><small>Send your shortlist to friends</small></div>
+        </button>
+        <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={exportList}>
+          <div className="main"><b>Back up list</b><small>Save a file you can import on another phone</small></div>
+        </button>
+        <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={() => file.current?.click()}>
+          <div className="main"><b>Import list</b><small>Merge a backup file into this device</small></div>
+        </button>
+        <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importList(e.target.files[0])} />
+      </div>
+    </main>
+  );
+}

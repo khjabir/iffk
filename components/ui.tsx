@@ -1,0 +1,193 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { I } from "./icons";
+import { useStore } from "@/lib/store";
+import { fmtRuntime } from "@/lib/data";
+import type { IndexFilm } from "@/lib/types";
+
+/* ---------------- tab bar ---------------- */
+const TABS = [
+  { href: "/", label: "Programme", icon: I.programme },
+  { href: "/browse/", label: "Browse", icon: I.browse },
+  { href: "/search/", label: "Search", icon: I.search },
+  { href: "/list/", label: "My festival", icon: I.list },
+  { href: "/schedule/", label: "Schedule", icon: I.schedule },
+];
+
+export function TabBar() {
+  const path = usePathname() || "/";
+  const n = useStore((s) => Object.values(s.list).filter((e) => e.pick !== "seen").length);
+  const active = (h: string) => (h === "/" ? path === "/" || path.startsWith("/films") || path.startsWith("/film/") : path.startsWith(h.replace(/\/$/, "")));
+  return (
+    <div className="tabbar ui">
+      <nav aria-label="Main">
+        {TABS.map((t) => {
+          const on = active(t.href);
+          const Icon = t.icon;
+          return (
+            <Link key={t.href} href={t.href} className="tab press" aria-current={on ? "page" : undefined}>
+              <Icon on={on} />
+              {t.label}
+              {t.href === "/list/" && n > 0 && <span className="badge">{n}</span>}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+/* ---------------- sticky top bar ---------------- */
+export function TopBar({ title, back = true, right, always }: { title?: string; back?: boolean; right?: ReactNode; always?: boolean }) {
+  const [scrolled, setScrolled] = useState(false);
+  const router = useRouter();
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 40);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  return (
+    <header className={`topbar ui ${scrolled ? "scrolled" : ""} ${always ? "always" : ""}`}>
+      {back && (
+        <button className="iconbtn press" aria-label="Back" onClick={() => (history.length > 1 ? router.back() : router.push("/"))}>
+          <I.back />
+        </button>
+      )}
+      <div className="ttl">{title}</div>
+      {right}
+    </header>
+  );
+}
+
+/* ---------------- poster ---------------- */
+export function Poster({ f, width }: { f: Pick<IndexFilm, "p" | "t" | "s">; width?: number }) {
+  const [broken, setBroken] = useState(false);
+  const pick = useStore((s) => s.list[f.s]?.pick);
+  return (
+    <div className="poster" style={width ? { width } : undefined}>
+      {f.p && !broken ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={f.p} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+      ) : (
+        <div className="ph"><span>{f.t}</span></div>
+      )}
+      {pick && <span className={`mark ${pick}`} aria-label={pick === "must" ? "Must see" : pick === "maybe" ? "Maybe" : "Seen"}>{pick === "must" ? "!" : pick === "maybe" ? "?" : "✓"}</span>}
+    </div>
+  );
+}
+
+export function Tile({ f, sub }: { f: IndexFilm; sub?: string }) {
+  return (
+    <Link href={`/film/${f.s}/`} className="tile press">
+      <Poster f={f} />
+      <div className="t">{f.t}</div>
+      <div className="m">{sub ?? [f.c[0], f.y].filter(Boolean).join(", ")}</div>
+    </Link>
+  );
+}
+
+export function Row({ f }: { f: IndexFilm }) {
+  const rt = fmtRuntime(f.rt);
+  return (
+    <Link href={`/film/${f.s}/`} className="row press">
+      <Poster f={f} width={64} />
+      <div>
+        <h3>{f.t}</h3>
+        {f.o && <div className="orig">{f.o}</div>}
+        <div className="meta">{[f.y, f.c.slice(0, 2).join(", ") + (f.c.length > 2 ? ` +${f.c.length - 2}` : ""), rt].filter(Boolean).join("  ·  ")}</div>
+        {f.d.length > 0 && <div className="by">{f.d.join(", ")}</div>}
+        <div className="facts">
+          {f.sc != null && <span className="fact score">★ {f.sc.toFixed(1)}</span>}
+          {f.win > 0 && <span className="fact win">{f.win} award{f.win > 1 ? "s" : ""}</span>}
+          {f.ott.length > 0 && <span className="fact ott">{f.ott[0]}</span>}
+          {f.g.slice(0, 2).map((g) => <span key={g} className="fact">{g}</span>)}
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+export function Shelf({ title, sub, href, films, tileSub }: { title: string; sub?: string; href?: string; films: IndexFilm[]; tileSub?: (f: IndexFilm) => string }) {
+  if (!films.length) return null;
+  return (
+    <section className="shelf">
+      <div className="shelf-head">
+        <h2>{title}</h2>
+        {href && <Link href={href} className="press">See all {films.length > 12 ? films.length : ""}</Link>}
+      </div>
+      {sub && <p className="shelf-sub">{sub}</p>}
+      <div className="rail">
+        {films.slice(0, 16).map((f) => <Tile key={f.s} f={f} sub={tileSub?.(f)} />)}
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- bottom sheet ---------------- */
+export function Sheet({ open, onClose, title, children, right }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; right?: ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y: number; dy: number } | null>(null);
+  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", esc); };
+  }, [open, onClose]);
+  if (!mounted || !open) return null;
+  const start = (e: React.PointerEvent) => { drag.current = { y: e.clientY, dy: 0 }; (e.target as Element).setPointerCapture(e.pointerId); };
+  const move = (e: React.PointerEvent) => {
+    if (!drag.current || !ref.current) return;
+    drag.current.dy = Math.max(0, e.clientY - drag.current.y);
+    ref.current.style.transform = `translateY(${drag.current.dy}px)`;
+  };
+  const end = () => {
+    if (!drag.current || !ref.current) return;
+    if (drag.current.dy > 90) onClose();
+    else { ref.current.style.transition = "transform .2s"; ref.current.style.transform = ""; setTimeout(() => ref.current && (ref.current.style.transition = ""), 200); }
+    drag.current = null;
+  };
+  return createPortal(
+    <>
+      <div className="scrim" onClick={onClose} />
+      <div className="sheet" ref={ref} role="dialog" aria-modal="true" aria-label={title}>
+        <div className="grab ui" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end}><i /></div>
+        {(title || right) && (
+          <div className="sheet-head ui">
+            <h2>{title}</h2>
+            {right ?? <button className="iconbtn press" onClick={onClose} aria-label="Close"><I.close /></button>}
+          </div>
+        )}
+        <div className="sheet-body">{children}</div>
+      </div>
+    </>,
+    document.body,
+  );
+}
+
+/* ---------------- toast ---------------- */
+let toastSet: ((s: string | null) => void) | null = null;
+export function toast(msg: string) { toastSet?.(msg); }
+export function Toaster() {
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => { toastSet = setMsg; return () => { toastSet = null; }; }, []);
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 2200); return () => clearTimeout(t); }, [msg]);
+  return msg ? <div className="toast" role="status">{msg}</div> : null;
+}
+
+/* ---------------- service worker ---------------- */
+export function SWRegister() {
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
+  return null;
+}

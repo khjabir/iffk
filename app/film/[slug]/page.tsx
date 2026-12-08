@@ -1,0 +1,293 @@
+import Link from "next/link";
+import { Fragment } from "react";
+import { notFound } from "next/navigation";
+import full from "@/data/films.json";
+import { FILMS, filmsHref, fmtRuntime } from "@/lib/data";
+import type { Film } from "@/lib/types";
+import { Poster, Tile } from "@/components/ui";
+import { I } from "@/components/icons";
+import { FilmTopBar, Ticket, SeenNotes } from "./client";
+
+const ALL = (full as unknown as { films: Film[] }).films;
+const MAP = new Map(ALL.map((f) => [f.slug, f]));
+
+export function generateStaticParams() {
+  return ALL.map((f) => ({ slug: f.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const f = MAP.get((await params).slug);
+  if (!f) return {};
+  return {
+    title: f.title,
+    description: f.synopsis ?? `${f.title} (${f.year ?? ""}) at IFFK 2026, ${f.section}.`,
+    openGraph: { images: f.poster ? [f.poster] : [] },
+  };
+}
+
+const RATING_LABEL: Record<string, string> = {
+  imdb: "IMDb", letterboxd: "Letterboxd", mubi: "MUBI users", mubiCritics: "Critics on MUBI", rottenTomatoes: "Rotten Tomatoes", tmdb: "TMDB",
+};
+const RATING_LINK: Record<string, string> = { imdb: "imdbReviews", letterboxd: "letterboxdReviews", mubi: "mubi", mubiCritics: "mubi", rottenTomatoes: "rottenTomatoes", tmdb: "tmdb" };
+const LINKS: [string, string][] = [
+  ["imdb", "IMDb"], ["letterboxd", "Letterboxd"], ["mubi", "MUBI"], ["wikipedia", "Wikipedia"], ["rottenTomatoes", "Rotten Tomatoes"],
+  ["metacritic", "Metacritic"], ["tmdb", "TMDB"], ["justwatch", "JustWatch"], ["imdbAwards", "All awards (IMDb)"], ["mubiAwards", "Festivals (MUBI)"],
+  ["imdbParentsGuide", "Parents guide"], ["reviewSearch", "Find reviews"], ["youtubeTrailerSearch", "More trailers"], ["letterboxdSearch", "Search Letterboxd"],
+  ["iffk", "Official IFFK page"], ["wikidata", "Wikidata"],
+];
+const STATUS: Record<string, string> = { won: "Won", second_place: "Second place", third_place: "Third place", special_mention: "Special mention", honorable_mention: "Honourable mention", nominated: "Nominated", screening: "Official selection" };
+
+const fmtCount = (n?: number | null) => (n == null ? "" : n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : `${n}`);
+const initials = (n: string) => n.split(/\s+/).map((x) => x[0]).slice(0, 2).join("");
+
+export default async function FilmPage({ params }: { params: Promise<{ slug: string }> }) {
+  const f = MAP.get((await params).slug);
+  if (!f) notFound();
+  const idx = FILMS.find((x) => x.s === f.slug)!;
+
+  const sameDirector = FILMS.filter((x) => x.s !== f.slug && x.d.some((d) => f.directors.some((fd) => fd.name === d)));
+  const sameSection = FILMS.filter((x) => x.s !== f.slug && x.sec === f.section && !sameDirector.includes(x));
+  const similar = FILMS.filter((x) => x.s !== f.slug && x.sec !== f.section && !sameDirector.includes(x))
+    .map((x) => ({ x, s: x.g.filter((g) => g !== "Drama" && f.genres.includes(g)).length * 2 + x.reg.filter((r) => f.regions.includes(r)).length + (x.era === f.era ? 1 : 0) + (x.l.some((l) => f.languages.includes(l)) ? 2 : 0) }))
+    .filter((o) => o.s >= 3).sort((a, b) => b.s - a.s || (b.x.sc ?? 0) - (a.x.sc ?? 0)).slice(0, 12).map((o) => o.x);
+
+  const wins = f.festivals.filter((z) => ["won", "second_place", "third_place", "special_mention", "honorable_mention"].includes(z.status));
+  const groupByEvent = (zs: typeof f.festivals) => {
+    const m = new Map<string, { event: string; year: number | null; won: boolean; items: string[] }>();
+    for (const z of zs) {
+      const k = `${z.event}|${z.year}`;
+      const g = m.get(k) ?? { event: z.event, year: z.year, won: false, items: [] };
+      const isWin = z.status !== "nominated";
+      g.won ||= isWin;
+      g.items.push(`${STATUS[z.status] ?? z.status}${z.award ? `: ${z.award}` : ""}`);
+      m.set(k, g);
+    }
+    return [...m.values()];
+  };
+  const noms = f.festivals.filter((z) => z.status === "nominated");
+  const screenings = f.festivals.filter((z) => z.status === "screening");
+  const extraWins = wins.length ? [] : f.wins; // Wikidata fallback
+  const ottIN = f.ott.IN;
+  const ottElse = [...f.ott.US.map((o) => ({ ...o, where: "US" })), ...f.ott.GB.map((o) => ({ ...o, where: "UK" }))];
+  const credits: [string, string[]][] = [
+    ...(f.writers.length ? [["Writer", f.writers] as [string, string[]]] : []),
+    ...(f.producers.length ? [["Producer", f.producers] as [string, string[]]] : []),
+    ...f.crew.slice(0, 10).map((c) => [c.role, c.names] as [string, string[]]),
+  ];
+  const ratingKeys = Object.keys(f.ratings);
+  const cert = f.certification;
+
+  return (
+    <main className="film">
+      <FilmTopBar title={f.title} />
+      <div className="hero">
+        <div className="backdrop">
+          {f.backdrop && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={f.backdrop} alt="" referrerPolicy="no-referrer" />
+          )}
+        </div>
+        <div className="head">
+          <Poster f={{ p: f.poster, t: f.title, s: f.slug }} width={112} />
+          <div style={{ paddingBottom: 4 }}>
+            <Link href={filmsHref({ section: [f.section] })} className="sec">{f.section}</Link>
+            {idx.sc != null && <p style={{ marginTop: 6, fontSize: 14, color: "var(--kasavu-dim)" }}><span style={{ color: "var(--ochre)", fontWeight: 700 }}>★ {idx.sc.toFixed(1)}</span> audience average</p>}
+            {f.circuits.length > 0 && <p style={{ marginTop: 4, fontSize: 14, color: "var(--kasavu-dim)" }}>Played {f.circuits.slice(0, 3).join(", ")}</p>}
+          </div>
+        </div>
+      </div>
+
+      <h1 className="film-title">{f.title}</h1>
+      {f.originalTitle && <p className="film-orig">{f.originalTitle}</p>}
+      <div className="film-meta">
+        {f.year && <span>{f.year}</span>}
+        {f.runtime && <span>{fmtRuntime(f.runtime)}</span>}
+        {f.countries.length > 0 && <span>{f.countries.join(", ")}</span>}
+        {f.languages.length > 0 && <span>{f.languages.join(", ")}</span>}
+        {cert.guidance !== "Not rated" && <span className="pg">{cert.guidance}</span>}
+      </div>
+
+      <Ticket slug={f.slug} title={f.title} trailer={f.trailer} />
+
+      {f.synopsis && (
+        <section className="block">
+          <p className="synopsis">{f.synopsis}</p>
+          {f.synopsisSource !== "IFFK" && <p className="src">Synopsis from {f.synopsisSource}</p>}
+        </section>
+      )}
+
+      {f.genres.length > 0 && (
+        <section className="block">
+          <div className="tags">
+            {f.genres.map((g) => <Link key={g} className="tag press" href={filmsHref({ genre: [g] })}>{g}</Link>)}
+          </div>
+        </section>
+      )}
+
+      {ratingKeys.length > 0 && (
+        <section className="block">
+          <h2>Ratings</h2>
+          <div className="ratings">
+            {ratingKeys.map((k) => {
+              const r = f.ratings[k];
+              const href = f.links[RATING_LINK[k]];
+              const body = (
+                <>
+                  <b>{k === "rottenTomatoes" ? `${r.value}%` : r.value}{k !== "rottenTomatoes" && <small> / {r.outOf}</small>}</b>
+                  <span>{RATING_LABEL[k] ?? k}</span>
+                  <em>{k === "rottenTomatoes" ? (r.certifiedFresh ? "Certified fresh" : "Tomatometer") : r.count ? `${fmtCount(r.count)} ${k === "mubiCritics" ? "reviews" : "ratings"}` : ""}</em>
+                </>
+              );
+              return href ? <a key={k} className="rating press" href={href} target="_blank" rel="noopener">{body}</a> : <div key={k} className="rating">{body}</div>;
+            })}
+          </div>
+        </section>
+      )}
+
+      <SeenNotes slug={f.slug} />
+
+      {f.directors.length > 0 && (
+        <section className="block">
+          <h2>{f.directors.length > 1 ? "Directors" : "Director"}</h2>
+          {f.directors.map((d) => (
+            <div key={d.name} className="director">
+              <div className="ph">
+                {d.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={d.photo} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                ) : initials(d.name)}
+              </div>
+              <div>
+                <Link href={filmsHref({ director: [d.name] })}><b>{d.name}</b></Link>
+                {d.bio && <p>{d.bio}</p>}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {(f.cast.length > 0 || credits.length > 0) && (
+        <section className="block">
+          <h2>Cast and crew</h2>
+          <dl className="credits">
+            {f.cast.length > 0 && <><dt>Cast</dt><dd>{f.cast.join(", ")}</dd></>}
+            {credits.map(([role, names], i) => <Fragment key={role + i}><dt>{role}</dt><dd>{names.join(", ")}</dd></Fragment>)}
+          </dl>
+        </section>
+      )}
+
+      {(wins.length > 0 || noms.length > 0 || screenings.length > 0 || extraWins.length > 0) && (
+        <section className="block">
+          <h2>Festivals and awards</h2>
+          <p style={{ color: "var(--kasavu-dim)", marginTop: -4, marginBottom: 6, fontSize: 14.5 }}>
+            {[wins.length + extraWins.length ? `${wins.length + extraWins.length} award${wins.length + extraWins.length > 1 ? "s" : ""}` : null, noms.length ? `${noms.length} nomination${noms.length > 1 ? "s" : ""}` : null, screenings.length ? `${screenings.length} other festival${screenings.length > 1 ? "s" : ""}` : null].filter(Boolean).join(", ")}
+          </p>
+          <ul className="timeline">
+            {groupByEvent([...wins, ...noms]).slice(0, 10).map((g, i) => (
+              <li key={i} className={g.won ? "won" : ""}>
+                <span className="yr">{g.year ?? ""}</span>
+                <div><b>{g.event}</b>{g.items.slice(0, 5).map((t, j) => <small key={j}>{t}</small>)}{g.items.length > 5 && <small>and {g.items.length - 5} more</small>}</div>
+              </li>
+            ))}
+            {extraWins.map((z, i) => (
+              <li key={"w" + i} className="won"><span className="yr" /><div><b>{z.award}</b><small>Won</small></div></li>
+            ))}
+          </ul>
+          {screenings.length > 0 && (
+            <details style={{ marginTop: 8 }}>
+              <summary className="linkbtn" style={{ cursor: "pointer", padding: "6px 0" }}>Official selections ({screenings.length})</summary>
+              <ul className="timeline">
+                {screenings.map((z, i) => <li key={i}><span className="yr">{z.year ?? ""}</span><div><b>{z.event}</b></div></li>)}
+              </ul>
+            </details>
+          )}
+          {groupByEvent([...wins, ...noms]).length > 10 && f.links.mubiAwards && <a className="linkbtn" href={f.links.mubiAwards} target="_blank" rel="noopener">See all on MUBI</a>}
+        </section>
+      )}
+
+      {f.reviews.length > 0 && (
+        <section className="block">
+          <h2>Critics</h2>
+          {f.reviews.map((r) => (
+            <a key={r.url} className="review press" href={r.url} target="_blank" rel="noopener">
+              <div><b>{r.publication ?? new URL(r.url).hostname.replace("www.", "")}</b><small>{[r.critic, r.date?.slice(0, 4)].filter(Boolean).join(", ")}</small></div>
+              <span className="stars">{r.rating ? "★".repeat(Math.round(r.rating)) : "Read"}</span>
+            </a>
+          ))}
+          <p className="src">Review links collected by MUBI. Opens the full review on the publisher’s site.</p>
+        </section>
+      )}
+
+      <section className="block">
+        <h2>Where to watch</h2>
+        {ottIN.length ? ottIN.map((o) => (
+          <a key={o.provider + o.type} className="ott press" href={o.url} target="_blank" rel="noopener">
+            {o.icon ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={o.icon} alt="" loading="lazy" />
+            ) : <span className="noicon" />}
+            <div><b>{o.provider}</b><small>{o.type} in India</small></div>
+            <I.ext />
+          </a>
+        )) : <p style={{ color: "var(--kasavu-dim)" }}>Not streaming in India yet. IFFK may be your only chance to see it on a big screen.</p>}
+        {ottElse.length > 0 && (
+          <details style={{ marginTop: 8 }}>
+            <summary className="linkbtn" style={{ cursor: "pointer", padding: "6px 0" }}>Streaming in the US and UK</summary>
+            {ottElse.map((o) => <a key={o.where + o.provider + o.type} className="ott press" href={o.url} target="_blank" rel="noopener"><span className="noicon" /><div><b>{o.provider}</b><small>{o.type}, {o.where}</small></div><I.ext /></a>)}
+          </details>
+        )}
+        {f.links.justwatch && <p className="src"><a href={f.links.justwatch} target="_blank" rel="noopener">Availability from JustWatch</a></p>}
+      </section>
+
+      <section className="block">
+        <h2>Age guidance</h2>
+        <p style={{ fontSize: 16 }}>{cert.guidance === "Not rated" ? "No certificate or content rating found." : <><b>{cert.guidance}</b>{cert.source ? `, from ${cert.source}` : ""}</>}</p>
+        {[cert.india && `India: ${cert.india}`, cert.mpa && `US: ${cert.mpa}`, cert.mubi && cert.mubi !== "not_rated" && `MUBI: ${cert.mubi.replace("_", " ")}`].filter(Boolean).length > 1 && (
+          <p className="warn">{[cert.india && `India: ${cert.india}`, cert.mpa && `US: ${cert.mpa}`, cert.mubi && cert.mubi !== "not_rated" && `MUBI: ${cert.mubi.replace("_", " ")}`].filter(Boolean).join(", ")}</p>
+        )}
+        {cert.warnings.length > 0 && <p className="warn">Content warnings: {cert.warnings.join(", ")}.</p>}
+        {f.links.imdbParentsGuide && <p className="src"><a href={f.links.imdbParentsGuide} target="_blank" rel="noopener" style={{ color: "var(--ochre)" }}>Read the IMDb parents guide</a></p>}
+      </section>
+
+      {f.stills.length > 0 && (
+        <section className="block" style={{ paddingLeft: 0, paddingRight: 0 }}>
+          <h2 style={{ padding: "0 var(--pad)" }}>Stills</h2>
+          <div className="stills">
+            {f.stills.map((s) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={s} src={s} alt="" loading="lazy" referrerPolicy="no-referrer" />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="block">
+        <h2>Elsewhere</h2>
+        <div className="links">
+          {LINKS.filter(([k]) => f.links[k]).map(([k, label]) => (
+            <a key={k} href={f.links[k]} target="_blank" rel="noopener" className="press">{label}<I.ext /></a>
+          ))}
+        </div>
+      </section>
+
+      {sameDirector.length > 0 && <MiniShelf title={`More by ${f.directors[0]?.name}`} films={sameDirector} />}
+      {sameSection.length > 0 && <MiniShelf title={`Also in ${f.section}`} films={sameSection} />}
+      {similar.length > 0 && <MiniShelf title="You might also like" films={similar} />}
+
+      <p className="note" style={{ padding: "22px var(--pad) 0" }}>
+        {Object.values(f.matched).some(Boolean)
+          ? `Details matched from ${Object.entries(f.matched).filter(([, v]) => v).map(([k]) => ({ imdb: "IMDb", letterboxd: "Letterboxd", mubi: "MUBI", justwatch: "JustWatch" }[k])).join(", ")} and the official IFFK listing.`
+          : "Not listed on IMDb, Letterboxd, MUBI or JustWatch yet. Details are from the official IFFK listing."}
+      </p>
+    </main>
+  );
+}
+
+function MiniShelf({ title, films }: { title: string; films: typeof FILMS }) {
+  return (
+    <section className="shelf">
+      <div className="shelf-head"><h2>{title}</h2></div>
+      <div className="rail">{films.slice(0, 14).map((x) => <Tile key={x.s} f={x} />)}</div>
+    </section>
+  );
+}

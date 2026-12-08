@@ -1,0 +1,145 @@
+"use client";
+import { Suspense, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FILMS, FACETS, FACET, applyFilters, facetCounts, sortFilms, SORTS, filmsHref, type FacetKey, type Filters, type SortKey } from "@/lib/data";
+import { Row, Sheet, TopBar } from "@/components/ui";
+import { I } from "@/components/icons";
+
+function readFilters(sp: URLSearchParams): Filters {
+  const f: Filters = {};
+  for (const d of FACETS) {
+    const v = sp.getAll(d.key);
+    if (v.length) f[d.key] = v;
+  }
+  return f;
+}
+
+function titleFor(f: Filters) {
+  const parts = Object.entries(f).flatMap(([, v]) => v ?? []);
+  if (!parts.length) return "All films";
+  if (parts.length === 1) return parts[0];
+  return parts.slice(0, 2).join(" + ") + (parts.length > 2 ? ` + ${parts.length - 2}` : "");
+}
+
+function FilmsInner() {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const filters = useMemo(() => readFilters(new URLSearchParams(sp.toString())), [sp]);
+  const sort = (sp.get("sort") as SortKey) || "programme";
+  const films = useMemo(() => sortFilms(applyFilters(FILMS, filters), sort), [filters, sort]);
+  const [sheet, setSheet] = useState<null | "filter" | "sort">(null);
+  const [openFacet, setOpenFacet] = useState<FacetKey | null>(null);
+  const active = Object.entries(filters).flatMap(([k, v]) => (v ?? []).map((x) => ({ k: k as FacetKey, v: x })));
+
+  const go = (f: Filters, s: SortKey = sort) => router.replace(filmsHref(f, s), { scroll: false });
+  const toggle = (k: FacetKey, v: string) => {
+    const cur = filters[k] ?? [];
+    go({ ...filters, [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
+  };
+  const title = titleFor(filters);
+
+  return (
+    <main>
+      <TopBar title={title} />
+      <div className="largetitle">
+        <h1>{title}</h1>
+        <p>{films.length} {films.length === 1 ? "film" : "films"}{sort !== "programme" ? `, ${SORTS.find((s) => s.key === sort)?.label.toLowerCase()}` : ""}</p>
+      </div>
+      <div className="toolbar ui">
+        <button className="chip press" onClick={() => setSheet("filter")}><I.filter /> Filter{active.length ? ` (${active.length})` : ""}</button>
+        <button className="chip press" onClick={() => setSheet("sort")}><I.sort /> Sort</button>
+        <span className="grow" />
+        {active.length > 0 && <button className="linkbtn press" onClick={() => go({})}>Clear</button>}
+      </div>
+      {active.length > 0 && (
+        <div className="chips ui" style={{ paddingBottom: 6 }}>
+          {active.map(({ k, v }) => (
+            <button key={k + v} className="chip on press" onClick={() => toggle(k, v)} aria-label={`Remove ${v}`}>{v} <span className="n">✕</span></button>
+          ))}
+        </div>
+      )}
+      <div className="rows">
+        {films.map((f) => <Row key={f.s} f={f} />)}
+      </div>
+      {!films.length && (
+        <div className="empty">
+          <h2>No films match</h2>
+          <p>Remove a filter to see more of the programme.</p>
+          <button className="btn quiet press" onClick={() => go({})}>Clear all filters</button>
+        </div>
+      )}
+
+      <Sheet open={sheet === "sort"} onClose={() => setSheet(null)} title="Sort by">
+        <div className="group" style={{ marginTop: 0 }}>
+          {SORTS.map((s) => (
+            <button key={s.key} className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={() => { go(filters, s.key); setSheet(null); }}>
+              <div className="main"><b>{s.label}</b></div>
+              {sort === s.key && <span style={{ color: "var(--ochre)" }}>✓</span>}
+            </button>
+          ))}
+        </div>
+      </Sheet>
+
+      <Sheet open={sheet === "filter"} onClose={() => { setSheet(null); setOpenFacet(null); }} title={openFacet ? FACET[openFacet].label : "Filter"}
+        right={openFacet ? <button className="linkbtn press" onClick={() => setOpenFacet(null)}>All filters</button> : <button className="linkbtn press" onClick={() => setSheet(null)}>Show {films.length}</button>}>
+        {!openFacet ? (
+          <div className="group" style={{ marginTop: 0 }}>
+            {FACETS.map((d) => {
+              const sel = filters[d.key] ?? [];
+              return (
+                <button key={d.key} className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={() => setOpenFacet(d.key)}>
+                  <div className="main"><b>{d.label}</b><small>{sel.length ? sel.join(", ") : "Any"}</small></div>
+                  <I.chev />
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <FacetPicker facet={openFacet} filters={filters} onToggle={toggle} />
+        )}
+      </Sheet>
+    </main>
+  );
+}
+
+function FacetPicker({ facet, filters, onToggle }: { facet: FacetKey; filters: Filters; onToggle: (k: FacetKey, v: string) => void }) {
+  // counts reflect the other active filters, so you never pick a dead end
+  const others = { ...filters, [facet]: [] };
+  const base = applyFilters(FILMS, others);
+  const counts = facetCounts(facet, base);
+  const all = facetCounts(facet);
+  const sel = filters[facet] ?? [];
+  const [q, setQ] = useState("");
+  const merged = all.map((v) => ({ value: v.value, count: counts.find((c) => c.value === v.value)?.count ?? 0 }))
+    .filter((v) => !q || v.value.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <>
+      {all.length > 14 && (
+        <label className="searchbox" style={{ marginBottom: 10 }}>
+          <I.search />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find" />
+        </label>
+      )}
+      <div className="group" style={{ marginTop: 0 }}>
+        {merged.map((v) => {
+          const on = sel.includes(v.value);
+          return (
+            <button key={v.value} className="cell press" style={{ width: "100%", textAlign: "left", opacity: v.count || on ? 1 : 0.4 }} onClick={() => onToggle(facet, v.value)} aria-pressed={on}>
+              <div className="main"><b>{v.value}</b></div>
+              <span className="count">{v.count}</span>
+              <span style={{ width: 22, height: 22, borderRadius: 6, border: on ? "0" : "1.5px solid var(--kasavu-faint)", background: on ? "var(--ochre)" : "transparent", color: "var(--ochre-ink)", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 14 }}>{on ? "✓" : ""}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+export default function FilmsPage() {
+  return (
+    <Suspense fallback={<main><TopBar title="Films" /></main>}>
+      <FilmsInner />
+    </Suspense>
+  );
+}

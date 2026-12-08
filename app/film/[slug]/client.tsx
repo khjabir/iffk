@@ -1,0 +1,76 @@
+"use client";
+import { useState } from "react";
+import { actions, useStore, type Pick } from "@/lib/store";
+import { Sheet, toast, TopBar } from "@/components/ui";
+import { I } from "@/components/icons";
+import type { Film } from "@/lib/types";
+
+export function FilmTopBar({ title }: { title: string }) {
+  const share = async () => {
+    const url = location.href;
+    if (navigator.share) { try { await navigator.share({ title, text: `${title} at IFFK 2026`, url }); return; } catch { return; } }
+    await navigator.clipboard.writeText(url);
+    toast("Link copied");
+  };
+  return <TopBar title={title} right={<button className="iconbtn press" aria-label="Share" onClick={share}><I.share /></button>} />;
+}
+
+const PICKS: { key: Pick; label: string; sub: string; done: string }[] = [
+  { key: "must", label: "Must see", sub: "top priority", done: "Added to Must see" },
+  { key: "maybe", label: "Maybe", sub: "if time allows", done: "Added to Maybe" },
+  { key: "seen", label: "Seen", sub: "rate it", done: "Marked as seen" },
+];
+
+export function Ticket({ slug, trailer, title }: { slug: string; title: string; trailer: Film["trailer"] }) {
+  const pick = useStore((s) => s.list[slug]?.pick);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="ticket ui">
+        <div className="picks" role="group" aria-label="Add to my festival">
+          {PICKS.map((p) => (
+            <button key={p.key} className="press" aria-pressed={pick === p.key}
+              onClick={() => { const off = pick === p.key; actions.setPick(slug, off ? null : p.key); toast(off ? "Removed from your list" : p.done); }}>
+              {p.label}<small>{p.sub}</small>
+            </button>
+          ))}
+        </div>
+        <div className="stub">
+          <button className="press" disabled={!trailer} onClick={() => setOpen(true)} aria-label={trailer ? "Play trailer" : "No trailer found"}>
+            <I.play />{trailer ? "Trailer" : "No trailer"}
+          </button>
+        </div>
+      </div>
+      {trailer && (
+        <Sheet open={open} onClose={() => setOpen(false)} title={`${title} trailer`}>
+          <div className="video">
+            {trailer.kind === "youtube" ? (
+              <iframe src={`https://www.youtube-nocookie.com/embed/${trailer.id}?autoplay=1&playsinline=1&rel=0`} title={`${title} trailer`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+            ) : (
+              <video src={trailer.url} controls autoPlay playsInline />
+            )}
+          </div>
+          <p className="note" style={{ padding: "10px var(--pad) 0" }}>
+            {trailer.source === "YouTube search" ? `Found automatically on YouTube (“${trailer.note}”). It may not be the official trailer.` : `Trailer via ${trailer.source}.`}
+          </p>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+export function SeenNotes({ slug }: { slug: string }) {
+  const e = useStore((s) => s.list[slug]);
+  if (!e || e.pick !== "seen") return null;
+  return (
+    <section className="block">
+      <h2>Your take</h2>
+      <div className="starpick ui" role="radiogroup" aria-label="Your rating">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button key={n} role="radio" aria-checked={e.stars === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} className={(e.stars ?? 0) >= n ? "on" : ""} onClick={() => actions.setStars(slug, n)}>★</button>
+        ))}
+      </div>
+      <textarea className="notes" style={{ marginTop: 10 }} placeholder="Notes for yourself: what stayed with you, who to recommend it to…" defaultValue={e.note ?? ""} onBlur={(ev) => actions.setNote(slug, ev.target.value)} />
+    </section>
+  );
+}

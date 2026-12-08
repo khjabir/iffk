@@ -1,0 +1,66 @@
+// IFFK 2026 planner service worker: app shell offline, pages network-first, images stale-while-revalidate.
+const VERSION = "v1";
+const SHELL = "iffk-shell-" + VERSION;
+const PAGES = "iffk-pages-v1";
+const IMG = "iffk-img-v1";
+const STATIC = "iffk-static-" + VERSION;
+const CORE = ["/", "/browse/", "/search/", "/list/", "/schedule/", "/films/", "/manifest.webmanifest", "/icons/icon-192.png"];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => ![SHELL, PAGES, IMG, STATIC].includes(k)).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+async function trimImages() {
+  const c = await caches.open(IMG);
+  const keys = await c.keys();
+  if (keys.length > 900) await Promise.all(keys.slice(0, keys.length - 900).map((k) => c.delete(k)));
+}
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+
+  // pages: network first, fall back to anything cached for that path
+  if (req.mode === "navigate") {
+    e.respondWith((async () => {
+      const path = url.pathname.endsWith("/") ? url.pathname : url.pathname + "/";
+      try {
+        const res = await fetch(req);
+        if (res.ok) (await caches.open(PAGES)).put(path, res.clone());
+        return res;
+      } catch {
+        return (await caches.match(path)) || (await caches.match(url.pathname)) || (await caches.match("/films/")) || (await caches.match("/"));
+      }
+    })());
+    return;
+  }
+
+  // Next.js build assets and RSC payloads: cache first (hashed) / network first (rsc)
+  if (url.origin === location.origin) {
+    if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.endsWith(".woff2")) {
+      e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { if (res.ok) caches.open(STATIC).then((c) => c.put(req, res.clone())); return res; })));
+      return;
+    }
+    e.respondWith(fetch(req).then((res) => { if (res.ok) caches.open(PAGES).then((c) => c.put(req, res.clone())); return res; }).catch(() => caches.match(req)));
+    return;
+  }
+
+  // posters, stills, headshots from IFFK / Letterboxd / MUBI / IMDb / JustWatch
+  if (req.destination === "image") {
+    e.respondWith((async () => {
+      const c = await caches.open(IMG);
+      const hit = await c.match(req.url);
+      const net = fetch(req).then((res) => { if (res.ok || res.type === "opaque") { c.put(req.url, res.clone()); trimImages(); } return res; }).catch(() => hit);
+      return hit || net;
+    })());
+  }
+});
