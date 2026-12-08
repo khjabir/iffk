@@ -1,14 +1,12 @@
 "use client";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { FILMS, fmtRuntime } from "@/lib/data";
 import { Row, toast } from "@/components/ui";
 import { actions, useStore, orphans, type Pick } from "@/lib/store";
 import Link from "next/link";
 import { PickIcon } from "@/components/icons";
 import { StarPicker, rateFeedback } from "@/components/rate";
-import { analyticsOff, setAnalyticsOff } from "@/lib/track";
-import { useEffect } from "react";
-import { ReviewerProfile } from "@/components/profile";
+import { ProfileButton } from "@/components/profile";
 
 const TABS: { key: Pick; label: string; empty: string }[] = [
   { key: "must", label: "Must see", empty: "Films you won’t miss. Open any film and tap Must see on its ticket." },
@@ -20,29 +18,14 @@ export default function MyFestival() {
   const list = useStore((s) => s.list);
   const gone = orphans({ v: 1, list, recent: [] });
   const [tab, setTab] = useState<Pick>("must");
-  const file = useRef<HTMLInputElement>(null);
   const films = FILMS.filter((f) => list[f.s]?.pick === tab).sort((a, b) => (list[b.s].added ?? 0) - (list[a.s].added ?? 0));
   const counts = Object.fromEntries(TABS.map((t) => [t.key, FILMS.filter((f) => list[f.s]?.pick === t.key).length]));
   const notInterested = FILMS.filter((f) => list[f.s]?.pick === "skip");
   const learning = useStore((s) => s.taste?.learn !== false);
-  const [shareUsage, setShareUsage] = useState(true);
-  useEffect(() => setShareUsage(!analyticsOff()), []);
   const [showSkip, setShowSkip] = useState(false);
   const minutes = films.reduce((n, f) => n + (f.rt ?? 0), 0);
   const unknown = films.filter((f) => !f.rt).length;
 
-  const exportList = async () => {
-    const text = actions.exportJson();
-    const blob = new Blob([text], { type: "application/json" });
-    const fileObj = new File([blob], "iffk-2026-my-festival.json", { type: "application/json" });
-    if (navigator.canShare?.({ files: [fileObj] })) {
-      try { await navigator.share({ files: [fileObj], title: "My IFFK 2026 list" }); return; } catch {}
-    }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "iffk-2026-my-festival.json";
-    a.click();
-  };
   const shareText = async () => {
     const lines = TABS.filter((t) => t.key !== "seen").flatMap((t) => {
       const fs = FILMS.filter((f) => list[f.s]?.pick === t.key);
@@ -53,14 +36,11 @@ export default function MyFestival() {
     await navigator.clipboard.writeText(text);
     toast("List copied");
   };
-  const importList = async (f: File) => {
-    try { const n = actions.importJson(await f.text()); toast(n ? `Added ${n} films from the backup` : "Backup merged. Nothing new to add"); }
-    catch (e) { toast((e as Error).message || "Could not read that file"); }
-  };
 
   return (
     <main>
-      <div className="largetitle" style={{ paddingTop: "calc(var(--safe-top) + 26px)" }}>
+      <div className="largetitle with-avatar" style={{ paddingTop: "calc(var(--safe-top) + 26px)" }}>
+        <ProfileButton />
         <h1>My festival</h1>
         <p>{counts.must} must see, {counts.maybe} maybe, {counts.seen} seen. Saved on this device.</p>
       </div>
@@ -120,28 +100,15 @@ export default function MyFestival() {
           ))}
         </div>
       )}
-      <ReviewerProfile />
-      <h2 className="group-title">Your list</h2>
+      <h2 className="group-title">More</h2>
       <div className="group">
-        <Link href="/taste/" className="cell press" prefetch={false}>
-          <div className="main"><b>Your taste</b><small>Languages, genres, directors and more, for match scores</small></div>
-          <svg viewBox="0 0 24 24" className="chev" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m9 6 6 6-6 6" /></svg>
-        </Link>
         <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={shareText}>
           <div className="main"><b>Share as text</b><small>Send your shortlist to friends</small></div>
         </button>
-        <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={exportList}>
-          <div className="main"><b>Back up list</b><small>Save a file you can import on another phone</small></div>
-        </button>
-        <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={() => file.current?.click()}>
-          <div className="main"><b>Import list</b><small>Merge a backup file into this device</small></div>
-        </button>
-        <button className="cell press" style={{ width: "100%", textAlign: "left" }} role="switch" aria-checked={shareUsage}
-          onClick={() => { setAnalyticsOff(shareUsage); setShareUsage(!shareUsage); toast(shareUsage ? "Usage sharing off" : "Usage sharing on"); }}>
-          <div className="main"><b>Share anonymous usage</b><small>Counts which films are opened, shortlisted and rated, to show what the festival audience likes. No name or account.</small></div>
-          <span className="switch" aria-checked={shareUsage} />
-        </button>
-        <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importList(e.target.files[0])} />
+        <Link href="/profile/" className="cell press" prefetch={false}>
+          <div className="main"><b>Profile and settings</b><small>Your reviews, reviewer name, taste, backup and privacy</small></div>
+          <svg viewBox="0 0 24 24" className="chev" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m9 6 6 6-6 6" /></svg>
+        </Link>
       </div>
     </main>
   );

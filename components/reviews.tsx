@@ -53,7 +53,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
 
   const report = async (id: string) => {
     const st = await backendStatus();
-    if (st.google && !account) return toast("Sign in with Google (My festival → Reviewer profile) to report reviews.");
+    if (st.google && !account) return toast("Sign in with Google in your Profile to report reviews.");
     const r = await fetch("/api/reviews/report/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), id }) }).catch(() => null);
     const d = await r?.json().catch(() => ({}));
     if (!r?.ok) {

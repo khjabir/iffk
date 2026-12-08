@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import { FacetLogo } from "@/components/facetlogo";
 import { useMatcher } from "@/components/match";
 import { AudienceShelf } from "@/components/audienceshelf";
+import { ProfileButton } from "@/components/profile";
 
 const bySec = (name: string) => FILMS.filter((f) => f.sec === name);
 const countries = facetCounts("country").length;
@@ -28,6 +29,7 @@ export default function Home() {
   return (
     <main>
       <header className="hero-home">
+        <div className="hero-avatar"><ProfileButton /></div>
         <div className="kicker">International Film Festival of Kerala</div>
         <h1>IFFK 2026</h1>
         <p>Plan your festival. Every film in the programme, with trailers, credits, ratings and where each one has played before. Screening times arrive when the festival publishes the schedule.</p>

@@ -3,7 +3,7 @@
  * Anonymous usage tracking. No accounts, names or IPs: just a random id per device, and which films
  * are opened, shortlisted, rated, searched for. Events are queued and sent in small batches (every ~15s
  * and when the app goes to the background), so they cost very few requests and work on patchy networks.
- * People can switch it off under My festival.
+ * People can switch it off in their Profile.
  */
 type Ev = [string, string | null, string | null, number | null];
 

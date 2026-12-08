@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { I, PickIcon } from "./icons";
-import { useStore } from "@/lib/store";
+import { actions, useStore } from "@/lib/store";
 import { fmtRuntime, BY_SLUG } from "@/lib/data";
 import type { IndexFilm } from "@/lib/types";
 import { ProviderIcon } from "./facetlogo";
@@ -206,6 +206,9 @@ export function SWRegister() {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
+    // lists saved before the backend existed are sent once, a little after start-up so it never slows the app
+    const t = setTimeout(() => { actions.syncToServer().catch(() => {}); }, 4000);
+    return () => clearTimeout(t);
   }, []);
   return null;
 }

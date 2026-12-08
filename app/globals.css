@@ -650,3 +650,34 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
   .kpi-value { font-size: 26px; }
   .card { padding: 16px 14px 18px; }
 }
+
+/* ---------- profile ---------- */
+.avatar-btn { position: relative; display: inline-grid; place-items: center; border-radius: 50%; background: rgba(239,230,207,.1); color: var(--kasavu); border: 1px solid var(--line); flex: none; }
+.avatar-btn span { font-family: var(--serif); font-size: 18px; line-height: 1; }
+.avatar-dot { position: absolute; top: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--ochre); border: 2px solid var(--backwater); }
+.hero-home { position: relative; }
+.hero-avatar { position: absolute; top: calc(var(--safe-top) + 14px); right: var(--pad); }
+.largetitle.with-avatar { position: relative; }
+.largetitle.with-avatar .avatar-btn { position: absolute; right: var(--pad); top: calc(var(--safe-top) + 26px); }
+.profile-hero { display: flex; align-items: center; gap: 16px; padding: 8px var(--pad) 4px; }
+.avatar-lg { width: 64px; height: 64px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--ochre); color: var(--ochre-ink); font-family: var(--serif); font-size: 30px; }
+.profile-hero h1 { font-family: var(--serif); font-size: 28px; line-height: 1.1; }
+.profile-hero p { color: var(--kasavu-dim); font-size: 14px; margin-top: 4px; overflow-wrap: anywhere; }
+.profile-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 16px var(--pad) 4px; }
+.profile-stats a { background: var(--deep); border-radius: 12px; padding: 10px 8px; text-align: center; display: grid; gap: 2px; }
+.profile-stats b { font-family: var(--serif); font-size: 24px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.profile-stats span { color: var(--kasavu-dim); font-size: 12.5px; }
+.myreviews { padding: 0; }
+.myreview { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.myreview:last-child { border-bottom: 0; }
+.myreview-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.myreview-top b { font-weight: 600; }
+.myreview p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--kasavu-dim); white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.myreview-status { display: block; margin-top: 4px; color: var(--ochre); font-size: 12.5px; }
+.myreview-actions { display: flex; gap: 18px; margin-top: 8px; }
+.linkbtn.danger { color: #ec8a78; }
+.btn.primary.danger { background: #c2412f; color: #fff7ee; }
+.confirm-del { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(194,65,47,.5); background: rgba(194,65,47,.1); }
+.confirm-del p { font-size: 14px; color: var(--kasavu-dim); }
+.confirm-del div { display: flex; gap: 8px; margin-top: 10px; }
+.confirm-del .btn { flex: 1; margin-top: 0; }

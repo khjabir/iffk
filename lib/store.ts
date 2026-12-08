@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { BY_SLUG, FILMS } from "./data";
 import type { Taste } from "./taste";
-import { deviceId, track } from "./track";
+import { analyticsOff, backendEnabled, deviceId, track } from "./track";
 
 /**
  * Personal data (picks, ratings, notes, chosen screenings) lives only on this device in localStorage.
@@ -205,6 +205,23 @@ export const actions = {
     const reviews = { ...(state.me?.reviews ?? {}) };
     delete reviews[slug];
     save({ ...state, me: { ...state.me, reviews } });
+  },
+  /**
+   * One-time catch-up: lists saved on this phone before the backend existed are sent once, so festival-wide numbers
+   * include them. Skipped when usage sharing is off. Runs again only if the sync format changes.
+   */
+  async syncToServer() {
+    const FLAG = "iffk26.synced", VERSION = "1";
+    load();
+    try { if (localStorage.getItem(FLAG) === VERSION || analyticsOff() || !navigator.onLine) return; } catch { return; }
+    if (!(await backendEnabled())) return;
+    const picks = Object.entries(state.list).filter(([slug]) => BY_SLUG[slug]).map(([slug, e]) => [slug, e.pick, e.stars ?? null, e.added ?? null]);
+    const taste = state.taste ? JSON.stringify(state.taste) : undefined;
+    if (picks.length || taste) {
+      const r = await fetch("/api/sync/", { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ d: deviceId(), picks, taste }) }).catch(() => null);
+      if (!r?.ok) return; // try again next time
+    }
+    try { localStorage.setItem(FLAG, VERSION); } catch {}
   },
   exportJson() { return JSON.stringify({ app: "iffk-2026-planner", version: 1, exported: new Date().toISOString(), list: state.list, taste: state.taste ?? null, me: state.me ?? null }, null, 2); },
   /** Merges a backup. Existing entries win unless the backup has the film and this device doesn't. */

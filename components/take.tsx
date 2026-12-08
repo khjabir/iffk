@@ -4,6 +4,7 @@ import { actions, useStore, type MyReview } from "@/lib/store";
 import { analyticsOff, backendStatus, deviceId, track } from "@/lib/track";
 import { canPostReview, type GateResult } from "@/lib/gate";
 import { GoogleButton } from "./google";
+import { deletePublicReview } from "@/lib/myreviews";
 import { SCHEDULE } from "@/lib/data";
 import { fmtOpen, reviewsOpenAt } from "@/lib/reviewwindow";
 import { TAGS_BY_STARS, TAG_INFO, extractTags } from "@/lib/tags";
@@ -33,6 +34,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [confirmDel, setConfirmDel] = useState(false);
   const startText = useRef("");
   const startStars = useRef(0);
 
@@ -45,6 +47,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
     setShare(!!mine || !!me?.share);
     setName("");
     setErr(null);
+    setConfirmDel(false);
     backendStatus().then((st) => {
       setCanShare(st.enabled);
       setGoogle(st.google);
@@ -186,11 +189,11 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
           </div>
         )}
         {sharing && !needsSignIn && (me?.name
-          ? <p className="postas">Posting as <b>{me.name}</b>.{me.canRename !== false ? " You can change your name once, in My festival." : ""}</p>
+          ? <p className="postas">Posting as <b>{me.name}</b>.{me.canRename !== false ? " You can change your name once, in your Profile." : ""}</p>
           : (
             <label>Your name <small>shown on all your reviews</small>
               <input value={name} onChange={(ev) => setName(ev.target.value)} maxLength={40} autoComplete="nickname" placeholder="e.g. Anjali from Kochi" />
-              <small>Every review from this phone appears under this name. You can change it once later, in My festival.</small>
+              <small>Every review from this phone appears under this name. You can change it once later, in your Profile.</small>
             </label>
           ))}
         {removing && <p className="formerr">Saving will remove your public review. Your rating and words stay on this device.</p>}
@@ -200,6 +203,23 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
         {needsSignIn ? null : sharing
           ? <button className="btn primary block press" disabled={busy} onClick={post}>{busy ? "Posting…" : mine ? "Update review" : "Post review"}</button>
           : <button className="btn primary block press" disabled={busy} onClick={savePrivately}>{removing ? "Save privately" : "Save"}</button>}
+        {mine && (confirmDel ? (
+          <div className="confirm-del" role="alert">
+            <p>Delete your public review? It’s removed for everyone. Your rating and words stay on this phone.</p>
+            <div>
+              <button className="btn quiet press" disabled={busy} onClick={() => setConfirmDel(false)}>Keep it</button>
+              <button className="btn primary press danger" disabled={busy} onClick={async () => {
+                setBusy(true);
+                const e = await deletePublicReview(slug);
+                setBusy(false);
+                if (e) return setErr(e);
+                actions.setNote(slug, text);
+                toast("Review deleted. Your rating and words are saved privately.");
+                onClose();
+              }}>{busy ? "Deleting…" : "Delete review"}</button>
+            </div>
+          </div>
+        ) : <button className="linkbtn press danger" style={{ marginTop: 14 }} onClick={() => setConfirmDel(true)}>Delete public review</button>)}
         {sharing && <p className="note" style={{ marginTop: 10 }}>Links aren’t allowed, and reviews reported by several people are hidden until checked.</p>}
         {!sharing && used.length > 0 && !analyticsOff() && <p className="note" style={{ marginTop: 10 }}>The hashtags you add are counted anonymously in festival trends. Your words stay private.</p>}
       </div>
