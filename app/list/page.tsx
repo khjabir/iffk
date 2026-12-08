@@ -4,6 +4,7 @@ import { FILMS, fmtRuntime } from "@/lib/data";
 import { Row, toast } from "@/components/ui";
 import { actions, useStore, orphans, type Pick } from "@/lib/store";
 import Link from "next/link";
+import { PickIcon } from "@/components/icons";
 
 const TABS: { key: Pick; label: string; empty: string }[] = [
   { key: "must", label: "Must see", empty: "Films you won’t miss. Open any film and tap Must see on its ticket." },
@@ -56,7 +57,7 @@ export default function MyFestival() {
       </div>
       <div className="seg ui" role="group" aria-label="List">
         {TABS.map((t) => (
-          <button key={t.key} aria-pressed={tab === t.key} onClick={() => setTab(t.key)}>{t.label} {counts[t.key] ? counts[t.key] : ""}</button>
+          <button key={t.key} aria-pressed={tab === t.key} onClick={() => setTab(t.key)} className={`segpick ${t.key}`}><PickIcon pick={t.key} size={13} />{t.label}{counts[t.key] ? ` ${counts[t.key]}` : ""}</button>
         ))}
       </div>
       {films.length > 0 && (

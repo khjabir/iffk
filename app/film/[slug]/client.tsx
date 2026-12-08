@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { actions, useStore, type Pick } from "@/lib/store";
 import { Sheet, toast, TopBar } from "@/components/ui";
-import { I } from "@/components/icons";
+import { I, PickIcon } from "@/components/icons";
 import type { Film } from "@/lib/types";
 import { SiteLogo, LINK_DOMAIN } from "@/components/logos";
 
@@ -32,7 +32,7 @@ export function Ticket({ slug, trailer, title }: { slug: string; title: string; 
           {PICKS.map((p) => (
             <button key={p.key} className="press" aria-pressed={pick === p.key}
               onClick={() => { const off = pick === p.key; actions.setPick(slug, off ? null : p.key); toast(off ? "Removed from your list" : p.done); }}>
-              {p.label}<small>{p.sub}</small>
+              <span className="pk"><PickIcon pick={p.key} size={13} />{p.label}</span><small>{p.sub}</small>
             </button>
           ))}
         </div>

@@ -91,7 +91,7 @@ p { margin: 0; }
 .poster .ph { position: absolute; inset: 0; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; background:
   repeating-linear-gradient(135deg, rgba(226,164,58,.07) 0 2px, transparent 2px 9px), var(--deep-2); }
 .poster .ph span { font-family: var(--serif); font-size: 14px; line-height: 1.15; }
-.poster .mark { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.poster .mark { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 1px 5px rgba(0,0,0,.45), 0 0 0 1.5px rgba(15,43,45,.55); }
 .mark.must { background: var(--kumkum); color: #fff; }
 .mark.maybe { background: var(--ochre); color: var(--ochre-ink); }
 .mark.seen { background: var(--leaf); color: #0d2a18; }
@@ -362,3 +362,8 @@ textarea.notes { width: 100%; min-height: 70px; background: rgba(239,230,207,.07
 .switch[aria-checked="true"] { background: var(--leaf); }
 .switch[aria-checked="true"]::after { transform: translateX(20px); }
 .legend { display: flex; gap: 14px; padding: 8px var(--pad) 0; font-size: 13px; color: var(--kasavu-dim); flex-wrap: wrap; }
+.ticket .pk { display: inline-flex; align-items: center; gap: 5px; }
+.segpick { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.segpick.must svg { color: var(--kumkum); }
+.segpick.maybe svg { color: var(--ochre); }
+.segpick.seen svg { color: var(--leaf); }

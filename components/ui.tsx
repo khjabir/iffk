@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { I } from "./icons";
+import { I, PickIcon } from "./icons";
 import { useStore } from "@/lib/store";
 import { fmtRuntime, BY_SLUG } from "@/lib/data";
 import type { IndexFilm } from "@/lib/types";
@@ -90,7 +90,7 @@ export function Poster({ f, width, priority }: { f: Pick<IndexFilm, "p" | "t" | 
       ) : (!f.p || broken) ? (
         <div className="ph"><span>{f.t}</span></div>
       ) : null}
-      {pick && <span className={`mark ${pick}`} aria-label={pick === "must" ? "Must see" : pick === "maybe" ? "Maybe" : "Seen"}>{pick === "must" ? "!" : pick === "maybe" ? "?" : "✓"}</span>}
+      {pick && <span className={`mark ${pick}`} role="img" aria-label={pick === "must" ? "Must see" : pick === "maybe" ? "Maybe" : "Seen"}><PickIcon pick={pick} size={pick === "seen" ? 12 : 13} /></span>}
     </div>
   );
 }

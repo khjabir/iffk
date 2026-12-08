@@ -24,3 +24,12 @@ export const I = {
   close: () => (<svg viewBox="0 0 24 24" {...S} strokeWidth={2.2}><path d="M6 6l12 12M18 6 6 18" /></svg>),
   x: () => (<svg viewBox="0 0 24 24" {...S}><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" opacity=".35" /><path d="m9 9 6 6M15 9l-6 6" stroke="var(--backwater)" strokeWidth={2} /></svg>),
 };
+
+/** One icon per list: star = Must see, bookmark = Maybe, check = Seen. Filled shapes so they stay legible at badge size. */
+export function PickIcon({ pick, size = 14 }: { pick: "must" | "maybe" | "seen"; size?: number }) {
+  if (pick === "must")
+    return (<svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.75 5.7 6.25.86-4.55 4.37 1.1 6.2L12 16.97 6.45 19.93l1.1-6.2L3 9.36l6.25-.86L12 2.8z" /></svg>);
+  if (pick === "maybe")
+    return (<svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5v16.2a.8.8 0 0 1-1.25.66L12 17.5l-5.75 3.86A.8.8 0 0 1 5 20.7V4.5A1.5 1.5 0 0 1 6.5 3z" /></svg>);
+  return (<svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>);
+}
