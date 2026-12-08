@@ -1,4 +1,5 @@
-import { db, getReviewer, json, validDevice } from "@/lib/server/db";
+import { db, getReviewer, json } from "@/lib/server/db";
+import { author } from "@/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -8,10 +9,12 @@ const clean = (s: unknown) => (typeof s === "string" ? s.replace(/[\u0000-\u001f
 export async function GET(req: Request) {
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false });
-  const d = new URL(req.url).searchParams.get("d");
-  if (!validDevice(d)) return json({ error: "bad request" }, { status: 400 });
-  const r = await getReviewer(q, d);
-  return json({ name: r?.name ?? null, canRename: !r || r.renamed < 1 });
+  const who = await author(q, req, new URL(req.url).searchParams.get("d"));
+  if ("error" in who) return json({ name: null, canRename: true, signIn: who.code === "signin" });
+  const r = await getReviewer(q, who.who);
+  // your public reviews, so a new phone (or a cleared app) shows them as yours
+  const reviews = await q(`SELECT id::text AS id, slug, name, stars, body, ts FROM reviews WHERE author = $1 ORDER BY ts DESC LIMIT 500`, [who.who]);
+  return json({ name: r?.name ?? null, canRename: !r || r.renamed < 1, verified: who.verified, reviews });
 }
 
 /**
@@ -23,17 +26,19 @@ export async function POST(req: Request) {
   if (!q) return json({ enabled: false }, { status: 503 });
   const b = await req.json().catch(() => ({}));
   const name = clean(b.name);
-  if (!validDevice(b.d)) return json({ error: "bad request" }, { status: 400 });
+  const w = await author(q, req, b.d);
+  if ("error" in w) return json({ error: w.error, code: w.code }, { status: w.status });
+  const who = w.who;
   if (name.length < 2) return json({ error: "Use at least 2 characters." }, { status: 400 });
   if (/https?:\/\/|www\./i.test(name)) return json({ error: "Links aren’t allowed in names." }, { status: 400 });
-  const cur = await getReviewer(q, b.d);
+  const cur = await getReviewer(q, who);
   if (!cur) {
-    await q(`INSERT INTO reviewers (device, name) VALUES ($1, $2) ON CONFLICT (device) DO NOTHING`, [b.d, name]);
+    await q(`INSERT INTO reviewers (device, name) VALUES ($1, $2) ON CONFLICT (device) DO NOTHING`, [who, name]);
     return json({ ok: true, name, canRename: true });
   }
   if (cur.name === name) return json({ ok: true, name, canRename: cur.renamed < 1 });
   if (cur.renamed >= 1) return json({ error: "You’ve already changed your name once, so it can’t be changed again." }, { status: 409 });
-  await q(`UPDATE reviewers SET name = $2, renamed = renamed + 1, updated = now() WHERE device = $1`, [b.d, name]);
-  await q(`UPDATE reviews SET name = $2 WHERE device = $1`, [b.d, name]);
+  await q(`UPDATE reviewers SET name = $2, renamed = renamed + 1, updated = now() WHERE device = $1`, [who, name]);
+  await q(`UPDATE reviews SET name = $2 WHERE author = $1`, [who, name]);
   return json({ ok: true, name, canRename: false });
 }

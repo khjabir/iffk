@@ -509,3 +509,17 @@ body:has(.adminpage) .tabbar { display: none; }
 .buzz span { width: 28px; }
 .areview.mod.hidden { opacity: .55; }
 .areview.mod footer { align-items: center; }
+
+/* IFFK audience favourites */
+ol.ranked { list-style: none; padding: 0; margin: 0; }
+ol.ranked li { display: grid; grid-template-columns: 34px 1fr; align-items: start; padding-left: var(--pad); }
+ol.ranked .rank { font-family: var(--serif); font-size: 24px; color: var(--ochre); padding-top: 14px; font-variant-numeric: tabular-nums; }
+ol.ranked li { border-bottom: 1px solid var(--line); }
+ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px; }
+.rankmeta { font-size: 13.5px; color: var(--kasavu-dim); margin: 0 var(--pad) 12px 78px; display: flex; gap: 8px; align-items: center; }
+.sharerow.blocked { border-top: 1px solid var(--line); }
+.sharerow.blocked b { color: var(--kasavu-dim); }
+.signin-box { margin-top: 14px; padding: 14px; border-radius: 12px; background: rgba(239,230,207,.06); border: 1px solid var(--line); display: grid; gap: 6px; }
+.signin-box b { font-weight: 600; }
+.signin-box small { color: var(--kasavu-faint); font-size: 13px; line-height: 1.45; }
+.gsignin { margin-top: 6px; min-height: 44px; }

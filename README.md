@@ -46,6 +46,24 @@ The app now has a small backend, built from Vercel Functions (the `/api` routes)
 
 The tables are created automatically on first use. Until a database is connected, all of this stays hidden and the app works exactly as before.
 
+### Keeping reviews authentic
+
+- **Phone only.** Public reviews can only be posted from a phone. On the phone, the app also refuses a computer pretending to be one (Chrome DevTools device mode is caught by its wide browser window and desktop graphics card) and, where the browser makes it detectable, a private or incognito window (Safari and Firefox; Chrome deliberately hides incognito). The server repeats the phone check on every review. Rating and private notes work everywhere.
+- These checks stop casual abuse, but a determined person can fake a browser. For real verification, turn on **Sign in with Google** (free, no email service needed). Every reviewer is then a Google account: one name, one review per film, the same reviews on any phone, and a fresh incognito window can't create a new reviewer. Reviews a phone posted before signing in move to the account. Email addresses are stored for your moderation only and never shown in the app.
+
+#### Turning on Sign in with Google (about 10 minutes, free)
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/), create a project (any name, e.g. "IFFK planner").
+2. Go to **Google Auth Platform** (APIs & Services → OAuth consent screen). Fill in the app name and your support email, choose **External** as the audience, then **Publish app** so it's in production. The app only asks for name and email, which needs no Google review.
+3. Go to **Clients → Create client → Web application**. Under **Authorized JavaScript origins** add each address the app runs on, for example `https://your-app.vercel.app`, the branch preview `https://iffk-git-backend-jabir-k-hs-projects.vercel.app`, and `http://localhost:3000` for local testing. No redirect URI or client secret is needed.
+4. Copy the **Client ID** (ends in `.apps.googleusercontent.com`). In Vercel → Settings → Environment Variables add `GOOGLE_CLIENT_ID` with that value for **Production** and **Preview**, then redeploy.
+
+Preview links with a random hash in the address won't work with Google, because each address has to be listed in step 3; use the branch link. To switch sign-in off again, delete the variable and redeploy.
+
+### IFFK audience favourites
+
+Once a film has 5 or more public reviews it is ranked in **IFFK audience favourites** (Browse → From festival-goers, and `/audience`). The home page shows the list once at least 5 films qualify. Films with few reviews are weighed towards the overall average, so five perfect scores can't outrank forty reviews averaging 4.8. The ranking updates every few minutes.
+
 ### Does it fit the free plans?
 
 - **Vercel Hobby:** 1,000,000 function calls a month. Pages stay static, and only tracking batches, review posts and review reads call functions. Review lists are cached at Vercel's edge for 30 seconds, so a popular film costs almost nothing. Hobby is for non-commercial, personal use, which fits a free fan-made guide.

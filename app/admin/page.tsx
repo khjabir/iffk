@@ -23,13 +23,13 @@ type Stats = {
   taste: Record<string, { value: string; love: number; avoid: number }[]>;
   prefs: Record<string, Record<string, number>>;
   compare: { slug: string; title: string; audience: number; critics: number; ratings: number; gap: number }[];
-  reviewers: { who: string; name: string; renamed: number; reviews: number; avg: number; last: string; hidden: number }[];
+  reviewers: { who: string; name: string; renamed: number; verified: boolean; email: string | null; reviews: number; avg: number; last: string; hidden: number }[];
   tags: {
     top: (TagRow & { films: number; avgStars: number | null })[];
     films: { slug: string; title: string; total: number; positive: number; mixed: number; negative: number; top: TagRow[] }[];
   };
 };
-type AdminReview = { id: string; ts: string; slug: string; name: string; who: string; stars: number; body: string; status: string; reports: number };
+type AdminReview = { id: string; ts: string; slug: string; name: string; who: string; verified: boolean; stars: number; body: string; status: string; reports: number };
 
 const KEY = "iffk26.adminkey";
 const fmt = (n: number | null | undefined, d = 0) => (n == null ? "–" : n.toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d }));
@@ -375,15 +375,15 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
       </section>
 
       <section className="panel">
-        <div className="panel-head"><h2>Reviewers</h2><span className="note">One name per device. The ID tells apart different people who use the same name.</span></div>
+        <div className="panel-head"><h2>Reviewers</h2><span className="note">One name per Google account (or per phone, if Google sign-in is off). The ID tells apart different people who use the same name.</span></div>
         {!s.reviewers.length ? <p className="note">No reviewers yet.</p> : (
           <div className="tablewrap">
             <table className="admin-table">
-              <thead><tr><th>Name</th><th>ID</th><th>Reviews</th><th>Average ★</th><th>Hidden</th><th>Name changed</th><th>Last review</th></tr></thead>
+              <thead><tr><th>Name</th><th>ID</th><th>Verified</th><th>Reviews</th><th>Average ★</th><th>Hidden</th><th>Name changed</th><th>Last review</th></tr></thead>
               <tbody>
                 {s.reviewers.map((r) => (
                   <tr key={r.who}>
-                    <td>{r.name}</td><td><code>{r.who}</code></td><td>{fmt(r.reviews)}</td><td>{fmt(r.avg, 1)}</td><td>{fmt(r.hidden)}</td><td>{r.renamed ? "Yes" : "No"}</td>
+                    <td>{r.name}</td><td><code>{r.who}</code></td><td>{r.verified ? (r.email ?? "Google") : "Phone only"}</td><td>{fmt(r.reviews)}</td><td>{fmt(r.avg, 1)}</td><td>{fmt(r.hidden)}</td><td>{r.renamed ? "Yes" : "No"}</td>
                     <td>{new Date(r.last).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</td>
                   </tr>
                 ))}
@@ -399,7 +399,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         {reviews?.map((r) => (
           <article key={r.id} className={`areview mod ${r.status !== "visible" ? "hidden" : ""}`}>
             <header>
-              <b>{r.name} <code className="who">{r.who}</code> <span className="stars">{"★".repeat(r.stars)}</span></b>
+              <b>{r.name} <code className="who">{r.who}{r.verified ? " ✓ Google" : ""}</code> <span className="stars">{"★".repeat(r.stars)}</span></b>
               <small><Link href={`/film/${r.slug}/`} target="_blank">{s.films.find((f) => f.slug === r.slug)?.title ?? r.slug}</Link> · {new Date(r.ts).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small>
             </header>
             <p>{r.body}</p>

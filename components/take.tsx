@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { actions, useStore, type MyReview } from "@/lib/store";
-import { analyticsOff, backendEnabled, deviceId, track } from "@/lib/track";
+import { analyticsOff, backendStatus, deviceId, track } from "@/lib/track";
+import { canPostReview, type GateResult } from "@/lib/gate";
+import { GoogleButton } from "./google";
 import { TAGS_BY_STARS, TAG_INFO, extractTags } from "@/lib/tags";
 import { Sheet, toast } from "./ui";
 import { StarPicker, STAR_LABELS, rateFeedback } from "./rate";
@@ -22,6 +24,8 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
   const learning = useStore((s) => s.taste?.learn !== false);
   const mine = me?.reviews?.[slug];
   const [canShare, setCanShare] = useState(false);
+  const [google, setGoogle] = useState<string | null>(null);
+  const [gate, setGate] = useState<GateResult | null>(null);
   const [text, setText] = useState("");
   const [share, setShare] = useState(false);
   const [name, setName] = useState("");
@@ -39,14 +43,22 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
     setShare(!!mine || !!me?.share);
     setName("");
     setErr(null);
-    backendEnabled().then((on) => {
-      setCanShare(on);
-      // devices that reviewed before reviewer names existed: fetch the name the server already has for them
-      if (on && !me?.name) fetch(`/api/reviewer/?d=${deviceId()}`).then((r) => r.json()).then((d) => d.name && actions.setReviewer(d.name, d.canRename)).catch(() => {});
+    backendStatus().then((st) => {
+      setCanShare(st.enabled);
+      setGoogle(st.google);
+      if (!st.enabled) return;
+      canPostReview().then(setGate);
+      // reviewers from before names existed (or on a new phone): fetch the name the server already has
+      if (!me?.name && (!st.google || me?.account)) fetch(`/api/reviewer/?d=${deviceId()}`).then((r) => r.json()).then((d) => d.name && actions.setReviewer(d.name, d.canRename)).catch(() => {});
     });
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const sharing = canShare && share;
+  const sharing = canShare && share && gate?.ok === true;
+  const needsSignIn = sharing && !!google && !me?.account;
+  // only an explicit switch-off (on a phone that can post) removes a public review; editing elsewhere never does
+  const removing = canShare && gate?.ok === true && !share && !!mine;
+  // suggest the Google account's name for a first review
+  useEffect(() => { if (open && !name && me?.account?.name) setName(me.account.name); }, [open, me?.account?.name]); // eslint-disable-line react-hooks/exhaustive-deps
   const stars = e?.stars ?? 0;
   const used = extractTags(text);
   const suggestions = stars ? [...TAGS_BY_STARS[stars], ...used.filter((t) => !TAGS_BY_STARS[stars].includes(t))] : used;
@@ -70,11 +82,15 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
     actions.setNote(slug, text);
     sendTags(text);
     if (canShare) actions.setShareDefault(false);
-    if (mine) {
+    if (removing) {
       setBusy(true);
-      await fetch("/api/reviews/", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug }) }).catch(() => {});
-      actions.removeMyReview(slug);
+      const r = await fetch("/api/reviews/", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug }) }).catch(() => null);
       setBusy(false);
+      if (!r?.ok) {
+        if (r?.status === 401) actions.setAccount(null);
+        return setErr(r?.status === 401 ? "Sign in with Google again to remove your public review. Your words are saved on this phone." : "Couldn’t remove the public review. Check your connection and try again.");
+      }
+      actions.removeMyReview(slug);
       toast("Saved privately. Your public review was removed.");
     } else {
       toast(stars ? rateFeedback(stars, learning) : "Saved");
@@ -91,6 +107,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
     try {
       const r = await fetch("/api/reviews/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug, name: me?.name ?? name.trim(), stars, body: text.trim() }) });
       const d = await r.json().catch(() => ({}));
+      if (r.status === 401 && d.code === "signin") { actions.setAccount(null); throw new Error("Your Google sign-in has ended. Sign in again to post."); }
       if (!r.ok || !d.ok) throw new Error(d.error || "Couldn’t post the review. Check your connection and try again.");
       const mr: MyReview = { id: d.review.id, name: d.review.name, stars: d.review.stars, body: d.review.body, ts: Date.now() };
       actions.setNote(slug, mr.body);
@@ -135,7 +152,12 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
           {sharing && <small style={{ textAlign: "right" }}>{text.length}/1500</small>}
         </label>
 
-        {canShare && (
+        {canShare && gate && !gate.ok && (
+          <div className="sharerow blocked">
+            <div><b>Public reviews are phone-only</b><small>{gate.message}</small></div>
+          </div>
+        )}
+        {canShare && gate?.ok && (
           <div className="sharerow">
             <div>
               <b>Share as a public review</b>
@@ -144,7 +166,14 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
             <button className="switch press" role="switch" aria-checked={share} aria-label="Share as a public review" onClick={() => setShare(!share)} />
           </div>
         )}
-        {sharing && (me?.name
+        {needsSignIn && (
+          <div className="signin-box">
+            <b>Sign in to post</b>
+            <small>Reviews are tied to a Google account, so every reviewer is a real person with one name and one review per film. Your email is never shown.</small>
+            <GoogleButton clientId={google!} />
+          </div>
+        )}
+        {sharing && !needsSignIn && (me?.name
           ? <p className="postas">Posting as <b>{me.name}</b>.{me.canRename !== false ? " You can change your name once, in My festival." : ""}</p>
           : (
             <label>Your name <small>shown on all your reviews</small>
@@ -152,12 +181,13 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
               <small>Every review from this phone appears under this name. You can change it once later, in My festival.</small>
             </label>
           ))}
-        {canShare && !share && mine && <p className="formerr">Saving will remove your public review. Your rating and words stay on this device.</p>}
+        {removing && <p className="formerr">Saving will remove your public review. Your rating and words stay on this device.</p>}
+        {mine && gate && !gate.ok && <p className="note" style={{ marginTop: 10 }}>Your public review stays as it is. To edit it, open this film on your phone.</p>}
 
         {err && <p className="formerr" role="alert">{err}</p>}
-        {sharing
+        {needsSignIn ? null : sharing
           ? <button className="btn primary block press" disabled={busy} onClick={post}>{busy ? "Posting…" : mine ? "Update review" : "Post review"}</button>
-          : <button className="btn primary block press" disabled={busy} onClick={savePrivately}>{mine ? "Save privately" : "Save"}</button>}
+          : <button className="btn primary block press" disabled={busy} onClick={savePrivately}>{removing ? "Save privately" : "Save"}</button>}
         {sharing && <p className="note" style={{ marginTop: 10 }}>Links aren’t allowed, and reviews reported by several people are hidden until checked.</p>}
         {!sharing && used.length > 0 && !analyticsOff() && <p className="note" style={{ marginTop: 10 }}>The hashtags you add are counted anonymously in festival trends. Your words stay private.</p>}
       </div>

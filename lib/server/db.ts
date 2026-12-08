@@ -8,7 +8,7 @@ import "server-only";
  * Tables are created on first use; there is no migration step to run.
  */
 type Row = Record<string, unknown>;
-type Q = (text: string, params?: unknown[]) => Promise<Row[]>;
+export type Q = (text: string, params?: unknown[]) => Promise<Row[]>;
 
 let qPromise: Promise<Q | null> | null = null;
 let schemaReady: Promise<void> | null = null;
@@ -51,11 +51,19 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS picks (device text NOT NULL, slug text NOT NULL, pick text, stars smallint, updated timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (device, slug))`,
   `CREATE INDEX IF NOT EXISTS picks_slug ON picks (slug)`,
   `CREATE TABLE IF NOT EXISTS tastes (device text PRIMARY KEY, data jsonb NOT NULL, updated timestamptz NOT NULL DEFAULT now())`,
-  `CREATE TABLE IF NOT EXISTS reviews (id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now(), device text NOT NULL, slug text NOT NULL, name text NOT NULL, stars smallint NOT NULL, body text NOT NULL, status text NOT NULL DEFAULT 'visible', reports int NOT NULL DEFAULT 0, ip_hash text, UNIQUE (device, slug))`,
+  `CREATE TABLE IF NOT EXISTS reviews (id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now(), device text NOT NULL, slug text NOT NULL, name text NOT NULL, stars smallint NOT NULL, body text NOT NULL, status text NOT NULL DEFAULT 'visible', reports int NOT NULL DEFAULT 0, ip_hash text, author text)`,
+  // author = who wrote it: the Google account ("g:<id>") when sign-in is on, otherwise the device. One review per author per film.
+  `ALTER TABLE reviews ADD COLUMN IF NOT EXISTS author text`,
+  `UPDATE reviews SET author = device WHERE author IS NULL`,
+  `ALTER TABLE reviews DROP CONSTRAINT IF EXISTS reviews_device_slug_key`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS reviews_author_slug ON reviews (author, slug)`,
   `CREATE INDEX IF NOT EXISTS reviews_slug ON reviews (slug, status)`,
   `CREATE TABLE IF NOT EXISTS review_reports (review_id bigint NOT NULL, device text NOT NULL, ts timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (review_id, device))`,
   `CREATE TABLE IF NOT EXISTS settings (key text PRIMARY KEY, value text NOT NULL)`,
-  // one reviewer name per device; renamed counts how many times it was changed (allowed once)
+  // Google accounts that signed in, and their sessions (only the hash of the session token is stored)
+  `CREATE TABLE IF NOT EXISTS accounts (sub text PRIMARY KEY, email text, name text, created timestamptz NOT NULL DEFAULT now(), last_login timestamptz NOT NULL DEFAULT now())`,
+  `CREATE TABLE IF NOT EXISTS sessions (token_hash text PRIMARY KEY, sub text NOT NULL, device text, created timestamptz NOT NULL DEFAULT now(), last_used timestamptz NOT NULL DEFAULT now())`,
+  // one reviewer name per author (column "device" holds the author key: a device id, or "g:<id>" for a Google account); renamed counts how many times it was changed (allowed once)
   `CREATE TABLE IF NOT EXISTS reviewers (device text PRIMARY KEY, name text NOT NULL, renamed smallint NOT NULL DEFAULT 0, created timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now())`,
   // current hashtags per person per film (from private notes via usage stats, and from public reviews)
   `CREATE TABLE IF NOT EXISTS film_tags (device text NOT NULL, slug text NOT NULL, tags text NOT NULL, stars smallint, updated timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (device, slug))`,
@@ -86,19 +94,19 @@ export async function ipHash(req: Request) {
 export const json = (data: unknown, init: ResponseInit & { cache?: string } = {}) =>
   new Response(JSON.stringify(data), {
     status: init.status ?? 200,
-    headers: { "content-type": "application/json", "cache-control": init.cache ?? "no-store" },
+    headers: { "content-type": "application/json", "cache-control": init.cache ?? "no-store", ...(init.headers as Record<string, string> | undefined) },
   });
 
 export const disabled = () => json({ enabled: false }, { status: 200 });
 
 export const validDevice = (d: unknown): d is string => typeof d === "string" && /^[\w-]{8,64}$/.test(d);
 
-/** The device's reviewer row. Devices that posted reviews before reviewer names existed get one from their latest review. */
-export async function getReviewer(q: Q, device: string): Promise<{ name: string; renamed: number } | null> {
-  let [r] = await q(`SELECT name, renamed FROM reviewers WHERE device = $1`, [device]);
+/** The author's reviewer row. Authors who posted reviews before reviewer names existed get one from their latest review. */
+export async function getReviewer(q: Q, who: string): Promise<{ name: string; renamed: number } | null> {
+  let [r] = await q(`SELECT name, renamed FROM reviewers WHERE device = $1`, [who]);
   if (!r) {
-    await q(`INSERT INTO reviewers (device, name) SELECT device, name FROM reviews WHERE device = $1 ORDER BY updated DESC LIMIT 1 ON CONFLICT (device) DO NOTHING`, [device]);
-    [r] = await q(`SELECT name, renamed FROM reviewers WHERE device = $1`, [device]);
+    await q(`INSERT INTO reviewers (device, name) SELECT author, name FROM reviews WHERE author = $1 ORDER BY updated DESC LIMIT 1 ON CONFLICT (device) DO NOTHING`, [who]);
+    [r] = await q(`SELECT name, renamed FROM reviewers WHERE device = $1`, [who]);
   }
   return r ? { name: String(r.name), renamed: Number(r.renamed) } : null;
 }

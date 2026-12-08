@@ -10,8 +10,6 @@ type Ev = [string, string | null, string | null, number | null];
 const QKEY = "iffk26.queue";
 const DKEY = "iffk26.device";
 const OFF = "iffk26.noanalytics";
-let enabled: boolean | null = null;
-let checking: Promise<boolean> | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 const recentViews = new Map<string, number>();
 
@@ -30,20 +28,27 @@ export function setAnalyticsOff(off: boolean) {
   try { off ? localStorage.setItem(OFF, "1") : localStorage.removeItem(OFF); if (off) localStorage.removeItem(QKEY); } catch {}
 }
 
-/** Whether the backend is connected; checked once per session. */
-export function backendEnabled(): Promise<boolean> {
-  if (enabled != null) return Promise.resolve(enabled);
+export type BackendStatus = { enabled: boolean; google: string | null };
+let status: BackendStatus | null = null;
+let checking: Promise<BackendStatus> | null = null;
+
+/** Whether the backend is connected, and the Google client ID if reviewers sign in with Google; checked once per session. */
+export function backendStatus(): Promise<BackendStatus> {
+  if (status) return Promise.resolve(status);
   try {
-    const s = sessionStorage.getItem("iffk26.backend");
-    if (s) return Promise.resolve((enabled = s === "1"));
+    const s = sessionStorage.getItem("iffk26.status");
+    if (s) return Promise.resolve((status = JSON.parse(s) as BackendStatus));
   } catch {}
-  checking ??= fetch("/api/status/").then((r) => r.json()).then((d) => !!d.enabled).catch(() => false).then((v) => {
-    enabled = v;
-    try { sessionStorage.setItem("iffk26.backend", v ? "1" : "0"); } catch {}
+  checking ??= fetch("/api/status/").then((r) => r.json()).then((d) => ({ enabled: !!d.enabled, google: d.google || null })).catch(() => ({ enabled: false, google: null })).then((v) => {
+    status = v;
+    try { sessionStorage.setItem("iffk26.status", JSON.stringify(v)); } catch {}
     return v;
   });
   return checking;
 }
+
+/** Whether the backend is connected. */
+export const backendEnabled = () => backendStatus().then((s) => s.enabled);
 
 function readQ(): Ev[] { try { return JSON.parse(localStorage.getItem(QKEY) || "[]"); } catch { return []; } }
 function writeQ(q: Ev[]) { try { localStorage.setItem(QKEY, JSON.stringify(q.slice(-300))); } catch {} }

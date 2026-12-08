@@ -25,7 +25,8 @@ export async function GET(req: Request) {
       (SELECT count(stars) FROM picks)::int AS ratings,
       (SELECT avg(stars)::float FROM picks)::float AS avg_rating,
       (SELECT count(*) FROM reviews)::int AS reviews,
-      (SELECT count(DISTINCT device) FROM reviews)::int AS reviewers,
+      (SELECT count(DISTINCT author) FROM reviews)::int AS reviewers,
+      (SELECT count(*) FROM accounts)::int AS google_accounts,
       (SELECT count(DISTINCT device) FROM film_tags)::int AS taggers,
       (SELECT count(*) FROM reviews WHERE status <> 'visible' OR reports > 0)::int AS flagged,
       (SELECT count(*) FROM tastes)::int AS tastes,
@@ -110,9 +111,11 @@ export async function GET(req: Request) {
     .sort((a, b) => b.gap - a.gap);
 
   // reviewers: one name per device, so the same person's reviews are grouped even if two people share a name
-  const reviewers = await q(`SELECT left(md5(r.device), 6) AS who, coalesce(p.name, max(r.name)) AS name, coalesce(p.renamed, 0)::int AS renamed,
+  const reviewers = await q(`SELECT left(md5(r.author), 6) AS who, coalesce(p.name, max(r.name)) AS name, coalesce(p.renamed, 0)::int AS renamed,
+      r.author LIKE 'g:%' AS verified, max(a.email) AS email,
       count(*)::int AS reviews, avg(r.stars)::float AS avg, max(r.updated) AS last, count(*) FILTER (WHERE r.status <> 'visible')::int AS hidden
-    FROM reviews r LEFT JOIN reviewers p ON p.device = r.device GROUP BY r.device, p.name, p.renamed ORDER BY reviews DESC, last DESC LIMIT 100`);
+    FROM reviews r LEFT JOIN reviewers p ON p.device = r.author LEFT JOIN accounts a ON 'g:' || a.sub = r.author
+    GROUP BY r.author, p.name, p.renamed ORDER BY reviews DESC, last DESC LIMIT 100`);
 
   // hashtags: one vote per person per film
   const tagRows = await q(`SELECT slug, tags, stars FROM film_tags`);

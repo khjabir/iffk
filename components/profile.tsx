@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { actions, useStore } from "@/lib/store";
-import { backendEnabled, deviceId } from "@/lib/track";
+import { backendStatus, deviceId } from "@/lib/track";
+import { GoogleButton, signOut, syncReviewer } from "./google";
 import { BY_SLUG } from "@/lib/data";
 import { Sheet, toast } from "./ui";
 
@@ -13,6 +14,7 @@ import { Sheet, toast } from "./ui";
 export function ReviewerProfile() {
   const me = useStore((s) => s.me);
   const [on, setOn] = useState(false);
+  const [google, setGoogle] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,12 +22,29 @@ export function ReviewerProfile() {
   const reviews = Object.entries(me?.reviews ?? {}).sort((a, b) => b[1].ts - a[1].ts);
 
   useEffect(() => {
-    backendEnabled().then((ok) => {
-      setOn(ok);
-      if (ok) fetch(`/api/reviewer/?d=${deviceId()}`).then((r) => r.json()).then((d) => { if ("canRename" in d) actions.setReviewer(d.name, d.canRename); }).catch(() => {});
+    backendStatus().then((st) => {
+      setOn(st.enabled);
+      setGoogle(st.google);
+      if (st.enabled) syncReviewer().catch(() => {});
     });
   }, []);
   if (!on) return null;
+
+  if (google && !me?.account) {
+    return (
+      <>
+        <h2 className="group-title">Reviewer profile</h2>
+        <div className="group">
+          <div className="cell" style={{ display: "block" }}>
+            <div className="main"><b>Sign in to post reviews</b>
+              <small>Reviews are tied to a Google account, so every reviewer is a real person. Your reviews then follow you to any phone. Only your reviewer name is shown, never your email.</small>
+            </div>
+            <div style={{ marginTop: 12 }}><GoogleButton clientId={google} /></div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   const first = !me?.name;
   const canChange = first || me?.canRename !== false;
@@ -53,6 +72,12 @@ export function ReviewerProfile() {
     <>
       <h2 className="group-title">Reviewer profile</h2>
       <div className="group">
+        {google && me?.account && (
+          <div className="cell">
+            <div className="main"><b>Signed in with Google</b><small>{me.account.email ?? me.account.name}. Only your reviewer name is shown on reviews.</small></div>
+            <button className="linkbtn press" onClick={() => signOut().then(() => toast("Signed out"))}>Sign out</button>
+          </div>
+        )}
         <div className="cell">
           <div className="main">
             <b>{me?.name ?? "No reviewer name yet"}</b>

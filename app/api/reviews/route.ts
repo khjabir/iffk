@@ -1,5 +1,6 @@
 import { db, getReviewer, ipHash, json, saveTags } from "@/lib/server/db";
 import { TAG_INFO, extractTags } from "@/lib/tags";
+import { author, fromPhone } from "@/lib/server/auth";
 import { BY_SLUG } from "@/lib/server/films";
 
 export const dynamic = "force-dynamic";
@@ -32,9 +33,11 @@ export async function GET(req: Request) {
 }
 
 /**
- * Post or update your review of a film (one per device per film).
- * Every review from a device appears under that device's one reviewer name: the name sent is only used
+ * Post or update your review of a film (one per author per film).
+ * The author is the signed-in Google account when sign-in is on, otherwise the device.
+ * Every review from an author appears under one reviewer name: the name sent is only used
  * for the very first review; after that it can only be changed (once) through /api/reviewer.
+ * Reviews are accepted from phones only.
  */
 export async function POST(req: Request) {
   const q = await db().catch(() => null);
@@ -44,7 +47,10 @@ export async function POST(req: Request) {
   const device = clean(b.d, 64), slug = clean(b.slug, 80), body = clean(b.body, 1500);
   const stars = Math.round(Number(b.stars));
   if (!/^[\w-]{8,64}$/.test(device) || !BY_SLUG[slug]) return json({ error: "Unknown film." }, { status: 400 });
-  const reviewer = await getReviewer(q, device);
+  if (!fromPhone(req)) return json({ error: "Public reviews can only be posted from a phone.", code: "desktop" }, { status: 403 });
+  const who = await author(q, req, device);
+  if ("error" in who) return json({ error: who.error, code: who.code }, { status: who.status });
+  const reviewer = await getReviewer(q, who.who);
   const name = reviewer?.name ?? clean(b.name, 40);
   if (name.length < 2) return json({ error: "Add your name (at least 2 characters)." }, { status: 400 });
   if (!(stars >= 1 && stars <= 5)) return json({ error: "Pick a star rating." }, { status: 400 });
@@ -52,15 +58,15 @@ export async function POST(req: Request) {
   if (/https?:\/\/|www\./i.test(body + name)) return json({ error: "Links aren’t allowed in reviews." }, { status: 400 });
 
   const ip = await ipHash(req);
-  if (!reviewer) await q(`INSERT INTO reviewers (device, name) VALUES ($1, $2) ON CONFLICT (device) DO NOTHING`, [device, name]);
+  if (!reviewer) await q(`INSERT INTO reviewers (device, name) VALUES ($1, $2) ON CONFLICT (device) DO NOTHING`, [who.who, name]);
   const [lim] = await q(`SELECT count(*) FILTER (WHERE ip_hash = $1 AND updated > now() - interval '1 day')::int AS ip_day,
-                               count(*) FILTER (WHERE device = $2 AND updated > now() - interval '1 hour')::int AS dev_hour
-                        FROM reviews WHERE ip_hash = $1 OR device = $2`, [ip, device]);
+                               count(*) FILTER (WHERE author = $2 AND updated > now() - interval '1 hour')::int AS dev_hour
+                        FROM reviews WHERE ip_hash = $1 OR author = $2`, [ip, who.who]);
   if (Number(lim.ip_day) >= 30 || Number(lim.dev_hour) >= 12) return json({ error: "Too many reviews in a short time. Try again later." }, { status: 429 });
 
-  const [row] = await q(`INSERT INTO reviews (device, slug, name, stars, body, ip_hash) VALUES ($1, $2, $3, $4, $5, $6)
-      ON CONFLICT (device, slug) DO UPDATE SET name = EXCLUDED.name, stars = EXCLUDED.stars, body = EXCLUDED.body, updated = now(), ip_hash = EXCLUDED.ip_hash
-      RETURNING id::text AS id, name, stars, body, ts, updated, status`, [device, slug, name, stars, body, ip]);
+  const [row] = await q(`INSERT INTO reviews (device, author, slug, name, stars, body, ip_hash) VALUES ($1, $2, $3, $4, $5, $6, $7)
+      ON CONFLICT (author, slug) DO UPDATE SET device = EXCLUDED.device, name = EXCLUDED.name, stars = EXCLUDED.stars, body = EXCLUDED.body, updated = now(), ip_hash = EXCLUDED.ip_hash
+      RETURNING id::text AS id, name, stars, body, ts, updated, status`, [device, who.who, slug, name, stars, body, ip]);
   await q(`INSERT INTO picks (device, slug, pick, stars) VALUES ($1, $2, 'seen', $3)
            ON CONFLICT (device, slug) DO UPDATE SET pick = 'seen', stars = EXCLUDED.stars, updated = now()`, [device, slug, stars]);
   await saveTags(q, device, slug, extractTags(body), stars); // public reviews count in tag trends even with usage sharing off
@@ -75,7 +81,9 @@ export async function PATCH(req: Request) {
   const device = clean(b.d, 64), slug = clean(b.slug, 80);
   const stars = Math.round(Number(b.stars));
   if (!/^[\w-]{8,64}$/.test(device) || !BY_SLUG[slug] || !(stars >= 1 && stars <= 5)) return json({ error: "bad request" }, { status: 400 });
-  await q(`UPDATE reviews SET stars = $3, updated = now() WHERE device = $1 AND slug = $2 AND stars <> $3`, [device, slug, stars]);
+  const who = await author(q, req, device);
+  if ("error" in who) return json({ error: who.error, code: who.code }, { status: who.status });
+  await q(`UPDATE reviews SET stars = $3, updated = now() WHERE author = $1 AND slug = $2 AND stars <> $3`, [who.who, slug, stars]);
   return json({ ok: true });
 }
 
@@ -85,6 +93,8 @@ export async function DELETE(req: Request) {
   if (!q) return json({ enabled: false }, { status: 503 });
   const b = await req.json().catch(() => ({}));
   const device = clean(b.d, 64), slug = clean(b.slug, 80);
-  await q(`DELETE FROM reviews WHERE device = $1 AND slug = $2`, [device, slug]);
+  const who = await author(q, req, device);
+  if ("error" in who) return json({ error: who.error, code: who.code }, { status: who.status });
+  await q(`DELETE FROM reviews WHERE author = $1 AND slug = $2`, [who.who, slug]);
   return json({ ok: true });
 }

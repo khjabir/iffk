@@ -18,6 +18,13 @@ export default function Browse() {
         <h1>Browse</h1>
         <p>Every way to slice the programme.</p>
       </div>
+      <h2 className="group-title">From festival-goers</h2>
+      <div className="group">
+        <Link href="/audience/" className="cell press" prefetch={false}>
+          <div className="main"><b>IFFK audience favourites</b><small>Films ranked by reviews posted in this app, once they have 5 or more</small></div>
+          <I.chev />
+        </Link>
+      </div>
       {GROUPS.map((g) => (
         <section key={g.title}>
           <h2 className="group-title">{g.title}</h2>

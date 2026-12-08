@@ -5,6 +5,7 @@ import { Shelf } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { FacetLogo } from "@/components/facetlogo";
 import { useMatcher } from "@/components/match";
+import { AudienceShelf } from "@/components/audienceshelf";
 
 const bySec = (name: string) => FILMS.filter((f) => f.sec === name);
 const countries = facetCounts("country").length;
@@ -49,6 +50,8 @@ export default function Home() {
         </Link>
       )}
 
+
+      <AudienceShelf />
 
       <section className="shelf">
         <div className="shelf-head"><h2>From the festival circuit</h2><Link href="/browse/circuit/" className="press" prefetch={false}>All</Link></div>
