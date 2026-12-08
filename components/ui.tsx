@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { I } from "./icons";
 import { useStore } from "@/lib/store";
-import { fmtRuntime } from "@/lib/data";
+import { fmtRuntime, BY_SLUG } from "@/lib/data";
 import type { IndexFilm } from "@/lib/types";
 import { ProviderIcon } from "./facetlogo";
 
@@ -20,7 +20,7 @@ const TABS = [
 
 export function TabBar() {
   const path = usePathname() || "/";
-  const n = useStore((s) => Object.values(s.list).filter((e) => e.pick !== "seen").length);
+  const n = useStore((s) => Object.entries(s.list).filter(([slug, e]) => e.pick !== "seen" && BY_SLUG[slug]).length);
   const active = (h: string) => (h === "/" ? path === "/" || path.startsWith("/films") || path.startsWith("/film/") : path.startsWith(h.replace(/\/$/, "")));
   return (
     <div className="tabbar ui">
@@ -65,17 +65,30 @@ export function TopBar({ title, back = true, right, always }: { title?: string; 
 }
 
 /* ---------------- poster ---------------- */
-export function Poster({ f, width }: { f: Pick<IndexFilm, "p" | "t" | "s">; width?: number }) {
+export function Poster({ f, width, priority }: { f: Pick<IndexFilm, "p" | "t" | "s"> & { pc?: string | null; p2?: string | null }; width?: number; priority?: boolean }) {
   const [broken, setBroken] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [near, setNear] = useState(!!priority);
+  const box = useRef<HTMLDivElement>(null);
   const pick = useStore((s) => s.list[f.s]?.pick);
+  useEffect(() => {
+    if (near || !box.current) return;
+    if (!("IntersectionObserver" in window)) { setNear(true); return; }
+    // load only what is on screen or about to be; shelves scroll sideways, so look a little further horizontally
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: "300px 260px" });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, [near]);
   return (
-    <div className="poster" style={width ? { width } : undefined}>
-      {f.p && !broken ? (
+    <div ref={box} className="poster" style={{ ...(width ? { width } : {}), ...(f.pc ? { background: f.pc } : {}) }}>
+      {f.p && !broken && near ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={f.p} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
-      ) : (
+        <img src={f.p} srcSet={f.p2 ? `${f.p} 240w, ${f.p2} 480w` : undefined} sizes={`${width ?? 118}px`} alt="" width={240} height={360} loading="eager" fetchPriority={priority ? "high" : "auto"} decoding="async"
+          referrerPolicy="no-referrer" className={loaded ? "in" : ""} ref={(el) => { if (el?.complete && el.naturalWidth) setLoaded(true); }}
+          onLoad={() => setLoaded(true)} onError={() => setBroken(true)} />
+      ) : (!f.p || broken) ? (
         <div className="ph"><span>{f.t}</span></div>
-      )}
+      ) : null}
       {pick && <span className={`mark ${pick}`} aria-label={pick === "must" ? "Must see" : pick === "maybe" ? "Maybe" : "Seen"}>{pick === "must" ? "!" : pick === "maybe" ? "?" : "✓"}</span>}
     </div>
   );
@@ -83,7 +96,7 @@ export function Poster({ f, width }: { f: Pick<IndexFilm, "p" | "t" | "s">; widt
 
 export function Tile({ f, sub }: { f: IndexFilm; sub?: string }) {
   return (
-    <Link href={`/film/${f.s}/`} className="tile press">
+    <Link href={`/film/${f.s}/`} className="tile press" prefetch={false}>
       <Poster f={f} />
       <div className="t">{f.t}</div>
       <div className="m">{sub ?? [f.c[0], f.y].filter(Boolean).join(", ")}</div>
@@ -94,7 +107,7 @@ export function Tile({ f, sub }: { f: IndexFilm; sub?: string }) {
 export function Row({ f }: { f: IndexFilm }) {
   const rt = fmtRuntime(f.rt);
   return (
-    <Link href={`/film/${f.s}/`} className="row press">
+    <Link href={`/film/${f.s}/`} className="row press" prefetch={false}>
       <Poster f={f} width={64} />
       <div>
         <h3>{f.t}</h3>
@@ -118,7 +131,7 @@ export function Shelf({ title, sub, href, films, tileSub }: { title: string; sub
     <section className="shelf">
       <div className="shelf-head">
         <h2>{title}</h2>
-        {href && <Link href={href} className="press">See all {films.length > 12 ? films.length : ""}</Link>}
+        {href && <Link href={href} className="press" prefetch={false}>See all {films.length > 12 ? films.length : ""}</Link>}
       </div>
       {sub && <p className="shelf-sub">{sub}</p>}
       <div className="rail">

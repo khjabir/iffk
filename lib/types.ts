@@ -1,5 +1,6 @@
 export type IndexFilm = {
   s: string;
+  id: string;
   t: string;
   o: string | null;
   y: number | null;
@@ -9,13 +10,14 @@ export type IndexFilm = {
   reg: string[];
   l: string[];
   d: string[];
-  cast: string[];
   g: string[];
   rt: number | null;
   rb: string;
   dec: string | null;
   era: string;
   p: string | null;
+  pc?: string | null;
+  p2?: string | null;
   sc: number | null;
   imdb: number | null;
   lb: number | null;
@@ -26,7 +28,6 @@ export type IndexFilm = {
   rent: boolean;
   pg: string;
   tr: boolean;
-  syn: string | null;
 };
 
 export type Screening = {
@@ -68,6 +69,11 @@ export type Film = {
   decade: string | null;
   era: string;
   poster: string | null;
+  posterColor?: string | null;
+  posterLarge?: string | null;
+  backdropLarge?: string | null;
+  stillsLarge?: (string | null)[];
+  backdropColor?: string | null;
   posterSource: string | null;
   backdrop: string | null;
   stills: string[];

@@ -139,7 +139,17 @@ function FacetPicker({ facet, filters, onToggle }: { facet: FacetKey; filters: F
 
 export default function FilmsPage() {
   return (
-    <Suspense fallback={<main><TopBar title="Films" /></main>}>
+    <Suspense fallback={
+      <main aria-busy="true">
+        <TopBar title="Films" />
+        <div className="largetitle"><div className="skel" style={{ height: 36, width: "60%" }} /><div className="skel" style={{ height: 16, width: "30%", marginTop: 12 }} /></div>
+        <div className="rows">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="row"><div className="skel" style={{ width: 64, aspectRatio: "2 / 3" }} /><div><div className="skel" style={{ height: 18, width: "70%" }} /><div className="skel" style={{ height: 13, width: "50%", marginTop: 10 }} /><div className="skel" style={{ height: 13, width: "40%", marginTop: 8 }} /></div></div>
+          ))}
+        </div>
+      </main>
+    }>
       <FilmsInner />
     </Suspense>
   );

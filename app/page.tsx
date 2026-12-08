@@ -30,16 +30,16 @@ export default function Home() {
       </header>
 
       <div className="stats ui">
-        <Link href="/films/" className="press"><b>{FILMS.length}</b><span>films</span></Link>
-        <Link href="/browse/country/" className="press"><b>{countries}</b><span>countries</span></Link>
-        <Link href="/browse/section/" className="press"><b>{sections}</b><span>sections</span></Link>
+        <Link href="/films/" className="press" prefetch={false}><b>{FILMS.length}</b><span>films</span></Link>
+        <Link href="/browse/country/" className="press" prefetch={false}><b>{countries}</b><span>countries</span></Link>
+        <Link href="/browse/section/" className="press" prefetch={false}><b>{sections}</b><span>sections</span></Link>
       </div>
 
       <section className="shelf">
-        <div className="shelf-head"><h2>From the festival circuit</h2><Link href="/browse/circuit/" className="press">All</Link></div>
+        <div className="shelf-head"><h2>From the festival circuit</h2><Link href="/browse/circuit/" className="press" prefetch={false}>All</Link></div>
         <div className="rail ui">
           {circuits.map((c) => (
-            <Link key={c.value} href={filmsHref({ circuit: [c.value] })} className="circuit press">
+            <Link key={c.value} href={filmsHref({ circuit: [c.value] })} className="circuit press" prefetch={false}>
               <span className="circuit-mark"><FacetLogo facet="circuit" value={c.value} size={30} /></span>
               <b>{c.value}</b>
               <small>{c.count} films</small>
@@ -69,7 +69,7 @@ export default function Home() {
         <div className="shelf-head"><h2>All sections</h2></div>
         <div className="group">
           {sectionList.map((s) => (
-            <Link key={s.value} href={filmsHref({ section: [s.value] })} className="cell press">
+            <Link key={s.value} href={filmsHref({ section: [s.value] })} className="cell press" prefetch={false}>
               <div className="main"><b>{s.value}</b></div>
               <span className="count">{s.count}</span>
               <svg viewBox="0 0 24 24" className="chev" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m9 6 6 6-6 6" /></svg>

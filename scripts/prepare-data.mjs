@@ -6,6 +6,7 @@ const { meta, films } = JSON.parse(readFileSync(new URL("../data/films.json", im
 
 const index = films.map((f) => ({
   s: f.slug,
+  id: f.iffkId,
   t: f.title,
   o: f.originalTitle,
   y: f.year,
@@ -15,13 +16,14 @@ const index = films.map((f) => ({
   reg: f.regions,
   l: f.languages,
   d: f.directors.map((d) => d.name),
-  cast: f.cast.slice(0, 6),
   g: f.genres,
   rt: f.runtime,
   rb: f.runtimeBucket,
   dec: f.decade,
   era: f.era,
   p: f.poster,
+  pc: f.posterColor,
+  p2: f.posterLarge ?? null,
   sc: f.score,
   imdb: f.ratings.imdb?.value ?? null,
   lb: f.ratings.letterboxd?.value ?? null,
@@ -32,7 +34,6 @@ const index = films.map((f) => ({
   rent: f.ott.IN.some((o) => o.type === "Rent" || o.type === "Buy"),
   pg: f.certification.guidance,
   tr: !!f.trailer,
-  syn: f.synopsis ? f.synopsis.slice(0, 160) : null,
 }));
 
 // provider name -> JustWatch icon, for streaming chips and filters
@@ -44,4 +45,7 @@ const schedPath = new URL("../data/schedule.json", import.meta.url);
 if (existsSync(schedPath)) schedule = JSON.parse(readFileSync(schedPath));
 
 writeFileSync(new URL("../data/index.json", import.meta.url), JSON.stringify({ meta, films: index, schedule }));
+// search-only text (cast, synopsis, crew) is fetched lazily by the Search tab, keeping every other page light
+const extra = Object.fromEntries(films.map((f) => [f.slug, [f.cast.slice(0, 10).join(" "), f.synopsis ?? "", f.writers.join(" "), f.genres.join(" ")].join(" | ")]));
+writeFileSync(new URL("../public/search-extra.json", import.meta.url), JSON.stringify(extra));
 console.log(`index.json: ${index.length} films, schedule ${schedule.published ? "published" : "not published"}`);

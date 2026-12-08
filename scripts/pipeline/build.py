@@ -159,6 +159,10 @@ for f in raw["films"]:
     films_raw.append(f)
 
 cat_by_id = {c["id"]: c for c in raw["categories"]}
+REG_PATH = os.path.join(os.path.dirname(os.path.abspath(OUT)), "slug-registry.json")
+REGISTRY = json.load(open(REG_PATH)) if os.path.exists(REG_PATH) else {}
+if not REGISTRY and os.path.exists(OUT):  # first run: adopt the slugs already published
+    REGISTRY = {x["iffkId"]: x["slug"] for x in json.load(open(OUT))["films"]}
 CIRCUIT_SLUG = {}
 out, slugs = [], Counter()
 for f in films_raw:
@@ -359,10 +363,16 @@ for f in films_raw:
     cats = [cat_by_id[c]["name"] for c in f["categories"]]
     section = f["primaryCategory"] or cats[0]
     sec_short = re.sub(r"\s*:\s*", ": ", section).replace("Centernary", "Centenary")
-    slug = slugify(title)
-    slugs[slug] += 1
-    if slugs[slug] > 1:
-        slug = f"{slug}-{slugs[slug]}"
+    # A film's slug is the key for everyone's saved picks, so once assigned it never changes,
+    # even if IFFK later edits the title. New films get a fresh slug that no other film has used.
+    slug = REGISTRY.get(f["id"])
+    if not slug:
+        base = slugify(title)
+        slug, n = base, 1
+        while slug in set(REGISTRY.values()):
+            n += 1
+            slug = f"{base}-{n}"
+        REGISTRY[f["id"]] = slug
 
     country_regions = list(dict.fromkeys(region(c) for c in countries))
     out.append({
@@ -390,6 +400,7 @@ meta = {"festival": "International Film Festival of Kerala", "edition": "IFFK 20
                       "group": section_group(c["name"])} for c in raw["categories"]],
         "scheduleAvailable": False, "circuitSlugs": CIRCUIT_SLUG}
 json.dump({"meta": meta, "films": out}, open(OUT, "w"), ensure_ascii=False)
+json.dump(REGISTRY, open(REG_PATH, "w"), ensure_ascii=False, indent=0, sort_keys=True)
 print(len(out), "films ->", OUT, os.path.getsize(OUT) // 1024, "KB")
 for k in ["poster", "trailer", "runtime", "synopsis", "score"]:
     print(k, sum(1 for x in out if x.get(k)))

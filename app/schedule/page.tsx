@@ -36,7 +36,7 @@ function OfflineCard() {
     const imgs = await caches.open("iffk-img-v1");
     const posters = FILMS.map((f) => f.p).filter(Boolean) as string[];
     for (let i = 0; i < posters.length; i += 8) {
-      await Promise.all(posters.slice(i, i + 8).map(async (u) => { try { if (!(await imgs.match(u))) { const r = await fetch(u, { mode: "no-cors" }); await imgs.put(u, r); } } catch {} }));
+      await Promise.all(posters.slice(i, i + 8).map(async (u) => { try { if (!(await imgs.match(u))) { const r = await fetch(u, u.startsWith("/") ? {} : { mode: "no-cors" }); await imgs.put(u, r); } } catch {} }));
     }
     setState("done");
     toast("Programme saved for offline use");
@@ -91,6 +91,9 @@ export default function SchedulePage() {
   }
 
   const chosen = new Set(Object.values(list).map((e) => e.screening).filter(Boolean));
+  const allIds = new Set(screenings.map(sid));
+  // a screening you picked that no longer exists: IFFK moved or cancelled it
+  const moved = Object.entries(list).filter(([, e]) => e.screening && !allIds.has(e.screening)).map(([slug]) => slug);
   const chosenScreenings = screenings.filter((s) => chosen.has(sid(s)));
   const clashes = (s: Screening) => chosenScreenings.filter((c) => sid(c) !== sid(s) && new Date(c.start).getTime() < endOf(s) && endOf(c) > new Date(s.start).getTime());
   const shown = screenings.filter((s) => dayKey(s.start) === day && (!mineOnly || list[s.slug]));
@@ -101,7 +104,16 @@ export default function SchedulePage() {
         <h1>Schedule</h1>
         <p>{screenings.length} screenings over {days.length} days.</p>
       </div>
-      <div className="chips ui">
+      {moved.length > 0 && (
+        <div className="notice" style={{ borderLeft: "3px solid var(--kumkum)" }}>
+          <h2>Screening times changed</h2>
+          <p>IFFK changed the schedule for {moved.map((s) => BY_SLUG[s]?.t ?? s).join(", ")}. Your picks are kept; choose a new screening below.</p>
+          <div className="chips" style={{ padding: 0, marginTop: 10, flexWrap: "wrap" }}>
+            {moved.map((s) => <button key={s} className="chip press" onClick={() => { actions.setScreening(s, undefined); setMineOnly(true); }}>Clear old time for {BY_SLUG[s]?.t ?? s}</button>)}
+          </div>
+        </div>
+      )}
+      <div className="chips ui" style={{ marginTop: 12 }}>
         {days.map((d) => <button key={d} className={`chip press ${d === day ? "on" : ""}`} onClick={() => setDay(d)}>{dayLabel(d)}</button>)}
       </div>
       <div className="seg ui" style={{ marginTop: 12 }}>
@@ -118,8 +130,8 @@ export default function SchedulePage() {
             <div key={sid(s)} className="slot">
               <div><div className="time">{time(s.start)}</div><small className="note">{fmtRuntime(f.rt)}</small></div>
               <div style={{ display: "grid", gridTemplateColumns: "44px 1fr auto", gap: 10, alignItems: "center" }}>
-                <Link href={`/film/${f.s}/`}><Poster f={f} width={44} /></Link>
-                <Link href={`/film/${f.s}/`}>
+                <Link href={`/film/${f.s}/`} prefetch={false}><Poster f={f} width={44} /></Link>
+                <Link href={`/film/${f.s}/`} prefetch={false}>
                   <b style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 16 }}>{f.t}</b>
                   <small style={{ display: "block", color: "var(--kasavu-dim)" }}>{s.venue}{s.note ? `, ${s.note}` : ""}</small>
                   {cl.length > 0 && <span className="clash">Clashes with {cl.map((c) => BY_SLUG[c.slug]?.t).join(", ")}</span>}

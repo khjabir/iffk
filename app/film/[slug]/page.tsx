@@ -90,14 +90,14 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
     <main className="film">
       <FilmTopBar title={f.title} />
       <div className="hero">
-        <div className="backdrop">
+        <div className="backdrop" style={f.backdropColor ? { background: f.backdropColor } : undefined}>
           {f.backdrop && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={f.backdrop} alt="" referrerPolicy="no-referrer" />
+            <img src={f.backdrop} srcSet={f.backdropLarge ? `${f.backdrop} 828w, ${f.backdropLarge} 1440w` : undefined} sizes="(min-width: 600px) 600px, 100vw" alt="" width={828} height={466} fetchPriority="high" decoding="async" referrerPolicy="no-referrer" />
           )}
         </div>
         <div className="head">
-          <Poster f={{ p: f.poster, t: f.title, s: f.slug }} width={112} />
+          <Poster f={{ p: f.poster, p2: f.posterLarge, t: f.title, s: f.slug, pc: f.posterColor }} width={112} priority />
           <div style={{ paddingBottom: 4 }}>
             <Link href={filmsHref({ section: [f.section] })} className="sec">{f.section}</Link>
             {idx.sc != null && <p style={{ marginTop: 6, fontSize: 14, color: "var(--kasavu-dim)" }}><span style={{ color: "var(--ochre)", fontWeight: 700 }}>★ {idx.sc.toFixed(1)}</span> audience average</p>}
@@ -167,7 +167,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
               <div className="ph">
                 {d.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={d.photo} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                  <img src={d.photo} alt="" width={160} height={160} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
                 ) : initials(d.name)}
               </div>
               <div>
@@ -266,9 +266,9 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
         <section className="block" style={{ paddingLeft: 0, paddingRight: 0 }}>
           <h2 style={{ padding: "0 var(--pad)" }}>Stills</h2>
           <div className="stills">
-            {f.stills.map((s) => (
+            {f.stills.map((s, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={s} src={s} alt="" loading="lazy" referrerPolicy="no-referrer" />
+              <img key={s} src={s} srcSet={f.stillsLarge?.[i] ? `${s} 2x, ${f.stillsLarge[i]} 3x` : undefined} alt="" height={300} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
             ))}
           </div>
         </section>

@@ -55,7 +55,7 @@ domains.discard("")
 
 
 def save_site(d):
-    out = os.path.join(SITE_DIR, d + ".png")
+    out = os.path.join(SITE_DIR, d + ".webp")
     if os.path.exists(out):
         return d
     b = favicon(d)
@@ -65,7 +65,7 @@ def save_site(d):
         im = Image.open(io.BytesIO(b)).convert("RGBA")
         if im.width < 32:  # too small to look good
             return None
-        im.resize((64, 64), Image.LANCZOS).save(out, optimize=True)
+        im.resize((128, 128), Image.LANCZOS).save(out, "WEBP", quality=90, method=6)
         return d
     except Exception:
         return None
@@ -80,7 +80,7 @@ for f in FILMS:
 
 def save_fest(item):
     slug, url = item
-    out = os.path.join(FEST_DIR, slug + ".png")
+    out = os.path.join(FEST_DIR, slug + ".webp")
     if not os.path.exists(out):
         b = get(url)
         if not b:
@@ -91,9 +91,9 @@ def save_fest(item):
             if not box:
                 return None
             im = im.crop(box)
-            h = 72
+            h = 108
             im = im.resize((max(1, round(im.width * h / im.height)), h), Image.LANCZOS)
-            im.save(out, optimize=True)
+            im.save(out, "WEBP", quality=90, method=6)
         except Exception:
             return None
     w, h = Image.open(out).size

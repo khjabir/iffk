@@ -26,7 +26,7 @@ export default function Browse() {
               const def = FACETS.find((f) => f.key === k)!;
               const vals = facetCounts(def.key);
               return (
-                <Link key={k} href={`/browse/${k}/`} className="cell press">
+                <Link key={k} href={`/browse/${k}/`} className="cell press" prefetch={false}>
                   <div className="main">
                     <b>{def.label}</b>
                     <small>{vals.slice(0, 3).map((v) => v.value).join(", ")}{vals.length > 3 ? ` and ${vals.length - 3} more` : ""}</small>

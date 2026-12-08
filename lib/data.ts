@@ -102,7 +102,15 @@ export function sortFilms(films: IndexFilm[], key: SortKey) {
 }
 
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const HAY = new Map(FILMS.map((f) => [f.s, fold([f.t, f.o, f.d.join(" "), f.cast.join(" "), f.c.join(" "), f.l.join(" "), f.sec, f.g.join(" "), f.y, f.syn].filter(Boolean).join(" | "))]));
+const HAY = new Map(FILMS.map((f) => [f.s, fold([f.t, f.o, f.d.join(" "), f.c.join(" "), f.l.join(" "), f.sec, f.g.join(" "), f.y].filter(Boolean).join(" | "))]));
+let extraLoaded: Promise<void> | null = null;
+/** Adds cast, synopsis and writers to the search haystack. Fetched once, then served from the service worker cache. */
+export function loadSearchExtra() {
+  extraLoaded ??= fetch("/search-extra.json").then((r) => r.json()).then((x: Record<string, string>) => {
+    for (const [slug, text] of Object.entries(x)) if (HAY.has(slug)) HAY.set(slug, HAY.get(slug) + " | " + fold(text));
+  }).catch(() => { extraLoaded = null; });
+  return extraLoaded;
+}
 
 export function search(q: string, limit = 60) {
   const terms = fold(q).trim().split(/\s+/).filter(Boolean);

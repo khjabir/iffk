@@ -27,6 +27,43 @@ npx serve out        # or: python3 -m http.server -d out 4173
 
 The build is fully static (`out/`), so you can host it on Vercel, Netlify, GitHub Pages or Cloudflare Pages. Installing and offline mode need HTTPS (localhost also works).
 
+## Speed on slow networks
+
+Measured on a phone-sized screen with a 4× slower CPU:
+
+| | Slow 3G | Fast 3G |
+|---|---|---|
+| Home, first visit | main content 1.6 s, 310 KB | 0.6 s |
+| Film page, first visit | main image 2.8 s | 0.75 s |
+| Any page, repeat visit | 0.1–0.35 s (served from the phone) | same |
+
+How it stays light:
+- Images are local WebP files that load only when they come on screen, over a colour placeholder.
+- The main poster and backdrop on a film page load first.
+- Film pages aren't prefetched in the background; only the five tabs are.
+- Search-only text (cast, synopsis) loads only when you open Search.
+- Off-screen rows and shelves skip rendering work, so long lists scroll smoothly.
+- The service worker caches everything you open, and **Schedule → Save programme offline** caches every film page and poster.
+
+## Image quality
+
+Every image comes in two sizes, and each phone downloads only the one its screen needs: 2× screens get the smaller file, 3× screens (recent iPhones and Pixels) get the larger one. Nothing is ever upscaled.
+
+Compared with a perfect resize of the original, typical images score 37–39 dB PSNR, which is visually identical. The worst case (a grainy, hand-drawn poster) loses only a little softness on strongly coloured edges at 3× zoom. Logos are 128 px (site icons) and 108 px tall (festival marks), so they stay crisp on 3× screens.
+
+## Your saved picks are safe
+
+Must see, Maybe, Seen, star ratings, notes and chosen screenings are stored only on the phone (localStorage). Updates to the programme or the schedule never write to them.
+
+- **Fixed URL names:** `data/slug-registry.json` locks each film's URL name the first time it's assigned, so refreshing the data never renames a film.
+- **Re-attaching picks:** each saved pick also remembers the film's IFFK id and title. If a film's URL name ever changed anyway, the pick is moved to the right film automatically.
+- **Removed films:** if IFFK drops a film you saved, the pick is kept and listed under "No longer in the programme" on My festival until you remove it.
+- **Changed screening times:** if IFFK moves a screening you chose, your Must see / Maybe pick stays. The Schedule tab tells you the time changed so you can pick again.
+- **Unreadable data:** stored data that can't be read is copied to a backup key instead of being overwritten. The last good copy is also kept.
+- **Persistent storage:** the app asks the browser to keep its storage. Installing the app to the home screen protects it from Safari's 7-day cleanup of website data. **Back up list** on My festival exports a file you can import on any phone.
+
+**Don't delete `data/slug-registry.json`.**
+
 ## Adding the schedule when IFFK publishes it
 
 Edit `data/schedule.json`, set `"published": true`, add the screenings, then rebuild:
@@ -50,7 +87,8 @@ Edit `data/schedule.json`, set `"published": true`, add the screenings, then reb
 2. `enrich.py` matches each film on MUBI, IMDb, JustWatch (India, US, UK), Letterboxd and YouTube. It checks director, year, country and, for homage sections, cast, so ambiguous titles like "Dune" or "Hope" resolve to the right film.
 3. `wikidata.py` adds IMDb ratings (official dataset), Wikipedia, Rotten Tomatoes and Metacritic IDs, and awards.
 4. `build.py` merges everything into `data/films.json`.
-5. `fetch_logos.py` downloads site icons (IMDb, Letterboxd, MUBI, critics' publications, streaming services) and festival logos into `public/logos/`, so they work offline.
+5. `optimize_images.py` downloads every poster, backdrop, still and director photo once and re-encodes it as a small WebP sized for phones (posters average 13 KB instead of IFFK's 800 KB originals), with a dominant colour for placeholders.
+6. `fetch_logos.py` downloads site icons (IMDb, Letterboxd, MUBI, critics' publications, streaming services) and festival logos into `public/logos/`, so they work offline.
 
 ```bash
 pip install pycountry pycountry-convert unidecode rapidfuzz pillow

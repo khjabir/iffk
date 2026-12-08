@@ -1,10 +1,10 @@
 // IFFK 2026 planner service worker: app shell offline, pages network-first, images stale-while-revalidate.
-const VERSION = "v1";
+const VERSION = "v3";
 const SHELL = "iffk-shell-" + VERSION;
 const PAGES = "iffk-pages-v1";
 const IMG = "iffk-img-v1";
 const STATIC = "iffk-static-" + VERSION;
-const CORE = ["/", "/browse/", "/search/", "/list/", "/schedule/", "/films/", "/manifest.webmanifest", "/icons/icon-192.png"];
+const CORE = ["/", "/search-extra.json", "/browse/", "/search/", "/list/", "/schedule/", "/films/", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -21,7 +21,7 @@ self.addEventListener("activate", (e) => {
 async function trimImages() {
   const c = await caches.open(IMG);
   const keys = await c.keys();
-  if (keys.length > 900) await Promise.all(keys.slice(0, keys.length - 900).map((k) => c.delete(k)));
+  if (keys.length > 2500) await Promise.all(keys.slice(0, keys.length - 2500).map((k) => c.delete(k)));
 }
 
 self.addEventListener("fetch", (e) => {
@@ -46,6 +46,11 @@ self.addEventListener("fetch", (e) => {
 
   // Next.js build assets and RSC payloads: cache first (hashed) / network first (rsc)
   if (url.origin === location.origin) {
+    if (url.pathname.startsWith("/img/") || url.pathname.startsWith("/logos/")) {
+      // optimised posters, stills and logos never change at a given URL: cache first
+      e.respondWith(caches.open(IMG).then(async (c) => (await c.match(req)) || fetch(req).then((res) => { if (res.ok) { c.put(req, res.clone()); trimImages(); } return res; })));
+      return;
+    }
     if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.endsWith(".woff2")) {
       e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { if (res.ok) caches.open(STATIC).then((c) => c.put(req, res.clone())); return res; })));
       return;

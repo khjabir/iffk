@@ -1,6 +1,6 @@
 {
-  "published": false,
-  "note": "Fill in when IFFK publishes the schedule. Each screening links to a film by its slug (see data/films.json).",
-  "venues": [],
-  "screenings": []
+ "published": false,
+ "note": "Fill in when IFFK publishes the schedule. Each screening links to a film by its slug (see data/films.json).",
+ "venues": [],
+ "screenings": []
 }

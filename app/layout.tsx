@@ -3,7 +3,6 @@ import "@fontsource/young-serif";
 import "@fontsource-variable/familjen-grotesk";
 import "./globals.css";
 import { TabBar, Toaster, SWRegister } from "@/components/ui";
-import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
   title: { default: "IFFK 2026 Planner", template: "%s · IFFK 2026" },
@@ -30,7 +29,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TabBar />
         <Toaster />
         <SWRegister />
-        <Analytics />
       </body>
     </html>
   );

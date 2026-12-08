@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { FILMS, fmtRuntime } from "@/lib/data";
 import { Row, toast } from "@/components/ui";
-import { actions, useStore, type Pick } from "@/lib/store";
+import { actions, useStore, orphans, type Pick } from "@/lib/store";
 import Link from "next/link";
 
 const TABS: { key: Pick; label: string; empty: string }[] = [
@@ -13,6 +13,7 @@ const TABS: { key: Pick; label: string; empty: string }[] = [
 
 export default function MyFestival() {
   const list = useStore((s) => s.list);
+  const gone = orphans({ v: 1, list, recent: [] });
   const [tab, setTab] = useState<Pick>("must");
   const file = useRef<HTMLInputElement>(null);
   const films = FILMS.filter((f) => list[f.s]?.pick === tab).sort((a, b) => (list[b.s].added ?? 0) - (list[a.s].added ?? 0));
@@ -43,7 +44,7 @@ export default function MyFestival() {
     toast("List copied");
   };
   const importList = async (f: File) => {
-    try { const n = actions.importJson(await f.text()); toast(`Imported ${n} films`); }
+    try { const n = actions.importJson(await f.text()); toast(n ? `Added ${n} films from the backup` : "Backup merged. Nothing new to add"); }
     catch (e) { toast((e as Error).message || "Could not read that file"); }
   };
 
@@ -76,6 +77,18 @@ export default function MyFestival() {
           <h2>{TABS.find((t) => t.key === tab)!.label} is empty</h2>
           <p>{TABS.find((t) => t.key === tab)!.empty}</p>
           <Link href="/" className="btn primary press">Explore the programme</Link>
+        </div>
+      )}
+      {gone.length > 0 && (
+        <div className="notice">
+          <h2>No longer in the programme</h2>
+          <p>IFFK removed {gone.length === 1 ? "this film" : "these films"} after you saved {gone.length === 1 ? "it" : "them"}. Your pick is kept here until you remove it.</p>
+          {gone.map((g) => (
+            <div key={g.slug} className="cell" style={{ padding: "10px 0" }}>
+              <div className="main"><b>{g.t ?? g.slug}</b><small>{g.pick === "must" ? "Must see" : g.pick === "maybe" ? "Maybe" : "Seen"}{g.stars ? `, ${"★".repeat(g.stars)}` : ""}</small></div>
+              <button className="linkbtn press" onClick={() => actions.removeOrphan(g.slug)}>Remove</button>
+            </div>
+          ))}
         </div>
       )}
       <h2 className="group-title">Your list</h2>

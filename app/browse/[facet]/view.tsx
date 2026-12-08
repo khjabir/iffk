@@ -28,7 +28,7 @@ export default function FacetView({ facet }: { facet: FacetKey }) {
       )}
       <div className="group">
         {vals.map((v) => (
-          <Link key={v.value} href={filmsHref({ [facet]: [v.value] })} className="cell press">
+          <Link key={v.value} href={filmsHref({ [facet]: [v.value] })} className="cell press" prefetch={false}>
             <div className="main">
               <b className="withlogo"><FacetLogo facet={facet} value={v.value} />{v.value}</b>
               <div className="bar"><i style={{ width: `${Math.max(4, (v.count / max) * 100)}%` }} /></div>

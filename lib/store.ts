@@ -1,34 +1,101 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import { BY_SLUG, FILMS } from "./data";
 
+/**
+ * Personal data (picks, ratings, notes, chosen screenings) lives only on this device in localStorage.
+ *
+ * Safety rules:
+ * - Nothing in the programme data or the schedule ever writes here; only the person's own taps do.
+ * - Each entry also remembers the film's IFFK id and title, so if a film's URL name ever changed after a
+ *   data refresh, the entry is re-attached to the right film instead of being lost.
+ * - Entries for films that disappear from the programme are kept, not deleted.
+ * - If stored data can't be read, it is copied to a backup key before anything new is written.
+ * - The previous state is kept under a second key, and the browser is asked to keep storage persistent.
+ */
 export type Pick = "must" | "maybe" | "seen";
-export type Entry = { pick: Pick; added: number; stars?: number; note?: string; screening?: string };
-type State = { list: Record<string, Entry>; recent: string[] };
+export type Entry = { pick: Pick; added: number; stars?: number; note?: string; screening?: string; id?: string; t?: string };
+type State = { v: 1; list: Record<string, Entry>; recent: string[] };
 
 const KEY = "iffk26.v1";
-const empty: State = { list: {}, recent: [] };
+const PREV = "iffk26.v1.prev";
+const empty: State = { v: 1, list: {}, recent: [] };
 let state: State = empty;
 let loaded = false;
 const subs = new Set<() => void>();
 
+const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+const BY_ID = new Map(FILMS.map((f) => [f.id, f]));
+const BY_TITLE = new Map(FILMS.map((f) => [norm(f.t), f]));
+
+function stamp(slug: string, e: Entry): Entry {
+  const f = BY_SLUG[slug];
+  return f ? { ...e, id: f.id, t: f.t } : e;
+}
+
+/** Re-attach entries whose slug no longer exists; never drop anything. */
+function reconcile(s: State): { state: State; changed: boolean } {
+  const list: Record<string, Entry> = {};
+  let changed = false;
+  for (const [slug, e] of Object.entries(s.list)) {
+    if (BY_SLUG[slug]) {
+      const st = stamp(slug, e);
+      if (st.id !== e.id || st.t !== e.t) changed = true;
+      list[slug] = st;
+      continue;
+    }
+    const match = (e.id && BY_ID.get(e.id)) || (e.t && BY_TITLE.get(norm(e.t)));
+    if (match && !s.list[match.s] && !list[match.s]) {
+      list[match.s] = { ...e, id: match.id, t: match.t };
+      changed = true;
+    } else {
+      list[slug] = e; // film no longer listed: keep it so nothing is lost
+    }
+  }
+  return { state: { ...s, v: 1, list }, changed };
+}
+
+function read(raw: string | null): State | null {
+  if (!raw) return null;
+  const s = JSON.parse(raw);
+  if (!s || typeof s !== "object" || typeof s.list !== "object") throw new Error("unreadable");
+  return { ...empty, ...s, v: 1 };
+}
+
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
+  let raw: string | null = null;
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (s && typeof s === "object") state = { ...empty, ...s };
-  } catch {}
+    raw = localStorage.getItem(KEY);
+    const s = read(raw);
+    if (s) {
+      const r = reconcile(s);
+      state = r.state;
+      localStorage.setItem(PREV, raw!); // last known good copy, refreshed once per app start
+      if (r.changed) localStorage.setItem(KEY, JSON.stringify(state));
+    }
+  } catch {
+    // keep the unreadable data somewhere safe instead of overwriting it
+    try { if (raw) localStorage.setItem(`iffk26.backup.${Date.now()}`, raw); } catch {}
+    try { const p = read(localStorage.getItem(PREV)); if (p) state = reconcile(p).state; } catch {}
+  }
   window.addEventListener("storage", (e) => {
     if (e.key === KEY) {
-      try { state = { ...empty, ...JSON.parse(e.newValue || "null") }; } catch {}
+      try { const s = read(e.newValue); if (s) state = reconcile(s).state; } catch {}
       subs.forEach((f) => f());
     }
   });
 }
 
+let askedPersist = false;
 function save(next: State) {
   state = next;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  if (!askedPersist && typeof navigator !== "undefined" && navigator.storage?.persist) {
+    askedPersist = true;
+    navigator.storage.persist().catch(() => {});
+  }
   subs.forEach((f) => f());
 }
 
@@ -42,11 +109,14 @@ export function useStore<T>(sel: (s: State) => T): T {
   return useSyncExternalStore(subscribe, () => { load(); return sel(state); }, () => sel(empty));
 }
 
+/** Saved films that are no longer in the programme (kept, shown on My festival). */
+export const orphans = (s: State) => Object.entries(s.list).filter(([slug]) => !BY_SLUG[slug]).map(([slug, e]) => ({ slug, ...e }));
+
 export const actions = {
   setPick(slug: string, pick: Pick | null) {
     const list = { ...state.list };
     if (pick == null) delete list[slug];
-    else list[slug] = { ...(list[slug] ?? { added: Date.now() }), pick };
+    else list[slug] = stamp(slug, { ...(list[slug] ?? { added: Date.now() }), pick });
     save({ ...state, list });
     if (typeof navigator !== "undefined" && "vibrate" in navigator) try { navigator.vibrate(8); } catch {}
   },
@@ -60,9 +130,16 @@ export const actions = {
     if (!cur) return;
     save({ ...state, list: { ...state.list, [slug]: { ...cur, note } } });
   },
+  /** Choosing a screening keeps the film's existing pick; a film not yet on the list is added as Must see. */
   setScreening(slug: string, screening: string | undefined) {
     const cur = state.list[slug] ?? { pick: "must" as Pick, added: Date.now() };
-    save({ ...state, list: { ...state.list, [slug]: { ...cur, screening } } });
+    save({ ...state, list: { ...state.list, [slug]: stamp(slug, { ...cur, screening }) } });
+  },
+  removeOrphan(slug: string) {
+    if (BY_SLUG[slug]) return;
+    const list = { ...state.list };
+    delete list[slug];
+    save({ ...state, list });
   },
   pushRecent(q: string) {
     const t = q.trim();
@@ -70,11 +147,14 @@ export const actions = {
     save({ ...state, recent: [t, ...state.recent.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 8) });
   },
   clearRecent() { save({ ...state, recent: [] }); },
-  exportJson() { return JSON.stringify({ app: "iffk-2026-planner", exported: new Date().toISOString(), list: state.list }, null, 2); },
+  exportJson() { return JSON.stringify({ app: "iffk-2026-planner", version: 1, exported: new Date().toISOString(), list: state.list }, null, 2); },
+  /** Merges a backup. Existing entries win unless the backup has the film and this device doesn't. */
   importJson(text: string) {
     const d = JSON.parse(text);
-    if (!d || typeof d.list !== "object") throw new Error("This file is not an IFFK planner export.");
-    save({ ...state, list: { ...state.list, ...d.list } });
-    return Object.keys(d.list).length;
+    if (!d || typeof d.list !== "object") throw new Error("This file is not an IFFK planner backup.");
+    const merged = reconcile({ ...state, list: { ...d.list, ...state.list } }).state;
+    const added = Object.keys(merged.list).length - Object.keys(state.list).length;
+    save(merged);
+    return added;
   },
 };

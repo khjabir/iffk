@@ -86,7 +86,8 @@ p { margin: 0; }
 
 /* ---------- posters ---------- */
 .poster { position: relative; aspect-ratio: 2 / 3; border-radius: var(--r-poster); overflow: hidden; background: var(--deep); flex: none; }
-.poster img { width: 100%; height: 100%; object-fit: cover; }
+.poster img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
+.poster img.in { opacity: 1; }
 .poster .ph { position: absolute; inset: 0; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; background:
   repeating-linear-gradient(135deg, rgba(226,164,58,.07) 0 2px, transparent 2px 9px), var(--deep-2); }
 .poster .ph span { font-family: var(--serif); font-size: 14px; line-height: 1.15; }
@@ -184,7 +185,7 @@ p { margin: 0; }
 .film { animation: enter .32s cubic-bezier(.2,.8,.2,1); }
 .hero { position: relative; margin-top: calc(-59px - var(--safe-top)); }
 .hero .backdrop { height: calc(300px + var(--safe-top)); position: relative; overflow: hidden; background: var(--deep); }
-.hero .backdrop img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9); }
+.hero .backdrop img { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.9); animation: fade .45s ease; }
 .hero .backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,43,45,.35) 0%, rgba(15,43,45,0) 35%, rgba(15,43,45,.75) 75%, var(--backwater) 100%); }
 .hero .head { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding: 0 var(--pad); margin-top: -96px; position: relative; align-items: end; }
 .hero .head .poster { width: 112px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
@@ -254,7 +255,7 @@ a.tag:active { background: rgba(239,230,207,.16); }
 .links a svg { width: 14px; height: 14px; color: var(--kasavu-faint); flex: none; }
 .stills { display: flex; gap: 8px; overflow-x: auto; padding: 0 var(--pad); scroll-snap-type: x mandatory; scrollbar-width: none; }
 .stills::-webkit-scrollbar { display: none; }
-.stills img { height: 150px; width: auto; border-radius: 8px; scroll-snap-align: start; background: var(--deep); }
+.stills img { height: 150px; width: auto; aspect-ratio: auto; border-radius: 8px; scroll-snap-align: start; background: var(--deep); }
 .warn { margin-top: 10px; font-size: 14px; color: var(--kasavu-dim); }
 .note { color: var(--kasavu-faint); font-size: 13px; margin-top: 8px; }
 .video { position: relative; aspect-ratio: 16/9; background: #000; margin: 0 var(--pad); border-radius: 12px; overflow: hidden; }
@@ -277,8 +278,8 @@ a.tag:active { background: rgba(239,230,207,.16); }
 .toolbar .grow { flex: 1; color: var(--kasavu-dim); font-size: 14px; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabbar) + var(--safe-bottom) + 14px); transform: translateX(-50%); z-index: 70; background: var(--kasavu); color: var(--backwater); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; animation: fade .2s ease; box-shadow: 0 6px 20px rgba(0,0,0,.35); max-width: calc(100vw - 40px); }
 .day { padding: 18px var(--pad) 6px; font-family: var(--serif); font-size: 20px; }
-.slot { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 10px var(--pad); border-bottom: 1px solid var(--line); }
-.slot .time { font-variant-numeric: tabular-nums; font-weight: 600; }
+.slot { display: grid; grid-template-columns: 74px 1fr; gap: 12px; padding: 10px var(--pad); border-bottom: 1px solid var(--line); }
+.slot .time { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .slot .clash { color: var(--kumkum); font-size: 13px; font-weight: 600; }
 .notice { margin: 16px var(--pad) 0; padding: 16px; border-radius: 14px; background: var(--deep); }
 .notice h2 { font-family: var(--serif); font-size: 20px; margin-bottom: 6px; }
@@ -314,3 +315,10 @@ textarea.notes { width: 100%; min-height: 70px; background: rgba(239,230,207,.07
 .review b.withlogo { display: flex; gap: 10px; }
 .review small { padding-left: 32px; display: block; }
 .slogo-fb { display: inline-grid; place-items: center; flex: none; border-radius: 4px; background: var(--deep-2); color: var(--kasavu-dim); font-weight: 700; letter-spacing: .02em; }
+
+/* ---------- performance: skip rendering work for off-screen rows and shelves ---------- */
+.row { content-visibility: auto; contain-intrinsic-size: auto 112px; }
+.shelf { content-visibility: auto; contain-intrinsic-size: auto 300px; }
+.timeline li, .review, .cell { content-visibility: auto; contain-intrinsic-size: auto 64px; }
+.skel { background: linear-gradient(90deg, rgba(239,230,207,.05) 0%, rgba(239,230,207,.1) 50%, rgba(239,230,207,.05) 100%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; border-radius: 6px; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }

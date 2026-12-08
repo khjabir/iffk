@@ -35,7 +35,7 @@ export function SiteLogo({ domain, url, size = 18, title, fallback }: { domain?:
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className="slogo" src={`/logos/site/${d}.png`} width={size} height={size} alt="" title={title} loading="lazy" style={{ width: size, height: size }} />
+    <img className="slogo" src={`/logos/site/${d}.webp`} width={size} height={size} alt="" title={title} loading="lazy" style={{ width: size, height: size }} />
   );
 }
 
@@ -46,6 +46,6 @@ export function FestLogo({ slug, height = 20, title }: { slug?: string; height?:
   const h = ratio > 3.2 ? Math.round(height * 0.8) : height; // keep wide wordmarks from dominating
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className="flogo" src={`/logos/fest/${slug}.png`} alt={title ?? ""} title={title} loading="lazy" style={{ height: h, width: Math.round(h * ratio) }} />
+    <img className="flogo" src={`/logos/fest/${slug}.webp`} alt={title ?? ""} title={title} loading="lazy" style={{ height: h, width: Math.round(h * ratio) }} />
   );
 }

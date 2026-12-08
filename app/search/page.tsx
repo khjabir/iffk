@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { search, facetCounts, filmsHref } from "@/lib/data";
+import { search, facetCounts, filmsHref, loadSearchExtra } from "@/lib/data";
 import { Row } from "@/components/ui";
 import { I } from "@/components/icons";
 import { actions, useStore } from "@/lib/store";
@@ -20,8 +20,9 @@ export default function SearchPage() {
   const [q, setQ] = useState("");
   const recent = useStore((s) => s.recent);
   const input = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => search(q), [q]);
-  useEffect(() => { input.current?.focus({ preventScroll: true }); }, []);
+  const [extraTick, setExtraTick] = useState(0);
+  const results = useMemo(() => search(q), [q, extraTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { input.current?.focus({ preventScroll: true }); loadSearchExtra()?.then(() => setExtraTick((n) => n + 1)); }, []);
   useEffect(() => {
     if (q.trim().length < 3) return;
     const t = setTimeout(() => actions.pushRecent(q), 1500);
@@ -36,7 +37,7 @@ export default function SearchPage() {
       <div style={{ position: "sticky", top: 0, zIndex: 10, padding: "calc(var(--safe-top) + 8px) 0 10px", background: "var(--backwater)" }}>
         <label className="searchbox">
           <I.search />
-          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title, director, actor, country…" enterKeyHint="search" autoCorrect="off" autoCapitalize="off" spellCheck={false} />
+          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title, director, actor, plot…" enterKeyHint="search" autoCorrect="off" autoCapitalize="off" spellCheck={false} />
           {q && <button aria-label="Clear search" onClick={() => setQ("")} style={{ width: 20, height: 20, color: "var(--kasavu-dim)" }}><I.x /></button>}
         </label>
       </div>
@@ -65,7 +66,7 @@ export default function SearchPage() {
           <section className="shelf" style={{ marginTop: 18 }}>
             <div className="shelf-head"><h2>Try</h2></div>
             <div className="chips" style={{ flexWrap: "wrap" }}>
-              {SUGGEST.map((s) => <Link key={s.label} href={s.href} className="chip press">{s.label}</Link>)}
+              {SUGGEST.map((s) => <Link key={s.label} href={s.href} className="chip press" prefetch={false}>{s.label}</Link>)}
             </div>
           </section>
         </>
