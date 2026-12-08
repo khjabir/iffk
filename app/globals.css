@@ -244,8 +244,9 @@ a.tag:active { background: rgba(239,230,207,.16); }
 .stars { color: var(--ochre); letter-spacing: 1px; font-size: 14px; white-space: nowrap; }
 .ott { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .ott:last-child { border-bottom: 0; }
-.ott img, .ott .noicon { width: 40px; height: 40px; border-radius: 9px; background: var(--deep-2); flex: none; }
-.ott div { flex: 1; }
+.ott img, .ott .noicon { object-fit: cover; width: 40px; height: 40px; border-radius: 9px; background: var(--deep-2); flex: none; }
+.ott div { flex: 1; min-width: 0; }
+.ott > svg { width: 16px; height: 16px; flex: none; color: var(--kasavu-faint); }
 .ott b { font-weight: 600; display: block; }
 .ott small { color: var(--kasavu-faint); font-size: 13px; }
 .links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

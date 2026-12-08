@@ -1,4 +1,4 @@
-const S = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const S = { width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
 export const I = {
   programme: (p: { on?: boolean }) => (
@@ -16,7 +16,7 @@ export const I = {
   ),
   back: () => (<svg viewBox="0 0 24 24" {...S} strokeWidth={2.2}><path d="M15 5l-7 7 7 7" /></svg>),
   share: () => (<svg viewBox="0 0 24 24" {...S}><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>),
-  play: () => (<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>),
+  play: () => (<svg viewBox="0 0 24 24" width={20} height={20} fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>),
   chev: () => (<svg viewBox="0 0 24 24" {...S} className="chev"><path d="m9 6 6 6-6 6" /></svg>),
   ext: () => (<svg viewBox="0 0 24 24" {...S}><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" /></svg>),
   filter: () => (<svg viewBox="0 0 24 24" {...S}><path d="M4 6h16M7 12h10M10 18h4" /></svg>),
