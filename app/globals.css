@@ -681,3 +681,10 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .confirm-del p { font-size: 14px; color: var(--kasavu-dim); }
 .confirm-del div { display: flex; gap: 8px; margin-top: 10px; }
 .confirm-del .btn { flex: 1; margin-top: 0; }
+.myreview-meta { display: inline-block; margin-top: 4px; color: var(--kasavu-faint); font-size: 12.5px; }
+.versions { margin-top: 8px; font-size: 13.5px; color: var(--kasavu-dim); }
+.versions summary { cursor: pointer; color: var(--kasavu-faint); font-size: 12.5px; }
+.versions blockquote { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--line); background: rgba(239,230,207,.04); border-radius: 0 8px 8px 0; white-space: pre-line; }
+.versions blockquote small { display: block; margin-top: 4px; color: var(--kasavu-faint); font-size: 12px; }
+.status-deleted { color: #ec8a78; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }

@@ -6,6 +6,9 @@ import { BY_SLUG } from "@/lib/server/films";
 
 export const dynamic = "force-dynamic";
 
+/** A review can be edited this many times after it's posted. */
+const MAX_EDITS = 1;
+
 const clean = (s: unknown, max: number) =>
   typeof s === "string" ? s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, max) : "";
 
@@ -20,7 +23,7 @@ export async function GET(req: Request) {
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { cache: "public, s-maxage=60" });
   const verifiedOnly = !!googleClientId();
-  const rows = await q(`SELECT id::text AS id, device, author, name, stars, body, ts, updated FROM reviews
+  const rows = await q(`SELECT id::text AS id, device, author, name, stars, body, ts, updated, edits FROM reviews
     WHERE slug = $1 AND status = 'visible' ORDER BY ts DESC`, [slug]);
   // one vote per phone: average the reviews written on the same phone
   const perPhone = new Map<string, number[]>();
@@ -37,7 +40,7 @@ export async function GET(req: Request) {
   return json({
     enabled: true,
     audience: { count: votes.length, avg: votes.length ? votes.reduce((a, b) => a + b, 0) / votes.length : null, dist },
-    reviews: rows.slice(0, 60).map((r) => ({ id: r.id, name: r.name, stars: r.stars, body: r.body, ts: r.ts, updated: r.updated })),
+    reviews: rows.slice(0, 60).map((r) => ({ id: r.id, name: r.name, stars: r.stars, body: r.body, ts: r.ts, edited: Number(r.edits) > 0 })),
     tags,
   }, { cache: "public, s-maxage=30, stale-while-revalidate=300" });
 }
@@ -78,33 +81,46 @@ export async function POST(req: Request) {
                         FROM reviews WHERE ip_hash = $1 OR author = $2 OR device = $3`, [ip, who.who, device]);
   if (Number(lim.ip_day) >= 30 || Number(lim.dev_hour) >= 12 || Number(lim.phone_hour) >= 12) return json({ error: "Too many reviews in a short time. Try again later." }, { status: 429 });
 
-  // a review that was hidden by the admin stays hidden when edited; otherwise it may go to the hold queue
-  const mod = await moderate(q, who.who, body, name);
-  const [row] = await q(`INSERT INTO reviews (device, author, slug, name, stars, body, ip_hash, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-      ON CONFLICT (author, slug) DO UPDATE SET device = EXCLUDED.device, name = EXCLUDED.name, stars = EXCLUDED.stars, body = EXCLUDED.body, updated = now(), ip_hash = EXCLUDED.ip_hash,
-        status = CASE WHEN reviews.status = 'hidden' THEN 'hidden' ELSE EXCLUDED.status END
-      RETURNING id::text AS id, name, stars, body, ts, updated, status`, [device, who.who, slug, name, stars, body, ip, mod.status]);
+  // One review per person per film, editable once. The version it replaces is kept in review_versions.
+  // Posting again after deleting your review counts as that one edit. Reviews hidden by the organisers stay hidden.
+  const [cur] = await q(`SELECT id, name, stars, body, status, edits, ts, edited_at, deleted_at, deleted_by FROM reviews WHERE author = $1 AND slug = $2`, [who.who, slug]);
+  const out = `id::text AS id, name, stars, body, ts, updated, status, edits`;
+  let row;
+  if (cur) {
+    if (cur.deleted_by === "admin") return json({ error: "This review was removed by the organisers, so it can’t be posted again.", code: "removed" }, { status: 403 });
+    const unchanged = !cur.deleted_at && Number(cur.stars) === stars && String(cur.body) === body;
+    if (unchanged) [row] = await q(`SELECT ${out} FROM reviews WHERE id = $1`, [cur.id]);
+    else {
+      if (Number(cur.edits) >= MAX_EDITS) return json({ error: cur.deleted_at
+        ? "You’ve already reviewed this film and edited it once, so it can’t be posted again."
+        : "You’ve already edited this review once. You can still delete it.", code: "edited" }, { status: 409 });
+      const mod = await moderate(q, who.who, body, name);
+      await q(`INSERT INTO review_versions (review_id, version, name, stars, body, status, written) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [cur.id, Number(cur.edits), cur.name, cur.stars, cur.body, cur.deleted_at ? "deleted" : cur.status, cur.edited_at ?? cur.ts]);
+      [row] = await q(`UPDATE reviews SET device = $2, name = $3, stars = $4, body = $5, ip_hash = $6, updated = now(), edited_at = now(), edits = edits + 1,
+          deleted_at = NULL, deleted_by = NULL, status = CASE WHEN status = 'hidden' THEN 'hidden' ELSE $7 END
+        WHERE id = $1 RETURNING ${out}`, [cur.id, device, name, stars, body, ip, mod.status]);
+    }
+  } else {
+    const mod = await moderate(q, who.who, body, name);
+    [row] = await q(`INSERT INTO reviews (device, author, slug, name, stars, body, ip_hash, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${out}`,
+      [device, who.who, slug, name, stars, body, ip, mod.status]);
+  }
   await q(`INSERT INTO picks (device, slug, pick, stars) VALUES ($1, $2, 'seen', $3)
            ON CONFLICT (device, slug) DO UPDATE SET pick = 'seen', stars = EXCLUDED.stars, updated = now()`, [device, slug, stars]);
   await saveTags(q, device, slug, extractTags(body), stars); // public reviews count in tag trends even with usage sharing off
   return json({ ok: true, review: row });
 }
 
-/** Keep your public review's stars in step when you change your rating elsewhere (My festival, the rating sheet). */
-export async function PATCH(req: Request) {
-  const q = await db().catch(() => null);
-  if (!q) return json({ enabled: false }, { status: 503 });
-  const b = await req.json().catch(() => ({}));
-  const device = clean(b.d, 64), slug = clean(b.slug, 80);
-  const stars = Math.round(Number(b.stars));
-  if (!/^[\w-]{8,64}$/.test(device) || !BY_SLUG[slug] || !(stars >= 1 && stars <= 5)) return json({ error: "bad request" }, { status: 400 });
-  const who = await author(q, req, device);
-  if ("error" in who) return json({ error: who.error, code: who.code }, { status: who.status });
-  await q(`UPDATE reviews SET stars = $3, updated = now() WHERE author = $1 AND slug = $2 AND stars <> $3`, [who.who, slug, stars]);
-  return json({ ok: true });
+/** Older app versions synced star changes to the public review here. Reviews now change only through an edit (max one). */
+export async function PATCH() {
+  return json({ ok: false, error: "Edit the review to change its stars." }, { status: 410 });
 }
 
-/** Delete your own review. */
+/**
+ * Delete your own review. Deletes are soft: the review disappears everywhere but is kept (with its history) for moderation.
+ * A review hidden by the organisers stays hidden, so posting it again can't bring it back.
+ */
 export async function DELETE(req: Request) {
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { status: 503 });
@@ -112,6 +128,7 @@ export async function DELETE(req: Request) {
   const device = clean(b.d, 64), slug = clean(b.slug, 80);
   const who = await author(q, req, device);
   if ("error" in who) return json({ error: who.error, code: who.code }, { status: who.status });
-  await q(`DELETE FROM reviews WHERE author = $1 AND slug = $2`, [who.who, slug]);
+  await q(`UPDATE reviews SET deleted_at = now(), deleted_by = 'author', status = CASE WHEN status = 'hidden' THEN 'hidden' ELSE 'deleted' END
+           WHERE author = $1 AND slug = $2 AND deleted_at IS NULL`, [who.who, slug]);
   return json({ ok: true });
 }

@@ -71,6 +71,9 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
   const needsSignIn = sharing && !!google && !me?.account;
   // only an explicit switch-off (on a phone that can post) removes a public review; editing elsewhere never does
   const removing = canShare && gate?.ok === true && !share && !!mine;
+  // a public review can be edited once; the earlier version is kept and the review shows "edited"
+  const editsLeft = mine ? Math.max(0, 1 - (mine.edits ?? 0)) : 1;
+  const unchanged = !!mine && text.trim() === mine.body.trim() && (e?.stars ?? 0) === mine.stars;
   // suggest the Google account's name for a first review
   useEffect(() => { if (open && !name && me?.account?.name) setName(me.account.name); }, [open, me?.account?.name]); // eslint-disable-line react-hooks/exhaustive-deps
   const stars = e?.stars ?? 0;
@@ -124,7 +127,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
       if (r.status === 401 && d.code === "signin") { actions.setAccount(null); throw new Error("Your Google sign-in has ended. Sign in again to post."); }
       if (d.code === "closed" && d.opensAt) throw new Error(`Public reviews for this film open at ${fmtOpen(new Date(d.opensAt))}. Your words are saved on this phone.`);
       if (!r.ok || !d.ok) throw new Error(d.error || "Couldn’t post the review. Check your connection and try again.");
-      const mr: MyReview = { id: d.review.id, name: d.review.name, stars: d.review.stars, body: d.review.body, ts: Date.now(), status: d.review.status };
+      const mr: MyReview = { id: d.review.id, name: d.review.name, stars: d.review.stars, body: d.review.body, ts: Date.now(), status: d.review.status, edits: Number(d.review.edits ?? 0) };
       actions.setNote(slug, mr.body);
       actions.saveMyReview(slug, mr);
       actions.setReviewer(mr.name, me?.canRename ?? true);
@@ -201,7 +204,9 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
 
         {err && <p className="formerr" role="alert">{err}</p>}
         {needsSignIn ? null : sharing
-          ? <button className="btn primary block press" disabled={busy} onClick={post}>{busy ? "Posting…" : mine ? "Update review" : "Post review"}</button>
+          ? <button className="btn primary block press" disabled={busy || (!!mine && (unchanged || !editsLeft))} onClick={post}>
+              {busy ? "Posting…" : !mine ? "Post review" : !editsLeft ? "Already edited once" : unchanged ? "No changes to post" : "Update review"}
+            </button>
           : <button className="btn primary block press" disabled={busy} onClick={savePrivately}>{removing ? "Save privately" : "Save"}</button>}
         {mine && (confirmDel ? (
           <div className="confirm-del" role="alert">
@@ -220,7 +225,10 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
             </div>
           </div>
         ) : <button className="linkbtn press danger" style={{ marginTop: 14 }} onClick={() => setConfirmDel(true)}>Delete public review</button>)}
-        {sharing && <p className="note" style={{ marginTop: 10 }}>Links aren’t allowed, and reviews reported by several people are hidden until checked.</p>}
+        {sharing && <p className="note" style={{ marginTop: 10 }}>
+          {!mine ? "After posting, you can edit your review once. " : editsLeft ? "You can edit a review once. The earlier version is kept, and the review shows as edited. " : "You’ve already edited this review once, which is the limit. You can still delete it. "}
+          Links aren’t allowed, and reviews reported by several people are hidden until checked.
+        </p>}
         {!sharing && used.length > 0 && !analyticsOff() && <p className="note" style={{ marginTop: 10 }}>The hashtags you add are counted anonymously in festival trends. Your words stay private.</p>}
       </div>
     </Sheet>
@@ -257,7 +265,8 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
         : <p className="take-stars"><button className="linkbtn press" onClick={() => setOpen(true)}>Add a rating</button></p>}
       {text && <p className="take-text"><TagText text={text} /></p>}
       <small className="take-vis">
-        {mine ? `Public review as ${mine.name}${mine.status === "pending" ? ", waiting for a quick check before it appears" : mine.status === "hidden" ? ", hidden by the organisers" : ""}` : "Only you can see this"}
+        {mine ? `Public review as ${mine.name}${mine.edits ? ", edited" : ""}${mine.status === "pending" ? ", waiting for a quick check before it appears" : mine.status === "hidden" ? ", hidden by the organisers" : ""}` : "Only you can see this"}
+        {mine && stars > 0 && stars !== mine.stars ? `. Your public review still shows ${mine.stars}★${(mine.edits ?? 0) < 1 ? "; edit it to update" : ""}` : ""}
         {mine && e?.note && e.note.trim() !== mine.body.trim() ? ". You have changes that aren’t posted yet." : ""}
       </small>
       {sheet}

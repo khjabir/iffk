@@ -17,7 +17,7 @@ import { analyticsOff, backendEnabled, deviceId, track } from "./track";
  */
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
 export type Entry = { pick: Pick; added: number; stars?: number; note?: string; screening?: string; id?: string; t?: string };
-export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number; status?: string };
+export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number; status?: string; edits?: number };
 type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste; me?: { name?: string; canRename?: boolean; share?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
 
 const KEY = "iffk26.v1";
@@ -26,16 +26,7 @@ const empty: State = { v: 1, list: {}, recent: [] };
 let state: State = empty;
 let loaded = false;
 const subs = new Set<() => void>();
-const starSync = new Map<string, ReturnType<typeof setTimeout>>();
 
-/** Your public review shows your current rating: a changed rating is sent a moment later (taps are batched). */
-function syncReviewStars(slug: string, stars: number) {
-  clearTimeout(starSync.get(slug));
-  starSync.set(slug, setTimeout(() => {
-    starSync.delete(slug);
-    fetch("/api/reviews/", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug, stars }), keepalive: true }).catch(() => {});
-  }, 1500));
-}
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 const BY_ID = new Map(FILMS.map((f) => [f.id, f]));
@@ -140,11 +131,8 @@ export const actions = {
     const next: Entry = stamp(slug, { ...cur, pick: "seen" });
     if (stars > 0) next.stars = Math.max(1, Math.min(5, Math.round(stars)));
     else delete next.stars;
-    const mine = state.me?.reviews?.[slug];
-    if (mine && next.stars && next.stars !== mine.stars) {
-      save({ ...state, list: { ...state.list, [slug]: next }, me: { ...state.me, reviews: { ...state.me!.reviews, [slug]: { ...mine, stars: next.stars } } } });
-      syncReviewStars(slug, next.stars);
-    } else save({ ...state, list: { ...state.list, [slug]: next } });
+    // a public review keeps the stars it was posted with; it only changes through an edit (one allowed)
+    save({ ...state, list: { ...state.list, [slug]: next } });
     track("rate", slug, null, stars > 0 ? next.stars! : 0);
   },
   /** Saving your thoughts about a film means you've seen it. */
@@ -189,8 +177,8 @@ export const actions = {
   /** The Google account signed in on this phone (null when signed out). */
   setAccount(account: { email: string | null; name: string | null } | null) { save({ ...state, me: { ...state.me, account } }); },
   /** Your public reviews as the server has them: the source of truth for which reviews are yours. */
-  hydrateReviews(list: { id: string; slug: string; name: string; stars: number; body: string; ts: string; status?: string }[]) {
-    const reviews = Object.fromEntries(list.map((r) => [r.slug, { id: r.id, name: r.name, stars: r.stars, body: r.body, ts: Date.parse(r.ts) || Date.now(), status: r.status } as MyReview]));
+  hydrateReviews(list: { id: string; slug: string; name: string; stars: number; body: string; ts: string; status?: string; edits?: number }[]) {
+    const reviews = Object.fromEntries(list.map((r) => [r.slug, { id: r.id, name: r.name, stars: r.stars, body: r.body, ts: Date.parse(r.ts) || Date.now(), status: r.status, edits: Number(r.edits ?? 0) } as MyReview]));
     // on a new phone, reviewed films also come back as seen and rated
     const entries = { ...state.list };
     for (const r of list) {

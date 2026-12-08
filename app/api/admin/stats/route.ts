@@ -24,11 +24,13 @@ export async function GET(req: Request) {
       (SELECT count(*) FROM picks WHERE pick = 'skip')::int AS skipped,
       (SELECT count(stars) FROM picks)::int AS ratings,
       (SELECT avg(stars)::float FROM picks)::float AS avg_rating,
-      (SELECT count(*) FROM reviews)::int AS reviews,
-      (SELECT count(DISTINCT author) FROM reviews)::int AS reviewers,
+      (SELECT count(*) FROM reviews WHERE deleted_at IS NULL)::int AS reviews,
+      (SELECT count(*) FROM reviews WHERE deleted_at IS NOT NULL)::int AS deleted_reviews,
+      (SELECT count(*) FROM reviews WHERE edits > 0 AND deleted_at IS NULL)::int AS edited_reviews,
+      (SELECT count(DISTINCT author) FROM reviews WHERE deleted_at IS NULL)::int AS reviewers,
       (SELECT count(*) FROM accounts)::int AS google_accounts,
       (SELECT count(DISTINCT device) FROM film_tags)::int AS taggers,
-      (SELECT count(*) FROM reviews WHERE status <> 'visible' OR reports > 0)::int AS flagged,
+      (SELECT count(*) FROM reviews WHERE deleted_at IS NULL AND (status <> 'visible' OR reports > 0))::int AS flagged,
       (SELECT count(*) FROM reviews WHERE status = 'pending')::int AS pending,
       (SELECT count(*) FROM bans)::int AS bans,
       (SELECT count(*) FROM tastes)::int AS tastes,
@@ -116,7 +118,7 @@ export async function GET(req: Request) {
   const reviewersRaw = await q(`SELECT r.author, left(md5(r.author), 6) AS who, md5(r.author) AS who_full, coalesce(p.name, max(r.name)) AS name, coalesce(p.renamed, 0)::int AS renamed,
       r.author LIKE 'g:%' AS verified, max(a.email) AS email,
       count(*)::int AS reviews, avg(r.stars)::float AS avg, max(r.updated) AS last, count(*) FILTER (WHERE r.status <> 'visible')::int AS hidden
-    FROM reviews r LEFT JOIN reviewers p ON p.device = r.author LEFT JOIN accounts a ON 'g:' || a.sub = r.author
+    FROM reviews r LEFT JOIN reviewers p ON p.device = r.author LEFT JOIN accounts a ON 'g:' || a.sub = r.author WHERE r.deleted_at IS NULL
     GROUP BY r.author, p.name, p.renamed ORDER BY reviews DESC, last DESC LIMIT 200`);
   // fake-account signals: other reviewers who posted from the same phone, or from the same network,
   // or other Google accounts that signed in on the same phone. Shared Wi-Fi is normal at a festival, so these are flags, not proof.
@@ -179,7 +181,7 @@ export async function GET(req: Request) {
       count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe') AND ${inCur})::int AS picks, count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe') AND ${inPrev})::int AS picks_prev,
       count(*) FILTER (WHERE type = 'rate' AND num > 0 AND ${inCur})::int AS rates, count(*) FILTER (WHERE type = 'rate' AND num > 0 AND ${inPrev})::int AS rates_prev
     FROM events WHERE ts > ${prevSince}`);
-  const [rvCmp] = await q(`SELECT count(*) FILTER (WHERE ${inCur})::int AS reviews, count(*) FILTER (WHERE ${inPrev})::int AS reviews_prev FROM reviews WHERE ts > ${prevSince}`);
+  const [rvCmp] = await q(`SELECT count(*) FILTER (WHERE ${inCur})::int AS reviews, count(*) FILTER (WHERE ${inPrev})::int AS reviews_prev FROM reviews WHERE ts > ${prevSince} AND deleted_at IS NULL`);
   const [newCmp] = await q(`SELECT count(*) FILTER (WHERE first_seen > ${since})::int AS new, count(*) FILTER (WHERE first_seen > ${prevSince} AND first_seen <= ${since})::int AS new_prev FROM devices`);
 
   // per day: views, trailers, shortlist picks, ratings, active people split into new and returning, reviews
@@ -192,7 +194,7 @@ export async function GET(req: Request) {
       count(DISTINCT device)::int AS active, count(DISTINCT device) FILTER (WHERE is_new)::int AS new
     FROM d GROUP BY day ORDER BY day`);
   const reviewDaily = await q(`SELECT to_char(date_trunc('day', ts AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day, count(*)::int AS reviews, count(DISTINCT author)::int AS reviewers
-    FROM reviews WHERE ts > ${since} GROUP BY 1 ORDER BY 1`);
+    FROM reviews WHERE ts > ${since} AND deleted_at IS NULL GROUP BY 1 ORDER BY 1`);
 
   // weekday (1 = Monday) × hour, India time
   const heat = await q(`SELECT extract(isodow FROM ts AT TIME ZONE '${TZ}')::int AS dow, extract(hour FROM ts AT TIME ZONE '${TZ}')::int AS h, count(*)::int AS n
@@ -206,7 +208,7 @@ export async function GET(req: Request) {
       count(DISTINCT device) FILTER (WHERE (type = 'pick' AND val = 'seen') OR (type = 'rate' AND num > 0))::int AS seen,
       count(DISTINCT device) FILTER (WHERE type = 'rate' AND num > 0)::int AS rated
     FROM events WHERE ts > ${since}`);
-  const [funRv] = await q(`SELECT count(DISTINCT device)::int AS reviewed FROM reviews WHERE ts > ${since}`);
+  const [funRv] = await q(`SELECT count(DISTINCT device)::int AS reviewed FROM reviews WHERE ts > ${since} AND deleted_at IS NULL`);
 
   // does watching the trailer make people shortlist the film? (per person and film opened this period)
   const [tr] = await q(`WITH v AS (
@@ -271,7 +273,7 @@ export async function GET(req: Request) {
 
   // reviews: length and turnaround
   const [rvStats] = await q(`SELECT count(*)::int AS n, avg(length(body))::float AS avg_len, count(*) FILTER (WHERE body ~ '#[A-Za-z]')::int AS with_tags,
-      count(*) FILTER (WHERE updated > ts + interval '1 minute')::int AS edited FROM reviews WHERE ts > ${since}`);
+      count(*) FILTER (WHERE edits > 0)::int AS edited FROM reviews WHERE ts > ${since} AND deleted_at IS NULL`);
 
   // what people do in the app (installs, offline saves, sharing)
   const [use] = await q(`SELECT count(DISTINCT device) FILTER (WHERE type = 'install')::int AS installs, count(DISTINCT device) FILTER (WHERE type = 'offline')::int AS offline,

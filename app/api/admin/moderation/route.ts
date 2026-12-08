@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     if (!value) return json({ error: "Nothing to ban for that review." }, { status: 400 });
     await q(`INSERT INTO bans (kind, value, reason) VALUES ($1, $2, $3) ON CONFLICT (kind, value) DO UPDATE SET reason = EXCLUDED.reason`, [kind, value, String(b.reason ?? "").slice(0, 200) || null]);
     const col = kind === "author" ? "author" : kind === "device" ? "device" : "ip_hash";
-    const [r] = await q(`WITH h AS (UPDATE reviews SET status = 'hidden' WHERE ${col} = $1 AND status <> 'hidden' RETURNING 1) SELECT count(*)::int AS n FROM h`, [value]);
+    const [r] = await q(`WITH h AS (UPDATE reviews SET status = 'hidden' WHERE ${col} = $1 AND status IN ('visible', 'pending') RETURNING 1) SELECT count(*)::int AS n FROM h`, [value]);
     if (kind === "author" && value.startsWith("g:")) await q(`DELETE FROM sessions WHERE sub = $1`, [value.slice(2)]);
     return json({ ok: true, hidden: r.n });
   }

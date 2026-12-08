@@ -75,10 +75,17 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS reviews_device ON reviews (device)`,
   `CREATE INDEX IF NOT EXISTS sessions_device ON sessions (device)`,
   // every Google account that has signed in on each phone (kept after sign-out, so accounts can't be cycled)
+  // one edit per review, earlier versions kept; deletes are soft (deleted_at set, row kept)
+  `ALTER TABLE reviews ADD COLUMN IF NOT EXISTS edits smallint NOT NULL DEFAULT 0`,
+  `ALTER TABLE reviews ADD COLUMN IF NOT EXISTS edited_at timestamptz`,
+  `ALTER TABLE reviews ADD COLUMN IF NOT EXISTS deleted_at timestamptz`,
+  `ALTER TABLE reviews ADD COLUMN IF NOT EXISTS deleted_by text`,
+  `CREATE TABLE IF NOT EXISTS review_versions (id bigserial PRIMARY KEY, review_id bigint NOT NULL, version smallint NOT NULL, name text, stars smallint, body text, status text, written timestamptz, replaced timestamptz NOT NULL DEFAULT now())`,
+  `CREATE INDEX IF NOT EXISTS review_versions_review ON review_versions (review_id)`,
   `CREATE TABLE IF NOT EXISTS device_accounts (device text NOT NULL, sub text NOT NULL, first timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (device, sub))`,
 ];
 /** Bump when SCHEMA changes: setup then runs once on the next cold start instead of on every one. */
-const SCHEMA_VERSION = "8";
+const SCHEMA_VERSION = "9";
 
 export async function db(): Promise<Q | null> {
   if (!dbEnabled()) return null;

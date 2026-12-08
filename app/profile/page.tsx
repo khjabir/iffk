@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { TopBar, toast } from "@/components/ui";
 import { actions, useStore } from "@/lib/store";
-import { analyticsOff, setAnalyticsOff } from "@/lib/track";
 import { MyReviews, ReviewerSection, useReviewerBackend } from "@/components/profile";
 
 const Chev = () => <svg viewBox="0 0 24 24" className="chev" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m9 6 6 6-6 6" /></svg>;
@@ -13,8 +12,6 @@ export default function Profile() {
   const me = useStore((s) => s.me);
   const tasteSet = useStore((s) => !!s.taste && Object.values(s.taste.love ?? {}).some((v) => (v as string[] | undefined)?.length));
   const backend = useReviewerBackend();
-  const [shareUsage, setShareUsage] = useState(true);
-  useEffect(() => setShareUsage(!analyticsOff()), []);
   const file = useRef<HTMLInputElement>(null);
 
   const entries = Object.values(list);
@@ -66,11 +63,6 @@ export default function Profile() {
           <div className="main"><b>Your taste</b><small>{tasteSet ? "Languages, genres, directors and more. Used for your match scores." : "Not set yet. Pick what you like to get a match score on every film."}</small></div>
           <Chev />
         </Link>
-        <button className="cell press" style={{ width: "100%", textAlign: "left" }} role="switch" aria-checked={shareUsage}
-          onClick={() => { setAnalyticsOff(shareUsage); setShareUsage(!shareUsage); toast(shareUsage ? "Usage sharing off" : "Usage sharing on"); }}>
-          <div className="main"><b>Share anonymous usage</b><small>Counts which films are opened, shortlisted and rated, to show what the festival audience likes. No name or account.</small></div>
-          <span className="switch" aria-checked={shareUsage} />
-        </button>
       </div>
 
       <h2 className="group-title">Your data</h2>
@@ -83,7 +75,7 @@ export default function Profile() {
         </button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importList(e.target.files[0])} />
       </div>
-      <p className="note" style={{ padding: "14px var(--pad) 28px" }}>Your lists, ratings and notes live on this phone. Public reviews are stored with the festival app so others can read them.</p>
+      <p className="note" style={{ padding: "14px var(--pad) 28px" }}>Your lists, ratings and notes live on this phone. Public reviews are stored with the festival app so others can read them. The app also counts anonymous usage (which films are opened, shortlisted and rated) to show what the festival audience likes; it has no name or account attached.</p>
     </main>
   );
 }

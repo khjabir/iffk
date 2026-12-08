@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { actions, useStore } from "@/lib/store";
+import { actions, useStore, type MyReview } from "@/lib/store";
 import { backendStatus, deviceId } from "@/lib/track";
 import { BY_SLUG } from "@/lib/data";
 import { deletePublicReview } from "@/lib/myreviews";
@@ -120,9 +120,12 @@ export function ReviewerSection({ google }: { google: string | null }) {
   );
 }
 
+const NO_REVIEWS: Record<string, MyReview> = {};
+
 /** Your public reviews, newest first, each with Edit (opens the film) and Delete. */
 export function MyReviews() {
-  const reviews = useStore((s) => s.me?.reviews ?? {});
+  const stored = useStore((s) => s.me?.reviews); // select the stored object itself (a new {} each read would re-render forever)
+  const reviews = stored ?? NO_REVIEWS;
   const [confirmSlug, setConfirmSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const list = Object.entries(reviews).sort((a, b) => b[1].ts - a[1].ts);
@@ -147,11 +150,12 @@ export function MyReviews() {
                 <Link href={`/film/${slug}/`} prefetch={false}><b>{BY_SLUG[slug]?.t ?? slug}</b></Link>
                 <span className="stars" aria-label={`${r.stars} out of 5`}>{"★".repeat(r.stars)}<i>{"★".repeat(5 - r.stars)}</i></span>
               </div>
+              {!!r.edits && <small className="myreview-meta">Edited</small>}
               {r.status === "pending" && <small className="myreview-status">Waiting for a quick check before it appears</small>}
               {r.status === "hidden" && <small className="myreview-status">Hidden by the organisers</small>}
               <p><TagText text={r.body} /></p>
               <div className="myreview-actions">
-                <Link href={`/film/${slug}/`} prefetch={false} className="linkbtn press">Edit</Link>
+                {(r.edits ?? 0) < 1 ? <Link href={`/film/${slug}/`} prefetch={false} className="linkbtn press">Edit</Link> : <span className="myreview-meta">Edited once, which is the limit</span>}
                 <button className="linkbtn press danger" onClick={() => setConfirmSlug(slug)}>Delete</button>
               </div>
             </div>
@@ -160,7 +164,7 @@ export function MyReviews() {
       )}
       <Sheet open={!!confirmSlug} onClose={() => setConfirmSlug(null)} title="Delete this review?">
         <div style={{ padding: "0 var(--pad)" }} className="reviewform">
-          <p style={{ color: "var(--kasavu-dim)" }}>Your review of {confirmSlug ? BY_SLUG[confirmSlug]?.t ?? confirmSlug : ""} will be removed for everyone. Your rating and words stay on this phone as a private note.</p>
+          <p style={{ color: "var(--kasavu-dim)" }}>Your review of {confirmSlug ? BY_SLUG[confirmSlug]?.t ?? confirmSlug : ""} will be removed for everyone. Your rating and words stay on this phone as a private note. If you post it again later, that counts as your one edit.</p>
           <button className="btn primary block press danger" disabled={busy} onClick={del}>{busy ? "Deleting…" : "Delete review"}</button>
           <button className="btn quiet block press" style={{ marginTop: 8 }} onClick={() => setConfirmSlug(null)}>Keep it</button>
         </div>

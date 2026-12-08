@@ -6,7 +6,8 @@ export const dynamic = "force-dynamic";
 const TABLES: Record<string, string> = {
   events: `SELECT ts, device, type, slug, val, num FROM events WHERE ts > now() - make_interval(days => $1) ORDER BY ts DESC LIMIT 35000`,
   picks: `SELECT device, slug, pick, stars, updated FROM picks ORDER BY updated`,
-  reviews: `SELECT id, ts, updated, device, author, slug, name, stars, body, status, reports FROM reviews ORDER BY ts`,
+  reviews: `SELECT id, ts, updated, device, author, slug, name, stars, body, status, reports, edits, edited_at, deleted_at, deleted_by FROM reviews ORDER BY ts`,
+  versions: `SELECT review_id, version, name, stars, body, status, written, replaced FROM review_versions ORDER BY review_id, version`,
   tastes: `SELECT device, data::text AS data, updated FROM tastes ORDER BY updated`,
   devices: `SELECT id, first_seen, last_seen, standalone FROM devices ORDER BY first_seen`,
   reviewers: `SELECT device, name, renamed, created, updated FROM reviewers ORDER BY created`,

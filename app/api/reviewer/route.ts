@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   if ("error" in who) return json({ name: null, canRename: true, signIn: who.code === "signin" });
   const r = await getReviewer(q, who.who);
   // your public reviews, so a new phone (or a cleared app) shows them as yours
-  const reviews = await q(`SELECT id::text AS id, slug, name, stars, body, ts, status FROM reviews WHERE author = $1 ORDER BY ts DESC LIMIT 500`, [who.who]);
+  const reviews = await q(`SELECT id::text AS id, slug, name, stars, body, ts, status, edits FROM reviews WHERE author = $1 AND deleted_at IS NULL ORDER BY ts DESC LIMIT 500`, [who.who]);
   return json({ name: r?.name ?? null, canRename: !r || r.renamed < 1, verified: who.verified, reviews });
 }
 

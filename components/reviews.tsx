@@ -5,7 +5,7 @@ import { backendEnabled, backendStatus, deviceId } from "@/lib/track";
 import { toast } from "./ui";
 import { TagText, YourTake } from "./take";
 
-type Review = { id: string; name: string; stars: number; body: string; ts: string; updated?: string };
+type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean };
 type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[] }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[] };
 
 const when = (iso: string) => {
@@ -97,7 +97,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
           </header>
           <p><TagText text={r.body} /></p>
           <footer>
-            <small>{when(r.ts)}{r.updated && r.updated !== r.ts ? " (edited)" : ""}</small>
+            <small>{when(r.ts)}{r.edited ? ", edited" : ""}</small>
             {reported.has(r.id) ? <small>Reported</small> : <button className="linkbtn press" style={{ fontWeight: 500, color: "var(--kasavu-faint)" }} onClick={() => report(r.id)}>Report</button>}
           </footer>
         </article>

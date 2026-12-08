@@ -42,7 +42,8 @@ type Stats = {
   reviewStats: { n: number; avg_len: number | null; with_tags: number; edited: number };
   usage: Record<"installs" | "offline" | "sharers" | "searchers" | "tasters", number>;
 };
-type AdminReview = { id: string; ts: string; slug: string; name: string; who: string; who_full: string; verified: boolean; stars: number; body: string; status: string; reports: number };
+type AdminReview = { id: string; ts: string; slug: string; name: string; who: string; who_full: string; verified: boolean; stars: number; body: string; status: string; reports: number;
+  edits: number; edited_at: string | null; deleted_at: string | null; deleted_by: string | null; versions: { version: number; stars: number; body: string; name: string; written: string; replaced: string }[] };
 
 const KEY = "iffk26.adminkey";
 
@@ -136,7 +137,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
   const [facet, setFacet] = useState<"section" | "language" | "country" | "genre">("section");
   const [tdim, setTdim] = useState("genre");
   const [reviews, setReviews] = useState<AdminReview[] | null>(null);
-  const [rvFilter, setRvFilter] = useState<"all" | "pending" | "flagged">("all");
+  const [rvFilter, setRvFilter] = useState<"all" | "pending" | "flagged" | "deleted">("all");
   const [rvLimit, setRvLimit] = useState(20);
   const [revLimit, setRevLimit] = useState(15);
   const H = useMemo(() => ({ "x-admin-key": adminKey }), [adminKey]);
@@ -209,7 +210,8 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
   const totalViews = s.films.reduce((a, f) => a + f.views, 0);
   const dims = Object.keys(s.taste);
   const ratingsTotal = s.ratingDist.reduce((n, r) => n + r.n, 0);
-  const pending = reviews?.filter((r) => r.status === "pending").length ?? 0;
+  const pending = reviews?.filter((r) => r.status === "pending" && !r.deleted_at).length ?? 0;
+  const deletedCount = reviews?.filter((r) => r.deleted_at).length ?? 0;
   const e = s.engagement;
 
   /* ---------- what stands out ---------- */
@@ -401,7 +403,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
     </>
   );
 
-  const shownReviews = (reviews ?? []).filter((r) => rvFilter === "all" || (rvFilter === "pending" ? r.status === "pending" : r.status === "hidden" || r.reports > 0));
+  const shownReviews = (reviews ?? []).filter((r) => rvFilter === "deleted" ? !!r.deleted_at : !r.deleted_at && (rvFilter === "all" || (rvFilter === "pending" ? r.status === "pending" : r.status === "hidden" || r.reports > 0)));
   const rs = s.reviewStats;
   const reviewsTab = (
     <>
@@ -409,8 +411,8 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         <Kpi label="Reviews posted" value={fmt(c.reviews)} cur={c.reviews} prev={c.reviews_prev} series={rvSeries} />
         <Kpi label="Reviewers" value={fmt(o.reviewers)} sub={`${fmt(o.reviews)} reviews in total`} />
         <Kpi label="Average app rating" value={o.avg_rating ? `${fmt(o.avg_rating, 1)} ★` : "–"} sub={`${fmt(ratingsTotal)} ratings`} />
-        <Kpi label="Average length" value={rs.avg_len ? `${fmt(rs.avg_len)} chars` : "–"} sub={rs.n ? `${pct(rs.with_tags / rs.n)} use hashtags, ${pct(rs.edited / rs.n)} edited` : undefined} />
-        <Kpi label="Waiting for approval" value={fmt(o.pending)} sub={o.flagged ? `${fmt(o.flagged)} hidden or reported` : "nothing flagged"} />
+        <Kpi label="Average length" value={rs.avg_len ? `${fmt(rs.avg_len)} chars` : "–"} sub={rs.n ? `${pct(rs.with_tags / rs.n)} use hashtags` : undefined} />
+        <Kpi label="Waiting for approval" value={fmt(o.pending)} sub={`${o.flagged ? `${fmt(o.flagged)} hidden or reported` : "nothing flagged"}, ${fmt(o.edited_reviews)} edited, ${fmt(o.deleted_reviews)} deleted`} />
         <Kpi label="People using hashtags" value={fmt(o.taggers)} sub={`${fmt(s.tags.top.reduce((n, x) => n + x.n, 0))} tags`} />
       </div>
       <div className="grid2">
@@ -465,26 +467,43 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         )}
         {s.reviewers.length > 15 && <button className="linkbtn more" onClick={() => setRevLimit(revLimit > 15 ? 15 : s.reviewers.length)}>{revLimit > 15 ? "Show fewer" : `Show all ${s.reviewers.length}`}</button>}
       </Panel>
-      <Panel title="Moderation" note={`${reviews?.length ?? 0} reviews. Waiting for approval first, then reported ones.`}
-        right={<div className="seg" style={{ margin: 0 }}>{([["all", "All"], ["pending", `Waiting${pending ? ` (${pending})` : ""}`], ["flagged", "Hidden or reported"]] as const).map(([k, l]) => <button key={k} aria-pressed={rvFilter === k} onClick={() => { setRvFilter(k); setRvLimit(20); }}>{l}</button>)}</div>}>
+      <Panel title="Moderation" note={`${(reviews?.length ?? 0) - deletedCount} reviews, ${deletedCount} deleted. Waiting for approval first, then reported ones. Deleting is never permanent: deleted reviews are kept with their edit history and can be restored.`}
+        right={<div className="seg" style={{ margin: 0 }}>{([["all", "All"], ["pending", `Waiting${pending ? ` (${pending})` : ""}`], ["flagged", "Hidden or reported"], ["deleted", `Deleted${deletedCount ? ` (${deletedCount})` : ""}`]] as const).map(([k, l]) => <button key={k} aria-pressed={rvFilter === k} onClick={() => { setRvFilter(k); setRvLimit(20); }}>{l}</button>)}</div>}>
         {!shownReviews.length && <p className="note empty-chart">Nothing here.</p>}
         {shownReviews.slice(0, rvLimit).map((r) => (
-          <article key={r.id} className={`areview mod ${r.status === "hidden" ? "hidden" : ""} ${r.status === "pending" ? "pending" : ""}`}>
+          <article key={r.id} className={`areview mod ${r.status === "hidden" || r.deleted_at ? "hidden" : ""} ${r.status === "pending" && !r.deleted_at ? "pending" : ""}`}>
             <header>
               <b>{r.name} <code className="who">{r.who}{r.verified ? " ✓ Google" : ""}</code> <span className="stars">{"★".repeat(r.stars)}</span></b>
               <small><FilmLink slug={r.slug} title={s.films.find((f) => f.slug === r.slug)?.title ?? r.slug} />, {new Date(r.ts).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small>
             </header>
             <p>{r.body}</p>
+            {r.versions.length > 0 && (
+              <details className="versions">
+                <summary>Edited {r.edited_at ? new Date(r.edited_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : ""}: show the earlier version{r.versions.length > 1 ? "s" : ""}</summary>
+                {r.versions.map((v) => (
+                  <blockquote key={v.version}><span className="stars">{"★".repeat(v.stars)}</span> {v.body}<small>Written {new Date(v.written).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} as {v.name}</small></blockquote>
+                ))}
+              </details>
+            )}
             <footer>
-              <small className={`status-${r.status}`}>{r.status === "visible" ? "Visible" : r.status === "pending" ? "Waiting for approval" : "Hidden"}{r.reports ? `, reported ${r.reports}×` : ""}</small>
+              <small className={`status-${r.deleted_at ? "deleted" : r.status}`}>
+                {r.deleted_at ? `Deleted by ${r.deleted_by === "admin" ? "you" : "the reviewer"} ${new Date(r.deleted_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}` : r.status === "visible" ? "Visible" : r.status === "pending" ? "Waiting for approval" : "Hidden"}
+                {r.reports ? `, reported ${r.reports}×` : ""}
+              </small>
+              {r.deleted_at ? (
+                <span className="admin-actions">
+                  <button className="chip press" onClick={() => confirm(r.deleted_by === "admin" ? "Restore this review? It becomes visible again." : "Restore a review the reviewer deleted? It becomes visible again under their name.") && moderate(r.id, { restore: true })}>Restore</button>
+                </span>
+              ) : (
               <span className="admin-actions">
                 {r.status === "pending" && <button className="chip press primary" onClick={() => moderate(r.id, { status: "visible" })}>Approve</button>}
                 {r.status === "visible" ? <button className="chip press" onClick={() => moderate(r.id, { status: "hidden" })}>Hide</button> : r.status === "hidden" ? <button className="chip press" onClick={() => moderate(r.id, { status: "visible" })}>Show</button> : null}
                 <button className="chip press" onClick={() => ban("author", { reviewId: r.id }, r.name)}>Ban person</button>
                 <button className="chip press" onClick={() => ban("device", { reviewId: r.id }, r.name)}>Ban phone</button>
                 <button className="chip press" onClick={() => ban("ip", { reviewId: r.id }, r.name)}>Ban network</button>
-                <button className="chip press" onClick={() => confirm("Delete this review permanently?") && moderate(r.id, { delete: true })}>Delete</button>
+                <button className="chip press" onClick={() => confirm("Delete this review? It disappears from the app but is kept here, and you can restore it.") && moderate(r.id, { delete: true })}>Delete</button>
               </span>
+              )}
             </footer>
           </article>
         ))}
@@ -498,7 +517,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
       <Safety H={H} onChange={load} />
       <Panel title="Export for later" note={`CSV files you can open in a spreadsheet or keep for next year’s planning. “All events” covers the period picked at the top (${periodName}), the latest 35,000 rows (a function response on Vercel is limited to about 4.5 MB; pick a shorter period for complete days).`}>
         <div className="admin-actions" style={{ marginTop: 6, flexWrap: "wrap" }}>
-          {[["events", "All events"], ["picks", "Shortlists and ratings"], ["reviews", "Reviews"], ["tastes", "Taste profiles"], ["reviewers", "Reviewers"], ["tags", "Hashtags"], ["accounts", "Google accounts"], ["devices", "Devices"]].map(([k, l]) => (
+          {[["events", "All events"], ["picks", "Shortlists and ratings"], ["reviews", "Reviews"], ["tastes", "Taste profiles"], ["reviewers", "Reviewers"], ["tags", "Hashtags"], ["versions", "Review edit history"], ["accounts", "Google accounts"], ["devices", "Devices"]].map(([k, l]) => (
             <button key={k} className="chip press" onClick={() => exportCsv(k)}>{l} (CSV)</button>
           ))}
         </div>
