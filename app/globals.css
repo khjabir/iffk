@@ -274,7 +274,8 @@ a.tag:active { background: rgba(239,230,207,.16); }
 .stats a + a { border-left: 1px solid var(--line); padding-left: 14px; }
 .stats b { font-family: var(--serif); font-size: 26px; font-weight: 400; display: block; line-height: 1.1; }
 .stats span { font-size: 13px; color: var(--kasavu-dim); }
-.toolbar { display: flex; gap: 8px; padding: 0 var(--pad) 10px; align-items: center; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 var(--pad) 10px; align-items: center; }
+.chips .linkbtn { align-self: center; }
 .toolbar .grow { flex: 1; color: var(--kasavu-dim); font-size: 14px; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabbar) + var(--safe-bottom) + 14px); transform: translateX(-50%); z-index: 70; background: var(--kasavu); color: var(--backwater); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; animation: fade .2s ease; box-shadow: 0 6px 20px rgba(0,0,0,.35); max-width: calc(100vw - 40px); }
 .day { padding: 18px var(--pad) 6px; font-family: var(--serif); font-size: 20px; }
@@ -367,3 +368,13 @@ textarea.notes { width: 100%; min-height: 70px; background: rgba(239,230,207,.07
 .segpick.must svg { color: var(--kumkum); }
 .segpick.maybe svg { color: var(--ochre); }
 .segpick.seen svg { color: var(--leaf); }
+
+/* ---------- not interested ---------- */
+.mark.skip { background: #5d6b6b; color: #e6e6e6; }
+.poster.skipped img { filter: grayscale(1); opacity: .38; }
+.poster.skipped .ph { filter: grayscale(1); opacity: .5; }
+.row.skipped > div:last-child, .tile.skipped .t, .tile.skipped .m { opacity: .42; }
+.row.skipped .fact { filter: grayscale(1); }
+.skipbtn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: var(--r-control); border: 1px solid var(--line); color: var(--kasavu-dim); font-size: 14px; font-weight: 600; }
+.skipbar { margin: 12px var(--pad) 0; padding: 10px 14px; border-radius: 12px; background: rgba(239,230,207,.07); display: flex; align-items: center; gap: 10px; color: var(--kasavu-dim); font-size: 14.5px; }
+.skipbar span { flex: 1; }

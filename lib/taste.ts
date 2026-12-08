@@ -65,7 +65,7 @@ export function learn(list: Record<string, Entry>, extra: Record<string, Extra> 
   for (const [slug, e] of Object.entries(list)) {
     const f = BY_SLUG[slug];
     if (!f) continue;
-    const sig = e.pick === "must" ? 1 : e.pick === "maybe" ? 0.45 : e.stars ? (e.stars - 3) * 0.7 : 0.5;
+    const sig = e.pick === "must" ? 1 : e.pick === "maybe" ? 0.45 : e.pick === "skip" ? -0.6 : e.stars ? (e.stars - 3) * 0.7 : 0.5;
     if (!sig) continue;
     n++;
     const feats = featuresOf(f, extra?.[slug]);

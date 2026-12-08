@@ -19,6 +19,8 @@ export default function MyFestival() {
   const file = useRef<HTMLInputElement>(null);
   const films = FILMS.filter((f) => list[f.s]?.pick === tab).sort((a, b) => (list[b.s].added ?? 0) - (list[a.s].added ?? 0));
   const counts = Object.fromEntries(TABS.map((t) => [t.key, FILMS.filter((f) => list[f.s]?.pick === t.key).length]));
+  const notInterested = FILMS.filter((f) => list[f.s]?.pick === "skip");
+  const [showSkip, setShowSkip] = useState(false);
   const minutes = films.reduce((n, f) => n + (f.rt ?? 0), 0);
   const unknown = films.filter((f) => !f.rt).length;
 
@@ -80,13 +82,28 @@ export default function MyFestival() {
           <Link href="/" className="btn primary press">Explore the programme</Link>
         </div>
       )}
+      {notInterested.length > 0 && (
+        <section className="notice">
+          <button className="press" style={{ display: "flex", width: "100%", alignItems: "center", justifyContent: "space-between", textAlign: "left" }} onClick={() => setShowSkip(!showSkip)} aria-expanded={showSkip}>
+            <span className="withlogo"><PickIcon pick="skip" size={18} /><b style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 19 }}>Not interested</b></span>
+            <span className="linkbtn">{showSkip ? "Hide" : `Show ${notInterested.length}`}</span>
+          </button>
+          <p style={{ marginTop: 6 }}>Greyed out everywhere. Undo to bring a film back.</p>
+          {showSkip && notInterested.map((f) => (
+            <div key={f.s} className="cell" style={{ padding: "10px 0" }}>
+              <div className="main"><Link href={`/film/${f.s}/`} prefetch={false}><b>{f.t}</b><small>{[f.y, f.c[0], f.sec].filter(Boolean).join(", ")}</small></Link></div>
+              <button className="linkbtn press" onClick={() => actions.setPick(f.s, null)}>Undo</button>
+            </div>
+          ))}
+        </section>
+      )}
       {gone.length > 0 && (
         <div className="notice">
           <h2>No longer in the programme</h2>
           <p>IFFK removed {gone.length === 1 ? "this film" : "these films"} after you saved {gone.length === 1 ? "it" : "them"}. Your pick is kept here until you remove it.</p>
           {gone.map((g) => (
             <div key={g.slug} className="cell" style={{ padding: "10px 0" }}>
-              <div className="main"><b>{g.t ?? g.slug}</b><small>{g.pick === "must" ? "Must see" : g.pick === "maybe" ? "Maybe" : "Seen"}{g.stars ? `, ${"★".repeat(g.stars)}` : ""}</small></div>
+              <div className="main"><b>{g.t ?? g.slug}</b><small>{g.pick === "must" ? "Must see" : g.pick === "maybe" ? "Maybe" : g.pick === "skip" ? "Not interested" : "Seen"}{g.stars ? `, ${"★".repeat(g.stars)}` : ""}</small></div>
               <button className="linkbtn press" onClick={() => actions.removeOrphan(g.slug)}>Remove</button>
             </div>
           ))}

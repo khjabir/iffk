@@ -6,6 +6,7 @@ import { Row, Sheet, TopBar } from "@/components/ui";
 import { I } from "@/components/icons";
 import { FacetLogo } from "@/components/facetlogo";
 import { useMatcher } from "@/components/match";
+import { useStore } from "@/lib/store";
 
 function readFilters(sp: URLSearchParams): Filters {
   const f: Filters = {};
@@ -29,11 +30,16 @@ function FilmsInner() {
   const filters = useMemo(() => readFilters(new URLSearchParams(sp.toString())), [sp]);
   const sort = (sp.get("sort") as SortKey) || "programme";
   const { score, active: matching } = useMatcher();
+  const list = useStore((s) => s.list);
+  const skipped = useMemo(() => new Set(Object.entries(list).filter(([, e]) => e.pick === "skip").map(([k]) => k)), [list]);
+  const [hideSkipped, setHideSkipped] = useState(false);
   const films = useMemo(() => {
-    const base = applyFilters(FILMS, filters);
-    if (sort === "match" && matching) return base.map((f) => ({ f, p: score(f)?.pct ?? 0 })).sort((a, b) => b.p - a.p).map((x) => x.f);
+    let base = applyFilters(FILMS, filters);
+    if (hideSkipped) base = base.filter((f) => !skipped.has(f.s));
+    if (sort === "match" && matching) return base.map((f) => ({ f, p: skipped.has(f.s) ? -1 : score(f)?.pct ?? 0 })).sort((a, b) => b.p - a.p).map((x) => x.f);
     return sortFilms(base, sort);
-  }, [filters, sort, matching, score]);
+  }, [filters, sort, matching, score, hideSkipped, skipped]);
+  const skippedHere = useMemo(() => applyFilters(FILMS, filters).filter((f) => skipped.has(f.s)).length, [filters, skipped]);
   const [sheet, setSheet] = useState<null | "filter" | "sort">(null);
   const [openFacet, setOpenFacet] = useState<FacetKey | null>(null);
   const active = Object.entries(filters).flatMap(([k, v]) => (v ?? []).map((x) => ({ k: k as FacetKey, v: x })));
@@ -55,14 +61,14 @@ function FilmsInner() {
       <div className="toolbar ui">
         <button className="chip press" onClick={() => setSheet("filter")}><I.filter /> Filter{active.length ? ` (${active.length})` : ""}</button>
         <button className="chip press" onClick={() => setSheet("sort")}><I.sort /> Sort</button>
-        <span className="grow" />
-        {active.length > 0 && <button className="linkbtn press" onClick={() => go({})}>Clear</button>}
+        {skippedHere > 0 && <button className={`chip press ${hideSkipped ? "on" : ""}`} aria-pressed={hideSkipped} onClick={() => setHideSkipped(!hideSkipped)}>{hideSkipped ? `Show ${skippedHere} hidden` : "Hide not interested"}</button>}
       </div>
       {active.length > 0 && (
         <div className="chips ui" style={{ paddingBottom: 6 }}>
           {active.map(({ k, v }) => (
             <button key={k + v} className="chip on press" onClick={() => toggle(k, v)} aria-label={`Remove ${v}`}>{v} <span className="n">✕</span></button>
           ))}
+          {active.length > 1 && <button className="linkbtn press" style={{ flex: "none", padding: "0 6px" }} onClick={() => go({})}>Clear all</button>}
         </div>
       )}
       <div className="rows">

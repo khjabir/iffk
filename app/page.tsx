@@ -12,7 +12,7 @@ const sections = META.sections.filter((s) => s.count > 0).length;
 
 export default function Home() {
   const list = useStore((s) => s.list);
-  const mine = FILMS.filter((f) => list[f.s] && list[f.s].pick !== "seen").sort((a, b) => (list[a.s].pick === "must" ? -1 : 1) - (list[b.s].pick === "must" ? -1 : 1));
+  const mine = FILMS.filter((f) => list[f.s] && (list[f.s].pick === "must" || list[f.s].pick === "maybe")).sort((a, b) => (list[a.s].pick === "must" ? -1 : 1) - (list[b.s].pick === "must" ? -1 : 1));
   const winners = FILMS.filter((f) => f.win > 0 && f.era.startsWith("New")).sort((a, b) => b.win - a.win);
   const rated = FILMS.filter((f) => f.sc != null && f.era.startsWith("New")).sort((a, b) => b.sc! - a.sc!);
   const classics = FILMS.filter((f) => f.grp === "Retrospectives & Classics" || f.grp === "Masters & Awards");

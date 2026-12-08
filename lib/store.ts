@@ -14,7 +14,7 @@ import type { Taste } from "./taste";
  * - If stored data can't be read, it is copied to a backup key before anything new is written.
  * - The previous state is kept under a second key, and the browser is asked to keep storage persistent.
  */
-export type Pick = "must" | "maybe" | "seen";
+export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
 export type Entry = { pick: Pick; added: number; stars?: number; note?: string; screening?: string; id?: string; t?: string };
 type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste };
 
@@ -133,7 +133,9 @@ export const actions = {
   },
   /** Choosing a screening keeps the film's existing pick; a film not yet on the list is added as Must see. */
   setScreening(slug: string, screening: string | undefined) {
-    const cur = state.list[slug] ?? { pick: "must" as Pick, added: Date.now() };
+    const prev = state.list[slug];
+    // choosing a screening of a film marked Not interested means you changed your mind: make it Must see
+    const cur = prev && prev.pick !== "skip" ? prev : { ...(prev ?? {}), pick: "must" as Pick, added: prev?.added ?? Date.now() };
     save({ ...state, list: { ...state.list, [slug]: stamp(slug, { ...cur, screening }) } });
   },
   removeOrphan(slug: string) {

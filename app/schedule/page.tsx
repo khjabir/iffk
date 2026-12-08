@@ -96,7 +96,7 @@ export default function SchedulePage() {
   const moved = Object.entries(list).filter(([, e]) => e.screening && !allIds.has(e.screening)).map(([slug]) => slug);
   const chosenScreenings = screenings.filter((s) => chosen.has(sid(s)));
   const clashes = (s: Screening) => chosenScreenings.filter((c) => sid(c) !== sid(s) && new Date(c.start).getTime() < endOf(s) && endOf(c) > new Date(s.start).getTime());
-  const shown = screenings.filter((s) => dayKey(s.start) === day && (!mineOnly || list[s.slug]));
+  const shown = screenings.filter((s) => dayKey(s.start) === day && (!mineOnly || (list[s.slug] && list[s.slug].pick !== "skip")));
 
   return (
     <main>

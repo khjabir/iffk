@@ -21,7 +21,7 @@ const TABS = [
 
 export function TabBar() {
   const path = usePathname() || "/";
-  const n = useStore((s) => Object.entries(s.list).filter(([slug, e]) => e.pick !== "seen" && BY_SLUG[slug]).length);
+  const n = useStore((s) => Object.entries(s.list).filter(([slug, e]) => (e.pick === "must" || e.pick === "maybe") && BY_SLUG[slug]).length);
   const active = (h: string) => (h === "/" ? path === "/" || path.startsWith("/films") || path.startsWith("/film/") : path.startsWith(h.replace(/\/$/, "")));
   return (
     <div className="tabbar ui">
@@ -81,7 +81,7 @@ export function Poster({ f, width, priority }: { f: Pick<IndexFilm, "p" | "t" | 
     return () => io.disconnect();
   }, [near]);
   return (
-    <div ref={box} className="poster" style={{ ...(width ? { width } : {}), ...(f.pc ? { background: f.pc } : {}) }}>
+    <div ref={box} className={`poster${pick === "skip" ? " skipped" : ""}`} style={{ ...(width ? { width } : {}), ...(f.pc ? { background: f.pc } : {}) }}>
       {f.p && !broken && near ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={f.p} srcSet={f.p2 ? `${f.p} 240w, ${f.p2} 480w` : undefined} sizes={`${width ?? 118}px`} alt="" width={240} height={360} loading="eager" fetchPriority={priority ? "high" : "auto"} decoding="async"
@@ -90,14 +90,15 @@ export function Poster({ f, width, priority }: { f: Pick<IndexFilm, "p" | "t" | 
       ) : (!f.p || broken) ? (
         <div className="ph"><span>{f.t}</span></div>
       ) : null}
-      {pick && <span className={`mark ${pick}`} role="img" aria-label={pick === "must" ? "Must see" : pick === "maybe" ? "Maybe" : "Seen"}><PickIcon pick={pick} size={pick === "seen" ? 12 : 13} /></span>}
+      {pick && <span className={`mark ${pick}`} role="img" aria-label={pick === "must" ? "Must see" : pick === "maybe" ? "Maybe" : pick === "skip" ? "Not interested" : "Seen"}><PickIcon pick={pick} size={pick === "seen" ? 12 : 13} /></span>}
     </div>
   );
 }
 
 export function Tile({ f, sub }: { f: IndexFilm; sub?: string }) {
+  const skip = useStore((s) => s.list[f.s]?.pick === "skip");
   return (
-    <Link href={`/film/${f.s}/`} className="tile press" prefetch={false}>
+    <Link href={`/film/${f.s}/`} className={`tile press${skip ? " skipped" : ""}`} prefetch={false}>
       <Poster f={f} />
       <div className="t">{f.t}</div>
       <div className="m">{sub ?? [f.c[0], f.y].filter(Boolean).join(", ")}</div>
@@ -107,8 +108,9 @@ export function Tile({ f, sub }: { f: IndexFilm; sub?: string }) {
 
 export function Row({ f }: { f: IndexFilm }) {
   const rt = fmtRuntime(f.rt);
+  const skip = useStore((s) => s.list[f.s]?.pick === "skip");
   return (
-    <Link href={`/film/${f.s}/`} className="row press" prefetch={false}>
+    <Link href={`/film/${f.s}/`} className={`row press${skip ? " skipped" : ""}`} prefetch={false} aria-label={skip ? `${f.t}, not interested` : undefined}>
       <Poster f={f} width={64} />
       <div>
         <h3>{f.t}</h3>

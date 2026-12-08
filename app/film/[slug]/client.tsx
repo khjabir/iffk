@@ -61,6 +61,26 @@ export function Ticket({ slug, trailer, title }: { slug: string; title: string; 
   );
 }
 
+export function NotInterested({ slug }: { slug: string }) {
+  const pick = useStore((s) => s.list[slug]?.pick);
+  if (pick === "skip") {
+    return (
+      <div className="skipbar ui" role="status">
+        <PickIcon pick="skip" size={18} />
+        <span>Not interested. It’s greyed out in every list.</span>
+        <button className="linkbtn press" onClick={() => { actions.setPick(slug, null); toast("Back in your lists"); }}>Undo</button>
+      </div>
+    );
+  }
+  return (
+    <div style={{ padding: "10px var(--pad) 0" }}>
+      <button className="skipbtn press" onClick={() => { actions.setPick(slug, "skip"); toast("Marked not interested"); }}>
+        <PickIcon pick="skip" size={16} />Not interested
+      </button>
+    </div>
+  );
+}
+
 export function SeenNotes({ slug }: { slug: string }) {
   const e = useStore((s) => s.list[slug]);
   if (!e || e.pick !== "seen") return null;
