@@ -121,10 +121,13 @@ export const actions = {
     save({ ...state, list });
     if (typeof navigator !== "undefined" && "vibrate" in navigator) try { navigator.vibrate(8); } catch {}
   },
+  /** 1–5 marks the film as seen with that rating; 0 clears the rating but keeps it as seen. */
   setStars(slug: string, stars: number) {
-    const cur = state.list[slug];
-    if (!cur) return;
-    save({ ...state, list: { ...state.list, [slug]: { ...cur, stars, pick: "seen" } } });
+    const cur = state.list[slug] ?? { pick: "seen" as Pick, added: Date.now() };
+    const next: Entry = stamp(slug, { ...cur, pick: "seen" });
+    if (stars > 0) next.stars = Math.max(1, Math.min(5, Math.round(stars)));
+    else delete next.stars;
+    save({ ...state, list: { ...state.list, [slug]: next } });
   },
   setNote(slug: string, note: string) {
     const cur = state.list[slug];

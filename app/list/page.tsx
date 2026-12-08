@@ -5,6 +5,7 @@ import { Row, toast } from "@/components/ui";
 import { actions, useStore, orphans, type Pick } from "@/lib/store";
 import Link from "next/link";
 import { PickIcon } from "@/components/icons";
+import { StarPicker, rateFeedback } from "@/components/rate";
 
 const TABS: { key: Pick; label: string; empty: string }[] = [
   { key: "must", label: "Must see", empty: "Films you won’t miss. Open any film and tap Must see on its ticket." },
@@ -20,6 +21,7 @@ export default function MyFestival() {
   const films = FILMS.filter((f) => list[f.s]?.pick === tab).sort((a, b) => (list[b.s].added ?? 0) - (list[a.s].added ?? 0));
   const counts = Object.fromEntries(TABS.map((t) => [t.key, FILMS.filter((f) => list[f.s]?.pick === t.key).length]));
   const notInterested = FILMS.filter((f) => list[f.s]?.pick === "skip");
+  const learning = useStore((s) => s.taste?.learn !== false);
   const [showSkip, setShowSkip] = useState(false);
   const minutes = films.reduce((n, f) => n + (f.rt ?? 0), 0);
   const unknown = films.filter((f) => !f.rt).length;
@@ -69,9 +71,13 @@ export default function MyFestival() {
       )}
       <div className="rows">
         {films.map((f) => (
-          <div key={f.s}>
+          <div key={f.s} className={tab === "seen" ? "seenitem" : undefined}>
             <Row f={f} />
-            {tab === "seen" && list[f.s]?.stars ? <p className="stars" style={{ marginTop: -6, paddingBottom: 8, paddingLeft: 78 }}>{"★".repeat(list[f.s].stars!)}</p> : null}
+            {tab === "seen" && (
+              <div className="seenrate">
+                <StarPicker value={list[f.s]?.stars} size={22} onChange={(n) => { actions.setStars(f.s, n); toast(rateFeedback(n, learning)); }} />
+              </div>
+            )}
           </div>
         ))}
       </div>

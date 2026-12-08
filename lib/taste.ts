@@ -85,7 +85,7 @@ const label = (p: number) => (p >= 80 ? "Strong match" : p >= 63 ? "Good match" 
 
 export function match(f: IndexFilm, taste: Taste | null, learned: ReturnType<typeof learn> | null, x?: Extra): Match | null {
   const hasTaste = tasteIsSet(taste);
-  const hasLearned = !!(taste?.learn !== false && learned && learned.n >= 2);
+  const hasLearned = !!(taste?.learn !== false && learned && learned.n >= 1);
   if (!hasTaste && !hasLearned) return null;
   const t = taste ?? emptyTaste;
   const feats = featuresOf(f, x);
@@ -121,7 +121,8 @@ export function match(f: IndexFilm, taste: Taste | null, learned: ReturnType<typ
   for (const w of x?.w ?? []) {
     if (t.warnings?.includes(w)) { s -= 1.6; reasons.push({ text: `Contains ${w}, which you avoid`, sign: -1, weight: 1.6 }); }
   }
-  const rq = t.ratings ?? 1;
+  // until a taste is set, audience ratings count a little less so one strong-rated film doesn't dominate
+  const rq = taste && hasTaste ? (t.ratings ?? 1) : 0.6;
   if (rq && f.sc != null) {
     const w = (f.sc - 6.6) * 0.45 * rq;
     s += w;
@@ -130,20 +131,28 @@ export function match(f: IndexFilm, taste: Taste | null, learned: ReturnType<typ
 
   if (hasLearned) {
     let ls = 0;
-    let best: { k: string; v: number } | null = null;
+    let best = null as { k: string; v: number } | null;
     const feats2 = featuresOf(f, x);
     for (const dim of ["language", "genre", "country", "director", "actor", "studio", "circuit"] as Dim[]) {
+      // per dimension: the strongest link counts fully, further links in the same dimension only a little
+      const cs: { k: string; c: number }[] = [];
       for (const v of feats2[dim]) {
         const k = `${dim}:${v}`;
         const a = learned!.aff.get(k);
         if (!a) continue;
         const own = learned!.sources.get(k)?.filter((t2) => t2 !== f.t) ?? [];
         if (a > 0 && !own.length) continue; // only this film itself on the list: not evidence
-        const c = Math.tanh(a / 2) * W[dim] * 0.55;
-        ls += c;
-        if (c > 0 && (!best || c > best.v)) best = { k, v: c };
+        cs.push({ k, c: Math.tanh(a / 2) * W[dim] * 0.55 });
+      }
+      cs.sort((p, q) => Math.abs(q.c) - Math.abs(p.c));
+      for (let i = 0; i < cs.length; i++) {
+        const e = cs[i];
+        ls += i === 0 ? e.c : e.c * 0.25;
+        if (e.c > 0 && (best === null || e.c > best.v)) best = { k: e.k, v: e.c };
       }
     }
+    // confidence grows with the number of films you've picked or rated: one film is a hint, five are a pattern
+    ls *= Math.min(1, 0.55 + 0.12 * learned!.n);
     ls = Math.max(-1.6, Math.min(2.2, ls));
     s += ls;
     if (best && ls > 0.3) {

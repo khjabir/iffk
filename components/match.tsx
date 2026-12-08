@@ -13,7 +13,7 @@ export function useMatcher() {
   const taste = useStore((s) => s.taste ?? null);
   const list = useStore((s) => s.list);
   const [extra, setExtra] = useState(EXTRA);
-  const active = tasteIsSet(taste) || (taste?.learn !== false && Object.keys(list).filter((k) => BY_SLUG[k]).length >= 2);
+  const active = tasteIsSet(taste) || (taste?.learn !== false && Object.entries(list).some(([k, e]) => BY_SLUG[k] && (e.pick !== "seen" || e.stars)));
   useEffect(() => {
     if (active && !extra) loadTasteExtra().then((x) => { EXTRA = x; setExtra(x); });
   }, [active, extra]);
@@ -76,7 +76,7 @@ export function MatchPanel({ slug }: { slug: string }) {
         <ul className="mp-reasons">
           {shown.map((r, i) => <li key={i} className={r.sign > 0 ? "pro" : "con"}>{r.text}</li>)}
         </ul>
-      ) : <p className="note">Nothing in your taste profile touches this film either way.</p>}
+      ) : <p className="note">{m.basis === "list" ? "Nothing you’ve picked or rated so far relates to this film." : "Nothing in your taste touches this film either way."}</p>}
       {m.reasons.length > shown.length && <button className="linkbtn press" onClick={() => setOpen(true)}>All {m.reasons.length} reasons</button>}
     </section>
   );

@@ -5,6 +5,7 @@ import { Sheet, toast, TopBar } from "@/components/ui";
 import { I, PickIcon } from "@/components/icons";
 import type { Film } from "@/lib/types";
 import { SiteLogo, LINK_DOMAIN } from "@/components/logos";
+import { RateSheet, StarPicker, rateFeedback, STAR_LABELS } from "@/components/rate";
 
 export function FilmTopBar({ title }: { title: string }) {
   const share = async () => {
@@ -25,13 +26,20 @@ const PICKS: { key: Pick; label: string; sub: string; done: string }[] = [
 export function Ticket({ slug, trailer, title }: { slug: string; title: string; trailer: Film["trailer"] }) {
   const pick = useStore((s) => s.list[slug]?.pick);
   const [open, setOpen] = useState(false);
+  const [rating, setRating] = useState(false);
   return (
     <>
+      <RateSheet slug={slug} title={title} open={rating} onClose={() => setRating(false)} />
       <div className="ticket ui">
         <div className="picks" role="group" aria-label="Add to my festival">
           {PICKS.map((p) => (
             <button key={p.key} className="press" aria-pressed={pick === p.key}
-              onClick={() => { const off = pick === p.key; actions.setPick(slug, off ? null : p.key); toast(off ? "Removed from your list" : p.done); }}>
+              onClick={() => {
+                const off = pick === p.key;
+                actions.setPick(slug, off ? null : p.key);
+                if (!off && p.key === "seen") setRating(true); // ask for a rating straight away
+                else toast(off ? "Removed from your list" : p.done);
+              }}>
               <span className="pk"><PickIcon pick={p.key} size={13} />{p.label}</span><small>{p.sub}</small>
             </button>
           ))}
@@ -83,15 +91,12 @@ export function NotInterested({ slug }: { slug: string }) {
 
 export function SeenNotes({ slug }: { slug: string }) {
   const e = useStore((s) => s.list[slug]);
+  const learning = useStore((s) => s.taste?.learn !== false);
   if (!e || e.pick !== "seen") return null;
   return (
     <section className="block">
       <h2>Your take</h2>
-      <div className="starpick ui" role="radiogroup" aria-label="Your rating">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} role="radio" aria-checked={e.stars === n} aria-label={`${n} star${n > 1 ? "s" : ""}`} className={(e.stars ?? 0) >= n ? "on" : ""} onClick={() => actions.setStars(slug, n)}>★</button>
-        ))}
-      </div>
+      <StarPicker value={e.stars} onChange={(n) => { actions.setStars(slug, n); toast(rateFeedback(n, learning)); }} />
       <textarea className="notes" style={{ marginTop: 10 }} placeholder="Notes for yourself: what stayed with you, who to recommend it to…" defaultValue={e.note ?? ""} onBlur={(ev) => actions.setNote(slug, ev.target.value)} />
     </section>
   );
