@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { BY_SLUG, FILMS } from "./data";
 import type { Taste } from "./taste";
+import { track } from "./track";
 
 /**
  * Personal data (picks, ratings, notes, chosen screenings) lives only on this device in localStorage.
@@ -16,7 +17,8 @@ import type { Taste } from "./taste";
  */
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
 export type Entry = { pick: Pick; added: number; stars?: number; note?: string; screening?: string; id?: string; t?: string };
-type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste };
+export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number };
+type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste; me?: { name?: string; reviews?: Record<string, MyReview> } };
 
 const KEY = "iffk26.v1";
 const PREV = "iffk26.v1.prev";
@@ -119,6 +121,7 @@ export const actions = {
     if (pick == null) delete list[slug];
     else list[slug] = stamp(slug, { ...(list[slug] ?? { added: Date.now() }), pick });
     save({ ...state, list });
+    track("pick", slug, pick ?? "none");
     if (typeof navigator !== "undefined" && "vibrate" in navigator) try { navigator.vibrate(8); } catch {}
   },
   /** 1–5 marks the film as seen with that rating; 0 clears the rating but keeps it as seen. */
@@ -128,6 +131,7 @@ export const actions = {
     if (stars > 0) next.stars = Math.max(1, Math.min(5, Math.round(stars)));
     else delete next.stars;
     save({ ...state, list: { ...state.list, [slug]: next } });
+    track("rate", slug, null, stars > 0 ? next.stars! : 0);
   },
   setNote(slug: string, note: string) {
     const cur = state.list[slug];
@@ -153,13 +157,23 @@ export const actions = {
     save({ ...state, recent: [t, ...state.recent.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 8) });
   },
   clearRecent() { save({ ...state, recent: [] }); },
-  setTaste(taste: Taste) { save({ ...state, taste }); },
-  exportJson() { return JSON.stringify({ app: "iffk-2026-planner", version: 1, exported: new Date().toISOString(), list: state.list, taste: state.taste ?? null }, null, 2); },
+  setTaste(taste: Taste) {
+    save({ ...state, taste });
+    track("taste", null, JSON.stringify(taste));
+  },
+  setName(name: string) { save({ ...state, me: { ...state.me, name } }); },
+  saveMyReview(slug: string, r: MyReview) { save({ ...state, me: { ...state.me, name: r.name, reviews: { ...(state.me?.reviews ?? {}), [slug]: r } } }); },
+  removeMyReview(slug: string) {
+    const reviews = { ...(state.me?.reviews ?? {}) };
+    delete reviews[slug];
+    save({ ...state, me: { ...state.me, reviews } });
+  },
+  exportJson() { return JSON.stringify({ app: "iffk-2026-planner", version: 1, exported: new Date().toISOString(), list: state.list, taste: state.taste ?? null, me: state.me ?? null }, null, 2); },
   /** Merges a backup. Existing entries win unless the backup has the film and this device doesn't. */
   importJson(text: string) {
     const d = JSON.parse(text);
     if (!d || typeof d.list !== "object") throw new Error("This file is not an IFFK planner backup.");
-    const merged = reconcile({ ...state, list: { ...d.list, ...state.list }, taste: state.taste ?? d.taste ?? undefined }).state;
+    const merged = reconcile({ ...state, list: { ...d.list, ...state.list }, taste: state.taste ?? d.taste ?? undefined, me: state.me ?? d.me ?? undefined }).state;
     const added = Object.keys(merged.list).length - Object.keys(state.list).length;
     save(merged);
     return added;

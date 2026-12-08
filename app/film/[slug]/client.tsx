@@ -6,9 +6,13 @@ import { I, PickIcon } from "@/components/icons";
 import type { Film } from "@/lib/types";
 import { SiteLogo, LINK_DOMAIN } from "@/components/logos";
 import { RateSheet, StarPicker, rateFeedback, STAR_LABELS } from "@/components/rate";
+import { track } from "@/lib/track";
+import { useEffect } from "react";
 
-export function FilmTopBar({ title }: { title: string }) {
+export function FilmTopBar({ title, slug }: { title: string; slug: string }) {
+  useEffect(() => { track("view", slug); }, [slug]);
   const share = async () => {
+    track("share", slug);
     const url = location.href;
     if (navigator.share) { try { await navigator.share({ title, text: `${title} at IFFK 2026`, url }); return; } catch { return; } }
     await navigator.clipboard.writeText(url);
@@ -45,7 +49,7 @@ export function Ticket({ slug, trailer, title }: { slug: string; title: string; 
           ))}
         </div>
         <div className="stub">
-          <button className="press" disabled={!trailer} onClick={() => setOpen(true)} aria-label={trailer ? "Play trailer" : "No trailer found"}>
+          <button className="press" disabled={!trailer} onClick={() => { setOpen(true); track("trailer", slug); }} aria-label={trailer ? "Play trailer" : "No trailer found"}>
             <I.play />{trailer ? "Trailer" : "No trailer"}
           </button>
         </div>

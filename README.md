@@ -21,16 +21,50 @@ A Next.js progressive web app for planning the International Film Festival of Ke
 - **My festival**: Must see, Maybe and Seen lists, with your own star rating and notes. You can share the list as text or back it up and import it on another phone. It's stored on the device.
 - **Schedule**: ready for the timetable (see below). It shows days, venues and your picks, and flags clashes. It also has a button that saves the whole programme for offline use.
 
+## Backend: usage insights and audience reviews
+
+The app now has a small backend, built from Vercel Functions (the `/api` routes) and a free Postgres database. It powers three things:
+
+- **IFFK audience on every film page:** the average rating and star spread from festival-goers using the app, how many have it on their shortlist, and written reviews with a name. There's one review per person per film, editable and deletable. Links are blocked, posting is rate-limited, and a review reported by 3 different people is hidden until you check it.
+- **Anonymous usage tracking:** each phone gets a random id, with no accounts, no names and no IPs stored. The app records film views, trailer plays, Must see / Maybe / Seen / Not interested picks, ratings, searches, filters and taste profiles. Events are sent in batches every ~15 seconds and when the app goes to the background, so they survive patchy networks and use very few requests. People can switch it off under My festival → Share anonymous usage.
+- **`/admin` insights dashboard:** protected by a passcode.
+  - Headline numbers.
+  - Views and active people per day, and browsing by hour.
+  - A sortable film table: buzz, views, people, Must see, Maybe, Seen, Not interested, trailer plays, audience rating, reviews, shortlist rate.
+  - Films rising in the last 24 hours, and the most skipped films.
+  - Audience vs critics, and interest by section, language, country and genre.
+  - What the audience loves and avoids, top searches and searches with no results, and popular filters.
+  - Review moderation (hide, show, delete) and CSV export of every table for later analysis.
+
+### Switching it on (Vercel Hobby, free, about 1 minute, no code)
+
+1. Deploy this project folder to Vercel as a normal Next.js project, either with `vercel --prod` from the folder or by pushing to Git. Don't deploy only the old `out/` folder: it has no backend.
+2. In the Vercel dashboard open the project, then **Storage → Create Database → Neon (Postgres) → Free plan**. Pick a region close to Kerala (Singapore, or Mumbai if offered).
+3. Connect it to the project for **Production**. Vercel adds `DATABASE_URL` itself.
+4. **Redeploy** the latest deployment.
+5. Open `https://<your-app>/admin/`. The first passcode you enter there (8+ characters) becomes the admin passcode, so do this straight away. Alternatively, add an `ADMIN_KEY` environment variable before step 4.
+
+The tables are created automatically on first use. Until a database is connected, all of this stays hidden and the app works exactly as before.
+
+### Does it fit the free plans?
+
+- **Vercel Hobby:** 1,000,000 function calls a month. Pages stay static, and only tracking batches, review posts and review reads call functions. Review lists are cached at Vercel's edge for 30 seconds, so a popular film costs almost nothing. Hobby is for non-commercial, personal use, which fits a free fan-made guide.
+- **Neon Free:** 1 GB storage and 100 compute hours a month. One event row is ~100 bytes, so millions of events fit. The database sleeps when idle; the first request after a pause takes about a second.
+- **Vercel Web Analytics** (optional, separate) keeps only one month of data and has no custom events on Hobby. That's why the app keeps its own records, which you can export after the festival and keep for next year.
+
+### Running locally with a database
+
+`npm run dev:db` (or `npm run build && npm run start:db`) uses an embedded Postgres saved in `.localdb/`. No account is needed.
+
 ## Run it
 
 ```bash
 npm install
 npm run dev          # http://localhost:3000
-npm run build        # static site in out/
-npx serve out        # or: python3 -m http.server -d out 4173
+npm run build && npm start   # production build (pages are pre-rendered; /api runs as functions)
 ```
 
-The build is fully static (`out/`), so you can host it on Vercel, Netlify, GitHub Pages or Cloudflare Pages. Installing and offline mode need HTTPS (localhost also works).
+Deploy on Vercel (see the backend section). Installing the app and offline mode need HTTPS; localhost also works.
 
 ## Speed on slow networks
 

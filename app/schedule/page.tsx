@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { SCHEDULE, BY_SLUG, FILMS, fmtRuntime } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
+import { track } from "@/lib/track";
 import { Poster, toast } from "@/components/ui";
 import type { Screening } from "@/lib/types";
 
@@ -39,6 +40,7 @@ function OfflineCard() {
       await Promise.all(posters.slice(i, i + 8).map(async (u) => { try { if (!(await imgs.match(u))) { const r = await fetch(u, u.startsWith("/") ? {} : { mode: "no-cors" }); await imgs.put(u, r); } } catch {} }));
     }
     setState("done");
+    track("offline");
     toast("Programme saved for offline use");
   };
   return (
@@ -55,7 +57,7 @@ function OfflineCard() {
         <div className="notice">
           <h2>Add to your home screen</h2>
           {installable ? (
-            <><p>Install it like an app, with its own icon and full screen.</p><button className="btn quiet press" style={{ marginTop: 12 }} onClick={() => installable.prompt()}>Install app</button></>
+            <><p>Install it like an app, with its own icon and full screen.</p><button className="btn quiet press" style={{ marginTop: 12 }} onClick={() => { installable.prompt(); track("install"); }}>Install app</button></>
           ) : (
             <p>On iPhone, tap Share in Safari, then Add to Home Screen. On Android, open the Chrome menu and tap Install app.</p>
           )}

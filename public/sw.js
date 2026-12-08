@@ -1,5 +1,5 @@
 // IFFK 2026 planner service worker: app shell offline, pages network-first, images stale-while-revalidate.
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL = "iffk-shell-" + VERSION;
 const PAGES = "iffk-pages-v1";
 const IMG = "iffk-img-v1";
@@ -28,6 +28,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.origin === location.origin && (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin"))) return; // live data, never cached
 
   // pages: network first, fall back to anything cached for that path
   if (req.mode === "navigate") {

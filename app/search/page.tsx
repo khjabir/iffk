@@ -5,6 +5,7 @@ import { search, facetCounts, filmsHref, loadSearchExtra } from "@/lib/data";
 import { Row } from "@/components/ui";
 import { I } from "@/components/icons";
 import { actions, useStore } from "@/lib/store";
+import { track } from "@/lib/track";
 
 const SUGGEST = [
   ...facetCounts("director").filter((d) => d.count >= 3).map((d) => ({ label: d.value, href: filmsHref({ director: [d.value] }) })),
@@ -25,7 +26,7 @@ export default function SearchPage() {
   useEffect(() => { input.current?.focus({ preventScroll: true }); loadSearchExtra()?.then(() => setExtraTick((n) => n + 1)); }, []);
   useEffect(() => {
     if (q.trim().length < 3) return;
-    const t = setTimeout(() => actions.pushRecent(q), 1500);
+    const t = setTimeout(() => { actions.pushRecent(q); track("search", null, q.trim(), results.length); }, 1500);
     return () => clearTimeout(t);
   }, [q]);
 

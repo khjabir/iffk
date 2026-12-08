@@ -6,6 +6,8 @@ import { actions, useStore, orphans, type Pick } from "@/lib/store";
 import Link from "next/link";
 import { PickIcon } from "@/components/icons";
 import { StarPicker, rateFeedback } from "@/components/rate";
+import { analyticsOff, setAnalyticsOff } from "@/lib/track";
+import { useEffect } from "react";
 
 const TABS: { key: Pick; label: string; empty: string }[] = [
   { key: "must", label: "Must see", empty: "Films you won’t miss. Open any film and tap Must see on its ticket." },
@@ -22,6 +24,8 @@ export default function MyFestival() {
   const counts = Object.fromEntries(TABS.map((t) => [t.key, FILMS.filter((f) => list[f.s]?.pick === t.key).length]));
   const notInterested = FILMS.filter((f) => list[f.s]?.pick === "skip");
   const learning = useStore((s) => s.taste?.learn !== false);
+  const [shareUsage, setShareUsage] = useState(true);
+  useEffect(() => setShareUsage(!analyticsOff()), []);
   const [showSkip, setShowSkip] = useState(false);
   const minutes = films.reduce((n, f) => n + (f.rt ?? 0), 0);
   const unknown = films.filter((f) => !f.rt).length;
@@ -129,6 +133,11 @@ export default function MyFestival() {
         </button>
         <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={() => file.current?.click()}>
           <div className="main"><b>Import list</b><small>Merge a backup file into this device</small></div>
+        </button>
+        <button className="cell press" style={{ width: "100%", textAlign: "left" }} role="switch" aria-checked={shareUsage}
+          onClick={() => { setAnalyticsOff(shareUsage); setShareUsage(!shareUsage); toast(shareUsage ? "Usage sharing off" : "Usage sharing on"); }}>
+          <div className="main"><b>Share anonymous usage</b><small>Counts which films are opened, shortlisted and rated, to show what the festival audience likes. No name or account.</small></div>
+          <span className="switch" aria-checked={shareUsage} />
         </button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importList(e.target.files[0])} />
       </div>

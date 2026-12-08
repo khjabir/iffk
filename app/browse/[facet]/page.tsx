@@ -1,6 +1,8 @@
 import { FACETS, FACET, type FacetKey } from "@/lib/data";
 import FacetView from "./view";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return FACETS.map((f) => ({ facet: f.key }));
 }

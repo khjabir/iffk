@@ -5,18 +5,23 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/prepare-data.mjs && next build",
-    "start": "npx serve out",
+    "start": "next start",
     "data:refresh": "cd scripts/pipeline && python3 scrape_iffk.py && python3 enrich.py && python3 wikidata.py && python3 build.py ../../data/films.json && python3 optimize_images.py && python3 fetch_logos.py",
-    "data:fix": "cd scripts/pipeline && python3 enrich.py --ids && python3 wikidata.py && python3 build.py ../../data/films.json && python3 optimize_images.py && python3 fetch_logos.py"
+    "data:fix": "cd scripts/pipeline && python3 enrich.py --ids && python3 wikidata.py && python3 build.py ../../data/films.json && python3 optimize_images.py && python3 fetch_logos.py",
+    "dev:db": "LOCAL_DB=1 next dev",
+    "start:db": "LOCAL_DB=1 next start"
   },
   "dependencies": {
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "@fontsource/young-serif": "^5.3.1",
+    "@neondatabase/serverless": "^1.2.2",
     "next": "^16.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -8,10 +8,13 @@ import { Poster, Tile } from "@/components/ui";
 import { I } from "@/components/icons";
 import { FilmTopBar, Ticket, SeenNotes, NotInterested } from "./client";
 import { MatchPanel } from "@/components/match";
+import { AudienceReviews } from "@/components/reviews";
 import { SiteLogo, FestLogo, LINK_DOMAIN, hasFest, domainOf } from "@/components/logos";
 
 const ALL = (full as unknown as { films: Film[] }).films;
 const MAP = new Map(ALL.map((f) => [f.slug, f]));
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return ALL.map((f) => ({ slug: f.slug }));
@@ -89,7 +92,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
 
   return (
     <main className="film">
-      <FilmTopBar title={f.title} />
+      <FilmTopBar title={f.title} slug={f.slug} />
       <div className="hero">
         <div className="backdrop" style={f.backdropColor ? { background: f.backdropColor } : undefined}>
           {f.backdrop && (
@@ -159,6 +162,8 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
           </div>
         </section>
       )}
+
+      <AudienceReviews slug={f.slug} title={f.title} />
 
       <SeenNotes slug={f.slug} />
 

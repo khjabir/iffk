@@ -1,0 +1,87 @@
+"use client";
+/**
+ * Anonymous usage tracking. No accounts, names or IPs: just a random id per device, and which films
+ * are opened, shortlisted, rated, searched for. Events are queued and sent in small batches (every ~15s
+ * and when the app goes to the background), so they cost very few requests and work on patchy networks.
+ * People can switch it off under My festival.
+ */
+type Ev = [string, string | null, string | null, number | null];
+
+const QKEY = "iffk26.queue";
+const DKEY = "iffk26.device";
+const OFF = "iffk26.noanalytics";
+let enabled: boolean | null = null;
+let checking: Promise<boolean> | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
+const recentViews = new Map<string, number>();
+
+export function deviceId() {
+  if (typeof window === "undefined") return "";
+  let id = localStorage.getItem(DKEY);
+  if (!id) {
+    id = (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^\w-]/g, "");
+    try { localStorage.setItem(DKEY, id); } catch {}
+  }
+  return id;
+}
+
+export const analyticsOff = () => typeof window !== "undefined" && localStorage.getItem(OFF) === "1";
+export function setAnalyticsOff(off: boolean) {
+  try { off ? localStorage.setItem(OFF, "1") : localStorage.removeItem(OFF); if (off) localStorage.removeItem(QKEY); } catch {}
+}
+
+/** Whether the backend is connected; checked once per session. */
+export function backendEnabled(): Promise<boolean> {
+  if (enabled != null) return Promise.resolve(enabled);
+  try {
+    const s = sessionStorage.getItem("iffk26.backend");
+    if (s) return Promise.resolve((enabled = s === "1"));
+  } catch {}
+  checking ??= fetch("/api/status/").then((r) => r.json()).then((d) => !!d.enabled).catch(() => false).then((v) => {
+    enabled = v;
+    try { sessionStorage.setItem("iffk26.backend", v ? "1" : "0"); } catch {}
+    return v;
+  });
+  return checking;
+}
+
+function readQ(): Ev[] { try { return JSON.parse(localStorage.getItem(QKEY) || "[]"); } catch { return []; } }
+function writeQ(q: Ev[]) { try { localStorage.setItem(QKEY, JSON.stringify(q.slice(-300))); } catch {} }
+
+export function track(type: string, slug?: string | null, val?: string | null, num?: number | null) {
+  if (typeof window === "undefined" || analyticsOff()) return;
+  if (type === "view" && slug) {
+    const last = recentViews.get(slug) ?? 0;
+    if (Date.now() - last < 30 * 60 * 1000) return; // coming back to a film within 30 min isn't a new view
+    recentViews.set(slug, Date.now());
+  }
+  const q = readQ();
+  if (type === "taste") for (let i = q.length - 1; i >= 0; i--) if (q[i][0] === "taste") q.splice(i, 1); // only latest taste matters
+  q.push([type, slug ?? null, val ?? null, num ?? null]);
+  writeQ(q);
+  timer ??= setTimeout(() => { timer = null; flush(); }, 15000);
+}
+
+export async function flush(beacon = false) {
+  if (typeof window === "undefined" || analyticsOff() || !navigator.onLine) return;
+  const q = readQ();
+  if (!q.length || !(await backendEnabled())) return;
+  const body = JSON.stringify({ d: deviceId(), s: matchMedia("(display-mode: standalone)").matches, e: q.slice(0, 80) });
+  writeQ(q.slice(80));
+  if (beacon && navigator.sendBeacon) {
+    navigator.sendBeacon("/api/track/", new Blob([body], { type: "text/plain" }));
+    return;
+  }
+  try {
+    const r = await fetch("/api/track/", { method: "POST", body, keepalive: true, headers: { "content-type": "text/plain" } });
+    if (!r.ok && r.status >= 500) writeQ([...q.slice(0, 80), ...readQ()]); // keep for a later try
+  } catch {
+    writeQ([...q.slice(0, 80), ...readQ()]);
+  }
+}
+
+if (typeof window !== "undefined") {
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(true); });
+  addEventListener("online", () => flush());
+  setTimeout(() => flush(), 4000); // send anything left from a previous offline session
+}

@@ -7,3 +7,4 @@ scripts/pipeline/*.log
 scripts/pipeline/__pycache__
 public/search-extra.json
 public/taste.json
+.localdb

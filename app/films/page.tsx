@@ -7,6 +7,7 @@ import { I } from "@/components/icons";
 import { FacetLogo } from "@/components/facetlogo";
 import { useMatcher } from "@/components/match";
 import { useStore } from "@/lib/store";
+import { track } from "@/lib/track";
 
 function readFilters(sp: URLSearchParams): Filters {
   const f: Filters = {};
@@ -47,6 +48,7 @@ function FilmsInner() {
   const go = (f: Filters, s: SortKey = sort) => router.replace(filmsHref(f, s), { scroll: false });
   const toggle = (k: FacetKey, v: string) => {
     const cur = filters[k] ?? [];
+    if (!cur.includes(v)) track("filter", null, `${k}:${v}`);
     go({ ...filters, [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
   };
   const title = titleFor(filters);
@@ -85,7 +87,7 @@ function FilmsInner() {
       <Sheet open={sheet === "sort"} onClose={() => setSheet(null)} title="Sort by">
         <div className="group" style={{ marginTop: 0 }}>
           {SORTS.filter((s) => s.key !== "match" || matching).map((s) => (
-            <button key={s.key} className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={() => { go(filters, s.key); setSheet(null); }}>
+            <button key={s.key} className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={() => { go(filters, s.key); setSheet(null); track("sort", null, s.key); }}>
               <div className="main"><b>{s.label}</b></div>
               {sort === s.key && <span style={{ color: "var(--ochre)" }}>✓</span>}
             </button>
