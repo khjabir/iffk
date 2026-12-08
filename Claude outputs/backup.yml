@@ -1,0 +1,60 @@
+# Nightly encrypted backup of the Neon database.
+# Neon's free plan can only rewind the last 6 hours, so this keeps a copy of every night for 30 days.
+#
+# Setup (once): GitHub repo → Settings → Secrets and variables → Actions → New repository secret
+#   BACKUP_DATABASE_URL  the connection string from Neon (or Vercel's DATABASE_URL value)
+#   BACKUP_PASSPHRASE    a long passphrase; keep it somewhere safe, it's needed to open the backups
+#
+# Restore: download the artifact from the workflow run, then
+#   gpg --decrypt iffk-db.dump.gpg > iffk-db.dump
+#   pg_restore --no-owner --dbname "<connection string of an empty database>" iffk-db.dump
+name: Nightly database backup
+
+on:
+  schedule:
+    - cron: "17 21 * * *" # 02:47 in India
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check secrets
+        id: check
+        env:
+          URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$PASS" ]; then
+            echo "BACKUP_DATABASE_URL and BACKUP_PASSPHRASE aren't set, so there's nothing to back up yet."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Dump and encrypt
+        if: steps.check.outputs.ok == 'true'
+        env:
+          URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          # a recent pg_dump can read any older Postgres server
+          docker run --rm -e URL postgres:18 pg_dump --format=custom --no-owner --no-privileges "$URL" > out/iffk-db.dump
+          ls -lh out/iffk-db.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 \
+            --output out/iffk-db.dump.gpg out/iffk-db.dump
+          rm out/iffk-db.dump
+
+      - name: Keep for 30 days
+        if: steps.check.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: iffk-db-${{ github.run_id }}
+          path: out/iffk-db.dump.gpg
+          retention-days: 30

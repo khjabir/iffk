@@ -523,3 +523,7 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .signin-box b { font-weight: 600; }
 .signin-box small { color: var(--kasavu-faint); font-size: 13px; line-height: 1.45; }
 .gsignin { margin-top: 6px; min-height: 44px; }
+.areview.mod.pending { border-left: 3px solid var(--ochre); padding-left: 12px; }
+.admin-table td.flag { color: #e3a197; font-weight: 600; }
+.admin-field { display: grid; gap: 6px; margin: 12px 0 10px; font-size: 14px; font-weight: 600; }
+.admin-field textarea.admin-input { height: auto; padding: 8px 10px; font: inherit; font-size: 14px; }

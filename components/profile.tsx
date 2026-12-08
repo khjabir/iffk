@@ -91,7 +91,7 @@ export function ReviewerProfile() {
         </div>
         {reviews.map(([slug, r]) => (
           <Link key={slug} href={`/film/${slug}/`} className="cell press" prefetch={false}>
-            <div className="main"><b>{BY_SLUG[slug]?.t ?? slug}</b><small><span className="stars">{"★".repeat(r.stars)}</span> {r.body.length > 70 ? `${r.body.slice(0, 70)}…` : r.body}</small></div>
+            <div className="main"><b>{BY_SLUG[slug]?.t ?? slug}</b><small><span className="stars">{"★".repeat(r.stars)}</span> {r.status === "pending" ? "Waiting for a quick check. " : r.status === "hidden" ? "Hidden by the organisers. " : ""}{r.body.length > 70 ? `${r.body.slice(0, 70)}…` : r.body}</small></div>
             <svg viewBox="0 0 24 24" className="chev" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m9 6 6 6-6 6" /></svg>
           </Link>
         ))}

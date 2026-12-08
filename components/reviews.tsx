@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { useStore } from "@/lib/store";
-import { backendEnabled, deviceId } from "@/lib/track";
+import { actions, useStore } from "@/lib/store";
+import { backendEnabled, backendStatus, deviceId } from "@/lib/track";
 import { toast } from "./ui";
 import { TagText, YourTake } from "./take";
 
 type Review = { id: string; name: string; stars: number; body: string; ts: string; updated?: string };
-type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[]; shortlisted: number; seen: number }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[] };
+type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[] }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[] };
 
 const when = (iso: string) => {
   const d = new Date(iso);
@@ -18,7 +18,8 @@ const when = (iso: string) => {
 };
 
 /**
- * "IFFK audience" block on the film page: ratings from festival-goers using the app, your own take, and others' reviews.
+ * "IFFK audience" block on the film page: the score and spread from festival-goers' public reviews, your own take,
+ * and others' reviews. Every number here comes from reviews, never from anonymous usage data.
  * Without the backend (or offline) it is just "Your take": your rating and private thoughts.
  */
 export function AudienceReviews({ slug, title }: { slug: string; title: string }) {
@@ -27,6 +28,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   const [reported, setReported] = useState<Set<string>>(new Set());
   const mine = useStore((s) => s.me?.reviews?.[slug]);
   const myStars = useStore((s) => s.list[slug]?.stars);
+  const account = useStore((s) => s.me?.account);
 
   const load = useCallback(async () => {
     if (!(await backendEnabled())) return setData({ enabled: false });
@@ -50,8 +52,15 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   const max = Math.max(1, ...a.dist);
 
   const report = async (id: string) => {
+    const st = await backendStatus();
+    if (st.google && !account) return toast("Sign in with Google (My festival → Reviewer profile) to report reviews.");
+    const r = await fetch("/api/reviews/report/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), id }) }).catch(() => null);
+    const d = await r?.json().catch(() => ({}));
+    if (!r?.ok) {
+      if (d?.code === "signin") actions.setAccount(null);
+      return toast(d?.error || "Couldn’t send the report. Check your connection and try again.");
+    }
     setReported(new Set([...reported, id]));
-    await fetch("/api/reviews/report/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), id }) }).catch(() => {});
     toast("Thanks. We’ll take a look.");
   };
 
@@ -62,7 +71,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
         <div className="aud">
           <div className="aud-score">
             <b>{a.avg!.toFixed(1)}</b><span className="stars">{"★".repeat(Math.round(a.avg!))}<i>{"★".repeat(5 - Math.round(a.avg!))}</i></span>
-            <small>{a.count} festival-goer{a.count === 1 ? "" : "s"} rated it</small>
+            <small>from {a.count} festival-goer review{a.count === 1 ? "" : "s"}</small>
           </div>
           <div className="aud-dist" role="img" aria-label={`Ratings: ${a.dist.map((n, i) => `${i + 1} star ${n}`).join(", ")}`}>
             {[5, 4, 3, 2, 1].map((s) => (
@@ -70,14 +79,13 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
             ))}
           </div>
         </div>
-      ) : <p style={{ color: "var(--kasavu-dim)" }}>{myStars ? "No other festival-goers have rated it yet." : "No festival-goers have rated it in the app yet."}</p>}
+      ) : <p style={{ color: "var(--kasavu-dim)" }}>{myStars ? "No other festival-goers have reviewed it yet." : "No festival-goers have reviewed it in the app yet."}</p>}
       {!!data.tags?.length && (
         <div className="aud-tags">
           <span>Festival-goers say</span>
           <div className="htags">{data.tags.map((t) => <span key={t.tag} className={`htag ${t.tone}`}>#{t.tag}<em>{t.n}</em></span>)}</div>
         </div>
       )}
-      {a.shortlisted > 0 && <p className="note" style={{ marginTop: 8 }}>{a.shortlisted} {a.shortlisted === 1 ? "person has" : "people have"} it on their shortlist.</p>}
 
       <YourTake slug={slug} title={title} />
 

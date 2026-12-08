@@ -29,6 +29,8 @@ export async function GET(req: Request) {
       (SELECT count(*) FROM accounts)::int AS google_accounts,
       (SELECT count(DISTINCT device) FROM film_tags)::int AS taggers,
       (SELECT count(*) FROM reviews WHERE status <> 'visible' OR reports > 0)::int AS flagged,
+      (SELECT count(*) FROM reviews WHERE status = 'pending')::int AS pending,
+      (SELECT count(*) FROM bans)::int AS bans,
       (SELECT count(*) FROM tastes)::int AS tastes,
       (SELECT count(*) FROM events WHERE type = 'search' AND ts > ${since})::int AS searches,
       (SELECT count(*) FROM events WHERE type = 'share' AND ts > ${since})::int AS shares,
@@ -111,11 +113,32 @@ export async function GET(req: Request) {
     .sort((a, b) => b.gap - a.gap);
 
   // reviewers: one name per device, so the same person's reviews are grouped even if two people share a name
-  const reviewers = await q(`SELECT left(md5(r.author), 6) AS who, coalesce(p.name, max(r.name)) AS name, coalesce(p.renamed, 0)::int AS renamed,
+  const reviewersRaw = await q(`SELECT r.author, left(md5(r.author), 6) AS who, md5(r.author) AS who_full, coalesce(p.name, max(r.name)) AS name, coalesce(p.renamed, 0)::int AS renamed,
       r.author LIKE 'g:%' AS verified, max(a.email) AS email,
       count(*)::int AS reviews, avg(r.stars)::float AS avg, max(r.updated) AS last, count(*) FILTER (WHERE r.status <> 'visible')::int AS hidden
     FROM reviews r LEFT JOIN reviewers p ON p.device = r.author LEFT JOIN accounts a ON 'g:' || a.sub = r.author
-    GROUP BY r.author, p.name, p.renamed ORDER BY reviews DESC, last DESC LIMIT 100`);
+    GROUP BY r.author, p.name, p.renamed ORDER BY reviews DESC, last DESC LIMIT 200`);
+  // fake-account signals: other reviewers who posted from the same phone, or from the same network,
+  // or other Google accounts that signed in on the same phone. Shared Wi-Fi is normal at a festival, so these are flags, not proof.
+  const links = await q(`SELECT DISTINCT author, device, ip_hash FROM reviews`);
+  const devAcc = await q(`SELECT device, 'g:' || sub AS author FROM device_accounts`);
+  const byDev = new Map<string, Set<string>>(), byNet = new Map<string, Set<string>>();
+  const add = (m: Map<string, Set<string>>, k: unknown, a: unknown) => { if (!k) return; const s = m.get(String(k)) ?? new Set<string>(); s.add(String(a)); m.set(String(k), s); };
+  for (const l of links) { add(byDev, l.device, l.author); add(byNet, l.ip_hash, l.author); }
+  for (const d of devAcc) add(byDev, d.device, d.author);
+  const mine = new Map<string, { devs: Set<string>; nets: Set<string> }>();
+  for (const l of links) {
+    const m = mine.get(String(l.author)) ?? { devs: new Set(), nets: new Set() };
+    if (l.device) m.devs.add(String(l.device));
+    if (l.ip_hash) m.nets.add(String(l.ip_hash));
+    mine.set(String(l.author), m);
+  }
+  for (const d of devAcc) { const m = mine.get(String(d.author)); if (m) m.devs.add(String(d.device)); }
+  const others = (a: string, keys: Set<string>, m: Map<string, Set<string>>) => { const s = new Set<string>(); for (const k of keys) for (const x of m.get(k) ?? []) if (x !== a) s.add(x); return s.size; };
+  const reviewers = reviewersRaw.map(({ author, ...r }) => {
+    const m = mine.get(String(author)) ?? { devs: new Set<string>(), nets: new Set<string>() };
+    return { ...r, samePhone: others(String(author), m.devs, byDev), sameNetwork: others(String(author), m.nets, byNet) };
+  });
 
   // hashtags: one vote per person per film
   const tagRows = await q(`SELECT slug, tags, stars FROM film_tags`);

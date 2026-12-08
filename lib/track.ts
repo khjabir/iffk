@@ -28,22 +28,28 @@ export function setAnalyticsOff(off: boolean) {
   try { off ? localStorage.setItem(OFF, "1") : localStorage.removeItem(OFF); if (off) localStorage.removeItem(QKEY); } catch {}
 }
 
-export type BackendStatus = { enabled: boolean; google: string | null };
+export type BackendStatus = { enabled: boolean; google: string | null; gate: boolean };
 let status: BackendStatus | null = null;
 let checking: Promise<BackendStatus> | null = null;
 
-/** Whether the backend is connected, and the Google client ID if reviewers sign in with Google; checked once per session. */
+const STATUS_TTL = 10 * 60 * 1000;
+let statusAt = 0;
+/**
+ * Whether the backend is connected, the Google client ID if reviewers sign in with Google, and whether
+ * reviews only open after screenings. Re-checked every 10 minutes, so turning a setting on in Vercel reaches open apps.
+ */
 export function backendStatus(): Promise<BackendStatus> {
-  if (status) return Promise.resolve(status);
+  if (status && Date.now() - statusAt < STATUS_TTL) return Promise.resolve(status);
   try {
-    const s = sessionStorage.getItem("iffk26.status");
-    if (s) return Promise.resolve((status = JSON.parse(s) as BackendStatus));
+    const s = JSON.parse(sessionStorage.getItem("iffk26.status2") || "null") as { at: number; v: BackendStatus } | null;
+    if (s && Date.now() - s.at < STATUS_TTL) { status = s.v; statusAt = s.at; return Promise.resolve(status); }
   } catch {}
-  checking ??= fetch("/api/status/").then((r) => r.json()).then((d) => ({ enabled: !!d.enabled, google: d.google || null })).catch(() => ({ enabled: false, google: null })).then((v) => {
-    status = v;
-    try { sessionStorage.setItem("iffk26.status", JSON.stringify(v)); } catch {}
-    return v;
-  });
+  checking ??= fetch("/api/status/").then((r) => r.json()).then((d) => ({ enabled: !!d.enabled, google: d.google || null, gate: !!d.gate }))
+    .catch(() => status ?? { enabled: false, google: null, gate: false }).then((v) => {
+      status = v; statusAt = Date.now(); checking = null;
+      try { sessionStorage.setItem("iffk26.status2", JSON.stringify({ at: statusAt, v })); } catch {}
+      return v;
+    });
   return checking;
 }
 

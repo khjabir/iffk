@@ -40,11 +40,32 @@ The app now has a small backend, built from Vercel Functions (the `/api` routes)
 
 1. Deploy this project folder to Vercel as a normal Next.js project, either with `vercel --prod` from the folder or by pushing to Git. Don't deploy only the old `out/` folder: it has no backend.
 2. In the Vercel dashboard open the project, then **Storage → Create Database → Neon (Postgres) → Free plan**. Pick a region close to Kerala (Singapore, or Mumbai if offered).
-3. Connect it to the project for **Production**. Vercel adds `DATABASE_URL` itself.
-4. **Redeploy** the latest deployment.
-5. Open `https://<your-app>/admin/`. The first passcode you enter there (8+ characters) becomes the admin passcode, so do this straight away. Alternatively, add an `ADMIN_KEY` environment variable before step 4.
+3. Connect it to the project for **Production** (and **Preview** if you test on preview links). Vercel adds `DATABASE_URL` itself; a custom prefix such as `IFFK_DATABASE_URL` also works.
+4. Add an **`ADMIN_KEY`** environment variable (a long passcode, for Production and Preview). On Vercel the admin page only opens with it; nobody can claim the admin page by visiting first. A passcode saved from the admin page before this change keeps working.
+5. **Redeploy**, then open `https://<your-app>/admin/` and enter the passcode.
 
 The tables are created automatically on first use. Until a database is connected, all of this stays hidden and the app works exactly as before.
+
+### Security and fair reviews
+
+What protects the reviews and the free-plan limits:
+
+- **Admin:** passcode only from `ADMIN_KEY` on Vercel; 10 wrong passcodes from a network lock it out for 15 minutes; constant-time comparison.
+- **Reviews only after screenings (production only):** public reviews for a film open an hour after its first listed screening; before the schedule is published, when the festival opens (`festival.start` in `data/schedule.json`, 11 Dec 2026, 9:00 IST). Preview and local builds stay open for testing. Set `REVIEWS_ALWAYS_OPEN=1` to switch this off, or `REVIEWS_GATE=1` to test it on a preview.
+- **Public numbers come from reviews only:** the IFFK audience score, star spread and hashtags on film pages are built from visible reviews (signed-in ones when Google sign-in is on), never from anonymous usage data. Several reviews from the same phone count as one vote.
+- **Favourites can't be pushed by a small group:** one vote per phone, signed-in reviews only (with Google on), and the minimum number of reviews rises with activity (5, up to 15).
+- **Reports can't be faked:** reporting needs the same sign-in as posting, each reporter has a daily limit, you can't report your own review, and a review is only hidden automatically after 3 reporters on at least 2 different networks report it. Restore it from the admin page.
+- **Fake accounts:** at most 3 Google accounts per phone (signing out doesn't reset this). The admin Reviewers table flags reviewers who share a phone (strong sign) or a network (common on festival Wi-Fi, only a hint). Ban a person, phone or network from any review or reviewer; their reviews are hidden and they can't post, report or sign in.
+- **Hold queue:** reviews with abusive words (common English and Malayalam ones built in, add your own) wait for approval. You can also hold each person's first review, or all reviews (admin → Safety).
+- **Reserved names:** names like "IFFK Official", "KSCA", "Jury" or "Moderator" are refused; you can rename any reviewer from the admin page.
+- **Flood protection:** usage events are capped per phone and per network each day, and stop being stored above 850 MB so reviews keep working under Neon's 1 GB limit (storage is shown on the admin page).
+- **CSV exports** neutralise cells that would run as spreadsheet formulas. "All events" exports the chosen period, up to 35,000 rows.
+
+Recommended one-time setup:
+
+1. **Nightly backup** (Neon Free can only rewind 6 hours): in GitHub → Settings → Secrets and variables → Actions add `BACKUP_DATABASE_URL` (the database connection string) and `BACKUP_PASSPHRASE`. The workflow in `.github/workflows/backup.yml` then saves an encrypted copy every night for 30 days; restore steps are at the top of that file. Keep the passphrase safe; without it the backups can't be opened.
+2. **Vercel firewall** (free; Hobby allows 3 custom rules, one of which can rate-limit): add a rate-limit rule for `POST` requests to paths starting with `/api/reviews`, `/api/reviewer` or `/api/auth`, for example 30 requests per minute per IP, with the action *Deny* or *Challenge*. Leave `/api/track` out: the whole venue may share one Wi-Fi address, and the app already limits usage events per phone and network. During an attack, turn on *Attack Challenge Mode*.
+3. **Separate test data:** point Preview at a Neon branch instead of the production database, so testing never mixes with festival data.
 
 ### Keeping reviews authentic
 

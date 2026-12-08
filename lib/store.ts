@@ -17,7 +17,7 @@ import { deviceId, track } from "./track";
  */
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
 export type Entry = { pick: Pick; added: number; stars?: number; note?: string; screening?: string; id?: string; t?: string };
-export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number };
+export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number; status?: string };
 type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste; me?: { name?: string; canRename?: boolean; share?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
 
 const KEY = "iffk26.v1";
@@ -189,8 +189,8 @@ export const actions = {
   /** The Google account signed in on this phone (null when signed out). */
   setAccount(account: { email: string | null; name: string | null } | null) { save({ ...state, me: { ...state.me, account } }); },
   /** Your public reviews as the server has them: the source of truth for which reviews are yours. */
-  hydrateReviews(list: { id: string; slug: string; name: string; stars: number; body: string; ts: string }[]) {
-    const reviews = Object.fromEntries(list.map((r) => [r.slug, { id: r.id, name: r.name, stars: r.stars, body: r.body, ts: Date.parse(r.ts) || Date.now() } as MyReview]));
+  hydrateReviews(list: { id: string; slug: string; name: string; stars: number; body: string; ts: string; status?: string }[]) {
+    const reviews = Object.fromEntries(list.map((r) => [r.slug, { id: r.id, name: r.name, stars: r.stars, body: r.body, ts: Date.parse(r.ts) || Date.now(), status: r.status } as MyReview]));
     // on a new phone, reviewed films also come back as seen and rated
     const entries = { ...state.list };
     for (const r of list) {

@@ -1,4 +1,5 @@
-import { db, json, saveTags } from "@/lib/server/db";
+import { db, ipHash, json, saveTags } from "@/lib/server/db";
+import { eventsPaused, overQuota } from "@/lib/server/guard";
 import { cleanTagList } from "@/lib/tags";
 import { BY_SLUG } from "@/lib/server/films";
 
@@ -6,6 +7,11 @@ export const dynamic = "force-dynamic";
 
 const TYPES = new Set(["view", "trailer", "pick", "rate", "search", "filter", "sort", "share", "offline", "install", "taste", "page", "tags"]);
 const PICKS = new Set(["must", "maybe", "seen", "skip", "none"]);
+
+/** Daily limits. A real phone sends a few hundred events on a busy festival day; a whole venue shares one network. */
+const PER_PHONE = 1500;
+const PER_NETWORK = 40000;
+const NEW_PHONES_PER_NETWORK = 1500;
 
 /**
  * Batched, anonymous usage events: { d: deviceId, s: standalone, e: [[type, slug, val, num], ...] }.
@@ -32,9 +38,21 @@ export async function POST(req: Request) {
     const n = typeof num === "number" && Number.isFinite(num) ? num : null;
     rows.push([type, s, v, n]);
   }
-  await q(`INSERT INTO devices (id, standalone) VALUES ($1, $2)
-           ON CONFLICT (id) DO UPDATE SET last_seen = now(), standalone = devices.standalone OR EXCLUDED.standalone`, [device, !!body.s]);
+  // flood protection: over-quota batches and anything once storage runs low are dropped quietly
+  // (the app doesn't retry them), so a script can't fill the database and stop reviews from saving
+  const ip = await ipHash(req);
+  if (await eventsPaused(q)) return new Response(null, { status: 204 });
+  if ((await overQuota(q, `ev:d:${device}`, rows.length, PER_PHONE)) || (await overQuota(q, `ev:ip:${ip}`, rows.length, PER_NETWORK)))
+    return new Response(null, { status: 204 });
+  const [dev] = await q(`INSERT INTO devices (id, standalone) VALUES ($1, $2)
+           ON CONFLICT (id) DO UPDATE SET last_seen = now(), standalone = devices.standalone OR EXCLUDED.standalone
+           RETURNING (xmax = 0) AS created`, [device, !!body.s]);
+  if (dev?.created && (await overQuota(q, `newdev:ip:${ip}`, 1, NEW_PHONES_PER_NETWORK))) {
+    await q(`DELETE FROM devices WHERE id = $1`, [device]);
+    return new Response(null, { status: 204 });
+  }
   if (!rows.length) return new Response(null, { status: 204 });
+  if (Math.random() < 0.01) await q(`DELETE FROM quotas WHERE day < current_date - 7`); // old counters aren't needed
 
   const params: unknown[] = [];
   const values = rows.map((r, i) => {

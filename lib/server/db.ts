@@ -68,14 +68,30 @@ const SCHEMA = [
   // current hashtags per person per film (from private notes via usage stats, and from public reviews)
   `CREATE TABLE IF NOT EXISTS film_tags (device text NOT NULL, slug text NOT NULL, tags text NOT NULL, stars smallint, updated timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (device, slug))`,
   `CREATE INDEX IF NOT EXISTS film_tags_slug ON film_tags (slug)`,
+  // safety: reporter's network on reports, bans, daily quotas
+  `ALTER TABLE review_reports ADD COLUMN IF NOT EXISTS ip_hash text`,
+  `CREATE TABLE IF NOT EXISTS bans (kind text NOT NULL, value text NOT NULL, reason text, created timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (kind, value))`,
+  `CREATE TABLE IF NOT EXISTS quotas (key text NOT NULL, day date NOT NULL DEFAULT current_date, n int NOT NULL DEFAULT 0, PRIMARY KEY (key, day))`,
+  `CREATE INDEX IF NOT EXISTS reviews_device ON reviews (device)`,
+  `CREATE INDEX IF NOT EXISTS sessions_device ON sessions (device)`,
+  // every Google account that has signed in on each phone (kept after sign-out, so accounts can't be cycled)
+  `CREATE TABLE IF NOT EXISTS device_accounts (device text NOT NULL, sub text NOT NULL, first timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (device, sub))`,
 ];
+/** Bump when SCHEMA changes: setup then runs once on the next cold start instead of on every one. */
+const SCHEMA_VERSION = "8";
 
 export async function db(): Promise<Q | null> {
   if (!dbEnabled()) return null;
   qPromise ??= connect();
   const q = await qPromise;
   if (!q) return null;
-  schemaReady ??= (async () => { for (const s of SCHEMA) await q(s); })().catch((e) => { schemaReady = null; throw e; });
+  schemaReady ??= (async () => {
+    // one cheap query on a cold start; the full setup only runs when the schema version changed
+    const current = await q(`SELECT value FROM settings WHERE key = 'schema_version'`).then((r) => r[0]?.value, () => null);
+    if (current === SCHEMA_VERSION) return;
+    for (const s of SCHEMA) await q(s);
+    await q(`INSERT INTO settings (key, value) VALUES ('schema_version', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`, [SCHEMA_VERSION]);
+  })().catch((e) => { schemaReady = null; throw e; });
   await schemaReady;
   return q;
 }
@@ -87,7 +103,8 @@ export async function sha256(s: string) {
 
 /** Salted hash of the caller's IP, only for rate limiting; the raw IP is never stored. */
 export async function ipHash(req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
+  // Vercel sets x-real-ip itself, so it can't be spoofed by the caller there
+  const ip = req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
   return (await sha256(`${ip}|${URL.slice(-24)}|iffk`)).slice(0, 24);
 }
 

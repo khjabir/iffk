@@ -4,6 +4,8 @@ import { actions, useStore, type MyReview } from "@/lib/store";
 import { analyticsOff, backendStatus, deviceId, track } from "@/lib/track";
 import { canPostReview, type GateResult } from "@/lib/gate";
 import { GoogleButton } from "./google";
+import { SCHEDULE } from "@/lib/data";
+import { fmtOpen, reviewsOpenAt } from "@/lib/reviewwindow";
 import { TAGS_BY_STARS, TAG_INFO, extractTags } from "@/lib/tags";
 import { Sheet, toast } from "./ui";
 import { StarPicker, STAR_LABELS, rateFeedback } from "./rate";
@@ -47,6 +49,15 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
       setCanShare(st.enabled);
       setGoogle(st.google);
       if (!st.enabled) return;
+      // public reviews open only after the film has screened (the server enforces the same rule)
+      const at = st.gate ? reviewsOpenAt(slug, SCHEDULE) : null;
+      if (at && Date.now() < at.getTime()) {
+        const fromScreening = SCHEDULE.published && SCHEDULE.screenings.some((x) => x.slug === slug);
+        setGate({ ok: false, reason: "closed", message: fromScreening
+          ? `Public reviews for this film open at ${fmtOpen(at)}, an hour after its first screening, so every review comes from someone who has seen it. You can rate it and keep private notes now.`
+          : `Public reviews open when the festival starts, at ${fmtOpen(at)}. You can rate films and keep private notes now.` });
+        return;
+      }
       canPostReview().then(setGate);
       // reviewers from before names existed (or on a new phone): fetch the name the server already has
       if (!me?.name && (!st.google || me?.account)) fetch(`/api/reviewer/?d=${deviceId()}`).then((r) => r.json()).then((d) => d.name && actions.setReviewer(d.name, d.canRename)).catch(() => {});
@@ -108,14 +119,15 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
       const r = await fetch("/api/reviews/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug, name: me?.name ?? name.trim(), stars, body: text.trim() }) });
       const d = await r.json().catch(() => ({}));
       if (r.status === 401 && d.code === "signin") { actions.setAccount(null); throw new Error("Your Google sign-in has ended. Sign in again to post."); }
+      if (d.code === "closed" && d.opensAt) throw new Error(`Public reviews for this film open at ${fmtOpen(new Date(d.opensAt))}. Your words are saved on this phone.`);
       if (!r.ok || !d.ok) throw new Error(d.error || "Couldn’t post the review. Check your connection and try again.");
-      const mr: MyReview = { id: d.review.id, name: d.review.name, stars: d.review.stars, body: d.review.body, ts: Date.now() };
+      const mr: MyReview = { id: d.review.id, name: d.review.name, stars: d.review.stars, body: d.review.body, ts: Date.now(), status: d.review.status };
       actions.setNote(slug, mr.body);
       actions.saveMyReview(slug, mr);
       actions.setReviewer(mr.name, me?.canRename ?? true);
       actions.setShareDefault(true);
       sendTags(mr.body);
-      toast(mine ? "Review updated" : "Review posted");
+      toast(d.review.status === "pending" ? "Sent. It appears after a quick check by the organisers." : d.review.status === "hidden" ? "Saved. This review is hidden by the organisers." : mine ? "Review updated" : "Review posted");
       onClose();
     } catch (x) {
       // keep the words safe on the device even if posting failed
@@ -154,7 +166,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
 
         {canShare && gate && !gate.ok && (
           <div className="sharerow blocked">
-            <div><b>Public reviews are phone-only</b><small>{gate.message}</small></div>
+            <div><b>{gate.reason === "closed" ? "Public reviews aren’t open yet" : "Public reviews are phone-only"}</b><small>{gate.message}</small></div>
           </div>
         )}
         {canShare && gate?.ok && (
@@ -225,7 +237,7 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
         : <p className="take-stars"><button className="linkbtn press" onClick={() => setOpen(true)}>Add a rating</button></p>}
       {text && <p className="take-text"><TagText text={text} /></p>}
       <small className="take-vis">
-        {mine ? `Public review as ${mine.name}` : "Only you can see this"}
+        {mine ? `Public review as ${mine.name}${mine.status === "pending" ? ", waiting for a quick check before it appears" : mine.status === "hidden" ? ", hidden by the organisers" : ""}` : "Only you can see this"}
         {mine && e?.note && e.note.trim() !== mine.body.trim() ? ". You have changes that aren’t posted yet." : ""}
       </small>
       {sheet}

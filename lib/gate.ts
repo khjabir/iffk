@@ -7,7 +7,7 @@
  * Real verification is Google sign-in (see lib/server/auth.ts). The server repeats the phone check
  * on the request's user agent.
  */
-export type GateResult = { ok: true } | { ok: false; reason: "desktop" | "emulated" | "private"; message: string };
+export type GateResult = { ok: true } | { ok: false; reason: "desktop" | "emulated" | "private" | "closed"; message: string };
 
 const MOBILE_UA = /Android|iPhone|iPod|iPad|Mobile|Windows Phone|Opera Mini|IEMobile/i;
 const DESKTOP_GPU = /NVIDIA|GeForce|Quadro|Radeon|AMD|Intel|Iris|Metal Renderer: Apple M|Apple M\d|SwiftShader|llvmpipe|Direct3D|D3D11/i;

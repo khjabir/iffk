@@ -6,8 +6,8 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   if (!(await checkAdmin(req))) return json({ error: "unauthorised" }, { status: 401 });
   const q = (await db())!;
-  const rows = await q(`SELECT id::text AS id, ts, updated, slug, name, left(md5(author), 6) AS who, author LIKE 'g:%' AS verified, stars, body, status, reports FROM reviews
-    ORDER BY (status <> 'visible' OR reports > 0) DESC, ts DESC LIMIT 1000`);
+  const rows = await q(`SELECT id::text AS id, ts, updated, slug, name, left(md5(author), 6) AS who, md5(author) AS who_full, author LIKE 'g:%' AS verified, stars, body, status, reports FROM reviews
+    ORDER BY (status = 'pending') DESC, (status <> 'visible' OR reports > 0) DESC, ts DESC LIMIT 1000`);
   return json({ reviews: rows });
 }
 

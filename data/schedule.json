@@ -1,6 +1,10 @@
 {
  "published": false,
- "note": "Fill in when IFFK publishes the schedule. Each screening links to a film by its slug (see data/films.json).",
+ "festival": {
+  "start": "2026-12-11T09:00:00+05:30",
+  "end": "2026-12-18T23:59:00+05:30"
+ },
+ "note": "Fill in when IFFK publishes the schedule. Each screening links to a film by its slug (see data/films.json). festival.start is when public reviews open for films without a listed screening.",
  "venues": [],
  "screenings": []
 }

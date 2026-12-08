@@ -1,6 +1,10 @@
 import { db, getReviewer, json, validDevice } from "@/lib/server/db";
 import { clearSessionCookie, googleClientId, newSession, readCookie, sessionAccount, setSessionCookie, verifyGoogle } from "@/lib/server/auth";
-import { sha256 } from "@/lib/server/db";
+import { ipHash, sha256 } from "@/lib/server/db";
+import { BANNED_MESSAGE, banned } from "@/lib/server/guard";
+
+/** How many different Google accounts may sign in on one phone (a shared family phone is fine; an account farm isn't). */
+const ACCOUNTS_PER_PHONE = 3;
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +28,14 @@ export async function POST(req: Request) {
   try { g = await verifyGoogle(String(b.credential ?? "")); }
   catch { return json({ error: "Couldn’t verify that Google sign-in. Try again." }, { status: 401 }); }
 
+  const device0 = validDevice(b.d) ? b.d : null;
+  if (await banned(q, { author: `g:${g.sub}`, device: device0, ip: await ipHash(req) })) return json({ error: BANNED_MESSAGE, code: "banned" }, { status: 403 });
+  if (device0) {
+    const [c] = await q(`SELECT count(*)::int AS n, coalesce(bool_or(sub = $2), false) AS known FROM device_accounts WHERE device = $1`, [device0, g.sub]);
+    if (!c.known && Number(c.n) >= ACCOUNTS_PER_PHONE)
+      return json({ error: `${ACCOUNTS_PER_PHONE} Google accounts have already signed in on this phone. Use one of those accounts.`, code: "accounts" }, { status: 403 });
+  }
+  if (device0) await q(`INSERT INTO device_accounts (device, sub) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [device0, g.sub]);
   await q(`INSERT INTO accounts (sub, email, name) VALUES ($1, $2, $3)
            ON CONFLICT (sub) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, last_login = now()`, [g.sub, g.email, g.name]);
   const who = `g:${g.sub}`;
