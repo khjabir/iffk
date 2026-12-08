@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { BarList, Columns, Diverging, Funnel, Heatmap, Kpi, Legend, Limited, LineChart, Scatter, StackedColumns, ToneBar, fmt, pct } from "./charts";
 
 /* ---------------- types ---------------- */
 type FilmRow = {
@@ -13,8 +14,6 @@ type FacetRow = { value: string; views: number; shortlist: number; films: number
 type Stats = {
   generated: string; days: number;
   overview: Record<string, number | null>;
-  daily: { day: string; views: number; active: number }[];
-  hourly: { h: number; views: number }[];
   films: FilmRow[];
   facets: Record<"section" | "language" | "country" | "genre", FacetRow[]>;
   searches: { top: { q: string; n: number; min_results: number }[]; zero: { q: string; n: number }[] };
@@ -22,73 +21,30 @@ type Stats = {
   ratingDist: { stars: number; n: number }[];
   taste: Record<string, { value: string; love: number; avoid: number }[]>;
   prefs: Record<string, Record<string, number>>;
-  compare: { slug: string; title: string; audience: number; critics: number; ratings: number; gap: number }[];
   reviewers: { who: string; who_full: string; name: string; renamed: number; verified: boolean; email: string | null; reviews: number; avg: number; last: string; hidden: number; samePhone: number; sameNetwork: number }[];
   tags: {
     top: (TagRow & { films: number; avgStars: number | null })[];
     films: { slug: string; title: string; total: number; positive: number; mixed: number; negative: number; top: TagRow[] }[];
   };
+  compare: Record<"active" | "active_prev" | "views" | "views_prev" | "trailers" | "trailers_prev" | "picks" | "picks_prev" | "rates" | "rates_prev" | "reviews" | "reviews_prev" | "new" | "new_prev", number>;
+  daily2: { day: string; views: number; trailers: number; picks: number; rates: number; active: number; new: number }[];
+  reviewDaily: { day: string; reviews: number; reviewers: number }[];
+  heat: { dow: number; h: number; n: number }[];
+  funnel: Record<"opened" | "trailer" | "shortlisted" | "seen" | "rated" | "reviewed", number>;
+  trailerEffect: { with_n: number; with_s: number; without_n: number; without_s: number };
+  engagement: { people: number; returning: number; avgDays: number; avgFilms: number; depth: { label: string; n: number }[] };
+  polarizing: { slug: string; title: string; n: number; avg: number; sd: number; loved: number; disliked: number }[];
+  gems: { slug: string; title: string; section: string; viewers: number; audience: number | null; ratings: number; critics: number | null }[];
+  demand: { slug: string; title: string; must: number; maybe: number; seen: number; screenings: number; perScreening: number | null }[];
+  scheduleKnown: boolean;
+  together: { a: string; b: string; aTitle: string; bTitle: string; n: number; lift: number }[];
+  scatter: { slug: string; title: string; audience: number; critics: number; ratings: number }[];
+  reviewStats: { n: number; avg_len: number | null; with_tags: number; edited: number };
+  usage: Record<"installs" | "offline" | "sharers" | "searchers" | "tasters", number>;
 };
 type AdminReview = { id: string; ts: string; slug: string; name: string; who: string; who_full: string; verified: boolean; stars: number; body: string; status: string; reports: number };
 
 const KEY = "iffk26.adminkey";
-const fmt = (n: number | null | undefined, d = 0) => (n == null ? "–" : n.toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d }));
-const pct = (n: number | null) => (n == null ? "–" : `${Math.round(n * 100)}%`);
-
-/* ---------------- small charts (one series each, single hue, hover tooltips) ---------------- */
-function Columns({ data, label, height = 150, xLabel }: { data: { x: string; y: number; tip: string }[]; label: string; height?: number; xLabel?: (x: string, i: number) => string | null }) {
-  const [hover, setHover] = useState<number | null>(null);
-  if (!data.length) return <p className="note">No data yet for this period.</p>;
-  const max = Math.max(1, ...data.map((d) => d.y));
-  const W = 640, H = height, pad = 22, G = 40; // G: left gutter for axis labels
-  const bw = (W - G) / data.length;
-  const ticks = [...new Set([0, 0.5, 1].map((t) => Math.round(max * t)))];
-  return (
-    <figure className="chart" aria-label={label}>
-      <svg viewBox={`0 0 ${W} ${H + pad}`} role="img" aria-label={label} onMouseLeave={() => setHover(null)}>
-        {ticks.map((t) => {
-          const y = H - (t / max) * (H - 10);
-          return <g key={t}><line x1={G} x2={W} y1={y} y2={y} className="grid" /><text x={G - 6} y={y + 4} className="tick" textAnchor="end">{t.toLocaleString("en-IN")}</text></g>;
-        })}
-        {data.map((d, i) => {
-          const h = Math.max(d.y ? 2 : 0, (d.y / max) * (H - 10));
-          const w = Math.max(1, Math.min(26, bw - 2)); // thin bars, 2px gap, never wider than 26px
-          const x = G + i * bw + (bw - w) / 2;
-          const r = Math.min(4, w / 2, h);
-          return (
-            <g key={d.x} onMouseEnter={() => setHover(i)} onTouchStart={() => setHover(i)}>
-              <rect x={G + i * bw} y={0} width={bw} height={H} fill="transparent" />
-              <path className={`col ${hover === i ? "on" : ""}`} d={`M${x},${H} V${H - h + r} Q${x},${H - h} ${x + r},${H - h} H${x + w - r} Q${x + w},${H - h} ${x + w},${H - h + r} V${H} Z`} />
-              {xLabel?.(d.x, i) && <text x={x + w / 2} y={H + 15} className="tick" textAnchor="middle">{xLabel(d.x, i)}</text>}
-            </g>
-          );
-        })}
-      </svg>
-      {hover != null && <div className="tip" style={{ left: `${((G + hover * bw + bw / 2) / W) * 100}%` }}>{data[hover].tip}</div>}
-    </figure>
-  );
-}
-
-function BarList({ rows, value, sub, max }: { rows: { label: string; v: number; href?: string; extra?: string }[]; value?: (v: number) => string; sub?: string; max?: number }) {
-  const m = max ?? Math.max(1, ...rows.map((r) => r.v));
-  if (!rows.length) return <p className="note">Nothing yet.</p>;
-  return (
-    <ul className="barlist">
-      {sub && <li className="bl-sub">{sub}</li>}
-      {rows.map((r) => (
-        <li key={r.label} title={`${r.label}: ${value ? value(r.v) : r.v}${r.extra ? `, ${r.extra}` : ""}`}>
-          <div className="bl-top">{r.href ? <Link href={r.href} target="_blank">{r.label}</Link> : <span>{r.label}</span>}<b>{value ? value(r.v) : fmt(r.v)}</b></div>
-          <div className="bl-bar"><i style={{ width: `${(r.v / m) * 100}%` }} /></div>
-          {r.extra && <small>{r.extra}</small>}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return <div className="tile-stat"><span>{label}</span><b>{value}</b>{sub && <small>{sub}</small>}</div>;
-}
 
 /* ---------------- login / setup ---------------- */
 function Gate({ onKey }: { onKey: (k: string) => void }) {
@@ -152,27 +108,49 @@ const SORTS: { key: keyof FilmRow | "shortlist"; label: string }[] = [
   { key: "must", label: "Must see" }, { key: "seen", label: "Seen" }, { key: "skip", label: "Not interested" }, { key: "trailers", label: "Trailer plays" },
   { key: "avg", label: "Audience ★" }, { key: "reviews", label: "Reviews" }, { key: "shortlistRate", label: "Shortlist rate" },
 ];
+const TABS = ["Overview", "Films", "Audience", "Reviews", "Safety & data"] as const;
+type Tab = (typeof TABS)[number];
+const DAYNAMES = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
+const hour12 = (h: number) => `${((h + 11) % 12) + 1} ${h < 12 ? "am" : "pm"}`;
+const TONE: Record<string, string> = { positive: "var(--s2)", mixed: "var(--mid)", negative: "var(--neg)" };
+
+function Panel({ title, note, right, children, className }: { title: string; note?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={`card ${className ?? ""}`}>
+      <div className="card-head"><div><h2>{title}</h2>{note && <p className="note">{note}</p>}</div>{right}</div>
+      {children}
+    </section>
+  );
+}
+const FilmLink = ({ slug, title }: { slug: string; title: string }) => <Link href={`/film/${slug}/`} target="_blank">{title}</Link>;
 
 function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => void }) {
   const [days, setDays] = useState(30);
+  const [tab, setTab] = useState<Tab>("Overview");
   const [s, setS] = useState<Stats | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [sort, setSort] = useState<(typeof SORTS)[number]["key"]>("buzz");
   const [filter, setFilter] = useState("");
   const [all, setAll] = useState(false);
   const [facet, setFacet] = useState<"section" | "language" | "country" | "genre">("section");
   const [tdim, setTdim] = useState("genre");
   const [reviews, setReviews] = useState<AdminReview[] | null>(null);
+  const [rvFilter, setRvFilter] = useState<"all" | "pending" | "flagged">("all");
+  const [rvLimit, setRvLimit] = useState(20);
+  const [revLimit, setRevLimit] = useState(15);
   const H = useMemo(() => ({ "x-admin-key": adminKey }), [adminKey]);
 
   const load = useCallback(async () => {
-    setErr(null);
-    const r = await fetch(`/api/admin/stats/?days=${days}`, { headers: H });
-    if (r.status === 401) return onLogout();
-    if (!r.ok) return setErr("Couldn’t load stats.");
-    setS(await r.json());
-    const rv = await fetch("/api/admin/reviews/", { headers: H });
-    if (rv.ok) setReviews((await rv.json()).reviews);
+    setErr(null); setBusy(true);
+    try {
+      const r = await fetch(`/api/admin/stats/?days=${days}`, { headers: H });
+      if (r.status === 401) return onLogout();
+      if (!r.ok) return setErr("Couldn’t load stats.");
+      setS(await r.json());
+      const rv = await fetch("/api/admin/reviews/", { headers: H });
+      if (rv.ok) setReviews((await rv.json()).reviews);
+    } finally { setBusy(false); }
   }, [days, H, onLogout]);
   useEffect(() => { load(); }, [load]);
 
@@ -204,100 +182,111 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
 
   if (err) return <div className="admin-gate"><p className="formerr">{err}</p><button className="btn quiet" onClick={load}>Try again</button></div>;
   if (!s) return <div className="admin-gate"><p className="note">Loading insights…</p></div>;
+
+  /* ---------- derived data ---------- */
   const o = s.overview as Record<string, number>;
+  const c = s.compare;
+  const istToday = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const firstDay = s.daily2[0]?.day ?? istToday;
+  const span = s.days >= 365 ? Math.max(1, Math.round((Date.parse(istToday) - Date.parse(firstDay)) / 864e5) + 1) : s.days === 1 ? 2 : s.days;
+  const dayKeys = Array.from({ length: span }, (_, i) => new Date(Date.parse(istToday) - (span - 1 - i) * 864e5).toISOString().slice(0, 10));
+  const dayLabel = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const byDay = new Map(s.daily2.map((d) => [d.day, d]));
+  const rvByDay = new Map(s.reviewDaily.map((d) => [d.day, d]));
+  const series = (k: "views" | "trailers" | "picks" | "rates" | "active" | "new") => dayKeys.map((d) => byDay.get(d)?.[k] ?? 0);
+  const rvSeries = dayKeys.map((d) => rvByDay.get(d)?.reviews ?? 0);
+  const labels = dayKeys.map(dayLabel);
+  const periodName = s.days === 1 ? "last 24 hours" : s.days >= 365 ? "all time" : `last ${s.days} days`;
+
   const val = (f: FilmRow, k: string) => (k === "shortlist" ? f.must + f.maybe : (f[k as keyof FilmRow] as number | null) ?? -1);
   const films = s.films
     .filter((f) => !filter || `${f.title} ${f.section} ${f.languages.join(" ")} ${f.countries.join(" ")}`.toLowerCase().includes(filter.toLowerCase()))
     .sort((a, b) => (val(b, sort) as number) - (val(a, sort) as number));
-  const active = films.filter((f) => f.views || f.must || f.maybe || f.seen || f.skip || f.ratings);
-  const rows = all ? films : active.slice(0, 25);
+  const activeFilms = films.filter((f) => f.views || f.must || f.maybe || f.seen || f.skip || f.ratings);
+  const rows = all ? films : activeFilms.slice(0, 25);
   const rising = [...s.films].map((f) => ({ ...f, delta: f.views24 - f.viewsPrev24 })).filter((f) => f.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 8);
   const skipped = [...s.films].filter((f) => f.skip).sort((a, b) => b.skip - a.skip).slice(0, 8);
+  const totalViews = s.films.reduce((a, f) => a + f.views, 0);
   const dims = Object.keys(s.taste);
-  const dayLabel = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
   const ratingsTotal = s.ratingDist.reduce((n, r) => n + r.n, 0);
-  // every day in the period, including days with no activity, so the timeline reads correctly
-  const istToday = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-  const firstData = s.daily[0]?.day ?? istToday;
-  const span = s.days >= 365 ? Math.round((Date.parse(istToday) - Date.parse(firstData)) / 864e5) + 1 : s.days;
-  const timeline = Array.from({ length: Math.max(1, span) }, (_, i) => {
-    const day = new Date(Date.parse(istToday) - (span - 1 - i) * 864e5).toISOString().slice(0, 10);
-    const r = s.daily.find((x) => x.day === day);
-    return { day, views: r?.views ?? 0, active: r?.active ?? 0 };
-  });
+  const pending = reviews?.filter((r) => r.status === "pending").length ?? 0;
+  const e = s.engagement;
 
-  return (
-    <div className="admin">
-      <header className="admin-head">
-        <div>
-          <h1>IFFK 2026 insights</h1>
-          <p className="note">Updated {new Date(s.generated).toLocaleString("en-IN", { timeStyle: "short", dateStyle: "medium" })}. All numbers are anonymous.</p>
-        </div>
-        <div className="admin-actions">
-          <div className="seg" style={{ margin: 0 }}>
-            {[1, 7, 30, 365].map((d) => <button key={d} aria-pressed={days === d} onClick={() => setDays(d)}>{d === 1 ? "24 hours" : d === 365 ? "All" : `${d} days`}</button>)}
-          </div>
-          <button className="chip press" onClick={load}>Refresh</button>
-          <button className="chip press" onClick={onLogout}>Lock</button>
-        </div>
-      </header>
+  /* ---------- what stands out ---------- */
+  const insights: ReactNode[] = [];
+  const topFilm = [...s.films].sort((a, b) => b.views - a.views)[0];
+  if (topFilm?.views) insights.push(<><FilmLink slug={topFilm.slug} title={topFilm.title} /> is the most opened film: {fmt(topFilm.views)} views, {pct(topFilm.views / Math.max(1, totalViews))} of all film views.</>);
+  if (rising[0]) insights.push(<><FilmLink slug={rising[0].slug} title={rising[0].title} /> is climbing fastest: {fmt(rising[0].views24)} views in the last 24 hours, up from {fmt(rising[0].viewsPrev24)}.</>);
+  const t = s.trailerEffect;
+  if (t.with_n >= 10 && t.without_n >= 10) {
+    const a = t.with_s / t.with_n, b = t.without_s / t.without_n;
+    if (b > 0) insights.push(<>People who play a trailer shortlist the film <b>{fmt(a / b, 1)}×</b> as often ({pct(a)} vs {pct(b)} without the trailer).</>);
+  }
+  const conv = s.films.filter((f) => f.viewers >= 5 && f.shortlistRate != null).sort((a, b) => (b.shortlistRate ?? 0) - (a.shortlistRate ?? 0))[0];
+  if (conv) insights.push(<><FilmLink slug={conv.slug} title={conv.title} /> converts best: {pct(conv.shortlistRate)} of people who open it shortlist it.</>);
+  const peak = [...s.heat].sort((a, b) => b.n - a.n)[0];
+  if (peak) insights.push(<>Busiest time: <b>{DAYNAMES[peak.dow - 1]} around {hour12(peak.h)}</b> (India time).</>);
+  if (e.people) insights.push(<>{pct(e.returning / e.people)} of people came back on another day; on average they opened {fmt(e.avgFilms, 1)} films.</>);
+  if (s.polarizing[0]) insights.push(<><FilmLink slug={s.polarizing[0].slug} title={s.polarizing[0].title} /> divides the audience most: {s.polarizing[0].loved} loved it, {s.polarizing[0].disliked} disliked it.</>);
+  if (s.searches.zero[0]) insights.push(<>Searches for “{s.searches.zero[0].q}” found nothing ({s.searches.zero[0].n}×). Worth checking the spelling or adding the film.</>);
 
-      <section className="tiles">
-        <Tile label="People using the app" value={fmt(o.devices)} sub={`${fmt(o.active)} active in period, ${fmt(o.active_today)} today`} />
-        <Tile label="Installed as an app" value={fmt(o.installed)} sub={o.devices ? `${pct(o.installed / o.devices)} of people` : undefined} />
-        <Tile label="Film page views" value={fmt(o.views)} sub={o.viewers ? `${fmt(o.views / o.viewers, 1)} films per person` : undefined} />
-        <Tile label="Trailer plays" value={fmt(o.trailers)} />
-        <Tile label="On shortlists" value={fmt(o.shortlisted)} sub={`${fmt(o.skipped)} marked not interested`} />
-        <Tile label="Audience ratings" value={fmt(o.ratings)} sub={o.avg_rating ? `average ${fmt(o.avg_rating, 1)} ★` : undefined} />
-        <Tile label="Reviews" value={fmt(o.reviews)} sub={`by ${fmt(o.reviewers)} ${o.reviewers === 1 ? "person" : "people"}, ${o.pending ? `${o.pending} waiting for approval, ` : ""}${o.flagged ? `${o.flagged} need a look` : "none flagged"}`} />
-        <Tile label="People using hashtags" value={fmt(o.taggers)} sub={`${fmt(s.tags.top.reduce((n, t) => n + t.n, 0))} tags on ${fmt(s.tags.films.length)}${s.tags.films.length >= 40 ? "+" : ""} films`} />
-        <Tile label="Taste profiles" value={fmt(o.tastes)} sub={`${fmt(o.searches)} searches, ${fmt(o.shares)} shares`} />
-      </section>
+  /* ---------- tabs ---------- */
+  const overview = (
+    <>
+      <div className="kpis">
+        <Kpi label="People active" value={fmt(c.active)} cur={c.active} prev={c.active_prev} series={series("active")} sub={`${fmt(o.devices)} people have used the app in total`} />
+        <Kpi label="New people" value={fmt(c.new)} cur={c.new} prev={c.new_prev} series={series("new")} />
+        <Kpi label="Film page views" value={fmt(c.views)} cur={c.views} prev={c.views_prev} series={series("views")} sub={c.active ? `${fmt(c.views / c.active, 1)} per person` : undefined} />
+        <Kpi label="Trailer plays" value={fmt(c.trailers)} cur={c.trailers} prev={c.trailers_prev} series={series("trailers")} />
+        <Kpi label="Added to shortlists" value={fmt(c.picks)} cur={c.picks} prev={c.picks_prev} series={series("picks")} sub={`${fmt(o.shortlisted)} on shortlists now`} />
+        <Kpi label="Reviews posted" value={fmt(c.reviews)} cur={c.reviews} prev={c.reviews_prev} series={rvSeries} sub={`${fmt(c.rates)} ratings`} />
+      </div>
 
-      <section className="panel two">
-        <div>
-          <h2>Film views per day</h2>
-          <Columns label="Film page views per day" data={timeline.map((d) => ({ x: d.day, y: d.views, tip: `${dayLabel(d.day)}: ${fmt(d.views)} views` }))}
-            xLabel={(x, i) => (timeline.length <= 8 || i % Math.ceil(timeline.length / 7) === 0 || i === timeline.length - 1 ? dayLabel(x) : null)} />
-        </div>
-        <div>
-          <h2>People active per day</h2>
-          <Columns label="Active people per day" data={timeline.map((d) => ({ x: d.day, y: d.active, tip: `${dayLabel(d.day)}: ${fmt(d.active)} people` }))}
-            xLabel={(x, i) => (timeline.length <= 8 || i % Math.ceil(timeline.length / 7) === 0 || i === timeline.length - 1 ? dayLabel(x) : null)} />
-        </div>
-      </section>
+      {insights.length > 0 && (
+        <section className="card standout">
+          <h2>What stands out</h2>
+          <ul>{insights.slice(0, 6).map((x, i) => <li key={i}>{x}</li>)}</ul>
+        </section>
+      )}
 
-      <section className="panel two">
-        <div>
-          <h2>When people browse</h2>
-          <p className="note">Film views by hour of day, India time.</p>
-          <Columns label="Views by hour of day" height={120} data={Array.from({ length: 24 }, (_, h) => ({ x: String(h), y: s.hourly.find((r) => r.h === h)?.views ?? 0, tip: `${h}:00–${h + 1}:00: ${fmt(s.hourly.find((r) => r.h === h)?.views ?? 0)} views` }))}
-            xLabel={(x) => (Number(x) % 3 === 0 ? `${x}h` : null)} />
-        </div>
-        <div>
-          <h2>How people rate films</h2>
-          <BarList sub={`${fmt(ratingsTotal)} ratings in the app`} rows={[5, 4, 3, 2, 1].map((st) => ({ label: `${"★".repeat(st)}`, v: s.ratingDist.find((r) => r.stars === st)?.n ?? 0, extra: ratingsTotal ? pct((s.ratingDist.find((r) => r.stars === st)?.n ?? 0) / ratingsTotal) : undefined }))} />
-        </div>
-      </section>
+      <div className="grid2">
+        <Panel title="Film views per day" note={`India time, ${periodName}.`}>
+          <LineChart labels={labels} series={[{ name: "Film views", color: "var(--s1)", values: series("views") }]} tipLabel={(i) => dayLabel(dayKeys[i])} />
+        </Panel>
+        <Panel title="People per day" note="Returning people used the app on an earlier day too.">
+          <StackedColumns labels={labels} tipLabel={(i) => dayLabel(dayKeys[i])}
+            series={[{ name: "Returning", color: "var(--s1)", values: dayKeys.map((d) => (byDay.get(d)?.active ?? 0) - (byDay.get(d)?.new ?? 0)) }, { name: "New", color: "var(--s2)", values: series("new") }]} />
+        </Panel>
+      </div>
+      <div className="grid2">
+        <Panel title="When people browse" note="Film page views by weekday and hour. Useful for timing announcements.">
+          <Heatmap cells={s.heat} />
+        </Panel>
+        <Panel title="From opening a film to reviewing it" note={`People who did each step at least once, ${periodName}.`}>
+          <Funnel steps={[
+            { label: "Opened a film", n: s.funnel.opened }, { label: "Played a trailer", n: s.funnel.trailer },
+            { label: "Shortlisted a film", n: s.funnel.shortlisted }, { label: "Marked a film as seen", n: s.funnel.seen },
+            { label: "Rated a film", n: s.funnel.rated }, { label: "Posted a review", n: s.funnel.reviewed },
+          ]} />
+        </Panel>
+      </div>
+    </>
+  );
 
-      <section className="panel">
-        <div className="panel-head">
-          <h2>Films</h2>
-          <div className="admin-actions">
-            <input className="admin-input" placeholder="Filter by title, section, language…" value={filter} onChange={(e) => setFilter(e.target.value)} />
-            <select className="admin-input" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sort by">
-              {SORTS.map((x) => <option key={x.key} value={x.key}>Sort: {x.label}</option>)}
-            </select>
-          </div>
-        </div>
-        <p className="note">Buzz combines reach, Must see and Maybe picks, trailer plays, reviews and ratings, relative to the busiest film (100). Shortlist rate is the share of people who opened the film and then shortlisted it.</p>
+  const filmsTab = (
+    <>
+      <Panel title="All films" note="Buzz combines reach, Must see and Maybe picks, trailer plays, reviews and ratings, relative to the busiest film (100). Shortlist rate: share of people who opened the film and then shortlisted it."
+        right={<div className="admin-actions">
+          <input className="admin-input" placeholder="Filter by title, section, language…" value={filter} onChange={(ev) => setFilter(ev.target.value)} />
+          <select className="admin-input" value={sort} onChange={(ev) => setSort(ev.target.value as typeof sort)} aria-label="Sort by">{SORTS.map((x) => <option key={x.key} value={x.key}>Sort: {x.label}</option>)}</select>
+        </div>}>
         <div className="tablewrap">
           <table className="admin-table">
             <thead><tr><th>Film</th><th>Buzz</th><th>Views</th><th>People</th><th>Must see</th><th>Maybe</th><th>Seen</th><th>Not int.</th><th>Trailer</th><th>Audience ★</th><th>Reviews</th><th>Shortlist rate</th></tr></thead>
             <tbody>
               {rows.map((f) => (
                 <tr key={f.slug}>
-                  <td><Link href={`/film/${f.slug}/`} target="_blank">{f.title}</Link><small>{f.section}</small>{f.tags && <small className="tagline">{f.tags}</small>}</td>
+                  <td><FilmLink slug={f.slug} title={f.title} /><small>{f.section}</small>{f.tags && <small className="tagline">{f.tags}</small>}</td>
                   <td><div className="buzz"><i style={{ width: `${f.buzz}%` }} /><span>{f.buzz}</span></div></td>
                   <td>{fmt(f.views)}</td><td>{fmt(f.viewers)}</td><td>{fmt(f.must)}</td><td>{fmt(f.maybe)}</td><td>{fmt(f.seen)}</td><td>{fmt(f.skip)}</td>
                   <td>{fmt(f.trailers)}</td><td>{f.avg ? `${fmt(f.avg, 1)} (${f.ratings})` : "–"}</td><td>{fmt(f.reviews)}</td><td>{pct(f.shortlistRate)}</td>
@@ -308,95 +297,157 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
           </table>
         </div>
         <button className="linkbtn" style={{ marginTop: 10 }} onClick={() => setAll(!all)}>{all ? "Show films with activity only" : `Show all ${films.length} films`}</button>
-      </section>
+      </Panel>
 
-      <section className="panel three">
-        <div>
-          <h2>Rising in the last 24 hours</h2>
-          <BarList rows={rising.map((f) => ({ label: f.title, v: f.delta, href: `/film/${f.slug}/`, extra: `${f.views24} views today, ${f.viewsPrev24} the day before` }))} value={(v) => `+${v}`} />
-        </div>
-        <div>
-          <h2>Most marked not interested</h2>
-          <BarList rows={skipped.map((f) => ({ label: f.title, v: f.skip, href: `/film/${f.slug}/`, extra: f.viewers ? `${pct(f.skip / f.viewers)} of people who opened it` : undefined }))} />
-        </div>
-        <div>
-          <h2>Audience vs critics</h2>
-          <p className="note">Films with 3+ app ratings. Audience stars × 2 against the IMDb, Letterboxd and MUBI average.</p>
-          <BarList rows={s.compare.slice(0, 5).map((c) => ({ label: c.title, v: Math.max(0, c.gap), href: `/film/${c.slug}/`, extra: `audience ${c.audience} vs ${c.critics} (${c.ratings} ratings)` }))} value={(v) => `+${v}`} sub="Audience likes more than critics" />
-          <BarList rows={[...s.compare].reverse().filter((c) => c.gap < 0).slice(0, 5).map((c) => ({ label: c.title, v: -c.gap, href: `/film/${c.slug}/`, extra: `audience ${c.audience} vs ${c.critics}` }))} value={(v) => `−${v}`} sub="Audience likes less" />
-        </div>
-      </section>
+      <div className="grid3">
+        <Panel title="Rising today" note="Views in the last 24 hours compared with the day before.">
+          <BarList rows={rising.map((f) => ({ label: f.title, v: f.delta, href: `/film/${f.slug}/`, extra: `${f.views24} views today, ${f.viewsPrev24} the day before` }))} value={(v) => `+${fmt(v)}`} />
+        </Panel>
+        <Panel title={s.scheduleKnown ? "Demand per screening" : "Most wanted"} note={s.scheduleKnown ? "Shortlists for each listed screening. High numbers may need an extra show." : "Shortlisted the most. Once the schedule is added, this shows demand per screening."}>
+          <BarList rows={s.demand.map((d) => ({ label: d.title, v: d.perScreening ?? d.must + d.maybe, href: `/film/${d.slug}/`,
+            extra: `${d.must} must see, ${d.maybe} maybe${d.screenings ? `, ${d.screenings} screening${d.screenings === 1 ? "" : "s"}` : ""}${d.seen ? `, ${d.seen} seen` : ""}` }))}
+            value={(v) => (s.scheduleKnown ? fmt(v, 1) : fmt(v))} />
+        </Panel>
+        <Panel title="Most marked not interested">
+          <BarList rows={skipped.map((f) => ({ label: f.title, v: f.skip, href: `/film/${f.slug}/`, extra: f.viewers ? `${pct(f.skip / f.viewers)} of people who opened it` : undefined }))} color="var(--neg)" />
+        </Panel>
+      </div>
 
-      <section className="panel">
-        <div className="panel-head">
-          <h2>Interest by {facet}</h2>
-          <div className="seg" style={{ margin: 0 }}>{(["section", "language", "country", "genre"] as const).map((k) => <button key={k} aria-pressed={facet === k} onClick={() => setFacet(k)}>{k[0].toUpperCase() + k.slice(1)}</button>)}</div>
-        </div>
-        <BarList rows={s.facets[facet].map((r) => ({ label: r.value, v: r.views, extra: `${fmt(r.shortlist)} shortlisted across ${r.films} film${r.films === 1 ? "" : "s"}` }))} value={(v) => `${fmt(v)} views`} />
-      </section>
+      <div className="grid2">
+        <Panel title="Festival audience vs critics" note="Each dot is a film with 2+ ratings in the app. App stars × 2 against the IMDb, Letterboxd and MUBI average (out of 10).">
+          <Scatter points={s.scatter.map((p) => ({ id: p.slug, label: p.title, x: p.critics, y: p.audience, n: p.ratings }))} xLabel="Online critics and audiences" yLabel="IFFK app audience" min={2} max={10} />
+        </Panel>
+        <Panel title="Hidden gems" note="Rated highly but opened by fewer people than most films. Worth promoting.">
+          <BarList rows={s.gems.map((g) => ({ label: g.title, v: g.audience != null ? g.audience * 2 : g.critics ?? 0, href: `/film/${g.slug}/`,
+            extra: `${g.audience != null ? `app audience ${fmt(g.audience, 1)}★ from ${g.ratings}` : `critics ${fmt(g.critics, 1)}/10`}, opened by ${fmt(g.viewers)}${g.section ? `, ${g.section}` : ""}` }))}
+            value={(v) => `${fmt(v, 1)}/10`} max={10} />
+        </Panel>
+      </div>
 
-      <section className="panel two">
-        <div>
-          <div className="panel-head">
-            <h2>What the audience loves and avoids</h2>
-            <select className="admin-input" value={tdim} onChange={(e) => setTdim(e.target.value)} aria-label="Taste dimension">
-              {(dims.length ? dims : ["genre"]).map((d) => <option key={d} value={d}>{d}</option>)}
-            </select>
-          </div>
-          <p className="note">From {fmt(o.tastes)} taste profiles.</p>
-          <BarList rows={(s.taste[tdim] ?? []).map((r) => ({ label: r.value, v: r.love, extra: r.avoid ? `${r.avoid} avoid` : undefined }))} value={(v) => `${v} love`} />
-          {Object.keys(s.prefs.era ?? {}).length > 0 && (
-            <p className="note" style={{ marginTop: 10 }}>
-              New or classic: {Object.entries(s.prefs.era).map(([k, v]) => `${k} ${v}`).join(", ")}. Max running time: {Object.entries(s.prefs.maxRuntime).map(([k, v]) => `${k === "any" ? "any" : `${k} min`} ${v}`).join(", ")}.
-            </p>
+      <div className="grid2">
+        <Panel title="Most divided audience" note="Films with the widest spread of app ratings (3+ ratings).">
+          {!s.polarizing.length ? <p className="note empty-chart">Appears once films have 3 or more ratings.</p> : (
+            <ul className="barlist">
+              {s.polarizing.map((p) => (
+                <li key={p.slug}>
+                  <div className="bl-top"><FilmLink slug={p.slug} title={p.title} /><b>{fmt(p.avg, 1)} ★</b></div>
+                  <ToneBar positive={p.loved} mixed={p.n - p.loved - p.disliked} negative={p.disliked} />
+                  <small>{p.loved} loved it (4–5★), {p.disliked} disliked it (1–2★), {p.n} ratings</small>
+                </li>
+              ))}
+            </ul>
           )}
-        </div>
-        <div>
-          <h2>What people search for</h2>
-          <BarList rows={s.searches.top.slice(0, 12).map((r) => ({ label: r.q, v: r.n }))} />
+          {s.polarizing.length > 0 && <Legend items={[{ label: "Loved", color: TONE.positive }, { label: "In between", color: TONE.mixed }, { label: "Disliked", color: TONE.negative }]} />}
+        </Panel>
+        <Panel title="Often shortlisted together" note="Pairs of films on the same people’s shortlists. Lift above 1 means more often than chance: good for programming and recommendations.">
+          {!s.together.length ? <p className="note empty-chart">Appears once people shortlist several films.</p> : (
+            <ul className="pairs">
+              {s.together.map((p) => (
+                <li key={p.a + p.b}><span><FilmLink slug={p.a} title={p.aTitle} /> <em>+</em> <FilmLink slug={p.b} title={p.bTitle} /></span><b>{p.n} people</b><small>lift {fmt(p.lift, 1)}</small></li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+    </>
+  );
+
+  const usage = s.usage;
+  const audienceTab = (
+    <>
+      <div className="kpis">
+        <Kpi label="Came back another day" value={pct(e.people ? e.returning / e.people : null)} sub={`${fmt(e.returning)} of ${fmt(e.people)} people, ${periodName}`} />
+        <Kpi label="Days active per person" value={fmt(e.avgDays, 1)} sub="on average" />
+        <Kpi label="Films opened per person" value={fmt(e.avgFilms, 1)} sub="on average" />
+        <Kpi label="Installed as an app" value={fmt(o.installed)} sub={o.devices ? `${pct(o.installed / o.devices)} of everyone` : undefined} />
+        <Kpi label="Taste profiles" value={fmt(o.tastes)} sub="people who set their taste" />
+        <Kpi label="Searches" value={fmt(o.searches)} sub={`${fmt(o.shares)} films shared`} />
+      </div>
+      <div className="grid2">
+        <Panel title="How much people explore" note={`Number of films each person opened, ${periodName}.`}>
+          <Columns labels={e.depth.map((d) => d.label)} values={e.depth.map((d) => d.n)} name="People" every={1} height={230} />
+        </Panel>
+        <Panel title="Features people use" note={`Share of active people who used each feature, ${periodName}.`}>
+          <BarList max={Math.max(1, e.people)} value={(v) => pct(e.people ? v / e.people : null)}
+            rows={[["Searched", usage.searchers], ["Set their taste", usage.tasters], ["Shared a film", usage.sharers], ["Saved the programme offline", usage.offline], ["Installed the app", usage.installs]]
+              .map(([label, v]) => ({ label: label as string, v: v as number, extra: `${fmt(v as number)} people` }))} />
+        </Panel>
+      </div>
+      <Panel title={`Interest by ${facet}`} note="Film page views, with how many shortlists they turned into."
+        right={<div className="seg" style={{ margin: 0 }}>{(["section", "language", "country", "genre"] as const).map((k) => <button key={k} aria-pressed={facet === k} onClick={() => setFacet(k)}>{k[0].toUpperCase() + k.slice(1)}</button>)}</div>}>
+        <Limited key={facet} total={s.facets[facet].length} n={10}>{(lim) => (
+          <BarList rows={s.facets[facet].slice(0, lim).map((r) => ({ label: r.value, v: r.views, extra: `${fmt(r.shortlist)} shortlisted (${pct(r.views ? r.shortlist / r.views : null)} of views) across ${r.films} film${r.films === 1 ? "" : "s"}, ${fmt(r.views / r.films, 1)} views per film` }))}
+            value={(v) => `${fmt(v)} views`} max={Math.max(1, ...s.facets[facet].map((r) => r.views))} />
+        )}</Limited>
+      </Panel>
+      <div className="grid2">
+        <Panel title="What the audience loves and avoids" note={`From ${fmt(o.tastes)} taste profiles.`}
+          right={<select className="admin-input" value={tdim} onChange={(ev) => setTdim(ev.target.value)} aria-label="Taste dimension">{(dims.length ? dims : ["genre"]).map((d) => <option key={d} value={d}>{d}</option>)}</select>}>
+          <Diverging rows={(s.taste[tdim] ?? []).map((r) => ({ label: r.value, l: r.avoid, r: r.love }))} left="Avoid" right="Love" />
+          {Object.keys(s.prefs.era ?? {}).length > 0 && (
+            <p className="note" style={{ marginTop: 10 }}>New or classic: {Object.entries(s.prefs.era).map(([k, v]) => `${k} ${v}`).join(", ")}. Longest film they want: {Object.entries(s.prefs.maxRuntime).map(([k, v]) => `${k === "any" ? "any length" : `${k} min`} ${v}`).join(", ")}.</p>
+          )}
+        </Panel>
+        <Panel title="What people search for">
+          <BarList rows={s.searches.top.slice(0, 10).map((r) => ({ label: r.q, v: r.n }))} />
           <h3 className="subh">Searches that found nothing</h3>
-          <p className="note">Hints at missing films, other spellings or titles to add as aliases.</p>
-          <BarList rows={s.searches.zero.slice(0, 10).map((r) => ({ label: r.q, v: r.n }))} />
-        </div>
-      </section>
-
-      <section className="panel">
-        <h2>Popular filters</h2>
+          <p className="note">Missing films, other spellings, or titles to add as aliases.</p>
+          <BarList rows={s.searches.zero.slice(0, 8).map((r) => ({ label: r.q, v: r.n }))} color="var(--neg)" />
+        </Panel>
+      </div>
+      <Panel title="Popular filters">
         <BarList rows={s.filters.slice(0, 15).map((r) => ({ label: r.val.replace(":", ": "), v: r.n }))} />
-      </section>
+      </Panel>
+    </>
+  );
 
-      <section className="panel two">
-        <div>
-          <h2>What people say</h2>
-          <p className="note">Suggested hashtags people added to their reviews and private notes, one count per person per film. Average stars shows how much the people using the tag liked the film.</p>
-          <BarList rows={s.tags.top.slice(0, 18).map((t) => ({ label: `#${t.tag}`, v: t.n, extra: `${t.tone}, on ${t.films} film${t.films === 1 ? "" : "s"}${t.avgStars ? `, average ${fmt(t.avgStars, 1)} ★` : ""}` }))} />
-        </div>
-        <div>
-          <h2>Most talked-about films</h2>
-          <p className="note">Films with the most hashtags, split into positive, mixed and negative.</p>
-          {!s.tags.films.length && <p className="note">Nothing yet.</p>}
-          <ul className="tagfilms">
-            {s.tags.films.slice(0, 15).map((f) => (
-              <li key={f.slug}>
-                <div className="bl-top"><Link href={`/film/${f.slug}/`} target="_blank">{f.title}</Link><b>{f.total}</b></div>
-                <div className="tonebar" title={`${f.positive} positive, ${f.mixed} mixed, ${f.negative} negative`}>
-                  {(["positive", "mixed", "negative"] as const).filter((k) => f[k] > 0).map((k) => <i key={k} className={k} style={{ flex: f[k] }} />)}
-                </div>
-                <div className="htags">{f.top.map((t) => <span key={t.tag} className={`htag ${t.tone}`}>#{t.tag} {t.n}</span>)}</div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="panel">
-        <div className="panel-head"><h2>Reviewers</h2><span className="note">One name per Google account (or per phone, if Google sign-in is off). The ID tells apart different people who use the same name. “Shares a phone” means other reviewers posted from, or signed in on, the same phone: a strong sign of fake accounts. “Shares a network” is common on festival Wi-Fi and only worth a look together with other signs.</span></div>
-        {!s.reviewers.length ? <p className="note">No reviewers yet.</p> : (
+  const shownReviews = (reviews ?? []).filter((r) => rvFilter === "all" || (rvFilter === "pending" ? r.status === "pending" : r.status === "hidden" || r.reports > 0));
+  const rs = s.reviewStats;
+  const reviewsTab = (
+    <>
+      <div className="kpis">
+        <Kpi label="Reviews posted" value={fmt(c.reviews)} cur={c.reviews} prev={c.reviews_prev} series={rvSeries} />
+        <Kpi label="Reviewers" value={fmt(o.reviewers)} sub={`${fmt(o.reviews)} reviews in total`} />
+        <Kpi label="Average app rating" value={o.avg_rating ? `${fmt(o.avg_rating, 1)} ★` : "–"} sub={`${fmt(ratingsTotal)} ratings`} />
+        <Kpi label="Average length" value={rs.avg_len ? `${fmt(rs.avg_len)} chars` : "–"} sub={rs.n ? `${pct(rs.with_tags / rs.n)} use hashtags, ${pct(rs.edited / rs.n)} edited` : undefined} />
+        <Kpi label="Waiting for approval" value={fmt(o.pending)} sub={o.flagged ? `${fmt(o.flagged)} hidden or reported` : "nothing flagged"} />
+        <Kpi label="People using hashtags" value={fmt(o.taggers)} sub={`${fmt(s.tags.top.reduce((n, x) => n + x.n, 0))} tags`} />
+      </div>
+      <div className="grid2">
+        <Panel title="Reviews per day">
+          <Columns labels={labels} values={rvSeries} name="Reviews" tipLabel={(i) => dayLabel(dayKeys[i])} />
+        </Panel>
+        <Panel title="How people rate films" note="All ratings in the app, including people who didn’t write a review.">
+          <BarList rows={[5, 4, 3, 2, 1].map((st) => { const n = s.ratingDist.find((r) => r.stars === st)?.n ?? 0; return { label: "★".repeat(st), v: n, extra: ratingsTotal ? pct(n / ratingsTotal) : undefined }; })} />
+        </Panel>
+      </div>
+      <div className="grid2">
+        <Panel title="What people say" note="Suggested hashtags in reviews and private notes, one per person per film. Coloured by the rating they go with.">
+          <BarList rows={s.tags.top.slice(0, 14).map((x) => ({ label: `#${x.tag}`, v: x.n, color: TONE[x.tone], extra: `${x.tone}, on ${x.films} film${x.films === 1 ? "" : "s"}${x.avgStars ? `, average ${fmt(x.avgStars, 1)} ★` : ""}` }))} />
+          {s.tags.top.length > 0 && <Legend items={[{ label: "Positive", color: TONE.positive }, { label: "Mixed", color: TONE.mixed }, { label: "Negative", color: TONE.negative }]} />}
+        </Panel>
+        <Panel title="Most talked-about films" note="Hashtags per film, split into positive, mixed and negative.">
+          {!s.tags.films.length ? <p className="note empty-chart">Nothing yet.</p> : (
+            <ul className="barlist">
+              {s.tags.films.slice(0, 12).map((f) => (
+                <li key={f.slug}>
+                  <div className="bl-top"><FilmLink slug={f.slug} title={f.title} /><b>{f.total}</b></div>
+                  <ToneBar positive={f.positive} mixed={f.mixed} negative={f.negative} />
+                  <small>{f.top.map((x) => `#${x.tag} ${x.n}`).join("  ")}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+          {s.tags.films.length > 0 && <Legend items={[{ label: "Positive", color: TONE.positive }, { label: "Mixed", color: TONE.mixed }, { label: "Negative", color: TONE.negative }]} />}
+        </Panel>
+      </div>
+      <Panel title="Reviewers" note="One name per Google account (or per phone, if Google sign-in is off). “Shares a phone” means other reviewers posted from, or signed in on, the same phone: a strong sign of fake accounts. “Shares a network” is normal on festival Wi-Fi and only worth a look together with other signs.">
+        {!s.reviewers.length ? <p className="note empty-chart">No reviewers yet.</p> : (
           <div className="tablewrap">
             <table className="admin-table">
               <thead><tr><th>Name</th><th>ID</th><th>Verified</th><th>Reviews</th><th>Average ★</th><th>Hidden</th><th>Shares a phone</th><th>Shares a network</th><th>Name changed</th><th>Last review</th><th></th></tr></thead>
               <tbody>
-                {s.reviewers.map((r) => (
+                {s.reviewers.slice(0, revLimit).map((r) => (
                   <tr key={r.who}>
                     <td>{r.name}</td><td><code>{r.who}</code></td><td>{r.verified ? (r.email ?? "Google") : "Phone only"}</td><td>{fmt(r.reviews)}</td><td>{fmt(r.avg, 1)}</td><td>{fmt(r.hidden)}</td>
                     <td className={r.samePhone ? "flag" : undefined}>{r.samePhone ? `with ${r.samePhone}` : "–"}</td><td>{r.sameNetwork ? `with ${r.sameNetwork}` : "–"}</td>
@@ -412,22 +463,22 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
             </table>
           </div>
         )}
-      </section>
-
-      <section className="panel">
-        <div className="panel-head"><h2>Audience reviews</h2><span className="note">{reviews?.length ?? 0} total. Waiting for approval first, then reported ones.</span></div>
-        {!reviews?.length && <p className="note">No reviews yet.</p>}
-        {reviews?.map((r) => (
+        {s.reviewers.length > 15 && <button className="linkbtn more" onClick={() => setRevLimit(revLimit > 15 ? 15 : s.reviewers.length)}>{revLimit > 15 ? "Show fewer" : `Show all ${s.reviewers.length}`}</button>}
+      </Panel>
+      <Panel title="Moderation" note={`${reviews?.length ?? 0} reviews. Waiting for approval first, then reported ones.`}
+        right={<div className="seg" style={{ margin: 0 }}>{([["all", "All"], ["pending", `Waiting${pending ? ` (${pending})` : ""}`], ["flagged", "Hidden or reported"]] as const).map(([k, l]) => <button key={k} aria-pressed={rvFilter === k} onClick={() => { setRvFilter(k); setRvLimit(20); }}>{l}</button>)}</div>}>
+        {!shownReviews.length && <p className="note empty-chart">Nothing here.</p>}
+        {shownReviews.slice(0, rvLimit).map((r) => (
           <article key={r.id} className={`areview mod ${r.status === "hidden" ? "hidden" : ""} ${r.status === "pending" ? "pending" : ""}`}>
             <header>
               <b>{r.name} <code className="who">{r.who}{r.verified ? " ✓ Google" : ""}</code> <span className="stars">{"★".repeat(r.stars)}</span></b>
-              <small><Link href={`/film/${r.slug}/`} target="_blank">{s.films.find((f) => f.slug === r.slug)?.title ?? r.slug}</Link> · {new Date(r.ts).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small>
+              <small><FilmLink slug={r.slug} title={s.films.find((f) => f.slug === r.slug)?.title ?? r.slug} />, {new Date(r.ts).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small>
             </header>
             <p>{r.body}</p>
             <footer>
-              <small>{r.status === "visible" ? "Visible" : r.status === "pending" ? "Waiting for approval" : "Hidden"}{r.reports ? `, reported ${r.reports}×` : ""}</small>
+              <small className={`status-${r.status}`}>{r.status === "visible" ? "Visible" : r.status === "pending" ? "Waiting for approval" : "Hidden"}{r.reports ? `, reported ${r.reports}×` : ""}</small>
               <span className="admin-actions">
-                {r.status === "pending" && <button className="chip press" onClick={() => moderate(r.id, { status: "visible" })}>Approve</button>}
+                {r.status === "pending" && <button className="chip press primary" onClick={() => moderate(r.id, { status: "visible" })}>Approve</button>}
                 {r.status === "visible" ? <button className="chip press" onClick={() => moderate(r.id, { status: "hidden" })}>Hide</button> : r.status === "hidden" ? <button className="chip press" onClick={() => moderate(r.id, { status: "visible" })}>Show</button> : null}
                 <button className="chip press" onClick={() => ban("author", { reviewId: r.id }, r.name)}>Ban person</button>
                 <button className="chip press" onClick={() => ban("device", { reviewId: r.id }, r.name)}>Ban phone</button>
@@ -437,19 +488,55 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
             </footer>
           </article>
         ))}
-      </section>
+        {shownReviews.length > rvLimit && <button className="linkbtn more" onClick={() => setRvLimit(rvLimit + 25)}>Show 25 more ({shownReviews.length - rvLimit} left)</button>}
+      </Panel>
+    </>
+  );
 
+  const dataTab = (
+    <>
       <Safety H={H} onChange={load} />
-
-      <section className="panel">
-        <h2>Export for later</h2>
-        <p className="note">CSV files you can open in a spreadsheet or keep for next year’s planning. “All events” covers the period picked at the top ({days === 365 ? "all time" : `last ${days} day${days === 1 ? "" : "s"}`}), the latest 35,000 rows (a function response on Vercel is limited to about 4.5 MB; pick a shorter period for complete days).</p>
-        <div className="admin-actions" style={{ marginTop: 10, flexWrap: "wrap" }}>
-          {[["events", "All events"], ["picks", "Shortlists and ratings"], ["reviews", "Reviews"], ["tastes", "Taste profiles"], ["reviewers", "Reviewers"], ["tags", "Hashtags"], ["devices", "Devices"]].map(([k, l]) => (
+      <Panel title="Export for later" note={`CSV files you can open in a spreadsheet or keep for next year’s planning. “All events” covers the period picked at the top (${periodName}), the latest 35,000 rows (a function response on Vercel is limited to about 4.5 MB; pick a shorter period for complete days).`}>
+        <div className="admin-actions" style={{ marginTop: 6, flexWrap: "wrap" }}>
+          {[["events", "All events"], ["picks", "Shortlists and ratings"], ["reviews", "Reviews"], ["tastes", "Taste profiles"], ["reviewers", "Reviewers"], ["tags", "Hashtags"], ["accounts", "Google accounts"], ["devices", "Devices"]].map(([k, l]) => (
             <button key={k} className="chip press" onClick={() => exportCsv(k)}>{l} (CSV)</button>
           ))}
         </div>
-      </section>
+      </Panel>
+    </>
+  );
+
+  return (
+    <div className="admin">
+      <header className="admin-top">
+        <div className="admin-head">
+          <div>
+            <h1>IFFK 2026 insights</h1>
+            <p className="note">Updated {new Date(s.generated).toLocaleString("en-IN", { timeStyle: "short", dateStyle: "medium" })}. Anonymous usage, compared with the previous {s.days >= 365 ? "period" : s.days === 1 ? "24 hours" : `${s.days} days`}.</p>
+          </div>
+          <div className="admin-actions">
+            <div className="seg" style={{ margin: 0 }} role="group" aria-label="Period">
+              {[1, 7, 30, 365].map((d) => <button key={d} aria-pressed={days === d} onClick={() => setDays(d)}>{d === 1 ? "24 hours" : d === 365 ? "All" : `${d} days`}</button>)}
+            </div>
+            <button className="chip press" onClick={load} disabled={busy}>{busy ? "Refreshing…" : "Refresh"}</button>
+            <button className="chip press" onClick={onLogout}>Lock</button>
+          </div>
+        </div>
+        <nav className="admin-tabs" role="tablist">
+          {TABS.map((x) => (
+            <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)}>
+              {x}{x === "Reviews" && pending > 0 && <span className="badge">{pending}</span>}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <div className={busy ? "admin-body busy" : "admin-body"}>
+        {tab === "Overview" && overview}
+        {tab === "Films" && filmsTab}
+        {tab === "Audience" && audienceTab}
+        {tab === "Reviews" && reviewsTab}
+        {tab === "Safety & data" && dataTab}
+      </div>
     </div>
   );
 }

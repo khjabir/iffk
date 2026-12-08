@@ -1,6 +1,6 @@
 import { checkAdmin } from "@/lib/server/admin";
 import { db, json } from "@/lib/server/db";
-import { FILMS, BY_SLUG } from "@/lib/server/films";
+import { FILMS, BY_SLUG, SCHEDULE } from "@/lib/server/films";
 import { TAG_INFO } from "@/lib/tags";
 
 export const dynamic = "force-dynamic";
@@ -168,12 +168,124 @@ export async function GET(req: Request) {
   const filmTagCount = new Map(tags.films.map((f) => [f.slug, f.top.map((t) => `#${t.tag}`).join(" ")]));
   for (const f of films) (f as Record<string, unknown>).tags = filmTagCount.get(f.slug) ?? "";
 
+  /* ---------- deeper insights ---------- */
+  const prevSince = `now() - interval '${days * 2} days'`;
+  const inCur = `ts > ${since}`, inPrev = `ts > ${prevSince} AND ts <= ${since}`;
+  // this period vs the one before it, for the headline tiles
+  const [cmp] = await q(`SELECT
+      count(DISTINCT device) FILTER (WHERE ${inCur})::int AS active, count(DISTINCT device) FILTER (WHERE ${inPrev})::int AS active_prev,
+      count(*) FILTER (WHERE type = 'view' AND ${inCur})::int AS views, count(*) FILTER (WHERE type = 'view' AND ${inPrev})::int AS views_prev,
+      count(*) FILTER (WHERE type = 'trailer' AND ${inCur})::int AS trailers, count(*) FILTER (WHERE type = 'trailer' AND ${inPrev})::int AS trailers_prev,
+      count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe') AND ${inCur})::int AS picks, count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe') AND ${inPrev})::int AS picks_prev,
+      count(*) FILTER (WHERE type = 'rate' AND num > 0 AND ${inCur})::int AS rates, count(*) FILTER (WHERE type = 'rate' AND num > 0 AND ${inPrev})::int AS rates_prev
+    FROM events WHERE ts > ${prevSince}`);
+  const [rvCmp] = await q(`SELECT count(*) FILTER (WHERE ${inCur})::int AS reviews, count(*) FILTER (WHERE ${inPrev})::int AS reviews_prev FROM reviews WHERE ts > ${prevSince}`);
+  const [newCmp] = await q(`SELECT count(*) FILTER (WHERE first_seen > ${since})::int AS new, count(*) FILTER (WHERE first_seen > ${prevSince} AND first_seen <= ${since})::int AS new_prev FROM devices`);
+
+  // per day: views, trailers, shortlist picks, ratings, active people split into new and returning, reviews
+  const daily2 = await q(`WITH d AS (
+      SELECT to_char(date_trunc('day', e.ts AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day, e.device, e.type, e.val, e.num,
+             date_trunc('day', dv.first_seen AT TIME ZONE '${TZ}') = date_trunc('day', e.ts AT TIME ZONE '${TZ}') AS is_new
+      FROM events e LEFT JOIN devices dv ON dv.id = e.device WHERE e.ts > ${since})
+    SELECT day, count(*) FILTER (WHERE type = 'view')::int AS views, count(*) FILTER (WHERE type = 'trailer')::int AS trailers,
+      count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe'))::int AS picks, count(*) FILTER (WHERE type = 'rate' AND num > 0)::int AS rates,
+      count(DISTINCT device)::int AS active, count(DISTINCT device) FILTER (WHERE is_new)::int AS new
+    FROM d GROUP BY day ORDER BY day`);
+  const reviewDaily = await q(`SELECT to_char(date_trunc('day', ts AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day, count(*)::int AS reviews, count(DISTINCT author)::int AS reviewers
+    FROM reviews WHERE ts > ${since} GROUP BY 1 ORDER BY 1`);
+
+  // weekday (1 = Monday) × hour, India time
+  const heat = await q(`SELECT extract(isodow FROM ts AT TIME ZONE '${TZ}')::int AS dow, extract(hour FROM ts AT TIME ZONE '${TZ}')::int AS h, count(*)::int AS n
+    FROM events WHERE type = 'view' AND ts > ${since} GROUP BY 1, 2`);
+
+  // the journey from opening a film to reviewing it (people, this period)
+  const [fun] = await q(`SELECT
+      count(DISTINCT device) FILTER (WHERE type = 'view')::int AS opened,
+      count(DISTINCT device) FILTER (WHERE type = 'trailer')::int AS trailer,
+      count(DISTINCT device) FILTER (WHERE type = 'pick' AND val IN ('must','maybe'))::int AS shortlisted,
+      count(DISTINCT device) FILTER (WHERE (type = 'pick' AND val = 'seen') OR (type = 'rate' AND num > 0))::int AS seen,
+      count(DISTINCT device) FILTER (WHERE type = 'rate' AND num > 0)::int AS rated
+    FROM events WHERE ts > ${since}`);
+  const [funRv] = await q(`SELECT count(DISTINCT device)::int AS reviewed FROM reviews WHERE ts > ${since}`);
+
+  // does watching the trailer make people shortlist the film? (per person and film opened this period)
+  const [tr] = await q(`WITH v AS (
+      SELECT device, slug, bool_or(type = 'trailer') AS t, bool_or(type = 'pick' AND val IN ('must','maybe')) AS s
+      FROM events WHERE ts > ${since} AND slug IS NOT NULL AND type IN ('view','trailer','pick') GROUP BY device, slug HAVING bool_or(type = 'view'))
+    SELECT count(*) FILTER (WHERE t)::int AS with_n, count(*) FILTER (WHERE t AND s)::int AS with_s,
+           count(*) FILTER (WHERE NOT t)::int AS without_n, count(*) FILTER (WHERE NOT t AND s)::int AS without_s FROM v`);
+
+  // engagement: how many days people come back, how many films they open
+  const engage = await q(`SELECT device, count(DISTINCT date_trunc('day', ts AT TIME ZONE '${TZ}'))::int AS days, count(*) FILTER (WHERE type = 'view')::int AS views
+    FROM events WHERE ts > ${since} GROUP BY device`);
+  const buckets = [["1 film", 1, 1], ["2–5", 2, 5], ["6–15", 6, 15], ["16–40", 16, 40], ["41+", 41, 1e9]] as const;
+  const engagement = {
+    people: engage.length,
+    returning: engage.filter((e) => Number(e.days) >= 2).length,
+    avgDays: engage.length ? engage.reduce((a, e) => a + Number(e.days), 0) / engage.length : 0,
+    avgFilms: engage.length ? engage.reduce((a, e) => a + Number(e.views), 0) / engage.length : 0,
+    depth: buckets.map(([label, lo, hi]) => ({ label, n: engage.filter((e) => Number(e.views) >= lo && Number(e.views) <= hi).length })),
+  };
+
+  // how divided the audience is about a film (spread of app ratings)
+  const spread = await q(`SELECT slug, count(stars)::int AS n, avg(stars)::float AS avg, stddev_pop(stars)::float AS sd,
+      count(*) FILTER (WHERE stars >= 4)::int AS loved, count(*) FILTER (WHERE stars <= 2)::int AS disliked
+    FROM picks WHERE stars IS NOT NULL GROUP BY slug HAVING count(stars) >= 3 ORDER BY sd DESC LIMIT 10`);
+  const polarizing = spread.map((r) => ({ slug: r.slug, title: BY_SLUG[r.slug as string]?.t ?? r.slug, n: r.n, avg: r.avg, sd: r.sd, loved: r.loved, disliked: r.disliked }));
+
+  // hidden gems: rated highly (by the app audience, or by critics online) but opened by few people
+  const viewMedian = (() => { const v = films.map((f) => f.viewers).filter((x) => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 0; })();
+  const gems = films.filter((f) => f.viewers <= viewMedian && (((f.avg as number) ?? 0) >= 4 && f.ratings >= 2 || (f.critics ?? 0) >= 7.2))
+    .map((f) => ({ slug: f.slug, title: f.title, section: f.section, viewers: f.viewers, audience: f.ratings >= 2 ? f.avg : null, ratings: f.ratings, critics: f.critics }))
+    .sort((a, b) => ((b.audience as number ?? 0) * 2 || (b.critics ?? 0)) - ((a.audience as number ?? 0) * 2 || (a.critics ?? 0))).slice(0, 10);
+
+  // demand vs screenings: shortlists per listed screening (once the schedule is out), otherwise just the most wanted films
+  const screenings = new Map<string, number>();
+  if (SCHEDULE.published) for (const x of SCHEDULE.screenings) screenings.set(x.slug, (screenings.get(x.slug) ?? 0) + 1);
+  const demand = films.filter((f) => f.must + f.maybe > 0).map((f) => {
+    const n = screenings.get(f.slug) ?? 0;
+    return { slug: f.slug, title: f.title, must: f.must, maybe: f.maybe, seen: f.seen, screenings: n, perScreening: n ? (f.must + f.maybe) / n : null };
+  }).sort((a, b) => (b.perScreening ?? b.must + b.maybe) - (a.perScreening ?? a.must + a.maybe)).slice(0, 12);
+
+  // films people shortlist together (lift > 1 means more often than chance)
+  const lists = new Map<string, string[]>();
+  for (const r of await q(`SELECT device, slug FROM picks WHERE pick IN ('must','maybe')`)) {
+    const l = lists.get(r.device as string) ?? [];
+    if (l.length < 60) l.push(r.slug as string);
+    lists.set(r.device as string, l);
+  }
+  const single = new Map<string, number>(), pair = new Map<string, number>();
+  for (const l of lists.values()) {
+    const u = [...new Set(l)].sort();
+    for (const a of u) single.set(a, (single.get(a) ?? 0) + 1);
+    for (let i = 0; i < u.length; i++) for (let j = i + 1; j < u.length; j++) { const k = `${u[i]}|${u[j]}`; pair.set(k, (pair.get(k) ?? 0) + 1); }
+  }
+  const listers = lists.size;
+  const together = [...pair].filter(([, n]) => n >= 2).map(([k, n]) => {
+    const [a, b] = k.split("|");
+    return { a, b, aTitle: BY_SLUG[a]?.t ?? a, bTitle: BY_SLUG[b]?.t ?? b, n, lift: listers ? (n * listers) / ((single.get(a) ?? 1) * (single.get(b) ?? 1)) : 0 };
+  }).sort((x, y) => y.n - x.n || y.lift - x.lift).slice(0, 10);
+
+  // audience vs critics for every film with 2+ app ratings and an online score (for the scatter plot)
+  const scatter = films.filter((f) => f.ratings >= 2 && f.critics != null).map((f) => ({ slug: f.slug, title: f.title, audience: Math.round((f.avg as number) * 2 * 10) / 10, critics: f.critics, ratings: f.ratings }));
+
+  // reviews: length and turnaround
+  const [rvStats] = await q(`SELECT count(*)::int AS n, avg(length(body))::float AS avg_len, count(*) FILTER (WHERE body ~ '#[A-Za-z]')::int AS with_tags,
+      count(*) FILTER (WHERE updated > ts + interval '1 minute')::int AS edited FROM reviews WHERE ts > ${since}`);
+
+  // what people do in the app (installs, offline saves, sharing)
+  const [use] = await q(`SELECT count(DISTINCT device) FILTER (WHERE type = 'install')::int AS installs, count(DISTINCT device) FILTER (WHERE type = 'offline')::int AS offline,
+      count(DISTINCT device) FILTER (WHERE type = 'share')::int AS sharers, count(DISTINCT device) FILTER (WHERE type = 'search')::int AS searchers,
+      count(DISTINCT device) FILTER (WHERE type = 'taste')::int AS tasters FROM events WHERE ts > ${since}`);
+
   return json({
     reviewers, tags,
+    compare: { ...cmp, ...rvCmp, ...newCmp }, daily2, reviewDaily, heat, funnel: { ...fun, ...funRv }, trailerEffect: tr, engagement, polarizing, gems, demand,
+    scheduleKnown: SCHEDULE.published, together, scatter, reviewStats: rvStats, usage: use,
     generated: new Date().toISOString(), days, overview: ov, daily, hourly, films,
     facets: { section: facet("section"), language: facet("languages"), country: facet("countries"), genre: facet("genres") },
     searches: { top: searches.slice(0, 30), zero: searches.filter((s) => s.min_results === 0).slice(0, 30) },
-    filters, ratingDist: dist, taste: tasteTop, prefs, compare,
+    filters, ratingDist: dist, taste: tasteTop, prefs, critics: compare,
     knownFilms: Object.keys(BY_SLUG).length,
   });
 }
