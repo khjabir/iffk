@@ -5,7 +5,7 @@ import { Sheet, toast, TopBar } from "@/components/ui";
 import { I, PickIcon } from "@/components/icons";
 import type { Film } from "@/lib/types";
 import { SiteLogo, LINK_DOMAIN } from "@/components/logos";
-import { RateSheet, StarPicker, rateFeedback, STAR_LABELS } from "@/components/rate";
+import { TakeSheet } from "@/components/take";
 import { track } from "@/lib/track";
 import { useEffect } from "react";
 
@@ -24,7 +24,7 @@ export function FilmTopBar({ title, slug }: { title: string; slug: string }) {
 const PICKS: { key: Pick; label: string; sub: string; done: string }[] = [
   { key: "must", label: "Must see", sub: "top priority", done: "Added to Must see" },
   { key: "maybe", label: "Maybe", sub: "if time allows", done: "Added to Maybe" },
-  { key: "seen", label: "Seen", sub: "rate it", done: "Marked as seen" },
+  { key: "seen", label: "Seen", sub: "rate & review", done: "Marked as seen" },
 ];
 
 export function Ticket({ slug, trailer, title }: { slug: string; title: string; trailer: Film["trailer"] }) {
@@ -33,7 +33,7 @@ export function Ticket({ slug, trailer, title }: { slug: string; title: string; 
   const [rating, setRating] = useState(false);
   return (
     <>
-      <RateSheet slug={slug} title={title} open={rating} onClose={() => setRating(false)} />
+      <TakeSheet slug={slug} title={title} open={rating} onClose={() => setRating(false)} />
       <div className="ticket ui">
         <div className="picks" role="group" aria-label="Add to my festival">
           {PICKS.map((p) => (
@@ -92,18 +92,5 @@ export function NotInterested({ slug }: { slug: string }) {
         <PickIcon pick="skip" size={16} />Not interested
       </button>
     </div>
-  );
-}
-
-export function SeenNotes({ slug }: { slug: string }) {
-  const e = useStore((s) => s.list[slug]);
-  const learning = useStore((s) => s.taste?.learn !== false);
-  if (!e || e.pick !== "seen") return null;
-  return (
-    <section className="block">
-      <h2>Your take</h2>
-      <StarPicker value={e.stars} onChange={(n) => { actions.setStars(slug, n); toast(rateFeedback(n, learning)); }} />
-      <textarea className="notes" style={{ marginTop: 10 }} placeholder="Notes for yourself: what stayed with you, who to recommend it to…" defaultValue={e.note ?? ""} onBlur={(ev) => actions.setNote(slug, ev.target.value)} />
-    </section>
   );
 }

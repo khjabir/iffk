@@ -414,6 +414,19 @@ textarea.notes { width: 100%; min-height: 70px; background: rgba(239,230,207,.07
 .reviewform input { height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(239,230,207,.07); color: var(--kasavu); font: inherit; font-size: 16px; }
 .reviewform .btn { margin-top: 14px; }
 .formerr { color: #e3a197; margin-top: 10px; font-size: 14.5px; }
+.take { margin: 16px 0 6px; padding: 14px 16px; border-radius: 14px; background: rgba(239,230,207,.06); border: 1px solid var(--line); }
+.take header { display: flex; justify-content: space-between; align-items: baseline; }
+.take header b { font-weight: 600; }
+.take-stars { display: flex; align-items: center; gap: 10px; margin-top: 6px; color: var(--kasavu-dim); font-size: 14px; }
+.take-stars .stars { font-size: 17px; }
+.take-text { margin-top: 8px; font-size: 15.5px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.take-vis { display: block; margin-top: 8px; color: var(--kasavu-faint); font-size: 13px; }
+.take.empty { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.take.empty p { color: var(--kasavu-dim); flex: 1 1 180px; }
+.sharerow { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+.sharerow > div { flex: 1; display: grid; gap: 3px; }
+.sharerow b { font-weight: 600; font-size: 14.5px; }
+.sharerow small { color: var(--kasavu-faint); font-size: 12.5px; line-height: 1.4; }
 
 /* ---------- admin / insights ---------- */
 .app:has(.adminpage) { max-width: 1180px; }

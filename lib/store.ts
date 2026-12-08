@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { BY_SLUG, FILMS } from "./data";
 import type { Taste } from "./taste";
-import { track } from "./track";
+import { deviceId, track } from "./track";
 
 /**
  * Personal data (picks, ratings, notes, chosen screenings) lives only on this device in localStorage.
@@ -18,7 +18,7 @@ import { track } from "./track";
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
 export type Entry = { pick: Pick; added: number; stars?: number; note?: string; screening?: string; id?: string; t?: string };
 export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number };
-type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste; me?: { name?: string; reviews?: Record<string, MyReview> } };
+type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste; me?: { name?: string; share?: boolean; reviews?: Record<string, MyReview> } };
 
 const KEY = "iffk26.v1";
 const PREV = "iffk26.v1.prev";
@@ -26,6 +26,16 @@ const empty: State = { v: 1, list: {}, recent: [] };
 let state: State = empty;
 let loaded = false;
 const subs = new Set<() => void>();
+const starSync = new Map<string, ReturnType<typeof setTimeout>>();
+
+/** Your public review shows your current rating: a changed rating is sent a moment later (taps are batched). */
+function syncReviewStars(slug: string, stars: number) {
+  clearTimeout(starSync.get(slug));
+  starSync.set(slug, setTimeout(() => {
+    starSync.delete(slug);
+    fetch("/api/reviews/", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug, stars }), keepalive: true }).catch(() => {});
+  }, 1500));
+}
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 const BY_ID = new Map(FILMS.map((f) => [f.id, f]));
@@ -130,13 +140,20 @@ export const actions = {
     const next: Entry = stamp(slug, { ...cur, pick: "seen" });
     if (stars > 0) next.stars = Math.max(1, Math.min(5, Math.round(stars)));
     else delete next.stars;
-    save({ ...state, list: { ...state.list, [slug]: next } });
+    const mine = state.me?.reviews?.[slug];
+    if (mine && next.stars && next.stars !== mine.stars) {
+      save({ ...state, list: { ...state.list, [slug]: next }, me: { ...state.me, reviews: { ...state.me!.reviews, [slug]: { ...mine, stars: next.stars } } } });
+      syncReviewStars(slug, next.stars);
+    } else save({ ...state, list: { ...state.list, [slug]: next } });
     track("rate", slug, null, stars > 0 ? next.stars! : 0);
   },
+  /** Saving your thoughts about a film means you've seen it. */
   setNote(slug: string, note: string) {
     const cur = state.list[slug];
-    if (!cur) return;
-    save({ ...state, list: { ...state.list, [slug]: { ...cur, note } } });
+    if (!cur && !note.trim()) return;
+    if (!cur || cur.pick !== "seen") track("pick", slug, "seen");
+    const base: Entry = cur ?? { pick: "seen", added: Date.now() };
+    save({ ...state, list: { ...state.list, [slug]: stamp(slug, { ...base, pick: "seen", note }) } });
   },
   /** Choosing a screening keeps the film's existing pick; a film not yet on the list is added as Must see. */
   setScreening(slug: string, screening: string | undefined) {
@@ -162,6 +179,7 @@ export const actions = {
     track("taste", null, JSON.stringify(taste));
   },
   setName(name: string) { save({ ...state, me: { ...state.me, name } }); },
+  setShareDefault(share: boolean) { if (state.me?.share !== share) save({ ...state, me: { ...state.me, share } }); },
   saveMyReview(slug: string, r: MyReview) { save({ ...state, me: { ...state.me, name: r.name, reviews: { ...(state.me?.reviews ?? {}), [slug]: r } } }); },
   removeMyReview(slug: string) {
     const reviews = { ...(state.me?.reviews ?? {}) };

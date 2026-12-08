@@ -6,7 +6,7 @@ import { FILMS, filmsHref, fmtRuntime } from "@/lib/data";
 import type { Film } from "@/lib/types";
 import { Poster, Tile } from "@/components/ui";
 import { I } from "@/components/icons";
-import { FilmTopBar, Ticket, SeenNotes, NotInterested } from "./client";
+import { FilmTopBar, Ticket, NotInterested } from "./client";
 import { MatchPanel } from "@/components/match";
 import { AudienceReviews } from "@/components/reviews";
 import { SiteLogo, FestLogo, LINK_DOMAIN, hasFest, domainOf } from "@/components/logos";
@@ -164,8 +164,6 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
       )}
 
       <AudienceReviews slug={f.slug} title={f.title} />
-
-      <SeenNotes slug={f.slug} />
 
       {f.directors.length > 0 && (
         <section className="block">

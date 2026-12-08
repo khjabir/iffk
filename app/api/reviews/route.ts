@@ -53,6 +53,18 @@ export async function POST(req: Request) {
   return json({ ok: true, review: row });
 }
 
+/** Keep your public review's stars in step when you change your rating elsewhere (My festival, the rating sheet). */
+export async function PATCH(req: Request) {
+  const q = await db().catch(() => null);
+  if (!q) return json({ enabled: false }, { status: 503 });
+  const b = await req.json().catch(() => ({}));
+  const device = clean(b.d, 64), slug = clean(b.slug, 80);
+  const stars = Math.round(Number(b.stars));
+  if (!/^[\w-]{8,64}$/.test(device) || !BY_SLUG[slug] || !(stars >= 1 && stars <= 5)) return json({ error: "bad request" }, { status: 400 });
+  await q(`UPDATE reviews SET stars = $3, updated = now() WHERE device = $1 AND slug = $2 AND stars <> $3`, [device, slug, stars]);
+  return json({ ok: true });
+}
+
 /** Delete your own review. */
 export async function DELETE(req: Request) {
   const q = await db().catch(() => null);
