@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { FACET, facetCounts, filmsHref, type FacetKey } from "@/lib/data";
 import { TopBar } from "@/components/ui";
 import { I } from "@/components/icons";
+import { FacetLogo } from "@/components/facetlogo";
 
 export default function FacetView({ facet }: { facet: FacetKey }) {
   const def = FACET[facet];
@@ -22,14 +23,14 @@ export default function FacetView({ facet }: { facet: FacetKey }) {
       {long && (
         <label className="searchbox">
           <I.search />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Find in ${def.label.toLowerCase()}`} enterKeyHint="search" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search this list" enterKeyHint="search" />
         </label>
       )}
       <div className="group">
         {vals.map((v) => (
           <Link key={v.value} href={filmsHref({ [facet]: [v.value] })} className="cell press">
             <div className="main">
-              <b>{v.value}</b>
+              <b className="withlogo"><FacetLogo facet={facet} value={v.value} />{v.value}</b>
               <div className="bar"><i style={{ width: `${Math.max(4, (v.count / max) * 100)}%` }} /></div>
             </div>
             <span className="count">{v.count}</span>

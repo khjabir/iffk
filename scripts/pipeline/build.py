@@ -159,6 +159,7 @@ for f in raw["films"]:
     films_raw.append(f)
 
 cat_by_id = {c["id"]: c for c in raw["categories"]}
+CIRCUIT_SLUG = {}
 out, slugs = [], Counter()
 for f in films_raw:
     e = E.get(f["id"], {})
@@ -291,7 +292,7 @@ for f in films_raw:
     fests = []
     for x in e.get("mubiEvents") or []:
         ev = x["industry_event"]
-        fests.append({"event": ev["name"], "slug": ev["slug"], "type": ev.get("type"), "year": x.get("year"),
+        fests.append({"event": ev["name"], "slug": ev["slug"], "type": ev.get("type"), "year": x.get("year"), "logo": ev.get("white_logo_url"),
                       "status": x["status"], "award": x.get("display_text") if x["status"] != "screening" else None})
     order = {"won": 0, "second_place": 1, "third_place": 1, "special_mention": 2, "honorable_mention": 2, "nominated": 3, "screening": 4}
     fests.sort(key=lambda z: (order.get(z["status"], 5), z["year"] or 9999))
@@ -308,6 +309,7 @@ for f in films_raw:
             if z["slug"] == k or z["slug"].startswith(k) or v.lower() in z["event"].lower():
                 if v not in circuits:
                     circuits.append(v)
+                CIRCUIT_SLUG.setdefault(v, z["slug"])
 
     # parental guidance
     india_cert = jc.get("ageCertification")
@@ -386,7 +388,7 @@ out.sort(key=lambda x: (x["sectionGroup"] != "Competition", x["section"], x["tit
 meta = {"festival": "International Film Festival of Kerala", "edition": "IFFK 2026", "generatedAt": datetime.datetime.now(datetime.UTC).isoformat(),
         "sections": [{"name": re.sub(r"\s*:\s*", ": ", c["name"]).replace("Centernary", "Centenary"), "count": c.get("scraped") or 0,
                       "group": section_group(c["name"])} for c in raw["categories"]],
-        "scheduleAvailable": False}
+        "scheduleAvailable": False, "circuitSlugs": CIRCUIT_SLUG}
 json.dump({"meta": meta, "films": out}, open(OUT, "w"), ensure_ascii=False)
 print(len(out), "films ->", OUT, os.path.getsize(OUT) // 1024, "KB")
 for k in ["poster", "trailer", "runtime", "synopsis", "score"]:

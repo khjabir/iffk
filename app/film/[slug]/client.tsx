@@ -4,6 +4,7 @@ import { actions, useStore, type Pick } from "@/lib/store";
 import { Sheet, toast, TopBar } from "@/components/ui";
 import { I } from "@/components/icons";
 import type { Film } from "@/lib/types";
+import { SiteLogo, LINK_DOMAIN } from "@/components/logos";
 
 export function FilmTopBar({ title }: { title: string }) {
   const share = async () => {
@@ -50,7 +51,8 @@ export function Ticket({ slug, trailer, title }: { slug: string; title: string; 
               <video src={trailer.url} controls autoPlay playsInline />
             )}
           </div>
-          <p className="note" style={{ padding: "10px var(--pad) 0" }}>
+          <p className="note withlogo" style={{ padding: "10px var(--pad) 0" }}>
+            <SiteLogo domain={LINK_DOMAIN[trailer.source]} size={16} />
             {trailer.source === "YouTube search" ? `Found automatically on YouTube (“${trailer.note}”). It may not be the official trailer.` : `Trailer via ${trailer.source}.`}
           </p>
         </Sheet>

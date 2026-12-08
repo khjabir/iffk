@@ -7,6 +7,7 @@ import type { Film } from "@/lib/types";
 import { Poster, Tile } from "@/components/ui";
 import { I } from "@/components/icons";
 import { FilmTopBar, Ticket, SeenNotes } from "./client";
+import { SiteLogo, FestLogo, LINK_DOMAIN, hasFest, domainOf } from "@/components/logos";
 
 const ALL = (full as unknown as { films: Film[] }).films;
 const MAP = new Map(ALL.map((f) => [f.slug, f]));
@@ -52,6 +53,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
     .filter((o) => o.s >= 3).sort((a, b) => b.s - a.s || (b.x.sc ?? 0) - (a.x.sc ?? 0)).slice(0, 12).map((o) => o.x);
 
   const wins = f.festivals.filter((z) => ["won", "second_place", "third_place", "special_mention", "honorable_mention"].includes(z.status));
+  const slugByEvent = new Map(f.festivals.map((z) => [z.event, z.slug]));
   const groupByEvent = (zs: typeof f.festivals) => {
     const m = new Map<string, { event: string; year: number | null; won: boolean; items: string[] }>();
     for (const z of zs) {
@@ -75,6 +77,13 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
     ...f.crew.slice(0, 10).map((c) => [c.role, c.names] as [string, string[]]),
   ];
   const ratingKeys = Object.keys(f.ratings);
+  const RANK: Record<string, number> = { won: 0, second_place: 1, third_place: 1, special_mention: 2, honorable_mention: 2, nominated: 3, screening: 4 };
+  const BIG = ["cannes", "berlinale", "venice", "toronto", "sundance", "locarno", "san-sebastian", "busan", "rotterdam", "karlovy-vary", "new-york", "london", "oscars"];
+  const heroFests = [...new Map([...f.festivals]
+    .filter((z) => z.type === "festival" || BIG.includes(z.slug ?? ""))
+    .filter((z) => hasFest(z.slug))
+    .sort((a, b) => (BIG.includes(a.slug!) ? 0 : 1) - (BIG.includes(b.slug!) ? 0 : 1) || (RANK[a.status] ?? 5) - (RANK[b.status] ?? 5))
+    .map((z) => [z.slug, z])).values()].slice(0, 4);
   const cert = f.certification;
 
   return (
@@ -92,7 +101,11 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
           <div style={{ paddingBottom: 4 }}>
             <Link href={filmsHref({ section: [f.section] })} className="sec">{f.section}</Link>
             {idx.sc != null && <p style={{ marginTop: 6, fontSize: 14, color: "var(--kasavu-dim)" }}><span style={{ color: "var(--ochre)", fontWeight: 700 }}>★ {idx.sc.toFixed(1)}</span> audience average</p>}
-            {f.circuits.length > 0 && <p style={{ marginTop: 4, fontSize: 14, color: "var(--kasavu-dim)" }}>Played {f.circuits.slice(0, 3).join(", ")}</p>}
+            {heroFests.length > 0 ? (
+              <div className="festrow" aria-label={`Played ${heroFests.map((z) => z.event).join(", ")}`}>
+                {heroFests.map((z) => <FestLogo key={z.slug} slug={z.slug} height={24} title={z.event} />)}
+              </div>
+            ) : f.circuits.length > 0 && <p style={{ marginTop: 4, fontSize: 14, color: "var(--kasavu-dim)" }}>Played {f.circuits.slice(0, 3).join(", ")}</p>}
           </div>
         </div>
       </div>
@@ -134,7 +147,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
               const body = (
                 <>
                   <b>{k === "rottenTomatoes" ? `${r.value}%` : r.value}{k !== "rottenTomatoes" && <small> / {r.outOf}</small>}</b>
-                  <span>{RATING_LABEL[k] ?? k}</span>
+                  <span className="withlogo"><SiteLogo domain={LINK_DOMAIN[k]} size={16} />{RATING_LABEL[k] ?? k}</span>
                   <em>{k === "rottenTomatoes" ? (r.certifiedFresh ? "Certified fresh" : "Tomatometer") : r.count ? `${fmtCount(r.count)} ${k === "mubiCritics" ? "reviews" : "ratings"}` : ""}</em>
                 </>
               );
@@ -186,7 +199,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
             {groupByEvent([...wins, ...noms]).slice(0, 10).map((g, i) => (
               <li key={i} className={g.won ? "won" : ""}>
                 <span className="yr">{g.year ?? ""}</span>
-                <div><b>{g.event}</b>{g.items.slice(0, 5).map((t, j) => <small key={j}>{t}</small>)}{g.items.length > 5 && <small>and {g.items.length - 5} more</small>}</div>
+                <div><b className="withlogo">{hasFest(slugByEvent.get(g.event)) ? <FestLogo slug={slugByEvent.get(g.event)} height={20} /> : <span className="fslot" />}<span>{g.event}</span></b>{g.items.slice(0, 5).map((t, j) => <small key={j}>{t}</small>)}{g.items.length > 5 && <small>and {g.items.length - 5} more</small>}</div>
               </li>
             ))}
             {extraWins.map((z, i) => (
@@ -197,7 +210,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
             <details style={{ marginTop: 8 }}>
               <summary className="linkbtn" style={{ cursor: "pointer", padding: "6px 0" }}>Official selections ({screenings.length})</summary>
               <ul className="timeline">
-                {screenings.map((z, i) => <li key={i}><span className="yr">{z.year ?? ""}</span><div><b>{z.event}</b></div></li>)}
+                {screenings.map((z, i) => <li key={i}><span className="yr">{z.year ?? ""}</span><div><b className="withlogo">{hasFest(z.slug) ? <FestLogo slug={z.slug} height={20} /> : <span className="fslot" />}<span>{z.event}</span></b></div></li>)}
               </ul>
             </details>
           )}
@@ -210,7 +223,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
           <h2>Critics</h2>
           {f.reviews.map((r) => (
             <a key={r.url} className="review press" href={r.url} target="_blank" rel="noopener">
-              <div><b>{r.publication ?? new URL(r.url).hostname.replace("www.", "")}</b><small>{[r.critic, r.date?.slice(0, 4)].filter(Boolean).join(", ")}</small></div>
+              <div><b className="withlogo"><SiteLogo url={r.url} size={22} fallback={r.publication ?? domainOf(r.url)} />{r.publication ?? domainOf(r.url)}</b><small>{[r.critic, r.date?.slice(0, 4)].filter(Boolean).join(", ")}</small></div>
               <span className="stars">{r.rating ? "★".repeat(Math.round(r.rating)) : "Read"}</span>
             </a>
           ))}
@@ -225,7 +238,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
             {o.icon ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={o.icon} alt="" loading="lazy" />
-            ) : <span className="noicon" />}
+            ) : <span className="ottlogo"><SiteLogo url={o.url} size={40} /></span>}
             <div><b>{o.provider}</b><small>{o.type} in India</small></div>
             <I.ext />
           </a>
@@ -233,7 +246,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
         {ottElse.length > 0 && (
           <details style={{ marginTop: 8 }}>
             <summary className="linkbtn" style={{ cursor: "pointer", padding: "6px 0" }}>Streaming in the US and UK</summary>
-            {ottElse.map((o) => <a key={o.where + o.provider + o.type} className="ott press" href={o.url} target="_blank" rel="noopener"><span className="noicon" /><div><b>{o.provider}</b><small>{o.type}, {o.where}</small></div><I.ext /></a>)}
+            {ottElse.map((o) => <a key={o.where + o.provider + o.type} className="ott press" href={o.url} target="_blank" rel="noopener"><span className="ottlogo"><SiteLogo url={o.url} size={40} /></span><div><b>{o.provider}</b><small>{o.type}, {o.where}</small></div><I.ext /></a>)}
           </details>
         )}
         {f.links.justwatch && <p className="src"><a href={f.links.justwatch} target="_blank" rel="noopener">Availability from JustWatch</a></p>}
@@ -265,7 +278,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
         <h2>Elsewhere</h2>
         <div className="links">
           {LINKS.filter(([k]) => f.links[k]).map(([k, label]) => (
-            <a key={k} href={f.links[k]} target="_blank" rel="noopener" className="press">{label}<I.ext /></a>
+            <a key={k} href={f.links[k]} target="_blank" rel="noopener" className="press"><span className="withlogo"><SiteLogo domain={LINK_DOMAIN[k]} size={18} />{label}</span><I.ext /></a>
           ))}
         </div>
       </section>
@@ -274,10 +287,14 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
       {sameSection.length > 0 && <MiniShelf title={`Also in ${f.section}`} films={sameSection} />}
       {similar.length > 0 && <MiniShelf title="You might also like" films={similar} />}
 
-      <p className="note" style={{ padding: "22px var(--pad) 0" }}>
-        {Object.values(f.matched).some(Boolean)
-          ? `Details matched from ${Object.entries(f.matched).filter(([, v]) => v).map(([k]) => ({ imdb: "IMDb", letterboxd: "Letterboxd", mubi: "MUBI", justwatch: "JustWatch" }[k])).join(", ")} and the official IFFK listing.`
-          : "Not listed on IMDb, Letterboxd, MUBI or JustWatch yet. Details are from the official IFFK listing."}
+      <p className="note matched" style={{ padding: "22px var(--pad) 0" }}>
+        {Object.values(f.matched).some(Boolean) ? (
+          <>Details matched from{" "}
+            {Object.entries(f.matched).filter(([, v]) => v).map(([k]) => {
+              const n = { imdb: "IMDb", letterboxd: "Letterboxd", mubi: "MUBI", justwatch: "JustWatch" }[k]!;
+              return <span key={k} className="withlogo"><SiteLogo domain={LINK_DOMAIN[n]} size={14} />{n}</span>;
+            })}{" "}and the official <span className="withlogo"><SiteLogo domain="iffk.in" size={14} />IFFK</span> listing.</>
+        ) : "Not listed on IMDb, Letterboxd, MUBI or JustWatch yet. Details are from the official IFFK listing."}
       </p>
     </main>
   );

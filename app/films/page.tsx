@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { FILMS, FACETS, FACET, applyFilters, facetCounts, sortFilms, SORTS, filmsHref, type FacetKey, type Filters, type SortKey } from "@/lib/data";
 import { Row, Sheet, TopBar } from "@/components/ui";
 import { I } from "@/components/icons";
+import { FacetLogo } from "@/components/facetlogo";
 
 function readFilters(sp: URLSearchParams): Filters {
   const f: Filters = {};
@@ -125,7 +126,7 @@ function FacetPicker({ facet, filters, onToggle }: { facet: FacetKey; filters: F
           const on = sel.includes(v.value);
           return (
             <button key={v.value} className="cell press" style={{ width: "100%", textAlign: "left", opacity: v.count || on ? 1 : 0.4 }} onClick={() => onToggle(facet, v.value)} aria-pressed={on}>
-              <div className="main"><b>{v.value}</b></div>
+              <div className="main"><b className="withlogo"><FacetLogo facet={facet} value={v.value} />{v.value}</b></div>
               <span className="count">{v.count}</span>
               <span style={{ width: 22, height: 22, borderRadius: 6, border: on ? "0" : "1.5px solid var(--kasavu-faint)", background: on ? "var(--ochre)" : "transparent", color: "var(--ochre-ink)", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 14 }}>{on ? "✓" : ""}</span>
             </button>

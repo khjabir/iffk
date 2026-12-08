@@ -50,9 +50,10 @@ Edit `data/schedule.json`, set `"published": true`, add the screenings, then reb
 2. `enrich.py` matches each film on MUBI, IMDb, JustWatch (India, US, UK), Letterboxd and YouTube. It checks director, year, country and, for homage sections, cast, so ambiguous titles like "Dune" or "Hope" resolve to the right film.
 3. `wikidata.py` adds IMDb ratings (official dataset), Wikipedia, Rotten Tomatoes and Metacritic IDs, and awards.
 4. `build.py` merges everything into `data/films.json`.
+5. `fetch_logos.py` downloads site icons (IMDb, Letterboxd, MUBI, critics' publications, streaming services) and festival logos into `public/logos/`, so they work offline.
 
 ```bash
-pip install pycountry pycountry-convert unidecode rapidfuzz
+pip install pycountry pycountry-convert unidecode rapidfuzz pillow
 npm run data:refresh && npm run build
 ```
 

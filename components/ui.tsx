@@ -7,6 +7,7 @@ import { I } from "./icons";
 import { useStore } from "@/lib/store";
 import { fmtRuntime } from "@/lib/data";
 import type { IndexFilm } from "@/lib/types";
+import { ProviderIcon } from "./facetlogo";
 
 /* ---------------- tab bar ---------------- */
 const TABS = [
@@ -103,7 +104,7 @@ export function Row({ f }: { f: IndexFilm }) {
         <div className="facts">
           {f.sc != null && <span className="fact score">★ {f.sc.toFixed(1)}</span>}
           {f.win > 0 && <span className="fact win">{f.win} award{f.win > 1 ? "s" : ""}</span>}
-          {f.ott.length > 0 && <span className="fact ott">{f.ott[0]}</span>}
+          {f.ott.length > 0 && <span className="fact ott withlogo" style={{ gap: 5 }}><ProviderIcon name={f.ott[0]} />{f.ott[0]}</span>}
           {f.g.slice(0, 2).map((g) => <span key={g} className="fact">{g}</span>)}
         </div>
       </div>

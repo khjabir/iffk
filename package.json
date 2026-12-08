@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "node scripts/prepare-data.mjs && next build",
     "start": "npx serve out",
-    "data:refresh": "cd scripts/pipeline && python3 scrape_iffk.py && python3 enrich.py && python3 wikidata.py && python3 build.py ../../data/films.json"
+    "data:refresh": "cd scripts/pipeline && python3 scrape_iffk.py && python3 enrich.py && python3 wikidata.py && python3 build.py ../../data/films.json && python3 fetch_logos.py"
   },
   "dependencies": {
     "@fontsource-variable/familjen-grotesk": "^5.3.1",

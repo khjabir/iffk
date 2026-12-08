@@ -35,6 +35,10 @@ const index = films.map((f) => ({
   syn: f.synopsis ? f.synopsis.slice(0, 160) : null,
 }));
 
+// provider name -> JustWatch icon, for streaming chips and filters
+meta.providerIcons = {};
+for (const f of films) for (const o of f.ott.IN) if (o.icon && !meta.providerIcons[o.provider]) meta.providerIcons[o.provider] = o.icon;
+
 let schedule = { published: false, screenings: [] };
 const schedPath = new URL("../data/schedule.json", import.meta.url);
 if (existsSync(schedPath)) schedule = JSON.parse(readFileSync(schedPath));

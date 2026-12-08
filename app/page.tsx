@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FILMS, META, filmsHref, facetCounts, fmtRuntime } from "@/lib/data";
 import { Shelf } from "@/components/ui";
 import { useStore } from "@/lib/store";
+import { FacetLogo } from "@/components/facetlogo";
 
 const bySec = (name: string) => FILMS.filter((f) => f.sec === name);
 const countries = facetCounts("country").length;
@@ -17,6 +18,8 @@ export default function Home() {
   const streaming = FILMS.filter((f) => f.ott.length > 0);
   const short = FILMS.filter((f) => f.rt && f.rt <= 90 && f.era.startsWith("New")).sort((a, b) => a.rt! - b.rt!);
   const sectionList = facetCounts("section");
+  const PRESTIGE = ["Cannes", "Berlin", "Venice", "TIFF", "Sundance", "Locarno", "San Sebastián", "Busan", "Rotterdam", "Karlovy Vary", "New York", "London"];
+  const circuits = facetCounts("circuit").filter((c) => PRESTIGE.includes(c.value)).sort((a, b) => PRESTIGE.indexOf(a.value) - PRESTIGE.indexOf(b.value));
 
   return (
     <main>
@@ -31,6 +34,19 @@ export default function Home() {
         <Link href="/browse/country/" className="press"><b>{countries}</b><span>countries</span></Link>
         <Link href="/browse/section/" className="press"><b>{sections}</b><span>sections</span></Link>
       </div>
+
+      <section className="shelf">
+        <div className="shelf-head"><h2>From the festival circuit</h2><Link href="/browse/circuit/" className="press">All</Link></div>
+        <div className="rail ui">
+          {circuits.map((c) => (
+            <Link key={c.value} href={filmsHref({ circuit: [c.value] })} className="circuit press">
+              <span className="circuit-mark"><FacetLogo facet="circuit" value={c.value} size={30} /></span>
+              <b>{c.value}</b>
+              <small>{c.count} films</small>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {mine.length > 0 && <Shelf title="Your shortlist" href="/list/" films={mine} />}
 
