@@ -523,6 +523,9 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .signin-box b { font-weight: 600; }
 .signin-box small { color: var(--kasavu-faint); font-size: 13px; line-height: 1.45; }
 .gsignin { margin-top: 6px; min-height: 44px; }
+/* Google's button is an iframe. If its colour scheme differs from the page's (dark), browsers paint it on an opaque white box. */
+.gsignin, .gsignin iframe { color-scheme: light; }
+.gsignin iframe { background: transparent !important; }
 .areview.mod.pending { border-left: 3px solid var(--ochre); padding-left: 12px; }
 .admin-table td.flag { color: #e3a197; font-weight: 600; }
 .admin-field { display: grid; gap: 6px; margin: 12px 0 10px; font-size: 14px; font-weight: 600; }
