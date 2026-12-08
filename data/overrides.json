@@ -1,0 +1,4 @@
+{
+  "_help": "Manual corrections, keyed by the film's IFFK id (iffkId in data/films.json). 'imdb' forces the IMDb match; everything else (Letterboxd, MUBI, JustWatch, ratings, Wikidata) is then derived from it.",
+  "MTI3MTI4NzA4LjA4": { "title": "C.I.D", "imdb": "tt0257461", "note": "C.I.D. Nazir (1971, P. Venu). Confirmed by Jabir." }
+}

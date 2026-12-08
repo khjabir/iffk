@@ -13,7 +13,9 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(ROOT, "raw", "ecache")
 os.makedirs(CACHE, exist_ok=True)
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
-LOG = open(os.path.join(ROOT, "enrich.log"), "w")
+LOG = open(os.path.join(ROOT, "enrich.log"), "a")
+_OV = os.path.join(ROOT, "..", "..", "data", "overrides.json")
+OVERRIDES = {k: v for k, v in (json.load(open(_OV)) if os.path.exists(_OV) else {}).items() if not k.startswith("_")}
 
 
 def log(*a):
@@ -399,6 +401,19 @@ def youtube_trailer(h, year):
 def enrich(f):
     h = hints_for(f)
     e = {"matchLog": {}}
+    ov = OVERRIDES.get(f["id"]) or {}
+    forced, forced_lb = None, None
+    if ov.get("imdb"):
+        sug = next((c for c in imdb_suggest(ov["imdb"]) if c["id"] == ov["imdb"]), {"id": ov["imdb"]})
+        forced_lb = letterboxd(ov["imdb"])
+        forced = (999, sug, {"by": "override"})
+        # the confirmed record's title, year and director become hints for MUBI and JustWatch
+        if sug.get("l"):
+            h["titles"] = list(dict.fromkeys(h["titles"] + [sug["l"]]))
+        if sug.get("y"):
+            h["year"] = sug["y"]
+        if forced_lb and forced_lb.get("directors"):
+            h["directors"] = forced_lb["directors"]
     # 1. MUBI
     mb = best_mubi(h)
     if mb:
@@ -440,8 +455,8 @@ def enrich(f):
             return bool({c.lower() for c in h["countries"] if c} & {country_name(c).lower() for c in lb["countries"] if c})
         return None
 
-    chosen, lb = None, None
-    for i, (sc, c, why) in enumerate(ranked[:4]):
+    chosen, lb = (forced, forced_lb) if forced else (None, None)
+    for i, (sc, c, why) in enumerate([] if forced else ranked[:4]):
         need = 20 if (year or h.get("cast") or "castlist" in why) else 30
         if sc < need:
             break
@@ -499,9 +514,15 @@ def enrich(f):
     has_trailer = (mb and mb[1].get("trailer_url")) or (e.get("jw") and any(c.get("provider") == "YOUTUBE" for c in e["jw"]["content"].get("clips") or [])) or (lb and lb.get("trailer"))
     if not has_trailer:
         yr = year or (chosen[1].get("y") if chosen else None) or (int(str(lb.get("year"))[:4]) if lb and str(lb.get("year") or "")[:4].isdigit() else None)
-        yt = youtube_trailer(h, yr)
+        # with a confirmed record, search only its exact title so same-named films can't slip in
+        hy = dict(h, titles=[forced[1]["l"]]) if forced and forced[1].get("l") else h
+        yt = youtube_trailer(hy, yr)
         if yt:
             e["youtube"] = yt
+    if "trailer" in ov:  # overrides can pin a YouTube id, or set "" to show no trailer
+        e.pop("youtube", None)
+        if ov["trailer"]:
+            e["youtube"] = {"id": ov["trailer"], "title": "Chosen manually"}
     log(f["title"], "|", json.dumps(e["matchLog"], ensure_ascii=False))
     return f["id"], e
 
@@ -510,10 +531,16 @@ if __name__ == "__main__":
     data = json.load(open(os.path.join(ROOT, "iffk_raw.json")))
     films = data["films"]
     only = sys.argv[1:]
-    if only:
+    merge = bool(only) and only[0] == "--ids"
+    if merge:  # re-enrich just these IFFK ids (default: every film in overrides.json) and merge into enriched.json
+        ids = set(only[1:]) or set(OVERRIDES)
+        films = [f for f in films if f["id"] in ids]
+    elif only:
         films = [f for f in films if any(o.lower() in f["title"].lower() for o in only)]
     with ThreadPoolExecutor(6) as ex:
         res = dict(ex.map(enrich, films))
-    out = os.path.join(ROOT, "enriched.json" if not only else "enriched_test.json")
+    out = os.path.join(ROOT, "enriched.json" if (not only or merge) else "enriched_test.json")
+    if merge:
+        res = {**json.load(open(out)), **res}
     json.dump(res, open(out, "w"), ensure_ascii=False)
     print("enriched", len(res), "->", out)

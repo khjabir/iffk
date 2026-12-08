@@ -95,6 +95,16 @@ pip install pycountry pycountry-convert unidecode rapidfuzz pillow
 npm run data:refresh && npm run build
 ```
 
+### Correcting a match
+
+If a film is matched to the wrong record, or not matched at all, add its IMDb ID to `data/overrides.json`, keyed by the film's `iffkId` (find it in `data/films.json`):
+
+```json
+"MTI3MTI4NzA4LjA4": { "title": "C.I.D", "imdb": "tt0257461", "note": "C.I.D. Nazir (1971, P. Venu)" }
+```
+
+Then run `npm run data:fix && npm run build`. Only the overridden films are re-fetched. Letterboxd, MUBI, JustWatch, ratings, Wikipedia and the trailer are all derived from the confirmed IMDb record. You can also pin a trailer with `"trailer": "<YouTube id>"`, or hide one with `"trailer": ""`. Full refreshes keep these corrections.
+
 Notes:
-- 20 new films (mostly Malayalam and Indian premieres) aren't on any film database yet, so their pages use IFFK's own details. Re-running the pipeline closer to the festival should pick more of them up.
+- 19 new films (mostly Malayalam and Indian premieres) aren't on any film database yet, so their pages use IFFK's own details. Re-running the pipeline closer to the festival should pick more of them up.
 - iffk.in's Jury Films page returned a server error when scraped, so that section is empty.
