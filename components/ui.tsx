@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { fmtRuntime, BY_SLUG } from "@/lib/data";
 import type { IndexFilm } from "@/lib/types";
 import { ProviderIcon } from "./facetlogo";
+import { MatchChip } from "./match";
 
 /* ---------------- tab bar ---------------- */
 const TABS = [
@@ -115,6 +116,7 @@ export function Row({ f }: { f: IndexFilm }) {
         <div className="meta">{[f.y, f.c.slice(0, 2).join(", ") + (f.c.length > 2 ? ` +${f.c.length - 2}` : ""), rt].filter(Boolean).join("  ·  ")}</div>
         {f.d.length > 0 && <div className="by">{f.d.join(", ")}</div>}
         <div className="facts">
+          <MatchChip f={f} />
           {f.sc != null && <span className="fact score">★ {f.sc.toFixed(1)}</span>}
           {f.win > 0 && <span className="fact win">{f.win} award{f.win > 1 ? "s" : ""}</span>}
           {f.ott.length > 0 && <span className="fact ott withlogo" style={{ gap: 5 }}><ProviderIcon name={f.ott[0]} />{f.ott[0]}</span>}

@@ -382,6 +382,7 @@ for f in films_raw:
         "languages": languages, "directors": directors, "cast": cast, "crew": crew, "producers": producers, "writers": writers,
         "synopsis": syn, "synopsisSource": syn_src, "runtime": runtime, "runtimeBucket": bucket_runtime(runtime),
         "genres": genres, "themes": lb.get("themes") or [],
+        "studios": [c for c in dict.fromkeys(lb.get("companies") or []) if c][:6],
         "decade": f"{year // 10 * 10}s" if year else None,
         "era": "New (2025–26)" if year and year >= 2025 else ("Recent (2015–24)" if year and year >= 2015 else ("Modern (1990–2014)" if year and year >= 1990 else ("Classic (before 1990)" if year else "Unknown"))),
         "poster": poster, "posterSource": poster_src, "backdrop": backdrop, "stills": stills, "trailer": trailer,

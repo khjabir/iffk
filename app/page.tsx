@@ -4,6 +4,7 @@ import { FILMS, META, filmsHref, facetCounts, fmtRuntime } from "@/lib/data";
 import { Shelf } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { FacetLogo } from "@/components/facetlogo";
+import { useMatcher } from "@/components/match";
 
 const bySec = (name: string) => FILMS.filter((f) => f.sec === name);
 const countries = facetCounts("country").length;
@@ -18,6 +19,8 @@ export default function Home() {
   const streaming = FILMS.filter((f) => f.ott.length > 0);
   const short = FILMS.filter((f) => f.rt && f.rt <= 90 && f.era.startsWith("New")).sort((a, b) => a.rt! - b.rt!);
   const sectionList = facetCounts("section");
+  const { score, active } = useMatcher();
+  const picked = active ? FILMS.filter((f) => !list[f.s]).map((f) => ({ f, m: score(f) })).filter((x) => x.m && x.m.pct >= 55).sort((a, b) => b.m!.pct - a.m!.pct).slice(0, 16) : [];
   const PRESTIGE = ["Cannes", "Berlin", "Venice", "TIFF", "Sundance", "Locarno", "San Sebastián", "Busan", "Rotterdam", "Karlovy Vary", "New York", "London"];
   const circuits = facetCounts("circuit").filter((c) => PRESTIGE.includes(c.value)).sort((a, b) => PRESTIGE.indexOf(a.value) - PRESTIGE.indexOf(b.value));
 
@@ -34,6 +37,18 @@ export default function Home() {
         <Link href="/browse/country/" className="press" prefetch={false}><b>{countries}</b><span>countries</span></Link>
         <Link href="/browse/section/" className="press" prefetch={false}><b>{sections}</b><span>sections</span></Link>
       </div>
+
+
+      {active ? (
+        picked.length > 0 && <Shelf title="Picked for you" sub="Best matches for your taste that aren’t on your list yet." href={filmsHref({}, "match")}
+          films={picked.map((x) => x.f)} tileSub={(f) => `${picked.find((x) => x.f.s === f.s)?.m?.pct}% match`} />
+      ) : (
+        <Link href="/taste/" className="matchcta press" prefetch={false} style={{ marginTop: 22 }}>
+          <b>Get your match scores</b>
+          <span>Pick the languages, genres, directors and festivals you like. Every film then shows how likely you are to enjoy it.</span>
+        </Link>
+      )}
+
 
       <section className="shelf">
         <div className="shelf-head"><h2>From the festival circuit</h2><Link href="/browse/circuit/" className="press" prefetch={false}>All</Link></div>

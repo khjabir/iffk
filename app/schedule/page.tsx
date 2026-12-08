@@ -25,7 +25,7 @@ function OfflineCard() {
   }, []);
   const saveAll = async () => {
     setState("busy");
-    const urls = ["/", "/browse/", "/search/", "/list/", "/schedule/", "/films/", ...FILMS.map((f) => `/film/${f.s}/`)];
+    const urls = ["/", "/browse/", "/search/", "/list/", "/schedule/", "/films/", "/taste/", "/taste.json", "/search-extra.json", ...FILMS.map((f) => `/film/${f.s}/`)];
     const cache = await caches.open("iffk-pages-v1");
     let n = 0;
     for (let i = 0; i < urls.length; i += 6) {

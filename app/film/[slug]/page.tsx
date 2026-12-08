@@ -7,6 +7,7 @@ import type { Film } from "@/lib/types";
 import { Poster, Tile } from "@/components/ui";
 import { I } from "@/components/icons";
 import { FilmTopBar, Ticket, SeenNotes } from "./client";
+import { MatchPanel } from "@/components/match";
 import { SiteLogo, FestLogo, LINK_DOMAIN, hasFest, domainOf } from "@/components/logos";
 
 const ALL = (full as unknown as { films: Film[] }).films;
@@ -121,6 +122,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
       </div>
 
       <Ticket slug={f.slug} title={f.title} trailer={f.trailer} />
+      <MatchPanel slug={f.slug} />
 
       {f.synopsis && (
         <section className="block">

@@ -93,6 +93,10 @@ export default function MyFestival() {
       )}
       <h2 className="group-title">Your list</h2>
       <div className="group">
+        <Link href="/taste/" className="cell press" prefetch={false}>
+          <div className="main"><b>Your taste</b><small>Languages, genres, directors and more, for match scores</small></div>
+          <svg viewBox="0 0 24 24" className="chev" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m9 6 6 6-6 6" /></svg>
+        </Link>
         <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={shareText}>
           <div className="main"><b>Share as text</b><small>Send your shortlist to friends</small></div>
         </button>

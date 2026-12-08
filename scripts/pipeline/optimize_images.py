@@ -18,7 +18,9 @@ DATA = os.path.join(APP, "data", "films.json")
 PUB = os.path.join(APP, "public", "img")
 CACHE = os.path.join(HERE, "raw", "img")
 os.makedirs(CACHE, exist_ok=True)
-for d in "pPbBsSd":
+# folder names must differ by more than letter case: macOS treats "p" and "P" as the same folder
+DIRNAME = {"p": "p-sm", "P": "p-lg", "b": "b-sm", "B": "b-lg", "s": "s-sm", "S": "s-lg", "d": "d"}
+for d in DIRNAME.values():
     os.makedirs(os.path.join(PUB, d), exist_ok=True)
 
 # Two sizes per image so 2x and 3x phone screens each get a sharp file without over-downloading.
@@ -63,9 +65,9 @@ def make(job):
     url, kind = job
     if not url or url.startswith("/"):
         return job, None
-    out_rel = f"/img/{kind}/{key(url)}.webp"
+    out_rel = f"/img/{DIRNAME[kind]}/{key(url)}.webp"
     out = os.path.join(APP, "public", out_rel.lstrip("/"))
-    meta = os.path.join(CACHE, f"{kind}-{key(url)}.json")
+    meta = os.path.join(CACHE, f"v2-{DIRNAME[kind]}-{key(url)}.json")
     if os.path.exists(out) and os.path.exists(meta):
         return job, json.load(open(meta))
     b = fetch(url)

@@ -13,6 +13,11 @@ A Next.js progressive web app for planning the International Film Festival of Ke
   - Where to stream in India, the US and the UK.
   - Age guidance and content warnings.
   - Stills, links (IMDb, Letterboxd, MUBI, Wikipedia, Metacritic, JustWatch, parents guide) and similar films.
+- **Your taste and match scores**: on the Your taste screen (from My festival or the home card) you can mark what you love and what you avoid.
+  - **What you can set:** languages, genres, countries, regions, directors, actors, production houses (202 films have them), festivals you trust and IFFK sections, plus new or classic, maximum running time, how much audience ratings matter, and content warnings to avoid.
+  - **Learning from your list:** the app also learns from your Must see, Maybe and Seen picks and your star ratings.
+  - **Where scores appear:** every film gets a match percentage and a label (Strong match, Good match, Worth a look, Not your usual), with the reasons behind it. On the film page it shows as a panel; in lists, as a chip. There's also a "Best match for you" sort and a "Picked for you" shelf on the home screen.
+  - **Where it's stored:** your taste is saved on the device with your picks and included in backups.
 - **My festival**: Must see, Maybe and Seen lists, with your own star rating and notes. You can share the list as text or back it up and import it on another phone. It's stored on the device.
 - **Schedule**: ready for the timetable (see below). It shows days, venues and your picks, and flags clashes. It also has a button that saves the whole programme for offline use.
 

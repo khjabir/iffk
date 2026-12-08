@@ -326,6 +326,7 @@ def letterboxd(imdb_id=None, tmdb_id=None):
             out["poster"] = ld.get("image")
             out["year"] = (ld.get("releasedEvent") or [{}])[0].get("startDate")
             out["title"] = ld.get("name")
+            out["companies"] = [c.get("name") for c in ld.get("productionCompany") or [] if c.get("name")][:8]
         except Exception as e:
             log("lb ld", e)
     m = re.search(r"(\d+)&nbsp;mins", s)

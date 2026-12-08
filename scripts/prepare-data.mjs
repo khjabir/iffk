@@ -48,4 +48,7 @@ writeFileSync(new URL("../data/index.json", import.meta.url), JSON.stringify({ m
 // search-only text (cast, synopsis, crew) is fetched lazily by the Search tab, keeping every other page light
 const extra = Object.fromEntries(films.map((f) => [f.slug, [f.cast.slice(0, 10).join(" "), f.synopsis ?? "", f.writers.join(" "), f.genres.join(" ")].join(" | ")]));
 writeFileSync(new URL("../public/search-extra.json", import.meta.url), JSON.stringify(extra));
+// taste matching needs cast, production houses and content warnings; loaded only once a taste profile exists
+const taste = Object.fromEntries(films.map((f) => [f.slug, { a: f.cast.slice(0, 8), s: f.studios ?? [], w: f.certification.warnings }]));
+writeFileSync(new URL("../public/taste.json", import.meta.url), JSON.stringify(taste));
 console.log(`index.json: ${index.length} films, schedule ${schedule.published ? "published" : "not published"}`);

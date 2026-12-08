@@ -1,10 +1,10 @@
 // IFFK 2026 planner service worker: app shell offline, pages network-first, images stale-while-revalidate.
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL = "iffk-shell-" + VERSION;
 const PAGES = "iffk-pages-v1";
 const IMG = "iffk-img-v1";
 const STATIC = "iffk-static-" + VERSION;
-const CORE = ["/", "/search-extra.json", "/browse/", "/search/", "/list/", "/schedule/", "/films/", "/manifest.webmanifest", "/icons/icon-192.png"];
+const CORE = ["/", "/search-extra.json", "/taste/", "/browse/", "/search/", "/list/", "/schedule/", "/films/", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

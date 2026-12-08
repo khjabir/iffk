@@ -1,6 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { BY_SLUG, FILMS } from "./data";
+import type { Taste } from "./taste";
 
 /**
  * Personal data (picks, ratings, notes, chosen screenings) lives only on this device in localStorage.
@@ -15,7 +16,7 @@ import { BY_SLUG, FILMS } from "./data";
  */
 export type Pick = "must" | "maybe" | "seen";
 export type Entry = { pick: Pick; added: number; stars?: number; note?: string; screening?: string; id?: string; t?: string };
-type State = { v: 1; list: Record<string, Entry>; recent: string[] };
+type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste };
 
 const KEY = "iffk26.v1";
 const PREV = "iffk26.v1.prev";
@@ -147,12 +148,13 @@ export const actions = {
     save({ ...state, recent: [t, ...state.recent.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 8) });
   },
   clearRecent() { save({ ...state, recent: [] }); },
-  exportJson() { return JSON.stringify({ app: "iffk-2026-planner", version: 1, exported: new Date().toISOString(), list: state.list }, null, 2); },
+  setTaste(taste: Taste) { save({ ...state, taste }); },
+  exportJson() { return JSON.stringify({ app: "iffk-2026-planner", version: 1, exported: new Date().toISOString(), list: state.list, taste: state.taste ?? null }, null, 2); },
   /** Merges a backup. Existing entries win unless the backup has the film and this device doesn't. */
   importJson(text: string) {
     const d = JSON.parse(text);
     if (!d || typeof d.list !== "object") throw new Error("This file is not an IFFK planner backup.");
-    const merged = reconcile({ ...state, list: { ...d.list, ...state.list } }).state;
+    const merged = reconcile({ ...state, list: { ...d.list, ...state.list }, taste: state.taste ?? d.taste ?? undefined }).state;
     const added = Object.keys(merged.list).length - Object.keys(state.list).length;
     save(merged);
     return added;

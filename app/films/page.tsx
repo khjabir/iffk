@@ -5,6 +5,7 @@ import { FILMS, FACETS, FACET, applyFilters, facetCounts, sortFilms, SORTS, film
 import { Row, Sheet, TopBar } from "@/components/ui";
 import { I } from "@/components/icons";
 import { FacetLogo } from "@/components/facetlogo";
+import { useMatcher } from "@/components/match";
 
 function readFilters(sp: URLSearchParams): Filters {
   const f: Filters = {};
@@ -27,7 +28,12 @@ function FilmsInner() {
   const router = useRouter();
   const filters = useMemo(() => readFilters(new URLSearchParams(sp.toString())), [sp]);
   const sort = (sp.get("sort") as SortKey) || "programme";
-  const films = useMemo(() => sortFilms(applyFilters(FILMS, filters), sort), [filters, sort]);
+  const { score, active: matching } = useMatcher();
+  const films = useMemo(() => {
+    const base = applyFilters(FILMS, filters);
+    if (sort === "match" && matching) return base.map((f) => ({ f, p: score(f)?.pct ?? 0 })).sort((a, b) => b.p - a.p).map((x) => x.f);
+    return sortFilms(base, sort);
+  }, [filters, sort, matching, score]);
   const [sheet, setSheet] = useState<null | "filter" | "sort">(null);
   const [openFacet, setOpenFacet] = useState<FacetKey | null>(null);
   const active = Object.entries(filters).flatMap(([k, v]) => (v ?? []).map((x) => ({ k: k as FacetKey, v: x })));
@@ -72,7 +78,7 @@ function FilmsInner() {
 
       <Sheet open={sheet === "sort"} onClose={() => setSheet(null)} title="Sort by">
         <div className="group" style={{ marginTop: 0 }}>
-          {SORTS.map((s) => (
+          {SORTS.filter((s) => s.key !== "match" || matching).map((s) => (
             <button key={s.key} className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={() => { go(filters, s.key); setSheet(null); }}>
               <div className="main"><b>{s.label}</b></div>
               {sort === s.key && <span style={{ color: "var(--ochre)" }}>✓</span>}

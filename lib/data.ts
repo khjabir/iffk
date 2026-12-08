@@ -74,8 +74,9 @@ export function applyFilters(films: IndexFilm[], filters: Filters) {
   );
 }
 
-export type SortKey = "programme" | "title" | "rating" | "year-new" | "year-old" | "runtime-short" | "runtime-long" | "festivals";
+export type SortKey = "match" | "programme" | "title" | "rating" | "year-new" | "year-old" | "runtime-short" | "runtime-long" | "festivals";
 export const SORTS: { key: SortKey; label: string }[] = [
+  { key: "match", label: "Best match for you" },
   { key: "programme", label: "Programme order" },
   { key: "rating", label: "Highest rated" },
   { key: "festivals", label: "Most festival selections" },
