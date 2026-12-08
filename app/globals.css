@@ -178,7 +178,7 @@ p { margin: 0; }
 .btn svg { width: 18px; height: 18px; }
 .btn.primary { background: var(--ochre); color: var(--ochre-ink); }
 .btn.quiet { background: rgba(239,230,207,.09); color: var(--kasavu); }
-.btn.block { width: 100%; }
+.btn.block { width: 100%; padding: 0 20px; } /* also beats the section class .block, which would add top padding */
 .linkbtn { color: var(--ochre); font-weight: 600; font-size: 14px; }
 
 /* ---------- film page ---------- */
