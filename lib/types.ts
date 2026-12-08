@@ -77,7 +77,7 @@ export type Film = {
   posterSource: string | null;
   backdrop: string | null;
   stills: string[];
-  trailer: { kind: "youtube" | "mp4"; id?: string; url?: string; source: string; note?: string } | null;
+  trailer: { kind: "youtube" | "mp4"; id?: string; url?: string; source: string; note?: string; channel?: string; evidence?: string[] } | null;
   ratings: Record<string, { value: number; outOf: number; count?: number | null; certifiedFresh?: boolean }>;
   score: number | null;
   reviews: { url: string; rating: number | null; date: string | null; publication: string | null; critic: string | null }[];

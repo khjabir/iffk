@@ -61,7 +61,9 @@ export function Ticket({ slug, trailer, title }: { slug: string; title: string; 
           </div>
           <p className="note withlogo" style={{ padding: "10px var(--pad) 0" }}>
             <SiteLogo domain={LINK_DOMAIN[trailer.source]} size={16} />
-            {trailer.source === "YouTube search" ? `Found automatically on YouTube (“${trailer.note}”). It may not be the official trailer.` : `Trailer via ${trailer.source}.`}
+            {trailer.source === "YouTube search"
+              ? `From YouTube${trailer.channel ? ` (${trailer.channel})` : ""}. Checked against this film’s ${(trailer.evidence?.length ? trailer.evidence : ["details"]).map((x) => x.replace("festival channel", "festival history")).join(", ")}.`
+              : trailer.source === "MUBI" ? "Trailer from MUBI, matched to this exact film." : `Trailer via ${trailer.source}.`}
           </p>
         </Sheet>
       )}

@@ -515,9 +515,19 @@ def enrich(f):
     has_trailer = (mb and mb[1].get("trailer_url")) or (e.get("jw") and any(c.get("provider") == "YOUTUBE" for c in e["jw"]["content"].get("clips") or [])) or (lb and lb.get("trailer"))
     if not has_trailer:
         yr = year or (chosen[1].get("y") if chosen else None) or (int(str(lb.get("year"))[:4]) if lb and str(lb.get("year") or "")[:4].isdigit() else None)
-        # with a confirmed record, search only its exact title so same-named films can't slip in
-        hy = dict(h, titles=[forced[1]["l"]]) if forced and forced[1].get("l") else h
-        yt = youtube_trailer(hy, yr)
+        # only accept a YouTube video with evidence it is this film (director, cast, original title, producer, festival channel)
+        import trailers
+        mbdirs = [d["name"] for d in (mb[1].get("directors") or [])] if mb else []
+        film = {
+            "title": forced[1]["l"] if forced and forced[1].get("l") else h["titles"][0],
+            "original": f.get("originalTitle"),
+            "year": yr,
+            "directors": list(dict.fromkeys((h["directors"] or []) + (h["dirhint"] or []) + ((lb or {}).get("directors") or []) + mbdirs)),
+            "cast": list(dict.fromkeys((h.get("castlist") or []) + ((lb or {}).get("cast") or [])))[:8],
+            "studios": (lb or {}).get("companies") or [],
+            "festivals": list({x["industry_event"]["name"] for x in e.get("mubiEvents") or []}),
+        }
+        yt = trailers.find(film)
         if yt:
             e["youtube"] = yt
     if "trailer" in ov:  # overrides can pin a YouTube id, or set "" to show no trailer

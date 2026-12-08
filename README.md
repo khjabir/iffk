@@ -93,6 +93,7 @@ Edit `data/schedule.json`, set `"published": true`, add the screenings, then reb
 3. `wikidata.py` adds IMDb ratings (official dataset), Wikipedia, Rotten Tomatoes and Metacritic IDs, and awards.
 4. `build.py` merges everything into `data/films.json`.
 5. `optimize_images.py` downloads every poster, backdrop, still and director photo once and re-encodes it as a small WebP sized for phones (posters average 13 KB instead of IFFK's 800 KB originals), with a dominant colour for placeholders.
+   Trailers found on YouTube (`trailers.py`) are accepted only when the video names this film's director, a lead actor, its original-language title, its production company, or a festival from its own festival history. A matching title alone is never enough. Films without a verified trailer show none, plus a link to search YouTube.
 6. `fetch_logos.py` downloads site icons (IMDb, Letterboxd, MUBI, critics' publications, streaming services) and festival logos into `public/logos/`, so they work offline.
 
 ```bash

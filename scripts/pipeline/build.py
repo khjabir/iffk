@@ -264,7 +264,8 @@ for f in films_raw:
         opts = {t["profile"]: t["url"] for t in mb.get("optimised_trailers") or []}
         trailer = {"kind": "mp4", "url": opts.get("720p") or opts.get("480p") or mb.get("trailer_url"), "source": "MUBI"}
     elif e.get("youtube"):
-        trailer = {"kind": "youtube", "id": e["youtube"]["id"], "source": "YouTube search", "note": e["youtube"]["title"]}
+        trailer = {"kind": "youtube", "id": e["youtube"]["id"], "source": "YouTube search", "note": e["youtube"]["title"],
+                   "channel": e["youtube"].get("channel"), "evidence": [x.split(":")[0] for x in e["youtube"].get("evidence", [])]}
 
     # ratings & reviews
     ratings = {}
