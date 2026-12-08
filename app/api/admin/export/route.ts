@@ -6,9 +6,11 @@ export const dynamic = "force-dynamic";
 const TABLES: Record<string, string> = {
   events: `SELECT ts, device, type, slug, val, num FROM events ORDER BY ts LIMIT 500000`,
   picks: `SELECT device, slug, pick, stars, updated FROM picks ORDER BY updated`,
-  reviews: `SELECT id, ts, updated, slug, name, stars, body, status, reports FROM reviews ORDER BY ts`,
+  reviews: `SELECT id, ts, updated, device, slug, name, stars, body, status, reports FROM reviews ORDER BY ts`,
   tastes: `SELECT device, data::text AS data, updated FROM tastes ORDER BY updated`,
   devices: `SELECT id, first_seen, last_seen, standalone FROM devices ORDER BY first_seen`,
+  reviewers: `SELECT device, name, renamed, created, updated FROM reviewers ORDER BY created`,
+  tags: `SELECT device, slug, tags, stars, updated FROM film_tags ORDER BY updated`,
 };
 
 const cell = (v: unknown) => {

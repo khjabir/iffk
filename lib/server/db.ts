@@ -55,6 +55,11 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS reviews_slug ON reviews (slug, status)`,
   `CREATE TABLE IF NOT EXISTS review_reports (review_id bigint NOT NULL, device text NOT NULL, ts timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (review_id, device))`,
   `CREATE TABLE IF NOT EXISTS settings (key text PRIMARY KEY, value text NOT NULL)`,
+  // one reviewer name per device; renamed counts how many times it was changed (allowed once)
+  `CREATE TABLE IF NOT EXISTS reviewers (device text PRIMARY KEY, name text NOT NULL, renamed smallint NOT NULL DEFAULT 0, created timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now())`,
+  // current hashtags per person per film (from private notes via usage stats, and from public reviews)
+  `CREATE TABLE IF NOT EXISTS film_tags (device text NOT NULL, slug text NOT NULL, tags text NOT NULL, stars smallint, updated timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (device, slug))`,
+  `CREATE INDEX IF NOT EXISTS film_tags_slug ON film_tags (slug)`,
 ];
 
 export async function db(): Promise<Q | null> {
@@ -85,3 +90,22 @@ export const json = (data: unknown, init: ResponseInit & { cache?: string } = {}
   });
 
 export const disabled = () => json({ enabled: false }, { status: 200 });
+
+export const validDevice = (d: unknown): d is string => typeof d === "string" && /^[\w-]{8,64}$/.test(d);
+
+/** The device's reviewer row. Devices that posted reviews before reviewer names existed get one from their latest review. */
+export async function getReviewer(q: Q, device: string): Promise<{ name: string; renamed: number } | null> {
+  let [r] = await q(`SELECT name, renamed FROM reviewers WHERE device = $1`, [device]);
+  if (!r) {
+    await q(`INSERT INTO reviewers (device, name) SELECT device, name FROM reviews WHERE device = $1 ORDER BY updated DESC LIMIT 1 ON CONFLICT (device) DO NOTHING`, [device]);
+    [r] = await q(`SELECT name, renamed FROM reviewers WHERE device = $1`, [device]);
+  }
+  return r ? { name: String(r.name), renamed: Number(r.renamed) } : null;
+}
+
+/** Remember which known hashtags a person used for a film (an empty list clears them). */
+export async function saveTags(q: Q, device: string, slug: string, tags: string[], stars: number | null) {
+  if (!tags.length) await q(`DELETE FROM film_tags WHERE device = $1 AND slug = $2`, [device, slug]);
+  else await q(`INSERT INTO film_tags (device, slug, tags, stars) VALUES ($1, $2, $3, $4)
+                ON CONFLICT (device, slug) DO UPDATE SET tags = EXCLUDED.tags, stars = EXCLUDED.stars, updated = now()`, [device, slug, tags.join(","), stars]);
+}

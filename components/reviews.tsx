@@ -3,10 +3,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import { backendEnabled, deviceId } from "@/lib/track";
 import { toast } from "./ui";
-import { YourTake } from "./take";
+import { TagText, YourTake } from "./take";
 
 type Review = { id: string; name: string; stars: number; body: string; ts: string; updated?: string };
-type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[]; shortlisted: number; seen: number }; reviews?: Review[] };
+type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[]; shortlisted: number; seen: number }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[] };
 
 const when = (iso: string) => {
   const d = new Date(iso);
@@ -71,6 +71,12 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
           </div>
         </div>
       ) : <p style={{ color: "var(--kasavu-dim)" }}>{myStars ? "No other festival-goers have rated it yet." : "No festival-goers have rated it in the app yet."}</p>}
+      {!!data.tags?.length && (
+        <div className="aud-tags">
+          <span>Festival-goers say</span>
+          <div className="htags">{data.tags.map((t) => <span key={t.tag} className={`htag ${t.tone}`}>#{t.tag}<em>{t.n}</em></span>)}</div>
+        </div>
+      )}
       {a.shortlisted > 0 && <p className="note" style={{ marginTop: 8 }}>{a.shortlisted} {a.shortlisted === 1 ? "person has" : "people have"} it on their shortlist.</p>}
 
       <YourTake slug={slug} title={title} />
@@ -81,7 +87,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
             <b>{r.name}</b>
             <span className="stars" aria-label={`${r.stars} out of 5`}>{"★".repeat(r.stars)}<i>{"★".repeat(5 - r.stars)}</i></span>
           </header>
-          <p>{r.body}</p>
+          <p><TagText text={r.body} /></p>
           <footer>
             <small>{when(r.ts)}{r.updated && r.updated !== r.ts ? " (edited)" : ""}</small>
             {reported.has(r.id) ? <small>Reported</small> : <button className="linkbtn press" style={{ fontWeight: 500, color: "var(--kasavu-faint)" }} onClick={() => report(r.id)}>Report</button>}

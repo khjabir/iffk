@@ -1,6 +1,7 @@
 import { checkAdmin } from "@/lib/server/admin";
 import { db, json } from "@/lib/server/db";
 import { FILMS, BY_SLUG } from "@/lib/server/films";
+import { TAG_INFO } from "@/lib/tags";
 
 export const dynamic = "force-dynamic";
 const TZ = "Asia/Kolkata";
@@ -24,6 +25,8 @@ export async function GET(req: Request) {
       (SELECT count(stars) FROM picks)::int AS ratings,
       (SELECT avg(stars)::float FROM picks)::float AS avg_rating,
       (SELECT count(*) FROM reviews)::int AS reviews,
+      (SELECT count(DISTINCT device) FROM reviews)::int AS reviewers,
+      (SELECT count(DISTINCT device) FROM film_tags)::int AS taggers,
       (SELECT count(*) FROM reviews WHERE status <> 'visible' OR reports > 0)::int AS flagged,
       (SELECT count(*) FROM tastes)::int AS tastes,
       (SELECT count(*) FROM events WHERE type = 'search' AND ts > ${since})::int AS searches,
@@ -106,7 +109,41 @@ export async function GET(req: Request) {
     .map((f) => ({ slug: f.slug, title: f.title, audience: Math.round((f.avg as number) * 2 * 10) / 10, critics: f.critics, ratings: f.ratings, gap: Math.round(((f.avg as number) * 2 - (f.critics as number)) * 10) / 10 }))
     .sort((a, b) => b.gap - a.gap);
 
+  // reviewers: one name per device, so the same person's reviews are grouped even if two people share a name
+  const reviewers = await q(`SELECT left(md5(r.device), 6) AS who, coalesce(p.name, max(r.name)) AS name, coalesce(p.renamed, 0)::int AS renamed,
+      count(*)::int AS reviews, avg(r.stars)::float AS avg, max(r.updated) AS last, count(*) FILTER (WHERE r.status <> 'visible')::int AS hidden
+    FROM reviews r LEFT JOIN reviewers p ON p.device = r.device GROUP BY r.device, p.name, p.renamed ORDER BY reviews DESC, last DESC LIMIT 100`);
+
+  // hashtags: one vote per person per film
+  const tagRows = await q(`SELECT slug, tags, stars FROM film_tags`);
+  const tagAll = new Map<string, { tag: string; tone: string; n: number; stars: number; rated: number; films: Set<string> }>();
+  const tagFilm = new Map<string, Map<string, number>>();
+  for (const r of tagRows) {
+    for (const t of String(r.tags).split(",")) {
+      const info = TAG_INFO[t.toLowerCase()];
+      if (!info) continue;
+      const o = tagAll.get(info.tag) ?? { tag: info.tag, tone: info.tone, n: 0, stars: 0, rated: 0, films: new Set<string>() };
+      o.n++; o.films.add(r.slug as string);
+      if (r.stars) { o.stars += Number(r.stars); o.rated++; }
+      tagAll.set(info.tag, o);
+      const fm = tagFilm.get(r.slug as string) ?? new Map<string, number>();
+      fm.set(info.tag, (fm.get(info.tag) ?? 0) + 1);
+      tagFilm.set(r.slug as string, fm);
+    }
+  }
+  const tags = {
+    top: [...tagAll.values()].map((t) => ({ tag: t.tag, tone: t.tone, n: t.n, films: t.films.size, avgStars: t.rated ? t.stars / t.rated : null })).sort((a, b) => b.n - a.n),
+    films: [...tagFilm].map(([slug, m]) => {
+      const list = [...m].map(([tag, n]) => ({ tag, n, tone: TAG_INFO[tag.toLowerCase()].tone })).sort((a, b) => b.n - a.n);
+      const by = (tone: string) => list.filter((x) => x.tone === tone).reduce((a, x) => a + x.n, 0);
+      return { slug, title: BY_SLUG[slug]?.t ?? slug, total: list.reduce((a, x) => a + x.n, 0), positive: by("positive"), mixed: by("mixed"), negative: by("negative"), top: list.slice(0, 5) };
+    }).sort((a, b) => b.total - a.total).slice(0, 40),
+  };
+  const filmTagCount = new Map(tags.films.map((f) => [f.slug, f.top.map((t) => `#${t.tag}`).join(" ")]));
+  for (const f of films) (f as Record<string, unknown>).tags = filmTagCount.get(f.slug) ?? "";
+
   return json({
+    reviewers, tags,
     generated: new Date().toISOString(), days, overview: ov, daily, hourly, films,
     facets: { section: facet("section"), language: facet("languages"), country: facet("countries"), genre: facet("genres") },
     searches: { top: searches.slice(0, 30), zero: searches.filter((s) => s.min_results === 0).slice(0, 30) },

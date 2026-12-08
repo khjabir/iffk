@@ -8,6 +8,7 @@ import { PickIcon } from "@/components/icons";
 import { StarPicker, rateFeedback } from "@/components/rate";
 import { analyticsOff, setAnalyticsOff } from "@/lib/track";
 import { useEffect } from "react";
+import { ReviewerProfile } from "@/components/profile";
 
 const TABS: { key: Pick; label: string; empty: string }[] = [
   { key: "must", label: "Must see", empty: "Films you won’t miss. Open any film and tap Must see on its ticket." },
@@ -119,6 +120,7 @@ export default function MyFestival() {
           ))}
         </div>
       )}
+      <ReviewerProfile />
       <h2 className="group-title">Your list</h2>
       <div className="group">
         <Link href="/taste/" className="cell press" prefetch={false}>

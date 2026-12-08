@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   if (!(await checkAdmin(req))) return json({ error: "unauthorised" }, { status: 401 });
   const q = (await db())!;
-  const rows = await q(`SELECT id::text AS id, ts, updated, slug, name, stars, body, status, reports FROM reviews
+  const rows = await q(`SELECT id::text AS id, ts, updated, slug, name, left(md5(device), 6) AS who, stars, body, status, reports FROM reviews
     ORDER BY (status <> 'visible' OR reports > 0) DESC, ts DESC LIMIT 1000`);
   return json({ reviews: rows });
 }

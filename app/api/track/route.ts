@@ -1,9 +1,10 @@
-import { db, json } from "@/lib/server/db";
+import { db, json, saveTags } from "@/lib/server/db";
+import { cleanTagList } from "@/lib/tags";
 import { BY_SLUG } from "@/lib/server/films";
 
 export const dynamic = "force-dynamic";
 
-const TYPES = new Set(["view", "trailer", "pick", "rate", "search", "filter", "sort", "share", "offline", "install", "taste", "page"]);
+const TYPES = new Set(["view", "trailer", "pick", "rate", "search", "filter", "sort", "share", "offline", "install", "taste", "page", "tags"]);
 const PICKS = new Set(["must", "maybe", "seen", "skip", "none"]);
 
 /**
@@ -25,8 +26,9 @@ export async function POST(req: Request) {
     const [type, slug, val, num] = raw as [unknown, unknown, unknown, unknown];
     if (typeof type !== "string" || !TYPES.has(type)) continue;
     const s = typeof slug === "string" && BY_SLUG[slug] ? slug : null;
-    if (["view", "trailer", "pick", "rate"].includes(type) && !s) continue;
-    const v = typeof val === "string" ? val.slice(0, type === "taste" ? 6000 : 200) : null;
+    if (["view", "trailer", "pick", "rate", "tags"].includes(type) && !s) continue;
+    let v = typeof val === "string" ? val.slice(0, type === "taste" ? 6000 : 200) : null;
+    if (type === "tags") v = cleanTagList(v ?? "").join(","); // only suggested hashtags, never free text
     const n = typeof num === "number" && Number.isFinite(num) ? num : null;
     rows.push([type, s, v, n]);
   }
@@ -52,6 +54,8 @@ export async function POST(req: Request) {
       const stars = num && num >= 1 && num <= 5 ? Math.round(num) : null;
       await q(`INSERT INTO picks (device, slug, pick, stars) VALUES ($1, $2, 'seen', $3)
                ON CONFLICT (device, slug) DO UPDATE SET pick = 'seen', stars = EXCLUDED.stars, updated = now()`, [device, slug, stars]);
+    } else if (type === "tags" && slug) {
+      await saveTags(q, device, slug, val ? val.split(",") : [], num && num >= 1 && num <= 5 ? Math.round(num) : null);
     } else if (type === "taste" && val) {
       try {
         JSON.parse(val);

@@ -1,9 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { actions, useStore, type MyReview } from "@/lib/store";
-import { backendEnabled, deviceId } from "@/lib/track";
+import { analyticsOff, backendEnabled, deviceId, track } from "@/lib/track";
+import { TAGS_BY_STARS, TAG_INFO, extractTags } from "@/lib/tags";
 import { Sheet, toast } from "./ui";
 import { StarPicker, STAR_LABELS, rateFeedback } from "./rate";
+
+/** Review text with the suggested hashtags highlighted. */
+export function TagText({ text }: { text: string }) {
+  return <>{text.split(/(#[A-Za-z]+)/g).map((part, i) => (part.startsWith("#") && TAG_INFO[part.slice(1).toLowerCase()] ? <span key={i} className={`htag-in ${TAG_INFO[part.slice(1).toLowerCase()].tone}`}>{part}</span> : part))}</>;
+}
 
 /**
  * One place for everything you think about a film you've seen: your rating, your words,
@@ -22,29 +28,47 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const startText = useRef("");
+  const startStars = useRef(0);
 
   useEffect(() => {
     if (!open) return;
     const t = e?.note || mine?.body || "";
     startText.current = t;
+    startStars.current = e?.stars ?? 0;
     setText(t);
     setShare(!!mine || !!me?.share);
-    setName(me?.name ?? "");
+    setName("");
     setErr(null);
-    backendEnabled().then(setCanShare);
+    backendEnabled().then((on) => {
+      setCanShare(on);
+      // devices that reviewed before reviewer names existed: fetch the name the server already has for them
+      if (on && !me?.name) fetch(`/api/reviewer/?d=${deviceId()}`).then((r) => r.json()).then((d) => d.name && actions.setReviewer(d.name, d.canRename)).catch(() => {});
+    });
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sharing = canShare && share;
   const stars = e?.stars ?? 0;
+  const used = extractTags(text);
+  const suggestions = stars ? [...TAGS_BY_STARS[stars], ...used.filter((t) => !TAGS_BY_STARS[stars].includes(t))] : used;
+  const toggleTag = (t: string) => {
+    if (used.includes(t)) setText(text.replace(new RegExp(`(^|\\s)#${t}(?![A-Za-z])`, "i"), "$1").replace(/[ \t]{2,}/g, " ").replace(/^ +/, ""));
+    else { const base = text.replace(/\s+$/, ""); setText(base ? `${base} #${t} ` : `#${t} `); }
+  };
+  // hashtags (only the suggested ones, never your words) go into anonymous festival trends when you save
+  const sendTags = (finalText: string) => {
+    const tags = extractTags(finalText), before = extractTags(startText.current);
+    if (tags.join() !== before.join() || (tags.length && stars !== startStars.current)) track("tags", slug, tags.join(","), stars || null);
+  };
 
   // Closing without pressing the button never loses what you typed: it is kept as your private note.
   const dismiss = () => {
-    if (text !== startText.current) actions.setNote(slug, text);
+    if (text !== startText.current) { actions.setNote(slug, text); sendTags(text); }
     onClose();
   };
 
   const savePrivately = async () => {
     actions.setNote(slug, text);
+    sendTags(text);
     if (canShare) actions.setShareDefault(false);
     if (mine) {
       setBusy(true);
@@ -61,17 +85,19 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
   const post = async () => {
     setErr(null);
     if (!stars) return setErr("Pick a star rating.");
-    if (name.trim().length < 2) return setErr("Add your name (at least 2 characters).");
+    if (!me?.name && name.trim().length < 2) return setErr("Add your name (at least 2 characters).");
     if (text.trim().length < 10) return setErr("Write at least a sentence to share it as a review.");
     setBusy(true);
     try {
-      const r = await fetch("/api/reviews/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug, name: name.trim(), stars, body: text.trim() }) });
+      const r = await fetch("/api/reviews/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug, name: me?.name ?? name.trim(), stars, body: text.trim() }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) throw new Error(d.error || "Couldn’t post the review. Check your connection and try again.");
       const mr: MyReview = { id: d.review.id, name: d.review.name, stars: d.review.stars, body: d.review.body, ts: Date.now() };
       actions.setNote(slug, mr.body);
       actions.saveMyReview(slug, mr);
+      actions.setReviewer(mr.name, me?.canRename ?? true);
       actions.setShareDefault(true);
+      sendTags(mr.body);
       toast(mine ? "Review updated" : "Review posted");
       onClose();
     } catch (x) {
@@ -92,6 +118,17 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
           {learning ? "Your rating teaches your match scores: high ratings lift similar films, low ratings push them down." : "Ratings won’t affect match scores while “Learn from my list” is off in Your taste."}
         </p>
 
+        <div className="tagpick">
+          <span className="tagpick-h">{stars ? "Quick tags" : "Quick tags appear when you pick a rating"}</span>
+          {suggestions.length > 0 && (
+            <div className="htags" role="group" aria-label="Suggested hashtags">
+              {suggestions.map((t) => (
+                <button key={t} className={`htag press ${TAG_INFO[t.toLowerCase()].tone}`} aria-pressed={used.includes(t)} onClick={() => toggleTag(t)}>#{t}</button>
+              ))}
+            </div>
+          )}
+        </div>
+
         <label>Your thoughts <small>optional</small>
           <textarea className="notes" value={text} onChange={(ev) => setText(ev.target.value)} maxLength={1500} rows={4}
             placeholder="What stayed with you, what didn’t work, who should see it…" />
@@ -107,11 +144,14 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
             <button className="switch press" role="switch" aria-checked={share} aria-label="Share as a public review" onClick={() => setShare(!share)} />
           </div>
         )}
-        {sharing && (
-          <label>Your name <small>shown with your review</small>
-            <input value={name} onChange={(ev) => setName(ev.target.value)} maxLength={40} autoComplete="nickname" placeholder="e.g. Anjali from Kochi" />
-          </label>
-        )}
+        {sharing && (me?.name
+          ? <p className="postas">Posting as <b>{me.name}</b>.{me.canRename !== false ? " You can change your name once, in My festival." : ""}</p>
+          : (
+            <label>Your name <small>shown on all your reviews</small>
+              <input value={name} onChange={(ev) => setName(ev.target.value)} maxLength={40} autoComplete="nickname" placeholder="e.g. Anjali from Kochi" />
+              <small>Every review from this phone appears under this name. You can change it once later, in My festival.</small>
+            </label>
+          ))}
         {canShare && !share && mine && <p className="formerr">Saving will remove your public review. Your rating and words stay on this device.</p>}
 
         {err && <p className="formerr" role="alert">{err}</p>}
@@ -119,6 +159,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
           ? <button className="btn primary block press" disabled={busy} onClick={post}>{busy ? "Posting…" : mine ? "Update review" : "Post review"}</button>
           : <button className="btn primary block press" disabled={busy} onClick={savePrivately}>{mine ? "Save privately" : "Save"}</button>}
         {sharing && <p className="note" style={{ marginTop: 10 }}>Links aren’t allowed, and reviews reported by several people are hidden until checked.</p>}
+        {!sharing && used.length > 0 && !analyticsOff() && <p className="note" style={{ marginTop: 10 }}>The hashtags you add are counted anonymously in festival trends. Your words stay private.</p>}
       </div>
     </Sheet>
   );
@@ -152,7 +193,7 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
       {stars > 0
         ? <p className="take-stars"><span className="stars" aria-label={`${stars} out of 5`}>{"★".repeat(stars)}<i>{"★".repeat(5 - stars)}</i></span>{STAR_LABELS[stars]}</p>
         : <p className="take-stars"><button className="linkbtn press" onClick={() => setOpen(true)}>Add a rating</button></p>}
-      {text && <p className="take-text">{text}</p>}
+      {text && <p className="take-text"><TagText text={text} /></p>}
       <small className="take-vis">
         {mine ? `Public review as ${mine.name}` : "Only you can see this"}
         {mine && e?.note && e.note.trim() !== mine.body.trim() ? ". You have changes that aren’t posted yet." : ""}

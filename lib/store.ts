@@ -18,7 +18,7 @@ import { deviceId, track } from "./track";
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
 export type Entry = { pick: Pick; added: number; stars?: number; note?: string; screening?: string; id?: string; t?: string };
 export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number };
-type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste; me?: { name?: string; share?: boolean; reviews?: Record<string, MyReview> } };
+type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste; me?: { name?: string; canRename?: boolean; share?: boolean; reviews?: Record<string, MyReview> } };
 
 const KEY = "iffk26.v1";
 const PREV = "iffk26.v1.prev";
@@ -178,7 +178,14 @@ export const actions = {
     save({ ...state, taste });
     track("taste", null, JSON.stringify(taste));
   },
-  setName(name: string) { save({ ...state, me: { ...state.me, name } }); },
+  /** Your reviewer name as the server knows it (one per device; it can be changed once). */
+  setReviewer(name: string | null, canRename: boolean) {
+    const me = { ...state.me, canRename };
+    if (name) me.name = name; else delete me.name;
+    // past reviews on this device show the current name
+    if (name && me.reviews) me.reviews = Object.fromEntries(Object.entries(me.reviews).map(([k, r]) => [k, { ...r, name }]));
+    save({ ...state, me });
+  },
   setShareDefault(share: boolean) { if (state.me?.share !== share) save({ ...state, me: { ...state.me, share } }); },
   saveMyReview(slug: string, r: MyReview) { save({ ...state, me: { ...state.me, name: r.name, reviews: { ...(state.me?.reviews ?? {}), [slug]: r } } }); },
   removeMyReview(slug: string) {

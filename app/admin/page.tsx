@@ -6,8 +6,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 type FilmRow = {
   slug: string; title: string; section: string; group: string; year: number | null; languages: string[]; countries: string[]; genres: string[]; critics: number | null;
   views: number; viewers: number; trailers: number; shares: number; views24: number; viewsPrev24: number; must: number; maybe: number; seen: number; skip: number;
-  ratings: number; avg: number | null; reviews: number; shortlistRate: number | null; trailerRate: number | null; buzz: number;
+  ratings: number; avg: number | null; reviews: number; shortlistRate: number | null; trailerRate: number | null; buzz: number; tags: string;
 };
+type TagRow = { tag: string; tone: "positive" | "mixed" | "negative"; n: number };
 type FacetRow = { value: string; views: number; shortlist: number; films: number };
 type Stats = {
   generated: string; days: number;
@@ -22,8 +23,13 @@ type Stats = {
   taste: Record<string, { value: string; love: number; avoid: number }[]>;
   prefs: Record<string, Record<string, number>>;
   compare: { slug: string; title: string; audience: number; critics: number; ratings: number; gap: number }[];
+  reviewers: { who: string; name: string; renamed: number; reviews: number; avg: number; last: string; hidden: number }[];
+  tags: {
+    top: (TagRow & { films: number; avgStars: number | null })[];
+    films: { slug: string; title: string; total: number; positive: number; mixed: number; negative: number; top: TagRow[] }[];
+  };
 };
-type AdminReview = { id: string; ts: string; slug: string; name: string; stars: number; body: string; status: string; reports: number };
+type AdminReview = { id: string; ts: string; slug: string; name: string; who: string; stars: number; body: string; status: string; reports: number };
 
 const KEY = "iffk26.adminkey";
 const fmt = (n: number | null | undefined, d = 0) => (n == null ? "–" : n.toLocaleString("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d }));
@@ -228,7 +234,8 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         <Tile label="Trailer plays" value={fmt(o.trailers)} />
         <Tile label="On shortlists" value={fmt(o.shortlisted)} sub={`${fmt(o.skipped)} marked not interested`} />
         <Tile label="Audience ratings" value={fmt(o.ratings)} sub={o.avg_rating ? `average ${fmt(o.avg_rating, 1)} ★` : undefined} />
-        <Tile label="Reviews" value={fmt(o.reviews)} sub={o.flagged ? `${o.flagged} need a look` : "none flagged"} />
+        <Tile label="Reviews" value={fmt(o.reviews)} sub={`by ${fmt(o.reviewers)} ${o.reviewers === 1 ? "person" : "people"}, ${o.flagged ? `${o.flagged} need a look` : "none flagged"}`} />
+        <Tile label="People using hashtags" value={fmt(o.taggers)} sub={`${fmt(s.tags.top.reduce((n, t) => n + t.n, 0))} tags on ${fmt(s.tags.films.length)}${s.tags.films.length >= 40 ? "+" : ""} films`} />
         <Tile label="Taste profiles" value={fmt(o.tastes)} sub={`${fmt(o.searches)} searches, ${fmt(o.shares)} shares`} />
       </section>
 
@@ -275,7 +282,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
             <tbody>
               {rows.map((f) => (
                 <tr key={f.slug}>
-                  <td><Link href={`/film/${f.slug}/`} target="_blank">{f.title}</Link><small>{f.section}</small></td>
+                  <td><Link href={`/film/${f.slug}/`} target="_blank">{f.title}</Link><small>{f.section}</small>{f.tags && <small className="tagline">{f.tags}</small>}</td>
                   <td><div className="buzz"><i style={{ width: `${f.buzz}%` }} /><span>{f.buzz}</span></div></td>
                   <td>{fmt(f.views)}</td><td>{fmt(f.viewers)}</td><td>{fmt(f.must)}</td><td>{fmt(f.maybe)}</td><td>{fmt(f.seen)}</td><td>{fmt(f.skip)}</td>
                   <td>{fmt(f.trailers)}</td><td>{f.avg ? `${fmt(f.avg, 1)} (${f.ratings})` : "–"}</td><td>{fmt(f.reviews)}</td><td>{pct(f.shortlistRate)}</td>
@@ -343,13 +350,56 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         <BarList rows={s.filters.slice(0, 15).map((r) => ({ label: r.val.replace(":", ": "), v: r.n }))} />
       </section>
 
+      <section className="panel two">
+        <div>
+          <h2>What people say</h2>
+          <p className="note">Suggested hashtags people added to their reviews and private notes, one count per person per film. Average stars shows how much the people using the tag liked the film.</p>
+          <BarList rows={s.tags.top.slice(0, 18).map((t) => ({ label: `#${t.tag}`, v: t.n, extra: `${t.tone}, on ${t.films} film${t.films === 1 ? "" : "s"}${t.avgStars ? `, average ${fmt(t.avgStars, 1)} ★` : ""}` }))} />
+        </div>
+        <div>
+          <h2>Most talked-about films</h2>
+          <p className="note">Films with the most hashtags, split into positive, mixed and negative.</p>
+          {!s.tags.films.length && <p className="note">Nothing yet.</p>}
+          <ul className="tagfilms">
+            {s.tags.films.slice(0, 15).map((f) => (
+              <li key={f.slug}>
+                <div className="bl-top"><Link href={`/film/${f.slug}/`} target="_blank">{f.title}</Link><b>{f.total}</b></div>
+                <div className="tonebar" title={`${f.positive} positive, ${f.mixed} mixed, ${f.negative} negative`}>
+                  {(["positive", "mixed", "negative"] as const).filter((k) => f[k] > 0).map((k) => <i key={k} className={k} style={{ flex: f[k] }} />)}
+                </div>
+                <div className="htags">{f.top.map((t) => <span key={t.tag} className={`htag ${t.tone}`}>#{t.tag} {t.n}</span>)}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head"><h2>Reviewers</h2><span className="note">One name per device. The ID tells apart different people who use the same name.</span></div>
+        {!s.reviewers.length ? <p className="note">No reviewers yet.</p> : (
+          <div className="tablewrap">
+            <table className="admin-table">
+              <thead><tr><th>Name</th><th>ID</th><th>Reviews</th><th>Average ★</th><th>Hidden</th><th>Name changed</th><th>Last review</th></tr></thead>
+              <tbody>
+                {s.reviewers.map((r) => (
+                  <tr key={r.who}>
+                    <td>{r.name}</td><td><code>{r.who}</code></td><td>{fmt(r.reviews)}</td><td>{fmt(r.avg, 1)}</td><td>{fmt(r.hidden)}</td><td>{r.renamed ? "Yes" : "No"}</td>
+                    <td>{new Date(r.last).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
       <section className="panel">
         <div className="panel-head"><h2>Audience reviews</h2><span className="note">{reviews?.length ?? 0} total. Reported ones first.</span></div>
         {!reviews?.length && <p className="note">No reviews yet.</p>}
         {reviews?.map((r) => (
           <article key={r.id} className={`areview mod ${r.status !== "visible" ? "hidden" : ""}`}>
             <header>
-              <b>{r.name} <span className="stars">{"★".repeat(r.stars)}</span></b>
+              <b>{r.name} <code className="who">{r.who}</code> <span className="stars">{"★".repeat(r.stars)}</span></b>
               <small><Link href={`/film/${r.slug}/`} target="_blank">{s.films.find((f) => f.slug === r.slug)?.title ?? r.slug}</Link> · {new Date(r.ts).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small>
             </header>
             <p>{r.body}</p>
@@ -368,7 +418,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         <h2>Export for later</h2>
         <p className="note">CSV files you can open in a spreadsheet or keep for next year’s planning.</p>
         <div className="admin-actions" style={{ marginTop: 10, flexWrap: "wrap" }}>
-          {[["events", "All events"], ["picks", "Shortlists and ratings"], ["reviews", "Reviews"], ["tastes", "Taste profiles"], ["devices", "Devices"]].map(([k, l]) => (
+          {[["events", "All events"], ["picks", "Shortlists and ratings"], ["reviews", "Reviews"], ["tastes", "Taste profiles"], ["reviewers", "Reviewers"], ["tags", "Hashtags"], ["devices", "Devices"]].map(([k, l]) => (
             <button key={k} className="chip press" onClick={() => exportCsv(k)}>{l} (CSV)</button>
           ))}
         </div>

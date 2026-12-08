@@ -1,4 +1,5 @@
-import { db, ipHash, json } from "@/lib/server/db";
+import { db, getReviewer, ipHash, json, saveTags } from "@/lib/server/db";
+import { TAG_INFO, extractTags } from "@/lib/tags";
 import { BY_SLUG } from "@/lib/server/films";
 
 export const dynamic = "force-dynamic";
@@ -18,28 +19,40 @@ export async function GET(req: Request) {
       count(*) FILTER (WHERE pick IN ('must', 'maybe'))::int AS shortlisted, count(*) FILTER (WHERE pick = 'seen')::int AS seen
     FROM picks WHERE slug = $1`, [slug]);
   const reviews = await q(`SELECT id::text AS id, name, stars, body, ts, updated FROM reviews WHERE slug = $1 AND status = 'visible' ORDER BY ts DESC LIMIT 60`, [slug]);
+  // what festival-goers say: how many people used each suggested hashtag for this film
+  const counts = new Map<string, number>();
+  for (const r of await q(`SELECT tags FROM film_tags WHERE slug = $1`, [slug]))
+    for (const t of String(r.tags).split(",")) if (TAG_INFO[t.toLowerCase()]) counts.set(t, (counts.get(t) ?? 0) + 1);
+  const tags = [...counts].map(([tag, n]) => ({ tag, n, tone: TAG_INFO[tag.toLowerCase()].tone })).sort((a, b) => b.n - a.n).slice(0, 8);
   return json({
     enabled: true,
     audience: { count: agg.n, avg: agg.avg, dist: [agg.s1, agg.s2, agg.s3, agg.s4, agg.s5], shortlisted: agg.shortlisted, seen: agg.seen },
-    reviews,
+    reviews, tags,
   }, { cache: "public, s-maxage=30, stale-while-revalidate=300" });
 }
 
-/** Post or update your review of a film (one per device per film). */
+/**
+ * Post or update your review of a film (one per device per film).
+ * Every review from a device appears under that device's one reviewer name: the name sent is only used
+ * for the very first review; after that it can only be changed (once) through /api/reviewer.
+ */
 export async function POST(req: Request) {
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { status: 503 });
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ error: "Could not read the review." }, { status: 400 }); }
-  const device = clean(b.d, 64), slug = clean(b.slug, 80), name = clean(b.name, 40), body = clean(b.body, 1500);
+  const device = clean(b.d, 64), slug = clean(b.slug, 80), body = clean(b.body, 1500);
   const stars = Math.round(Number(b.stars));
   if (!/^[\w-]{8,64}$/.test(device) || !BY_SLUG[slug]) return json({ error: "Unknown film." }, { status: 400 });
+  const reviewer = await getReviewer(q, device);
+  const name = reviewer?.name ?? clean(b.name, 40);
   if (name.length < 2) return json({ error: "Add your name (at least 2 characters)." }, { status: 400 });
   if (!(stars >= 1 && stars <= 5)) return json({ error: "Pick a star rating." }, { status: 400 });
   if (body.length < 10) return json({ error: "Write at least a sentence (10 characters)." }, { status: 400 });
   if (/https?:\/\/|www\./i.test(body + name)) return json({ error: "Links aren’t allowed in reviews." }, { status: 400 });
 
   const ip = await ipHash(req);
+  if (!reviewer) await q(`INSERT INTO reviewers (device, name) VALUES ($1, $2) ON CONFLICT (device) DO NOTHING`, [device, name]);
   const [lim] = await q(`SELECT count(*) FILTER (WHERE ip_hash = $1 AND updated > now() - interval '1 day')::int AS ip_day,
                                count(*) FILTER (WHERE device = $2 AND updated > now() - interval '1 hour')::int AS dev_hour
                         FROM reviews WHERE ip_hash = $1 OR device = $2`, [ip, device]);
@@ -50,6 +63,7 @@ export async function POST(req: Request) {
       RETURNING id::text AS id, name, stars, body, ts, updated, status`, [device, slug, name, stars, body, ip]);
   await q(`INSERT INTO picks (device, slug, pick, stars) VALUES ($1, $2, 'seen', $3)
            ON CONFLICT (device, slug) DO UPDATE SET pick = 'seen', stars = EXCLUDED.stars, updated = now()`, [device, slug, stars]);
+  await saveTags(q, device, slug, extractTags(body), stars); // public reviews count in tag trends even with usage sharing off
   return json({ ok: true, review: row });
 }
 
