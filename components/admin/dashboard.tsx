@@ -621,6 +621,7 @@ function Safety({ H, onChange }: { H: Record<string, string>; onChange: () => vo
   );
 }
 
+/** The insights page. Served only at the secret address set in ADMIN_PATH (see app/[hidden]/page.tsx). */
 export default function AdminPage() {
   const [key, setKey] = useState<string | null>(null);
   useEffect(() => { try { setKey(sessionStorage.getItem(KEY)); } catch {} }, []);
