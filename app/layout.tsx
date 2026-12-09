@@ -3,15 +3,39 @@ import "@fontsource/young-serif";
 import "@fontsource-variable/familjen-grotesk";
 import "./globals.css";
 import { TabBar, Toaster, SWRegister } from "@/components/ui";
+import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, KEYWORDS } from "@/lib/site";
+
+const verification: Metadata["verification"] = {
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+  ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+};
 
 export const metadata: Metadata = {
-  title: { default: "IFFK 2026 Planner", template: "%s · IFFK 2026" },
-  description: "Every film at the International Film Festival of Kerala 2026: trailers, cast and crew, ratings, festival history, streaming and your personal shortlist.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: "%s · IFFK 2026" },
+  description: SITE_DESCRIPTION,
+  keywords: KEYWORDS,
   manifest: "/manifest.webmanifest",
-  applicationName: "IFFK 2026",
+  applicationName: SITE_NAME,
+  category: "entertainment",
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_IN", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [{ url: "/og.png", width: 1200, height: 630, alt: "IFFK 2026 Planner" }] },
+  twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: ["/og.png"] },
+  verification,
   appleWebApp: { capable: true, title: "IFFK 2026", statusBarStyle: "black-translucent" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
   formatDetection: { telephone: false },
+};
+
+// tells search engines what the site is called, so results show "IFFK 2026 Planner" rather than the address
+const websiteLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  alternateName: ["IFFK 2026", "31st IFFK planner"],
+  url: `${SITE_URL}/`,
+  inLanguage: "en-IN",
+  description: SITE_DESCRIPTION,
 };
 
 export const viewport: Viewport = {
@@ -23,8 +47,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />
         <div className="app">{children}</div>
         <TabBar />
         <Toaster />

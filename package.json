@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/prepare-data.mjs",
     "dev": "next dev",
     "build": "node scripts/prepare-data.mjs && next build",
     "start": "next start",
     "data:refresh": "cd scripts/pipeline && python3 scrape_iffk.py && python3 enrich.py && python3 wikidata.py && python3 build.py ../../data/films.json && python3 optimize_images.py && python3 fetch_logos.py",
     "data:fix": "cd scripts/pipeline && python3 enrich.py --ids && python3 wikidata.py && python3 build.py ../../data/films.json && python3 optimize_images.py && python3 fetch_logos.py",
+    "predev:db": "node scripts/prepare-data.mjs",
     "dev:db": "LOCAL_DB=1 next dev",
     "start:db": "LOCAL_DB=1 next start"
   },

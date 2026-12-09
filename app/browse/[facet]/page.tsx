@@ -9,7 +9,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ facet: string }> }) {
   const { facet } = await params;
-  return { title: FACET[facet as FacetKey]?.label ?? "Browse" };
+  const label = FACET[facet as FacetKey]?.label ?? "Browse";
+  return {
+    title: { absolute: `${label}: IFFK 2026 films` },
+    description: `${label}: browse every film at the 31st International Film Festival of Kerala, Thiruvananthapuram.`,
+    alternates: { canonical: `/browse/${facet}/` },
+  };
 }
 
 export default async function Page({ params }: { params: Promise<{ facet: string }> }) {

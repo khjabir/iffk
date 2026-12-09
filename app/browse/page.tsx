@@ -2,7 +2,11 @@ import Link from "next/link";
 import { FACETS, facetCounts } from "@/lib/data";
 import { I } from "@/components/icons";
 
-export const metadata = { title: "Browse" };
+export const metadata = {
+  title: { absolute: "Browse IFFK 2026 films" },
+  description: "Browse the IFFK 2026 programme by section, country, language, genre, director and festival: every film at the 31st International Film Festival of Kerala.",
+  alternates: { canonical: "/browse/" },
+};
 
 const GROUPS: { title: string; keys: string[] }[] = [
   { title: "Programme", keys: ["section", "group", "honours", "circuit"] },

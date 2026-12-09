@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { EVENT_LABEL, sectionCode } from "@/lib/sections";
+import { abs } from "@/lib/site";
 import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
@@ -37,13 +39,47 @@ export function generateStaticParams() {
   return ALL.map((f) => ({ slug: f.slug }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const f = MAP.get((await params).slug);
   if (!f) return {};
+  const dirs = f.directors.map((d) => d.name);
+  const by = dirs.length ? ` by ${dirs.slice(0, 2).join(" and ")}` : "";
+  const syn = HANDBOOK[f.slug]?.en ?? f.synopsis;
+  const lead = `${f.title}${f.year ? ` (${f.year})` : ""}${by}, in ${f.section} at IFFK 2026, the 31st International Film Festival of Kerala.`;
+  const full = syn ? `${lead} ${syn}` : lead;
+  const description = full.length > 300 ? full.slice(0, 300).replace(/\s+\S*$/, "…") : full;
+  const title = `${f.title}${f.year ? ` (${f.year})` : ""}${by}`;
+  const img = f.posterLarge ?? f.poster;
   return {
-    title: f.title,
-    description: HANDBOOK[f.slug]?.en ?? f.synopsis ?? `${f.title} (${f.year ?? ""}) at IFFK 2026, ${f.section}.`,
-    openGraph: { images: f.poster ? [f.poster] : [] },
+    title,
+    description,
+    keywords: [f.title, f.originalTitle, ...dirs, `${f.title} IFFK`, `${f.title} IFFK 2026`, `${f.title} review`, `${f.title} trailer`, f.section, "IFFK 2026", "31st IFFK", ...f.countries, ...f.languages].filter((k): k is string => !!k),
+    alternates: { canonical: `/film/${f.slug}/` },
+    openGraph: { type: "video.movie", title: `${title} · IFFK 2026`, description, url: `/film/${f.slug}/`, images: img ? [img] : [] },
+    twitter: { card: img ? "summary_large_image" : "summary", title: `${title} · IFFK 2026`, description, images: img ? [img] : [] },
+  };
+}
+
+// schema.org Movie data, so search engines understand the page is about this film
+function movieLd(f: Film) {
+  const img = f.posterLarge ?? f.poster;
+  const sameAs = ["imdb", "letterboxd", "wikipedia", "mubi", "tmdb", "wikidata"].map((k) => f.links[k]).filter(Boolean);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Movie",
+    name: f.title,
+    ...(f.originalTitle && f.originalTitle !== f.title ? { alternateName: f.originalTitle } : {}),
+    url: abs(`/film/${f.slug}/`),
+    ...(img ? { image: abs(img) } : {}),
+    ...((HANDBOOK[f.slug]?.en ?? f.synopsis) ? { description: HANDBOOK[f.slug]?.en ?? f.synopsis } : {}),
+    ...(f.year ? { dateCreated: String(f.year) } : {}),
+    ...(f.directors.length ? { director: f.directors.map((d) => ({ "@type": "Person", name: d.name })) } : {}),
+    ...(f.cast.length ? { actor: f.cast.slice(0, 8).map((name) => ({ "@type": "Person", name })) } : {}),
+    ...(f.countries.length ? { countryOfOrigin: f.countries.map((name) => ({ "@type": "Country", name })) } : {}),
+    ...(f.languages.length ? { inLanguage: f.languages } : {}),
+    ...(f.genres.length ? { genre: f.genres } : {}),
+    ...(f.runtime ? { duration: `PT${f.runtime}M` } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
   };
 }
 
@@ -112,6 +148,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
 
   return (
     <main className="film">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(movieLd(f)).replace(/</g, "\\u003c") }} />
       <FilmTopBar title={f.title} slug={f.slug} />
       <div className="hero">
         <div className="backdrop" style={f.backdropColor ? { background: f.backdropColor } : undefined}>

@@ -73,6 +73,25 @@ A GitHub Action (`.github/workflows/backup.yml`) saves an encrypted copy of the 
 
 Restore steps are at the top of the workflow file.
 
+## Search engines
+
+The site is set up to be found for searches such as "IFFK 2026", "31st IFFK" and "International Film Festival of Kerala":
+
+- Every page has a title and description that use those terms; film pages say "<film> (<year>) by <director>" plus the section and festival name.
+- `/sitemap.xml` lists the home page, the film list, schedule, browse pages and every film page, and `/robots.txt` points to it. Personal pages (My festival, Profile, Your taste) and `/api/` are kept out of search.
+- Structured data (schema.org) describes the site, the festival (dates, venue city, organiser) on the home page, and each film (director, cast, country, language, runtime, links to IMDb and Letterboxd) on its page.
+- Link previews on WhatsApp, X and Facebook use `public/og.png` for the site and the poster for each film.
+- Settings live in `lib/site.ts` (name, description, keywords).
+
+The public address comes from `NEXT_PUBLIC_SITE_URL`; if it isn't set, Vercel's production address is used. Set it in Vercel if you add a custom domain.
+
+After deploying:
+
+1. Open [Google Search Console](https://search.google.com/search-console), add the site as a URL-prefix property and choose the HTML tag method. Copy the `content` value into a Vercel environment variable `GOOGLE_SITE_VERIFICATION`, redeploy, then click Verify.
+2. In Search Console, open Sitemaps and submit `sitemap.xml`. Then use URL Inspection on the home page and click Request indexing.
+3. Open [Bing Webmaster Tools](https://www.bing.com/webmasters) and import the site from Search Console (this also covers DuckDuckGo and Yahoo). If you verify separately, put Bing's code in `BING_SITE_VERIFICATION`.
+4. Links help ranking most: share the site in IFFK groups, film society pages and social posts, and ask anyone writing about the festival to link to it.
+
 ## Insights dashboard
 
 Open `https://<your-site>/<ADMIN_PATH>/` and enter the `ADMIN_KEY` passcode. It shows usage trends, the most popular and fastest rising films, audience opinions, review moderation, bans and CSV exports.

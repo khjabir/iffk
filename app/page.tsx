@@ -1,5 +1,23 @@
 "use client";
 import Link from "next/link";
+import { SITE_URL } from "@/lib/site";
+
+// schema.org description of the festival itself, so the home page matches searches for IFFK 2026 / 31st IFFK
+const FESTIVAL_LD = {
+  "@context": "https://schema.org",
+  "@type": "Festival",
+  name: "31st International Film Festival of Kerala (IFFK 2026)",
+  alternateName: ["IFFK 2026", "31st IFFK"],
+  startDate: "2026-12-11",
+  endDate: "2026-12-18",
+  eventStatus: "https://schema.org/EventScheduled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  location: { "@type": "Place", name: "Thiruvananthapuram", address: { "@type": "PostalAddress", addressLocality: "Thiruvananthapuram", addressRegion: "Kerala", addressCountry: "IN" } },
+  organizer: { "@type": "Organization", name: "Kerala State Chalachitra Academy", url: "https://iffk.in" },
+  url: `${SITE_URL}/`,
+  sameAs: ["https://iffk.in"],
+  image: `${SITE_URL}/og.png`,
+};
 import { FILMS, META, filmsHref, facetCounts, fmtRuntime } from "@/lib/data";
 import { Row, Shelf } from "@/components/ui";
 import { useStore } from "@/lib/store";
@@ -30,11 +48,12 @@ export default function Home() {
 
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FESTIVAL_LD) }} />
       <header className="hero-home">
         <div className="hero-avatar"><ProfileButton /></div>
-        <div className="kicker">International Film Festival of Kerala</div>
+        <div className="kicker">31st International Film Festival of Kerala</div>
         <h1>IFFK 2026</h1>
-        <p>Plan your festival. Every film in the programme, with trailers, credits, ratings and where each one has played before. Screening times arrive when the festival publishes the schedule.</p>
+        <p>Thiruvananthapuram, 11–18 December 2026. Plan your festival: every film in the programme, with trailers, credits, ratings and where each one has played before. Screening times arrive when the festival publishes the schedule.</p>
       </header>
 
       {highlights.length > 0 && (
