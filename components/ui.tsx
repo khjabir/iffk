@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { I, PickIcon } from "./icons";
 import { actions, useStore } from "@/lib/store";
-import { fmtRuntime, BY_SLUG } from "@/lib/data";
+import { fmtRuntime, BY_SLUG, origTitle } from "@/lib/data";
 import type { IndexFilm } from "@/lib/types";
 import { ProviderIcon } from "./facetlogo";
 import { MatchChip } from "./match";
@@ -105,6 +105,7 @@ export function Tile({ f, sub }: { f: IndexFilm; sub?: string }) {
     <Link href={`/film/${f.s}/`} className={`tile press${skip ? " skipped" : ""}`} prefetch={false}>
       <Poster f={f} />
       <div className="t">{f.t}</div>
+      {origTitle(f) && <div className="o">{origTitle(f)}</div>}
       <div className="m">{sub ?? [f.c[0], f.y].filter(Boolean).join(", ")}</div>
     </Link>
   );
@@ -118,7 +119,7 @@ export function Row({ f }: { f: IndexFilm }) {
       <Poster f={f} width={64} />
       <div>
         <h3>{f.t}</h3>
-        {f.o && <div className="orig">{f.o}</div>}
+        {origTitle(f) && <div className="orig">{origTitle(f)}</div>}
         <div className="meta">{[f.y, f.c.slice(0, 2).join(", ") + (f.c.length > 2 ? ` +${f.c.length - 2}` : ""), rt].filter(Boolean).join("  ·  ")}</div>
         {f.d.length > 0 && <div className="by">{f.d.join(", ")}</div>}
         <div className="facts">

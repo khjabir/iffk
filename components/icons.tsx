@@ -18,6 +18,7 @@ export const I = {
   share: () => (<svg viewBox="0 0 24 24" {...S}><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg>),
   play: () => (<svg viewBox="0 0 24 24" width={20} height={20} fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg>),
   chev: () => (<svg viewBox="0 0 24 24" {...S} className="chev"><path d="m9 6 6 6-6 6" /></svg>),
+  cinema: () => (<svg viewBox="0 0 24 24" {...S}><path d="M3.5 6.5c5.5-2 11.5-2 17 0V13c-5.5-2-11.5-2-17 0Z" /><path d="M5 17.5h3M10.5 17.5h3M16 17.5h3M6.5 20.5h3M14.5 20.5h3" /></svg>),
   ext: () => (<svg viewBox="0 0 24 24" {...S}><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" /></svg>),
   filter: () => (<svg viewBox="0 0 24 24" {...S}><path d="M4 6h16M7 12h10M10 18h4" /></svg>),
   sort: () => (<svg viewBox="0 0 24 24" {...S}><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5" /></svg>),

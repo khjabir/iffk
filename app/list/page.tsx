@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { FILMS, fmtRuntime } from "@/lib/data";
+import { FILMS, fmtRuntime, origTitle } from "@/lib/data";
 import { Row, toast } from "@/components/ui";
 import { actions, useStore, orphans, type Pick } from "@/lib/store";
 import Link from "next/link";
@@ -82,7 +82,7 @@ export default function MyFestival() {
           <p style={{ marginTop: 6 }}>Greyed out everywhere. Undo to bring a film back.</p>
           {showSkip && notInterested.map((f) => (
             <div key={f.s} className="cell" style={{ padding: "10px 0" }}>
-              <div className="main"><Link href={`/film/${f.s}/`} prefetch={false}><b>{f.t}</b><small>{[f.y, f.c[0], f.sec].filter(Boolean).join(", ")}</small></Link></div>
+              <div className="main"><Link href={`/film/${f.s}/`} prefetch={false}><b>{f.t}</b>{origTitle(f) && <small className="origline">{origTitle(f)}</small>}<small>{[f.y, f.c[0], f.sec].filter(Boolean).join(", ")}</small></Link></div>
               <button className="linkbtn press" onClick={() => actions.setPick(f.s, null)}>Undo</button>
             </div>
           ))}

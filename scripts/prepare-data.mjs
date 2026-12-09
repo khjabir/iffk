@@ -7,6 +7,11 @@ const { meta, films } = JSON.parse(readFileSync(new URL("../data/films.json", im
 // opening / closing films and other highlights (data/highlights.json)
 const hlPath = new URL("../data/highlights.json", import.meta.url);
 const highlights = existsSync(hlPath) ? JSON.parse(readFileSync(hlPath)) : {};
+// hand-picked posters (data/posters.json) replace the automatic ones
+const pPath = new URL("../data/posters.json", import.meta.url);
+const posters = existsSync(pPath) ? JSON.parse(readFileSync(pPath)) : {};
+for (const f of films) if (posters[f.slug]) Object.assign(f, posters[f.slug]);
+
 const eventOf = (slug) => (highlights.opening ?? []).includes(slug) ? "opening" : (highlights.closing ?? []).includes(slug) ? "closing" : undefined;
 
 const index = films.map((f) => ({

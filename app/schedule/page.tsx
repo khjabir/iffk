@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { SCHEDULE, BY_SLUG, FILMS, fmtRuntime } from "@/lib/data";
+import { SCHEDULE, BY_SLUG, FILMS, fmtRuntime, origTitle } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
 import { track } from "@/lib/track";
 import { Poster, toast } from "@/components/ui";
@@ -135,6 +135,7 @@ export default function SchedulePage() {
                 <Link href={`/film/${f.s}/`} prefetch={false}><Poster f={f} width={44} /></Link>
                 <Link href={`/film/${f.s}/`} prefetch={false}>
                   <b style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 16 }}>{f.t}</b>
+                  {origTitle(f) && <small className="origline">{origTitle(f)}</small>}
                   <small style={{ display: "block", color: "var(--kasavu-dim)" }}>{s.venue}{s.note ? `, ${s.note}` : ""}</small>
                   {cl.length > 0 && <span className="clash">Clashes with {cl.map((c) => BY_SLUG[c.slug]?.t).join(", ")}</span>}
                 </Link>

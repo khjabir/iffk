@@ -140,4 +140,8 @@ export const filmsHref = (filters: Filters, sort?: SortKey) => {
   return `/films/?${p.toString()}`;
 };
 
-export const fmtRuntime = (m: number | null) => (m ? (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60 ? `${m % 60}m` : ""}`.trim() : `${m}m`) : null);
+// original title, only when it says something the English title doesn't
+const plain = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+export const origTitle = (f: { t: string; o?: string | null }) => (f.o && plain(f.o) !== plain(f.t) ? f.o : null);
+
+export const fmtRuntime =(m: number | null) => (m ? (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60 ? `${m % 60}m` : ""}`.trim() : `${m}m`) : null);

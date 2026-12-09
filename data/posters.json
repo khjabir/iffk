@@ -1,0 +1,9 @@
+{
+  "_help": "Hand-picked posters that replace the automatic ones. Key is the film's slug. Images live in public/img/p-sm (240 px wide) and public/img/p-lg (480 px wide), cropped to 2:3.",
+  "a-journey-on-foot": {
+    "poster": "/img/p-sm/padae3af8aa20ab9.webp",
+    "posterLarge": "/img/p-lg/padae3af8aa20ab9.webp",
+    "posterColor": "#3f362b",
+    "posterSource": "Official poster, Mammootty Kampany"
+  }
+}

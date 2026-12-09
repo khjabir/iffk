@@ -1,0 +1,22 @@
+{
+  "_help": "Theatrical releases in India, shown under 'Where to watch'. Key is the film's slug. date is YYYY-MM-DD, or YYYY-MM when only the month is known. note is optional and shown under the date. Add a film here once its release date is confirmed.",
+  "a-journey-on-foot": { "date": "2027-01-08", "source": "Official poster, Mammootty Kampany" },
+  "the-black-jew": { "date": "2017-08-18", "note": "Released in Kerala", "source": "https://en.wikipedia.org/wiki/Karutha_Joothan" },
+  "dorothy": { "date": "2026-09-25", "note": "Released in Tamil Nadu", "source": "https://en.wikipedia.org/wiki/Dorothy_(film)" },
+  "eko": { "date": "2025-11-21", "source": "https://en.wikipedia.org/wiki/Eko_(film)" },
+  "sing-geetham": { "date": "2026-06-12", "source": "https://en.wikipedia.org/wiki/Sing_Geetham" },
+  "in-which-annie-gives-it-those-ones": { "date": "2026-03-13", "note": "First time in cinemas, in Film Heritage Foundation's 4K restoration. Made for Doordarshan in 1989.", "source": "https://www.wionews.com/entertainment/arundhati-roy-s-cult-film-in-which-annie-gives-it-those-ones-to-re-release-after-37-years-1772290212734/amp" },
+  "salaam-bombay": { "date": "1988-09", "note": "Re-released in Indian cinemas in March 2013", "source": "https://en.wikipedia.org/wiki/Salaam_Bombay!" },
+  "sayahnam": { "date": "2000-09-10", "source": "https://en.wikipedia.org/wiki/Sayahnam" },
+  "pensive-shyamala": { "date": "1998-10-15", "source": "https://en.wikipedia.org/wiki/Chinthavishtayaya_Shyamala" },
+  "my-son-my-precious": { "date": "1981-05-04", "note": "Opened at Usha Cinema, Imphal", "source": "https://en.wikipedia.org/wiki/Imagi_Ningthem" },
+  "the-chosen-one": { "date": "1990-07-06", "note": "Opened at Usha Cinema, Imphal, after its Doordarshan premiere", "source": "https://en.wikipedia.org/wiki/Ishanou" },
+  "vida-parayum-munpe": { "date": "1981-09-10", "source": "https://en.wikipedia.org/wiki/Vida_Parayum_Munpe" },
+  "the-incomplete-house": { "date": "1973-01-19", "source": "https://en.wikipedia.org/wiki/Panitheeratha_Veedu" },
+  "c-i-d": { "date": "1971-04-14", "source": "https://en.wikipedia.org/wiki/C.I.D._Nazir" },
+  "murappennu": { "date": "1965-12-24", "source": "https://en.wikipedia.org/wiki/Murappennu" },
+  "kavyamela": { "date": "1965-10-22", "source": "https://en.wikipedia.org/wiki/Kavyamela" },
+  "jailppulli": { "date": "1957-10-03", "source": "https://en.wikipedia.org/wiki/Jailppulli" },
+  "padatha-painkili": { "date": "1957-03-22", "source": "https://en.wikipedia.org/wiki/Padatha_Painkili" },
+  "neelakuyil": { "date": "1954-10-22", "source": "https://en.wikipedia.org/wiki/Neelakuyil" }
+}

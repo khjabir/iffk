@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import full from "@/data/films.json";
+import posters from "@/data/posters.json";
+import releases from "@/data/releases.json";
 import { FILMS, filmsHref, fmtRuntime } from "@/lib/data";
 import type { Film } from "@/lib/types";
 import { Poster, Tile } from "@/components/ui";
@@ -12,7 +14,16 @@ import { MatchPanel } from "@/components/match";
 import { AudienceReviews } from "@/components/reviews";
 import { SiteLogo, FestLogo, LINK_DOMAIN, hasFest, domainOf } from "@/components/logos";
 
-const ALL = (full as unknown as { films: Film[] }).films;
+const POSTERS = posters as unknown as Record<string, Partial<Film>>;
+const ALL = (full as unknown as { films: Film[] }).films.map((f) => (POSTERS[f.slug] ? { ...f, ...POSTERS[f.slug] } : f));
+type Release = { date: string; note?: string; source?: string };
+const RELEASES = releases as unknown as Record<string, Release>;
+const BUILT = new Date().toISOString().slice(0, 10);
+const fmtRelease = (d: string) => {
+  const [y, m, day] = d.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, day || 1));
+  return dt.toLocaleDateString("en-GB", { timeZone: "UTC", ...(day ? { day: "numeric" } : {}), month: "long", year: "numeric" });
+};
 const MAP = new Map(ALL.map((f) => [f.slug, f]));
 
 export const dynamicParams = false;
@@ -75,6 +86,8 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
   const screenings = f.festivals.filter((z) => z.status === "screening");
   const extraWins = wins.length ? [] : f.wins; // Wikidata fallback
   const ottIN = f.ott.IN;
+  const rel = RELEASES[f.slug];
+  const relSoon = rel ? rel.date.length === 10 && rel.date > BUILT : false;
   const ottElse = [...f.ott.US.map((o) => ({ ...o, where: "US" })), ...f.ott.GB.map((o) => ({ ...o, where: "UK" }))];
   const credits: [string, string[]][] = [
     ...(f.writers.length ? [["Writer", f.writers] as [string, string[]]] : []),
@@ -241,6 +254,16 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
 
       <section className="block">
         <h2>Where to watch</h2>
+        {rel && (
+          <div className={`ott cinema${relSoon ? " soon" : ""}`}>
+            <span className="cinemaicon" aria-hidden><I.cinema /></span>
+            <div>
+              <b>{relSoon ? `In cinemas from ${fmtRelease(rel.date)}` : `Released in cinemas ${rel.date.length === 10 ? "on " : "in "}${fmtRelease(rel.date)}`}</b>
+              <small>Theatrical release in India</small>
+              {rel.note && <small className="relnote">{rel.note}</small>}
+            </div>
+          </div>
+        )}
         {ottIN.length ? ottIN.map((o) => (
           <a key={o.provider + o.type} className="ott press" href={o.url} target="_blank" rel="noopener">
             {o.icon ? (
@@ -250,7 +273,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
             <div><b>{o.provider}</b><small>{o.type} in India</small></div>
             <I.ext />
           </a>
-        )) : <p style={{ color: "var(--kasavu-dim)" }}>Not streaming in India yet. IFFK may be your only chance to see it on a big screen.</p>}
+        )) : <p style={{ color: "var(--kasavu-dim)", marginTop: rel ? 10 : 0 }}>{relSoon ? "Not streaming in India yet." : rel ? "Not streaming in India right now. IFFK may be your best chance to see it on a big screen." : "Not streaming in India yet. IFFK may be your only chance to see it on a big screen."}</p>}
         {ottElse.length > 0 && (
           <details style={{ marginTop: 8 }}>
             <summary className="linkbtn" style={{ cursor: "pointer", padding: "6px 0" }}>Streaming in the US and UK</summary>

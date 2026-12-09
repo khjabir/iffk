@@ -98,6 +98,10 @@ Each film's `slug` is the last part of its page address (`/film/<slug>/`). Then 
 
 Opening and closing films are marked in `data/highlights.json` by slug (Fjord is the opening film), and get a badge across the app and a spotlight on the home page. Each section has a short code shown on posters (IC for International Competition, WC for World Cinema, MCT for Malayalam Cinema Today and so on); the full list is in `lib/sections.ts`. Rebuild after changing either.
 
+### Posters and cinema release dates
+
+To replace a film's poster, add a 2:3 image to `public/img/p-sm` (240 px wide) and `public/img/p-lg` (480 px wide) and point to it from `data/posters.json`. An Indian theatrical release date goes in `data/releases.json` and shows under "Where to watch" on the film's page: "In cinemas from…" before the date, "Released in cinemas on…" after it. Both files are kept when film data is refreshed.
+
 ### Refreshing film data
 
 ```bash
