@@ -229,10 +229,11 @@ export async function GET(req: Request) {
     depth: buckets.map(([label, lo, hi]) => ({ label, n: engage.filter((e) => Number(e.views) >= lo && Number(e.views) <= hi).length })),
   };
 
-  // how divided the audience is about a film (spread of app ratings)
+  // how divided the audience is about a film: only films that someone loved (4–5★) and someone else disliked (1–2★)
   const spread = await q(`SELECT slug, count(stars)::int AS n, avg(stars)::float AS avg, stddev_pop(stars)::float AS sd,
       count(*) FILTER (WHERE stars >= 4)::int AS loved, count(*) FILTER (WHERE stars <= 2)::int AS disliked
-    FROM picks WHERE stars IS NOT NULL GROUP BY slug HAVING count(stars) >= 3 ORDER BY sd DESC LIMIT 10`);
+    FROM picks WHERE stars IS NOT NULL GROUP BY slug
+    HAVING count(stars) >= 3 AND count(*) FILTER (WHERE stars >= 4) > 0 AND count(*) FILTER (WHERE stars <= 2) > 0 ORDER BY sd DESC LIMIT 10`);
   const polarizing = spread.map((r) => ({ slug: r.slug, title: BY_SLUG[r.slug as string]?.t ?? r.slug, n: r.n, avg: r.avg, sd: r.sd, loved: r.loved, disliked: r.disliked }));
 
   // hidden gems: rated highly (by the app audience, or by critics online) but opened by few people

@@ -6,7 +6,7 @@ import { toast } from "./ui";
 import { TagText, YourTake } from "./take";
 
 type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean };
-type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[]; unverified?: number }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[] };
+type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[]; unverified?: number }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[]; app?: { count: number; avg: number } | null };
 
 const when = (iso: string) => {
   const d = new Date(iso);
@@ -80,6 +80,11 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
           </div>
         </div>
       ) : <p style={{ color: "var(--kasavu-dim)" }}>{a.unverified ? `No verified reviews yet, so there’s no score. ${a.unverified} unverified review${a.unverified === 1 ? " is" : "s are"} listed below.` : myStars ? "No other festival-goers have reviewed it yet." : "No festival-goers have reviewed it in the app yet."}</p>}
+      {data.app && (
+        <p className="appscore" title="Stars people give when they mark the film as seen. Anonymous and not verified, so they're kept apart from the score above.">
+          <b>★ {data.app.avg.toFixed(1)}</b> from {data.app.count} private star ratings by app users <span>(anonymous, not verified)</span>
+        </p>
+      )}
       {a.count > 0 && !!a.unverified && <p className="note" style={{ marginTop: 6 }}>{a.unverified} unverified review{a.unverified === 1 ? " isn’t" : "s aren’t"} counted in this score.</p>}
       {!!data.tags?.length && (
         <div className="aud-tags">

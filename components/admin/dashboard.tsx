@@ -327,8 +327,8 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
       </div>
 
       <div className="grid2">
-        <Panel title="Most divided audience" note="Films with the widest spread of app ratings (3+ ratings).">
-          {!s.polarizing.length ? <p className="note empty-chart">Appears once films have 3 or more ratings.</p> : (
+        <Panel title="Most divided audience" note="Films that some people loved (4–5★) and others disliked (1–2★), widest split first. 3+ ratings.">
+          {!s.polarizing.length ? <p className="note empty-chart">No film has split the audience yet. A film appears here once someone loved it and someone else disliked it.</p> : (
             <ul className="barlist">
               {s.polarizing.map((p) => (
                 <li key={p.slug}>

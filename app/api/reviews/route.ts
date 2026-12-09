@@ -19,6 +19,9 @@ const clean = (s: unknown, max: number) =>
  * and counted separately. When the same phone wrote several reviews (under different accounts), they count once.
  * Cached briefly at Vercel's edge.
  */
+/** private app ratings are shown on a film page only from this many phones, as they aren't verified */
+const APP_MIN = 5;
+
 export async function GET(req: Request) {
   const slug = new URL(req.url).searchParams.get("slug") || "";
   if (!BY_SLUG[slug]) return json({ error: "unknown film" }, { status: 404 });
@@ -38,12 +41,16 @@ export async function GET(req: Request) {
   }
   const votes = [...perPhone.values()].map((v) => Math.round(v.reduce((a, b) => a + b, 0) / v.length));
   const dist = [1, 2, 3, 4, 5].map((n) => votes.filter((v) => v === n).length);
+  // private star ratings people give when they mark a film as seen (anonymous, one per phone); only shown once there are enough
+  const [app] = await q(`SELECT count(*)::int AS n, avg(stars)::float AS avg FROM picks WHERE slug = $1 AND stars IS NOT NULL`, [slug]);
+  const appRatings = Number(app?.n) >= APP_MIN ? { count: Number(app.n), avg: Number(app.avg) } : null;
   const tags = [...tagPhones].map(([tag, set]) => ({ tag, n: set.size, tone: TAG_INFO[tag.toLowerCase()].tone })).sort((a, b) => b.n - a.n).slice(0, 8);
   return json({
     enabled: true,
     audience: { count: votes.length, avg: votes.length ? votes.reduce((a, b) => a + b, 0) / votes.length : null, dist, unverified: [...unverifiedPhones].filter((p) => !perPhone.has(p)).length },
     reviews: rows.slice(0, 60).map((r) => ({ id: r.id, name: r.name, stars: r.stars, body: r.body, ts: r.ts, edited: Number(r.edits) > 0, verified: String(r.author).startsWith("g:") })),
     tags,
+    app: appRatings,
   }, { cache: "public, s-maxage=30, stale-while-revalidate=300" });
 }
 
