@@ -5,8 +5,8 @@ import { backendEnabled, backendStatus, deviceId } from "@/lib/track";
 import { toast } from "./ui";
 import { TagText, YourTake } from "./take";
 
-type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean };
-type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[] }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[] };
+type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean };
+type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[]; unverified?: number }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[] };
 
 const when = (iso: string) => {
   const d = new Date(iso);
@@ -71,7 +71,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
         <div className="aud">
           <div className="aud-score">
             <b>{a.avg!.toFixed(1)}</b><span className="stars">{"★".repeat(Math.round(a.avg!))}<i>{"★".repeat(5 - Math.round(a.avg!))}</i></span>
-            <small>from {a.count} festival-goer review{a.count === 1 ? "" : "s"}</small>
+            <small>from {a.count} verified review{a.count === 1 ? "" : "s"}</small>
           </div>
           <div className="aud-dist" role="img" aria-label={`Ratings: ${a.dist.map((n, i) => `${i + 1} star ${n}`).join(", ")}`}>
             {[5, 4, 3, 2, 1].map((s) => (
@@ -79,7 +79,8 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
             ))}
           </div>
         </div>
-      ) : <p style={{ color: "var(--kasavu-dim)" }}>{myStars ? "No other festival-goers have reviewed it yet." : "No festival-goers have reviewed it in the app yet."}</p>}
+      ) : <p style={{ color: "var(--kasavu-dim)" }}>{a.unverified ? `No verified reviews yet, so there’s no score. ${a.unverified} unverified review${a.unverified === 1 ? " is" : "s are"} listed below.` : myStars ? "No other festival-goers have reviewed it yet." : "No festival-goers have reviewed it in the app yet."}</p>}
+      {a.count > 0 && !!a.unverified && <p className="note" style={{ marginTop: 6 }}>{a.unverified} unverified review{a.unverified === 1 ? " isn’t" : "s aren’t"} counted in this score.</p>}
       {!!data.tags?.length && (
         <div className="aud-tags">
           <span>Festival-goers say</span>
@@ -93,6 +94,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
         <article key={r.id} className="areview">
           <header>
             <b>{r.name}</b>
+            {r.verified === false && <span className="unverified" title="Posted without Google sign-in. Not counted in the score or the audience favourites.">Unverified</span>}
             <span className="stars" aria-label={`${r.stars} out of 5`}>{"★".repeat(r.stars)}<i>{"★".repeat(5 - r.stars)}</i></span>
           </header>
           <p><TagText text={r.body} /></p>
@@ -102,6 +104,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
           </footer>
         </article>
       ))}
+      {shown.some((r) => r.verified === false) && <p className="note" style={{ marginTop: 8 }}>Unverified reviews were posted without Google sign-in. They’re shown, but don’t count towards the score or the audience favourites.</p>}
       {reviews.length > shown.length && <button className="linkbtn press" onClick={() => setShowAll(true)}>All {reviews.length} reviews</button>}
       {!reviews.length && !mine && <p className="note" style={{ marginTop: 10 }}>No reviews from festival-goers yet.</p>}
     </section>

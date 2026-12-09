@@ -1,6 +1,6 @@
 import { db, getReviewer, ipHash, json, saveTags } from "@/lib/server/db";
 import { TAG_INFO, extractTags } from "@/lib/tags";
-import { author, fromPhone, googleClientId } from "@/lib/server/auth";
+import { author, fromPhone } from "@/lib/server/auth";
 import { BANNED_MESSAGE, banned, moderate, nameProblem, reviewWindow } from "@/lib/server/guard";
 import { BY_SLUG } from "@/lib/server/films";
 
@@ -13,23 +13,25 @@ const clean = (s: unknown, max: number) =>
   typeof s === "string" ? s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, max) : "";
 
 /**
- * The IFFK audience block for one film. Every public number comes from visible reviews only, never from
- * anonymous usage data, so it can't be inflated without signing in. When the same phone wrote several
- * reviews (under different accounts), they count once. Cached briefly at Vercel's edge.
+ * The IFFK audience block for one film. Every public number comes from visible, verified reviews only
+ * (written while signed in with Google), never from anonymous usage data, so it can't be inflated without
+ * signing in. Unverified reviews (posted before sign-in was required) are still listed, marked as unverified,
+ * and counted separately. When the same phone wrote several reviews (under different accounts), they count once.
+ * Cached briefly at Vercel's edge.
  */
 export async function GET(req: Request) {
   const slug = new URL(req.url).searchParams.get("slug") || "";
   if (!BY_SLUG[slug]) return json({ error: "unknown film" }, { status: 404 });
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { cache: "public, s-maxage=60" });
-  const verifiedOnly = !!googleClientId();
   const rows = await q(`SELECT id::text AS id, device, author, name, stars, body, ts, updated, edits FROM reviews
     WHERE slug = $1 AND status = 'visible' ORDER BY ts DESC`, [slug]);
   // one vote per phone: average the reviews written on the same phone
   const perPhone = new Map<string, number[]>();
   const tagPhones = new Map<string, Set<string>>();
+  const unverifiedPhones = new Set<string>();
   for (const r of rows) {
-    if (verifiedOnly && !String(r.author).startsWith("g:")) continue;
+    if (!String(r.author).startsWith("g:")) { unverifiedPhones.add(String(r.device)); continue; }
     const ph = String(r.device);
     perPhone.set(ph, [...(perPhone.get(ph) ?? []), Number(r.stars)]);
     for (const t of extractTags(String(r.body))) tagPhones.set(t, (tagPhones.get(t) ?? new Set()).add(ph));
@@ -39,8 +41,8 @@ export async function GET(req: Request) {
   const tags = [...tagPhones].map(([tag, set]) => ({ tag, n: set.size, tone: TAG_INFO[tag.toLowerCase()].tone })).sort((a, b) => b.n - a.n).slice(0, 8);
   return json({
     enabled: true,
-    audience: { count: votes.length, avg: votes.length ? votes.reduce((a, b) => a + b, 0) / votes.length : null, dist },
-    reviews: rows.slice(0, 60).map((r) => ({ id: r.id, name: r.name, stars: r.stars, body: r.body, ts: r.ts, edited: Number(r.edits) > 0 })),
+    audience: { count: votes.length, avg: votes.length ? votes.reduce((a, b) => a + b, 0) / votes.length : null, dist, unverified: [...unverifiedPhones].filter((p) => !perPhone.has(p)).length },
+    reviews: rows.slice(0, 60).map((r) => ({ id: r.id, name: r.name, stars: r.stars, body: r.body, ts: r.ts, edited: Number(r.edits) > 0, verified: String(r.author).startsWith("g:") })),
     tags,
   }, { cache: "public, s-maxage=30, stale-while-revalidate=300" });
 }
@@ -84,7 +86,7 @@ export async function POST(req: Request) {
   // One review per person per film, editable once. The version it replaces is kept in review_versions.
   // Posting again after deleting your review counts as that one edit. Reviews hidden by the organisers stay hidden.
   const [cur] = await q(`SELECT id, name, stars, body, status, edits, ts, edited_at, deleted_at, deleted_by FROM reviews WHERE author = $1 AND slug = $2`, [who.who, slug]);
-  const out = `id::text AS id, name, stars, body, ts, updated, status, edits`;
+  const out = `id::text AS id, name, stars, body, ts, updated, status, edits, author LIKE 'g:%' AS verified`;
   let row;
   if (cur) {
     if (cur.deleted_by === "admin") return json({ error: "This review was removed by the organisers, so it can’t be posted again.", code: "removed" }, { status: 403 });

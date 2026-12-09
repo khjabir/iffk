@@ -58,7 +58,7 @@ Set each one for **Production** and **Preview**, then redeploy.
 
 ### Google sign-in
 
-Optional, free, and recommended for trustworthy reviews (one Google account, one reviewer).
+Optional and free, but needed for trustworthy numbers: only **verified** reviews (written while signed in with Google) count towards a film's IFFK audience score and the audience favourites list. Reviews posted without sign-in are still shown, marked **Unverified**. When someone signs in on the phone they reviewed from, their earlier reviews become verified. With sign-in turned on, new reviews need it.
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and set up the **Google Auth Platform** (OAuth consent screen): choose **External**, then **Publish app**.
 2. Create a **Web application** client and add your site addresses under **Authorized JavaScript origins**.

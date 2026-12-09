@@ -719,3 +719,6 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .othersyn summary { cursor: pointer; padding: 6px 0; list-style: none; }
 .othersyn summary::-webkit-details-marker { display: none; }
 .othersyn .synopsis { font-size: 15.5px; color: var(--kasavu-dim); margin-top: 6px; }
+
+/* reviews posted without Google sign-in */
+.areview header .unverified { margin-right: auto; font-size: 11.5px; font-weight: 600; color: var(--kasavu-faint); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }

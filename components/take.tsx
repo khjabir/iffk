@@ -127,7 +127,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
       if (r.status === 401 && d.code === "signin") { actions.setAccount(null); throw new Error("Your Google sign-in has ended. Sign in again to post."); }
       if (d.code === "closed" && d.opensAt) throw new Error(`Public reviews for this film open at ${fmtOpen(new Date(d.opensAt))}. Your words are saved on this phone.`);
       if (!r.ok || !d.ok) throw new Error(d.error || "Couldn’t post the review. Check your connection and try again.");
-      const mr: MyReview = { id: d.review.id, name: d.review.name, stars: d.review.stars, body: d.review.body, ts: Date.now(), status: d.review.status, edits: Number(d.review.edits ?? 0) };
+      const mr: MyReview = { id: d.review.id, name: d.review.name, stars: d.review.stars, body: d.review.body, ts: Date.now(), status: d.review.status, edits: Number(d.review.edits ?? 0), verified: !!d.review.verified };
       actions.setNote(slug, mr.body);
       actions.saveMyReview(slug, mr);
       actions.setReviewer(mr.name, me?.canRename ?? true);
@@ -265,7 +265,7 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
         : <p className="take-stars"><button className="linkbtn press" onClick={() => setOpen(true)}>Add a rating</button></p>}
       {text && <p className="take-text"><TagText text={text} /></p>}
       <small className="take-vis">
-        {mine ? `Public review as ${mine.name}${mine.edits ? ", edited" : ""}${mine.status === "pending" ? ", waiting for a quick check before it appears" : mine.status === "hidden" ? ", hidden by the organisers" : ""}` : "Only you can see this"}
+        {mine ? `Public review as ${mine.name}${mine.verified === false ? ", unverified (sign in with Google in your Profile to count it)" : ""}${mine.edits ? ", edited" : ""}${mine.status === "pending" ? ", waiting for a quick check before it appears" : mine.status === "hidden" ? ", hidden by the organisers" : ""}` : "Only you can see this"}
         {mine && stars > 0 && stars !== mine.stars ? `. Your public review still shows ${mine.stars}★${(mine.edits ?? 0) < 1 ? "; edit it to update" : ""}` : ""}
         {mine && e?.note && e.note.trim() !== mine.body.trim() ? ". You have changes that aren’t posted yet." : ""}
       </small>

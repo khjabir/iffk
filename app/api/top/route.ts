@@ -1,6 +1,5 @@
 import { db, json } from "@/lib/server/db";
 import { BY_SLUG } from "@/lib/server/films";
-import { googleClientId } from "@/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +10,7 @@ const BASE_MIN = 5;
 
 /**
  * IFFK audience favourites, built so a small group can't game it:
- * - only visible reviews count (signed-in Google reviews only, when sign-in is on);
+ * - only visible, verified reviews count (written while signed in with Google); unverified reviews never do;
  * - reviews written on the same phone count as one vote (their average);
  * - the minimum number of votes rises with activity: 5, or a third of the median film's votes, up to 15;
  * - the score is a weighted average that pulls films with few votes towards the overall average,
@@ -21,7 +20,7 @@ export async function GET() {
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { cache: "public, s-maxage=300" });
   const rows = await q(`SELECT slug, device, avg(stars)::float AS stars FROM reviews
-    WHERE status = 'visible' ${googleClientId() ? "AND author LIKE 'g:%'" : ""} GROUP BY slug, device`);
+    WHERE status = 'visible' AND author LIKE 'g:%' GROUP BY slug, device`);
   const films = new Map<string, number[]>();
   for (const r of rows) if (BY_SLUG[r.slug as string]) films.set(r.slug as string, [...(films.get(r.slug as string) ?? []), Math.round(Number(r.stars))]);
   const counts = [...films.values()].map((v) => v.length).sort((a, b) => a - b);
