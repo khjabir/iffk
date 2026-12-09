@@ -8,6 +8,7 @@ import full from "@/data/films.json";
 import posters from "@/data/posters.json";
 import releases from "@/data/releases.json";
 import handbook from "@/data/handbook.json";
+import watchExtra from "@/data/watch-extra.json";
 import { FILMS, filmsHref, fmtRuntime } from "@/lib/data";
 import type { Film } from "@/lib/types";
 import { Poster, Tile } from "@/components/ui";
@@ -21,6 +22,9 @@ const POSTERS = posters as unknown as Record<string, Partial<Film>>;
 const ALL = (full as unknown as { films: Film[] }).films.map((f) => (POSTERS[f.slug] ? { ...f, ...POSTERS[f.slug] } : f));
 type Release = { date: string; note?: string; source?: string };
 const RELEASES = releases as unknown as Record<string, Release>;
+type FreeLink = { url: string; by: string; note?: string };
+type Disc = { format: string; label: string; where: string; url: string; logo?: string };
+const WATCH_EXTRA = (watchExtra as unknown as { films: Record<string, { free?: FreeLink[]; discs?: Disc[] }> }).films;
 const HANDBOOK = handbook as unknown as Record<string, { en?: string; ml?: string; page?: number }>;
 // two synopses count as the same when their opening words match (the handbook copy is often the website text, lightly edited)
 const opening = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 12).join(" ");
@@ -129,6 +133,9 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
   const ottIN = f.ott.IN;
   const rel = RELEASES[f.slug];
   const hb = HANDBOOK[f.slug];
+  const wx = WATCH_EXTRA[f.slug] ?? {};
+  const free = wx.free ?? [];
+  const discs = wx.discs ?? [];
   const relSoon = rel ? rel.date.length === 10 && rel.date > BUILT : false;
   const ottElse = [...f.ott.US.map((o) => ({ ...o, where: "US" })), ...f.ott.GB.map((o) => ({ ...o, where: "UK" }))];
   const credits: [string, string[]][] = [
@@ -314,14 +321,35 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
             <div><b>{o.provider}</b><small>{o.type} in India</small></div>
             <I.ext />
           </a>
-        )) : <p style={{ color: "var(--kasavu-dim)", marginTop: rel ? 10 : 0 }}>{relSoon ? "Not streaming in India yet." : rel ? "Not streaming in India right now. IFFK may be your best chance to see it on a big screen." : "Not streaming in India yet. IFFK may be your only chance to see it on a big screen."}</p>}
+        )) : !free.length && <p style={{ color: "var(--kasavu-dim)", marginTop: rel ? 10 : 0 }}>{relSoon ? "Not streaming in India yet." : rel ? "Not streaming in India right now. IFFK may be your best chance to see it on a big screen." : "Not streaming in India yet. IFFK may be your only chance to see it on a big screen."}</p>}
+        {free.map((o) => (
+          <a key={o.url} className="ott press" href={o.url} target="_blank" rel="noopener">
+            <span className="ottlogo"><SiteLogo url={o.url} size={40} /></span>
+            <div><b>YouTube</b><small>Free full film, uploaded by {o.by}{o.note ? `. ${o.note}` : ""}</small></div>
+            <I.ext />
+          </a>
+        ))}
         {ottElse.length > 0 && (
           <details style={{ marginTop: 8 }}>
             <summary className="linkbtn" style={{ cursor: "pointer", padding: "6px 0" }}>Streaming in the US and UK</summary>
             {ottElse.map((o) => <a key={o.where + o.provider + o.type} className="ott press" href={o.url} target="_blank" rel="noopener"><span className="ottlogo"><SiteLogo url={o.url} size={40} /></span><div><b>{o.provider}</b><small>{o.type}, {o.where}</small></div><I.ext /></a>)}
           </details>
         )}
+        {discs.length > 0 && (
+          <>
+            <h3 className="wsub">On Blu-ray and DVD</h3>
+            {discs.map((d) => (
+              <a key={d.url} className="ott press" href={d.url} target="_blank" rel="noopener">
+                <span className="ottlogo"><SiteLogo domain={d.logo ?? domainOf(d.url)} size={40} fallback={d.label} /></span>
+                <div><b>{d.format}, {d.label}</b><small>{d.where}</small></div>
+                <I.ext />
+              </a>
+            ))}
+            {discs.some((d) => /Region A/.test(d.where)) && <p className="note" style={{ marginTop: 6 }}>Region A Blu-rays need a multi-region player in India, where players are Region C. 4K discs and DVDs marked region-free play anywhere.</p>}
+          </>
+        )}
         {f.links.justwatch && <p className="src"><a href={f.links.justwatch} target="_blank" rel="noopener">Availability from JustWatch</a></p>}
+        {(free.length > 0 || discs.length > 0) && <p className="src">YouTube and disc links checked by the IFFK 2026 Planner, 9 Dec 2026</p>}
       </section>
 
       <section className="block">

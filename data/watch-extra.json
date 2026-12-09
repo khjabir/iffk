@@ -1,0 +1,100 @@
+{
+  "note": "Extra ways to watch that JustWatch doesn't list. free: full films on YouTube from the rights holder, a licensed broadcaster or, for public-domain films, a reliable upload; never unofficial uploads. discs: Blu-ray, 4K and DVD editions with the publisher's own shop page where possible. Checked 9 Dec 2026.",
+  "films": {
+    "the-cranes-are-flying": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=2rINnJat-5k", "by": "Mosfilm", "note": "Official studio channel, English subtitles" }],
+      "discs": [{ "format": "Blu-ray", "label": "Criterion Collection", "where": "US, Region A", "url": "https://www.criterion.com/films/547-the-cranes-are-flying" }]
+    },
+    "ballad-of-a-soldier": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=Vsnius8Ka_I", "by": "Mosfilm", "note": "Official studio channel, English subtitles" }],
+      "discs": [{ "format": "DVD", "label": "Criterion Collection", "where": "US", "url": "https://www.criterion.com/films/343-ballad-of-a-soldier" }]
+    },
+    "fate-of-a-man": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=O7xGW8UvBKQ", "by": "Mosfilm", "note": "Official studio channel, English subtitles" }]
+    },
+    "ivan-s-childhood": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=6Lnb1bI0VIk", "by": "Mosfilm", "note": "Official studio channel. Age-restricted, so sign in to YouTube to watch" }],
+      "discs": [{ "format": "Blu-ray", "label": "Criterion Collection", "where": "US, Region A", "url": "https://www.criterion.com/films/830-ivan-s-childhood" }]
+    },
+    "andrei-rublev": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=je75FDjcUP4", "by": "Mosfilm", "note": "Official studio channel, English subtitles" }],
+      "discs": [{ "format": "Blu-ray", "label": "Criterion Collection", "where": "US, Region A", "url": "https://www.criterion.com/films/300-andrei-rublev" }]
+    },
+    "time-of-love": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=G0jrI_k1RaQ", "by": "BBC Persian", "note": "Full film with an interview with Mohsen Makhmalbaf, in Persian" }]
+    },
+    "once-upon-a-time-cinema": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=XVZQNDpNmyI", "by": "BBC Persian", "note": "Restored version, in Persian" }]
+    },
+    "buddha-collapsed-out-of-shame": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=PEvvHtY5JUI", "by": "BBC Persian", "note": "Full film with an interview with Hana Makhmalbaf, in Persian" }]
+    },
+    "the-pure-one": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=HSSkoxv239s", "by": "Shemaroo Movies" }]
+    },
+    "the-island": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=oidt9HJtoI4", "by": "SGV Digital", "note": "Kannada" }]
+    },
+    "the-black-jew": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=mMrVSl6J52M", "by": "Musiczonemovies" }]
+    },
+    "c-i-d": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=7oLz81VcJiA", "by": "Musiczonemovies" }]
+    },
+    "the-incomplete-house": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=3xIa9nW0NlA", "by": "Sree Movies Official" }]
+    },
+    "vida-parayum-munpe": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=Q-cGpZEuXzY", "by": "Millennium Cinemas" }]
+    },
+    "padatha-painkili": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=6U6qsq8ooek", "by": "Millennium Cinemas" }]
+    },
+    "neelakuyil": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=2CESB0UATbo", "by": "Harmony Malayalam Films" }]
+    },
+    "kavyamela": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=AMiq5B05MiM", "by": "Cinema Point" }]
+    },
+    "murappennu": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=Fc1Y3U0u_Cg", "by": "Empire Digital Movies" }]
+    },
+    "jailppulli": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=TMWOeNsV0ZE", "by": "Kairali WE (Kairali TV)" }]
+    },
+    "amma-ariyan": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=bpsY0J010uc", "by": "Potato Eaters Collective", "note": "Restored version" }]
+    },
+    "woman-sesame-oil-maker": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=9N44GHq-nK0", "by": "Film Make Us (필름메이크어스)", "note": "Korean distributor's free premiere, subtitles may be Korean only" }]
+    },
+    "the-general": {
+      "free": [{ "url": "https://www.youtube.com/watch?v=D_UdtS-8QS0", "by": "Laurel & Hardy channel", "note": "Public domain film" }],
+      "discs": [{ "format": "4K UHD", "label": "Eureka Masters of Cinema", "where": "UK, plays anywhere", "url": "https://shop.bfi.org.uk/the-general-4k-uhd-uhd/", "logo": "bfi.org.uk" }]
+    },
+    "ashes-and-diamonds": {
+      "discs": [{ "format": "Blu-ray", "label": "Criterion Collection", "where": "US, Region A", "url": "https://www.criterion.com/films/342-ashes-and-diamonds" }]
+    },
+    "jeanne-dielman-23-commerce-quay-1080-brussels": {
+      "discs": [{ "format": "Blu-ray", "label": "Criterion Collection", "where": "US, Region A", "url": "https://www.criterion.com/films/302-jeanne-dielman-23-quai-du-commerce-1080-bruxelles" }]
+    },
+    "little-mum": {
+      "discs": [{ "format": "Blu-ray", "label": "Criterion Collection", "where": "US, Region A", "url": "https://www.criterion.com/films/33467-petite-maman" }]
+    },
+    "all-about-my-mother": {
+      "discs": [{ "format": "Blu-ray", "label": "Criterion Collection", "where": "US, Region A", "url": "https://www.criterion.com/films/29569-all-about-my-mother" }]
+    },
+    "salaam-bombay": {
+      "discs": [{ "format": "4K UHD + Blu-ray", "label": "Criterion Collection", "where": "US, Blu-ray is Region A", "url": "https://www.criterion.com/films/33028-salaam-bombay" }]
+    },
+    "viva-maria": {
+      "discs": [{ "format": "Blu-ray", "label": "Gaumont", "where": "France, region-free, English subtitles", "url": "https://www.blu-ray.com/movies/Viva-Maria-Blu-ray/177240/" }]
+    },
+    "afterimage": {
+      "discs": [{ "format": "Blu-ray", "label": "Film Movement", "where": "US", "url": "https://filmmovement.com/product/afterimage", "logo": "filmmovementplus.com" }]
+    },
+    "dune": {
+      "discs": [{ "format": "4K UHD", "label": "Arrow Video", "where": "UK, plays anywhere", "url": "https://www.arrowfilms.com/p/dune-4k-uhd/13324926/" }]
+    }
+  }
+}

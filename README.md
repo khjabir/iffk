@@ -153,6 +153,10 @@ scripts/      Film data collection
 docs/         Technical notes
 ```
 
+### Free YouTube uploads and disc editions
+
+`data/watch-extra.json` adds ways to watch that JustWatch doesn't list. Under `free`, add full films on YouTube only when the uploader is the rights holder, a licensed broadcaster (for example Mosfilm or BBC Persian), or the film is in the public domain. Never add unofficial uploads. Under `discs`, add Blu-ray, 4K and DVD editions, linking to the publisher's own shop page where possible and noting the region. Films with a free YouTube link count as "YouTube" in the Streaming in India filter.
+
 ### Private ratings
 
 When someone marks a film as seen and gives it stars, those stars stay on their phone and, if they share anonymous usage, are counted under a random ID. They feed the insights dashboard. A film page also shows them as a separate line ("★ 4.3 from 6 private star ratings by app users") once 5 or more phones have rated it (`APP_MIN` in `app/api/reviews/route.ts`). They never count towards the verified IFFK audience score or the audience favourites.

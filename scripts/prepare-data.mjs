@@ -4,6 +4,10 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const { meta, films } = JSON.parse(readFileSync(new URL("../data/films.json", import.meta.url)));
 
+// extra ways to watch: free official YouTube uploads and disc editions (data/watch-extra.json)
+const wxPath = new URL("../data/watch-extra.json", import.meta.url);
+const watchExtra = existsSync(wxPath) ? JSON.parse(readFileSync(wxPath)).films ?? {} : {};
+
 // opening / closing films and other highlights (data/highlights.json)
 const hlPath = new URL("../data/highlights.json", import.meta.url);
 const highlights = existsSync(hlPath) ? JSON.parse(readFileSync(hlPath)) : {};
@@ -40,7 +44,7 @@ const index = films.map((f) => ({
   circ: f.circuits,
   win: f.wins.length,
   fest: f.festivalCount,
-  ott: [...new Set(f.ott.IN.filter((o) => o.type !== "Buy" && o.type !== "Rent").map((o) => o.provider))],
+  ott: [...new Set([...f.ott.IN.filter((o) => o.type !== "Buy" && o.type !== "Rent").map((o) => o.provider), ...(watchExtra[f.slug]?.free?.length ? ["YouTube"] : [])])],
   rent: f.ott.IN.some((o) => o.type === "Rent" || o.type === "Buy"),
   pg: f.certification.guidance,
   tr: !!f.trailer,
@@ -51,6 +55,7 @@ const index = films.map((f) => ({
 // provider name -> JustWatch icon, for streaming chips and filters
 meta.providerIcons = {};
 for (const f of films) for (const o of f.ott.IN) if (o.icon && !meta.providerIcons[o.provider]) meta.providerIcons[o.provider] = o.icon;
+meta.providerIcons.YouTube ??= "/logos/site/youtube.com.webp";
 
 let schedule = { published: false, screenings: [] };
 const schedPath = new URL("../data/schedule.json", import.meta.url);
