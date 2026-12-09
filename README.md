@@ -157,6 +157,21 @@ docs/         Technical notes
 
 `data/watch-extra.json` adds ways to watch that JustWatch doesn't list. Under `free`, add full films on YouTube only when the uploader is the rights holder, a licensed broadcaster (for example Mosfilm or BBC Persian), or the film is in the public domain. Never add unofficial uploads. Under `discs`, add Blu-ray, 4K and DVD editions, linking to the publisher's own shop page where possible and noting the region. Films with a free YouTube link count as "YouTube" in the Streaming in India filter.
 
+### Director profiles
+
+Film pages show a short bio for each director, the other films they directed, and links to their IMDb and Wikipedia pages. The data comes from Wikidata (CC0) and lives in `data/directors.json`. The bios are written by the script from facts (birth year and place, first feature, major awards); no text is copied from Wikipedia or anywhere else. Directors who aren't on Wikidata get a "Find on IMDb" search link instead. To refresh it, run each step in order (each one can be stopped and run again; lookups are cached in `out/dir/`):
+
+```
+python3 scripts/directors.py films
+python3 scripts/directors.py names
+python3 scripts/directors.py people
+python3 scripts/directors.py works
+python3 scripts/directors.py labels
+python3 scripts/directors.py build
+```
+
+To correct a director by hand, add their name under `overrides` in `data/directors.json` with any of `bio`, `imdb`, `wikipedia` or `films`; the build step keeps overrides.
+
 ### Private ratings
 
 When someone marks a film as seen and gives it stars, those stars stay on their phone and, if they share anonymous usage, are counted under a random ID. They feed the insights dashboard. A film page also shows them as a separate line ("★ 4.3 from 6 private star ratings by app users") once 5 or more phones have rated it (`APP_MIN` in `app/api/reviews/route.ts`). They never count towards the verified IFFK audience score or the audience favourites.

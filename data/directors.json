@@ -1,0 +1,6 @@
+{
+ "note": "Director facts from Wikidata (CC0): IMDb ids, birth year and place, awards and films directed. Bios are generated from these facts by scripts/directors.py build; no text is copied from other sources. Edit a director by hand under \"overrides\".",
+ "checked": "2026-12-10",
+ "overrides": {},
+ "directors": {}
+}

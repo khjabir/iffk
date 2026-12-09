@@ -9,6 +9,7 @@ import posters from "@/data/posters.json";
 import releases from "@/data/releases.json";
 import handbook from "@/data/handbook.json";
 import watchExtra from "@/data/watch-extra.json";
+import directorsData from "@/data/directors.json";
 import { FILMS, filmsHref, fmtRuntime } from "@/lib/data";
 import type { Film } from "@/lib/types";
 import { Poster, Tile } from "@/components/ui";
@@ -38,6 +39,30 @@ const fmtRelease = (d: string) => {
 const MAP = new Map(ALL.map((f) => [f.slug, f]));
 
 export const dynamicParams = false;
+
+/** Director profiles (data/directors.json): a short bio, IMDb and Wikipedia links, and the films they directed. */
+type DirFilm = { title: string; year?: number; imdb?: string; short?: boolean };
+type DirInfo = { bio?: string; imdb?: string | null; wikipedia?: string | null; wikidata?: string; films?: DirFilm[] };
+const DIRS: Record<string, DirInfo> = Object.fromEntries(
+  Object.entries((directorsData as { directors: Record<string, DirInfo> }).directors).map(([k, v]) => [k, { ...v, ...((directorsData as { overrides?: Record<string, DirInfo> }).overrides?.[k] ?? {}) }]),
+);
+for (const [k, v] of Object.entries((directorsData as { overrides?: Record<string, DirInfo> }).overrides ?? {})) DIRS[k] ??= v;
+const normTitle = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+
+/** The director's other films for this page: features first (shorts only when there are no features), newest first. */
+function otherFilms(info: DirInfo | undefined, f: Film) {
+  const tt = f.links.imdb?.match(/tt\d+/)?.[0];
+  const same = new Set([normTitle(f.title), normTitle(f.originalTitle ?? "")].filter(Boolean));
+  const all = (info?.films ?? []).filter((x) => x.imdb ? x.imdb !== tt : !(same.has(normTitle(x.title)) && (!x.year || Math.abs(x.year - (f.year ?? x.year)) <= 1)));
+  const features = all.filter((x) => !x.short);
+  const list = features.length ? features : all;
+  return { shown: list.slice(0, 6), more: list.length - 6 };
+}
+/** A film from the director's list that is also in this year's programme gets a link to its page here. */
+function inProgramme(x: DirFilm) {
+  const n = normTitle(x.title);
+  return FILMS.find((p) => normTitle(p.t) === n && (!x.year || !p.y || Math.abs(p.y - x.year) <= 1));
+}
 
 export function generateStaticParams() {
   return ALL.map((f) => ({ slug: f.slug }));
@@ -231,20 +256,51 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
       {f.directors.length > 0 && (
         <section className="block">
           <h2>{f.directors.length > 1 ? "Directors" : "Director"}</h2>
-          {f.directors.map((d) => (
-            <div key={d.name} className="director">
-              <div className="ph">
-                {d.photo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={d.photo} alt="" width={160} height={160} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-                ) : initials(d.name)}
+          {f.directors.map((d) => {
+            const info = DIRS[d.name];
+            const { shown, more } = otherFilms(info, f);
+            const bio = info?.bio ?? d.bio;
+            return (
+              <div key={d.name} className="director">
+                <div className="ph">
+                  {d.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={d.photo} alt="" width={160} height={160} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                  ) : initials(d.name)}
+                </div>
+                <div>
+                  <Link href={filmsHref({ director: [d.name] })}><b>{d.name}</b></Link>
+                  {bio && <p>{bio}</p>}
+                  {shown.length > 0 && (
+                    <div className="dirfilms">
+                      <small>Other films</small>
+                      <ul>
+                        {shown.map((x) => {
+                          const here = inProgramme(x);
+                          const label = <>{x.title}{x.year ? <span className="yr"> {x.year}</span> : null}{x.short ? <span className="yr"> short</span> : null}</>;
+                          return (
+                            <li key={x.title + x.year}>
+                              {here ? <Link href={`/film/${here.s}/`}>{label}</Link>
+                                : x.imdb ? <a href={`https://www.imdb.com/title/${x.imdb}/`} target="_blank" rel="noopener">{label}</a>
+                                : <span>{label}</span>}
+                            </li>
+                          );
+                        })}
+                        {more > 0 && <li className="more">and {more} more</li>}
+                      </ul>
+                    </div>
+                  )}
+                  <div className="dirlinks">
+                    {info?.imdb
+                      ? <a className="press withlogo" href={info.imdb} target="_blank" rel="noopener"><SiteLogo domain="imdb.com" size={14} />IMDb profile</a>
+                      : <a className="press withlogo" href={`https://www.imdb.com/find/?q=${encodeURIComponent(d.name)}&s=nm`} target="_blank" rel="noopener"><SiteLogo domain="imdb.com" size={14} />Find on IMDb</a>}
+                    {info?.wikipedia && <a className="press withlogo" href={info.wikipedia} target="_blank" rel="noopener"><SiteLogo domain="wikipedia.org" size={14} />Wikipedia</a>}
+                  </div>
+                </div>
               </div>
-              <div>
-                <Link href={filmsHref({ director: [d.name] })}><b>{d.name}</b></Link>
-                {d.bio && <p>{d.bio}</p>}
-              </div>
-            </div>
-          ))}
+            );
+          })}
+          {f.directors.some((d) => DIRS[d.name]) && <p className="note dirsrc">Director facts from <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>.</p>}
         </section>
       )}
 
