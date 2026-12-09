@@ -58,12 +58,11 @@ export default function Profile() {
       {backend?.on && <div id="reviews"><MyReviews /></div>}
 
       <h2 className="group-title">Preferences</h2>
-      <div className="group">
-        <Link href="/taste/" className="cell press" prefetch={false}>
-          <div className="main"><b>Your taste</b><small>{tasteSet ? "Languages, genres, directors and more. Used for your match scores." : "Not set yet. Pick what you like to get a match score on every film."}</small></div>
-          <Chev />
-        </Link>
-      </div>
+      <Link href="/taste/" className="tastecard press" prefetch={false} style={{ marginTop: 10 }}>
+        <b><svg className="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M11 2.5c.4 4.6 2.4 6.6 7 7-4.6.4-6.6 2.4-7 7-.4-4.6-2.4-6.6-7-7 4.6-.4 6.6-2.4 7-7Z" /><path d="M18.5 13.5c.2 2.3 1.2 3.3 3.5 3.5-2.3.2-3.3 1.2-3.5 3.5-.2-2.3-1.2-3.3-3.5-3.5 2.3-.2 3.3-1.2 3.5-3.5Z" /></svg>Your taste</b>
+        <span>{tasteSet ? "Languages, genres, directors and more. Used for your match scores." : "Not set yet. Tell us what you like and every film gets a match score."}</span>
+        <em>{tasteSet ? "Edit my taste" : <>Set my taste<small>1 minute</small></>}</em>
+      </Link>
 
       <h2 className="group-title">Your data</h2>
       <div className="group">

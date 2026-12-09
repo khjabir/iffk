@@ -77,12 +77,19 @@ export default function TastePage() {
       <TopBar title="Your taste" />
       <div className="largetitle">
         <h1>Your taste</h1>
-        <p>Every film gets a match score from this. Tap once to love, again to avoid, a third time to clear.</p>
+        <p>Pick what you like and what you’d rather skip. Every film then gets a match score.</p>
       </div>
-      <div className="legend ui">
-        <span><span className="tchip love" style={{ height: 24, padding: "0 8px", fontSize: 12 }}>♥ Love</span></span>
-        <span><span className="tchip avoid" style={{ height: 24, padding: "0 8px", fontSize: 12 }}>Avoid</span></span>
-        <span><span className="tchip" style={{ height: 24, padding: "0 8px", fontSize: 12 }}>No preference</span></span>
+      <div className="taphow ui" aria-label="How tapping works">
+        <b>Tap a choice to change it</b>
+        <div className="taphow-steps">
+          <div><span className="tchip">Drama</span><small>Not picked</small></div>
+          <i aria-hidden>›</i>
+          <div><span className="tchip love">♥ Drama</span><small>1 tap: Love<br />shown higher</small></div>
+          <i aria-hidden>›</i>
+          <div><span className="tchip avoid">Drama</span><small>2 taps: Avoid<br />shown lower</small></div>
+          <i aria-hidden>›</i>
+          <div><span className="tchip">Drama</span><small>3 taps: back<br />to not picked</small></div>
+        </div>
       </div>
 
       <div className="group">
