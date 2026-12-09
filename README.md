@@ -180,6 +180,7 @@ When someone marks a film as seen and gives it stars, those stars stay on their 
 
 - Lists, ratings, notes, chosen screenings and taste are stored on the user's device. When someone signs in with Google, they are also synced to their account (table `lists`, one row per account) so they appear on every device they sign in on. Each film keeps its most recent change, so edits on two devices merge instead of overwriting each other. Signing out keeps the lists on the device.
 - The app records anonymous usage (films opened, shortlisted and rated) under a random ID, with no names or accounts.
+- Feedback sent from the profile page (suggestions, problems, thank-yous) is stored in the `feedback` table and shown only on the insights page, with the email the person chose to leave for a reply.
 - Public reviews show only the reviewer name. Email addresses from Google sign-in are visible only on the insights dashboard.
 
 ## Further reading

@@ -90,9 +90,13 @@ const SCHEMA = [
   `ALTER TABLE reviews ALTER COLUMN stars TYPE real`,
   `ALTER TABLE review_versions ALTER COLUMN stars TYPE real`,
   `ALTER TABLE film_tags ALTER COLUMN stars TYPE real`,
+  // feedback from the profile page: ideas, problems and thank-yous; only the organisers see it (insights)
+  `CREATE TABLE IF NOT EXISTS feedback (id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), kind text NOT NULL, body text NOT NULL DEFAULT '',
+     contact text, device text, author text, ip_hash text, ua text, status text NOT NULL DEFAULT 'new')`,
+  `CREATE INDEX IF NOT EXISTS feedback_ts ON feedback (ts DESC)`,
 ];
 /** Bump when SCHEMA changes: setup then runs once on the next cold start instead of on every one. */
-const SCHEMA_VERSION = "11";
+const SCHEMA_VERSION = "12";
 
 export async function db(): Promise<Q | null> {
   if (!dbEnabled()) return null;

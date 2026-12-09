@@ -110,7 +110,7 @@ const SORTS: { key: keyof FilmRow | "shortlist"; label: string }[] = [
   { key: "must", label: "Must see" }, { key: "seen", label: "Seen" }, { key: "skip", label: "Not interested" }, { key: "trailers", label: "Trailer plays" },
   { key: "avg", label: "Audience ★" }, { key: "reviews", label: "Reviews" }, { key: "shortlistRate", label: "Shortlist rate" },
 ];
-const TABS = ["Overview", "Films", "Audience", "Reviews", "Safety & data"] as const;
+const TABS = ["Overview", "Films", "Audience", "Reviews", "Feedback", "Safety & data"] as const;
 type Tab = (typeof TABS)[number];
 const DAYNAMES = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
 const hour12 = (h: number) => `${((h + 11) % 12) + 1} ${h < 12 ? "am" : "pm"}`;
@@ -141,6 +141,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
   const [rvFilter, setRvFilter] = useState<"all" | "pending" | "flagged" | "deleted">("all");
   const [rvLimit, setRvLimit] = useState(20);
   const [revLimit, setRevLimit] = useState(15);
+  const [fb, setFb] = useState<FeedbackData | null>(null);
   const H = useMemo(() => ({ "x-admin-key": adminKey }), [adminKey]);
 
   const load = useCallback(async () => {
@@ -152,6 +153,8 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
       setS(await r.json());
       const rv = await fetch("/api/admin/reviews/", { headers: H });
       if (rv.ok) setReviews((await rv.json()).reviews);
+      const fr = await fetch("/api/admin/feedback/", { headers: H });
+      if (fr.ok) setFb(await fr.json());
     } finally { setBusy(false); }
   }, [days, H, onLogout]);
   useEffect(() => { load(); }, [load]);
@@ -231,6 +234,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
   if (peak) insights.push(<>Busiest time: <b>{DAYNAMES[peak.dow - 1]} around {hour12(peak.h)}</b> (India time).</>);
   if (e.people) insights.push(<>{pct(e.returning / e.people)} of people came back on another day; on average they opened {fmt(e.avgFilms, 1)} films.</>);
   if (s.polarizing[0]) insights.push(<><FilmLink slug={s.polarizing[0].slug} title={s.polarizing[0].title} /> divides the audience most: {s.polarizing[0].loved} loved it, {s.polarizing[0].disliked} disliked it.</>);
+  if (fb?.counts.new) insights.push(<><b>{fb.counts.new} new feedback {fb.counts.new === 1 ? "message" : "messages"}</b>{fb.counts.love ? `, and ${fb.counts.love} ${fb.counts.love === 1 ? "person has" : "people have"} sent love so far` : ""}. See the Feedback tab.</>);
   if (s.searches.zero[0]) insights.push(<>Searches for “{s.searches.zero[0].q}” found nothing ({s.searches.zero[0].n}×). Worth checking the spelling or adding the film.</>);
 
   /* ---------- tabs ---------- */
@@ -518,7 +522,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
       <Safety H={H} onChange={load} />
       <Panel title="Export for later" note={`CSV files you can open in a spreadsheet or keep for next year’s planning. “All events” covers the period picked at the top (${periodName}), the latest 35,000 rows (a function response on Vercel is limited to about 4.5 MB; pick a shorter period for complete days).`}>
         <div className="admin-actions" style={{ marginTop: 6, flexWrap: "wrap" }}>
-          {[["events", "All events"], ["picks", "Shortlists and ratings"], ["reviews", "Reviews"], ["tastes", "Taste profiles"], ["reviewers", "Reviewers"], ["tags", "Hashtags"], ["versions", "Review edit history"], ["accounts", "Google accounts"], ["devices", "Devices"]].map(([k, l]) => (
+          {[["events", "All events"], ["picks", "Shortlists and ratings"], ["reviews", "Reviews"], ["tastes", "Taste profiles"], ["reviewers", "Reviewers"], ["tags", "Hashtags"], ["versions", "Review edit history"], ["accounts", "Google accounts"], ["devices", "Devices"], ["feedback", "Feedback"]].map(([k, l]) => (
             <button key={k} className="chip press" onClick={() => exportCsv(k)}>{l} (CSV)</button>
           ))}
         </div>
@@ -545,7 +549,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         <nav className="admin-tabs" role="tablist">
           {TABS.map((x) => (
             <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)}>
-              {x}{x === "Reviews" && pending > 0 && <span className="badge">{pending}</span>}
+              {x}{x === "Reviews" && pending > 0 && <span className="badge">{pending}</span>}{x === "Feedback" && (fb?.counts.new ?? 0) > 0 && <span className="badge">{fb!.counts.new}</span>}
             </button>
           ))}
         </nav>
@@ -555,9 +559,75 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         {tab === "Films" && filmsTab}
         {tab === "Audience" && audienceTab}
         {tab === "Reviews" && reviewsTab}
+        {tab === "Feedback" && <FeedbackTab data={fb} H={H} onChange={load} />}
         {tab === "Safety & data" && dataTab}
       </div>
     </div>
+  );
+}
+
+/* ---------------- feedback from the profile page ---------------- */
+type FeedbackRow = { id: string; ts: string; kind: "idea" | "problem" | "love"; body: string; contact: string | null; status: "new" | "read" | "done"; ua: string | null; signed_in: boolean; account_email: string | null; who: string };
+type FeedbackData = { feedback: FeedbackRow[]; counts: { total: number; new: number; love: number; idea: number; problem: number } };
+const FB_KIND = { idea: "Suggestion", problem: "Problem", love: "Love" } as const;
+
+function device(ua: string | null) {
+  if (!ua) return null;
+  const os = /iPhone|iPad/.test(ua) ? "iPhone/iPad" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : null;
+  const br = /Edg\//.test(ua) ? "Edge" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /FxiOS|Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : null;
+  return [br, os].filter(Boolean).join(" on ") || null;
+}
+
+function FeedbackTab({ data, H, onChange }: { data: FeedbackData | null; H: Record<string, string>; onChange: () => void }) {
+  const [show, setShow] = useState<"open" | "idea" | "problem" | "love" | "done">("open");
+  const [limit, setLimit] = useState(30);
+  if (!data) return <p className="note empty-chart">Loading feedback…</p>;
+  const set = async (body: object) => {
+    await fetch("/api/admin/feedback/", { method: "POST", headers: { ...H, "content-type": "application/json" }, body: JSON.stringify(body) });
+    onChange();
+  };
+  const c = data.counts;
+  const rows = data.feedback.filter((f) => show === "done" ? f.status === "done" : f.status !== "done" && (show === "open" || f.kind === show));
+  const tabs = [["open", `Open (${data.feedback.filter((f) => f.status !== "done").length})`], ["idea", `Suggestions (${c.idea})`], ["problem", `Problems (${c.problem})`], ["love", `Love (${c.love})`], ["done", "Done"]] as const;
+  return (
+    <>
+      <div className="kpis">
+        <Kpi label="Messages" value={fmt(c.total)} sub={c.new ? `${fmt(c.new)} new` : "All read"} />
+        <Kpi label="Suggestions" value={fmt(c.idea)} />
+        <Kpi label="Problems reported" value={fmt(c.problem)} />
+        <Kpi label="Love sent" value={`♥ ${fmt(c.love)}`} />
+      </div>
+      <Panel title="Feedback" note="Sent from the Feedback section of the profile page. Only you see it. Emails are what people chose to leave for a reply; signed-in people show their Google account too."
+        right={<div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          {c.new > 0 && <button className="chip press" onClick={() => set({ all: "read" })}>Mark all read</button>}
+          <div className="seg" style={{ margin: 0 }}>{tabs.map(([k, l]) => <button key={k} aria-pressed={show === k} onClick={() => { setShow(k); setLimit(30); }}>{l}</button>)}</div>
+        </div>}>
+        {!rows.length && <p className="note empty-chart">{data.feedback.length ? "Nothing here." : "No feedback yet. It appears here as soon as someone sends some."}</p>}
+        {rows.slice(0, limit).map((f) => (
+          <article key={f.id} className={`areview mod fbrow ${f.kind}${f.status === "new" ? " pending" : ""}`}>
+            <header>
+              <b><span className={`fbkind ${f.kind}`}>{f.kind === "love" ? "♥ " : ""}{FB_KIND[f.kind]}</span>{f.status === "new" && <span className="fbnew">New</span>}</b>
+              <small>{new Date(f.ts).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}{device(f.ua) ? `, ${device(f.ua)}` : ""}</small>
+            </header>
+            {f.body ? <p style={{ whiteSpace: "pre-wrap" }}>{f.body}</p> : <p className="note">No message, just love.</p>}
+            <footer>
+              <small>
+                {f.contact ? <>Reply to <a href={`mailto:${f.contact}?subject=${encodeURIComponent("Your feedback on the IFFK 2026 planner")}`}>{f.contact}</a></> : "No email left"}
+                {f.signed_in ? `, signed in${f.account_email && f.account_email !== f.contact ? ` as ${f.account_email}` : ""}` : ""}
+                , <code className="who">{f.who}</code>
+              </small>
+              <span className="admin-actions">
+                {f.status === "new" && <button className="chip press" onClick={() => set({ id: f.id, status: "read" })}>Mark read</button>}
+                {f.status !== "done" ? <button className="chip press primary" onClick={() => set({ id: f.id, status: "done" })}>Done</button>
+                  : <button className="chip press" onClick={() => set({ id: f.id, status: "read" })}>Reopen</button>}
+                <button className="chip press" onClick={() => confirm("Delete this message? It disappears from this list (kept in the database).") && set({ id: f.id, status: "deleted" })}>Delete</button>
+              </span>
+            </footer>
+          </article>
+        ))}
+        {rows.length > limit && <button className="linkbtn more" onClick={() => setLimit(limit + 50)}>Show more ({rows.length - limit} left)</button>}
+      </Panel>
+    </>
   );
 }
 

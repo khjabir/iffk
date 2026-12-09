@@ -13,6 +13,7 @@ const TABLES: Record<string, string> = {
   reviewers: `SELECT device, name, renamed, created, updated FROM reviewers ORDER BY created`,
   tags: `SELECT device, slug, tags, stars, updated FROM film_tags ORDER BY updated`,
   accounts: `SELECT sub, email, name, created, last_login FROM accounts ORDER BY created`,
+  feedback: `SELECT id, ts, kind, body, contact, author, device, status, ua FROM feedback ORDER BY ts`,
 };
 
 const cell = (v: unknown) => {

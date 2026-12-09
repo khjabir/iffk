@@ -5,6 +5,7 @@ import { TopBar, toast } from "@/components/ui";
 import { FILMS } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
 import { MyReviews, ReviewerSection, useReviewerBackend } from "@/components/profile";
+import { Feedback } from "@/components/feedback";
 
 const Chev = () => <svg viewBox="0 0 24 24" className="chev" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m9 6 6 6-6 6" /></svg>;
 
@@ -67,6 +68,14 @@ export default function Profile() {
         <span>{tasteSet ? "Languages, genres, directors and more. Used for your match scores." : "Not set yet. Tell us what you like and every film gets a match score."}</span>
         <em>{tasteSet ? "Edit my taste" : <>Set my taste<small>1 minute</small></>}</em>
       </Link>
+
+      {backend?.on && (
+        <>
+          <h2 className="group-title" id="feedback">Feedback</h2>
+          <p className="note" style={{ padding: "0 var(--pad) 8px" }}>Ideas, problems, or just a hello. Every message is read.</p>
+          <Feedback />
+        </>
+      )}
 
       <h2 className="group-title">Your data</h2>
       <div className="group">
