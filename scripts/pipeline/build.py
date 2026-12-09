@@ -18,6 +18,25 @@ def slugify(s):
     return s[:60] or "film"
 
 
+_IMG_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw", "img")
+
+
+def is_portrait(url):
+    """True when the image is clearly taller than wide (a real poster). Uses the image cache shared with optimize_images.py."""
+    import hashlib, io, urllib.request
+    from PIL import Image
+    p = os.path.join(_IMG_CACHE, hashlib.sha1(url.encode()).hexdigest()[:16])
+    try:
+        if not os.path.exists(p):
+            os.makedirs(_IMG_CACHE, exist_ok=True)
+            b = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read()
+            open(p, "wb").write(b)
+        w, h = Image.open(p).size
+        return h / w >= 1.25
+    except Exception:
+        return True  # can't tell: keep the festival's own image
+
+
 SECTION_GROUPS = [
     ("Competition", ["International Competition"]),
     ("Indian & Malayalam", ["Indian Cinema Now", "Malayalam Cinema Today", "Critics Discovery", "Kaleidoscope", "Films From North East"]),
@@ -189,6 +208,15 @@ for f in films_raw:
     # people
     directors = [{"name": d["name"], "photo": d.get("photo") if d.get("photo") and "default" not in d["photo"] else None, "bio": d.get("bio")}
                  for d in f.get("directors") or []]
+    # IFFK sometimes lists co-directors as one entry ("A, B" or "A & B"); split them so each name is its own director
+    split = []
+    for d in directors:
+        names = [n.strip() for n in re.split(r",|\s&\s|\sand\s", d["name"]) if n.strip()]
+        split += [d] if len(names) < 2 else [{"name": n, "photo": None, "bio": None} for n in names]
+    NAMEFIX = {"Xie Fie": "Xie Fei"}  # typos on iffk.in
+    for d in split:
+        d["name"] = NAMEFIX.get(d["name"], d["name"])
+    directors = split
     if not directors:
         names = [d["name"] for d in mb.get("directors") or []] or lb.get("directors") or [c["name"] for c in jc.get("credits") or [] if c["role"] == "DIRECTOR"]
         if not names:
@@ -239,6 +267,9 @@ for f in films_raw:
     # images
     poster = f["poster"] if f.get("poster") and "film_default" not in f["poster"] else None
     poster_src = "IFFK" if poster else None
+    square_iffk = poster if poster and not is_portrait(poster) else None
+    if square_iffk:  # iffk.in now uploads many posters as padded squares; prefer a real portrait poster from elsewhere
+        poster, poster_src = None, None
     if not poster and lb.get("poster"):
         poster, poster_src = lb["poster"], "Letterboxd"
     if not poster and im.get("i", {}).get("imageUrl"):
@@ -247,6 +278,8 @@ for f in films_raw:
         poster, poster_src = jw_img(jc["posterUrl"]), "JustWatch"
     stills = list(f.get("stills") or [])
     backdrop = (mb.get("stills") or {}).get("retina") or (jw_img(jc["backdrops"][0]["backdropUrl"], "s1440") if jc.get("backdrops") else None) or (stills[0] if stills else None)
+    if not poster and square_iffk:
+        poster, poster_src = square_iffk, "IFFK"
     if not poster and mb.get("stills"):
         poster, poster_src = mb["stills"].get("standard"), "MUBI"
     if jc.get("backdrops"):

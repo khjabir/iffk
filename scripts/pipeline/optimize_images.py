@@ -10,7 +10,7 @@ Originals are kept in *Original fields. Images that fail to download keep their 
 """
 import json, os, io, hashlib, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from PIL import Image, ImageOps, ImageStat
+from PIL import Image, ImageOps, ImageStat, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -67,7 +67,7 @@ def make(job):
         return job, None
     out_rel = f"/img/{DIRNAME[kind]}/{key(url)}.webp"
     out = os.path.join(APP, "public", out_rel.lstrip("/"))
-    meta = os.path.join(CACHE, f"v2-{DIRNAME[kind]}-{key(url)}.json")
+    meta = os.path.join(CACHE, f"{'v3' if kind in 'pP' else 'v2'}-{DIRNAME[kind]}-{key(url)}.json")
     if os.path.exists(out) and os.path.exists(meta):
         return job, json.load(open(meta))
     b = fetch(url)
@@ -77,6 +77,12 @@ def make(job):
         im = ImageOps.exif_transpose(Image.open(io.BytesIO(b)))
         im = im.convert("RGB")
         mode, size, q = SPEC[kind]
+        if kind in "pP":
+            # IFFK pads many uploads onto a square of black or flat colour: trim the padding first
+            bg = Image.new("RGB", im.size, im.getpixel((0, 0)))
+            box = ImageChops.difference(im, bg).convert("L").point(lambda v: 255 if v > 28 else 0).getbbox()
+            if box and (box[2] - box[0]) * (box[3] - box[1]) < 0.9 * im.width * im.height and (box[2] - box[0]) > 80 and (box[3] - box[1]) > 80:
+                im = im.crop(box)
         if mode == "w" and im.width > size:
             im = im.resize((size, round(im.height * size / im.width)), Image.LANCZOS)
         elif mode == "h" and im.height > size:

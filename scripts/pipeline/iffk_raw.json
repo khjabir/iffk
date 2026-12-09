@@ -31,6 +31,12 @@
    "scraped": 3
   },
   {
+   "id": "Mjg4OTI4ODguMg==",
+   "name": "Jury Films",
+   "count": 5,
+   "scraped": 5
+  },
+  {
    "id": "MzI1NzAxNjQuODg=",
    "name": "Special Screening",
    "count": 1,
@@ -59,12 +65,6 @@
    "name": "The Makhmalbafs: A River of Images, A Sea of Dreams",
    "count": 5,
    "scraped": 5
-  },
-  {
-   "id": "NTI1MzI1MjQ=",
-   "name": "Spirit of Cinema Award: Shahrbanoo Sadat",
-   "count": 4,
-   "scraped": 4
   },
   {
    "id": "NTMwNTc4NDkuMjQ=",
@@ -247,16 +247,17 @@
    "scraped": 14
   },
   {
-   "id": "Mjg4OTI4ODguMg==",
-   "name": "Jury Films",
-   "count": null,
-   "scraped": 0
+   "id": "NTI1MzI1MjQ=",
+   "name": "Spirit of Cinema Award: Shahrbanoo Sadat",
+   "count": 4,
+   "scraped": 0,
+   "missingFromSite": true
   }
  ],
  "films": [
   {
    "id": "MTEwMzE4MzAwLjQ=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:30:15.jpg",
    "originalTitle": "Kami nour",
    "title": "A Bit of Light",
    "year": "",
@@ -267,20 +268,31 @@
    "url": "https://iffk.in/filmdetail/MTEwMzE4MzAwLjQ=",
    "primaryCategory": "World Cinema",
    "heading": "A Bit of Light / Kami nour",
-   "country": "Iran, Switzerland, Italy, Canada, Türkiye",
-   "directors": [],
+   "country": "Iran, Switzerland, Italy, Canada, Turkiye",
+   "directors": [
+    {
+     "name": "Ali Asgari",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:30:15.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796790628732567968.jpg",
+    "https://iffk.in/uploads/filmalbum/1796790628607126983.jpg",
+    "https://iffk.in/uploads/filmalbum/1796790628941401273.jpg",
+    "https://iffk.in/uploads/filmalbum/1796790628934746069.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "NzU2NDY4MzQuNTY=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:11:12.png",
    "originalTitle": "Mia mera sti zoi tis tzo: kefalaio Faidra",
    "title": "A Day in the Life of Jo: Chapter Phaedra",
    "year": "",
@@ -292,19 +304,28 @@
    "primaryCategory": "World Cinema",
    "heading": "A Day in the Life of Jo: Chapter Phaedra / Mia mera sti zoi tis tzo: kefalaio Faidra",
    "country": "Greece, Germany, France",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Jacqueline Lentzou",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:11:12.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796796729107378620.png",
+    "https://iffk.in/uploads/filmalbum/17967968221870167615.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTAyOTYzNzQ3LjA0",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:00:33.jpg",
    "originalTitle": "Der Verlorene Mann",
    "title": "A Fading Man",
    "year": "",
@@ -322,7 +343,12 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967924451348034311.jpg",
+    "https://iffk.in/uploads/filmalbum/17967924451436729654.jpg",
+    "https://iffk.in/uploads/filmalbum/17967924451880505105.jpg",
+    "https://iffk.in/uploads/filmalbum/1796792445338967385.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -352,7 +378,7 @@
   },
   {
    "id": "ODMwMDEzODcuOTI=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:45:55.png",
    "originalTitle": "A Long Winter",
    "title": "A Long Winter",
    "year": "",
@@ -370,7 +396,11 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967915631451752206.png",
+    "https://iffk.in/uploads/filmalbum/1796791631918438236.png",
+    "https://iffk.in/uploads/filmalbum/17967918071028124477.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -400,7 +430,7 @@
   },
   {
    "id": "MTAzNDg5MDcyLjI4",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:57:43.jpg",
    "originalTitle": "A Million Yard Stare",
    "title": "A Million Yard Stare",
    "year": "",
@@ -412,19 +442,31 @@
    "primaryCategory": "World Cinema",
    "heading": "A Million Yard Stare / A Million Yard Stare",
    "country": "Germany",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Ravi Gautam",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:57:43.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796792277328685543.jpg",
+    "https://iffk.in/uploads/filmalbum/1796792277468580406.jpg",
+    "https://iffk.in/uploads/filmalbum/17967922771985222798.jpg",
+    "https://iffk.in/uploads/filmalbum/17967922771191443170.jpg",
+    "https://iffk.in/uploads/filmalbum/1796792278996707456.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "NzQ1OTYxODQuMDg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:25:50.jpg",
    "originalTitle": "A Place to Heal",
    "title": "A Place to Heal",
    "year": "",
@@ -436,13 +478,22 @@
    "primaryCategory": "World Cinema",
    "heading": "A Place to Heal / A Place to Heal",
    "country": "France",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Cédric Kahn",
+     "photo": "https://iffk.in/uploads/Films/director_0812202615:25:50.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967435621145779103.jpg",
+    "https://iffk.in/uploads/filmalbum/1796743562948703896.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -496,7 +547,7 @@
   },
   {
    "id": "OTYxMzQ1MTguOTI=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:36:59.jpg",
    "originalTitle": "I Chto-to Escho",
    "title": "And Something Else",
    "year": "",
@@ -508,13 +559,25 @@
    "primaryCategory": "World Cinema",
    "heading": "And Something Else / I Chto-to Escho",
    "country": "Russia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Taymuraz Gogaev",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:36:59.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796794627276969251.jpg",
+    "https://iffk.in/uploads/filmalbum/1796794628655552844.jpg",
+    "https://iffk.in/uploads/filmalbum/17967946281841927539.jpg",
+    "https://iffk.in/uploads/filmalbum/1796794628357875847.jpg",
+    "https://iffk.in/uploads/filmalbum/17967946281591252198.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -544,7 +607,7 @@
   },
   {
    "id": "NzM1NDU1MzMuNg==",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:21:09.jpg",
    "originalTitle": "At Night",
    "title": "At Night",
    "year": "",
@@ -562,7 +625,13 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967432871043602039.jpg",
+    "https://iffk.in/uploads/filmalbum/1796743287410861459.jpg",
+    "https://iffk.in/uploads/filmalbum/17967432881531399089.jpg",
+    "https://iffk.in/uploads/filmalbum/1796743288305861289.jpg",
+    "https://iffk.in/uploads/filmalbum/17967432881517770916.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -592,7 +661,7 @@
   },
   {
    "id": "MTA3MTY2MzQ4Ljk2",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:41:59.jpg",
    "originalTitle": "Balcanica",
    "title": "Balcanica",
    "year": "",
@@ -604,13 +673,24 @@
    "primaryCategory": "World Cinema",
    "heading": "Balcanica / Balcanica",
    "country": "Italy, Serbia, Croatia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Nicola Sorcinelli",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:41:59.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796791390800782528.jpg",
+    "https://iffk.in/uploads/filmalbum/17967913902136299080.jpg",
+    "https://iffk.in/uploads/filmalbum/179679139086638750.jpg",
+    "https://iffk.in/uploads/filmalbum/17967913902096852422.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -640,7 +720,7 @@
   },
   {
    "id": "OTI0NTcyNDIuMjQ=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:02:53.jpg",
    "originalTitle": "Body of Glass",
    "title": "Body of Glass",
    "year": "",
@@ -652,13 +732,25 @@
    "primaryCategory": "World Cinema",
    "heading": "Body of Glass / Body of Glass",
    "country": "France, Germany",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Naëmi Ada",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:02:53.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796796183747993186.jpg",
+    "https://iffk.in/uploads/filmalbum/17967961831396538098.jpg",
+    "https://iffk.in/uploads/filmalbum/17967961831552293777.jpg",
+    "https://iffk.in/uploads/filmalbum/1796796183319927497.jpg",
+    "https://iffk.in/uploads/filmalbum/17967961831761481809.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -712,7 +804,7 @@
   },
   {
    "id": "Nzg3OTg3ODY=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:29:07.png",
    "originalTitle": "I figli della scimmia",
    "title": "Children of the Monkey",
    "year": "",
@@ -724,19 +816,28 @@
    "primaryCategory": "World Cinema",
    "heading": "Children of the Monkey / I figli della scimmia",
    "country": "Italy",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Tommaso Landucci",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:26:55.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796790451769741112.png",
+    "https://iffk.in/uploads/filmalbum/17967904821559799906.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "OTI5ODI1NjcuNDg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:56:38.jpg",
    "originalTitle": "Watashi no Shiranai Kodomotachi (わたしの知らない子どもたち)",
    "title": "Children Untold",
    "year": "",
@@ -748,19 +849,31 @@
    "primaryCategory": "World Cinema",
    "heading": "Children Untold / Watashi no Shiranai Kodomotachi (わたしの知らない子どもたち)",
    "country": "Japan",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Miwa Nishikawa",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:56:38.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796795806848624222.jpg",
+    "https://iffk.in/uploads/filmalbum/1796795807981976141.jpg",
+    "https://iffk.in/uploads/filmalbum/1796795807302513138.jpg",
+    "https://iffk.in/uploads/filmalbum/1796795807831752833.jpg",
+    "https://iffk.in/uploads/filmalbum/17967958071718270071.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "Njg4MTc2MDYuNDQ=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202614:53:00.jpg",
    "originalTitle": "Complaint No. 713317",
    "title": "Complaint No. 713317",
    "year": "",
@@ -772,13 +885,24 @@
    "primaryCategory": "World Cinema",
    "heading": "Complaint No. 713317 / Complaint No. 713317",
    "country": "Egypt",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Yasser Shafiey",
+     "photo": "https://iffk.in/uploads/Films/director_0812202614:53:00.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967416731934151969.jpg",
+    "https://iffk.in/uploads/filmalbum/17967416731658277051.jpg",
+    "https://iffk.in/uploads/filmalbum/17967416741465398226.jpg",
+    "https://iffk.in/uploads/filmalbum/179674167459305075.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -808,7 +932,7 @@
   },
   {
    "id": "NzMwMjAyMDguMzY=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:14:36.jpg",
    "originalTitle": "Демони",
    "title": "Demons",
    "year": "",
@@ -820,19 +944,31 @@
    "primaryCategory": "World Cinema",
    "heading": "Demons / Демони",
    "country": "Ukraine, Poland",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Natalka Vorozhbyt",
+     "photo": "https://iffk.in/uploads/Films/director_0812202615:14:36.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967429391883926318.jpg",
+    "https://iffk.in/uploads/filmalbum/17967429391205461198.jpg",
+    "https://iffk.in/uploads/filmalbum/1796742939897613822.jpg",
+    "https://iffk.in/uploads/filmalbum/1796742939310932283.jpg",
+    "https://iffk.in/uploads/filmalbum/1796742939510916276.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "NzUxMjE1MDkuMzI=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:30:17.jpg",
    "originalTitle": "Un détour par Diane",
    "title": "Diane in the Loop",
    "year": "",
@@ -844,19 +980,31 @@
    "primaryCategory": "World Cinema",
    "heading": "Diane in the Loop / Un détour par Diane",
    "country": "Belgium, France",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Ann Sirot, Raphaël Balboni",
+     "photo": "https://iffk.in/uploads/Films/director_0812202615:30:17.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796743831389855051.jpg",
+    "https://iffk.in/uploads/filmalbum/17967438311371409016.jpg",
+    "https://iffk.in/uploads/filmalbum/1796743831435643848.jpg",
+    "https://iffk.in/uploads/filmalbum/17967438311050964528.jpg",
+    "https://iffk.in/uploads/filmalbum/17967438312080929315.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "NzA5MTg5MDcuNA==",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:05:06.jpg",
    "originalTitle": "Elephants in the Fog",
    "title": "Elephants in the Fog",
    "year": "",
@@ -868,19 +1016,28 @@
    "primaryCategory": "World Cinema",
    "heading": "Elephants in the Fog / Elephants in the Fog",
    "country": "Nepal, Germany, Brazil, France, Norway",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Abinash Bikram Shah",
+     "photo": "https://iffk.in/uploads/Films/director_0812202615:05:06.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796742398309656479.jpg",
+    "https://iffk.in/uploads/filmalbum/17967423991683646755.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "NjgyOTIyODEuMg==",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202614:49:14.jpg",
    "originalTitle": "Moragheb",
    "title": "Falling House",
    "year": "",
@@ -892,13 +1049,21 @@
    "primaryCategory": "World Cinema",
    "heading": "Falling House / Moragheb",
    "country": "Iran, United States, Germany",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Mohsen Gharaei",
+     "photo": "https://iffk.in/uploads/Films/director_0812202614:49:14.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967413622030338433.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -928,7 +1093,7 @@
   },
   {
    "id": "OTQ1NTg1NDMuMg==",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:45:56.jpg",
    "originalTitle": "Хрупкость. Выдумщица",
    "title": "Fragility. Little Taleteller",
    "year": "",
@@ -940,13 +1105,25 @@
    "primaryCategory": "World Cinema",
    "heading": "Fragility. Little Taleteller / Хрупкость. Выдумщица",
    "country": "Russia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Ksenia Zueva",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:45:56.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796795165943023365.jpg",
+    "https://iffk.in/uploads/filmalbum/1796795165535854065.jpg",
+    "https://iffk.in/uploads/filmalbum/1796795165821735815.jpg",
+    "https://iffk.in/uploads/filmalbum/17967951651124777161.jpg",
+    "https://iffk.in/uploads/filmalbum/17967951651656314178.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -1000,7 +1177,7 @@
   },
   {
    "id": "OTY2NTk4NDQuMTY=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:33:47.jpg",
    "originalTitle": "Девочки учатся бриться",
    "title": "GirlsBlade",
    "year": "",
@@ -1012,13 +1189,25 @@
    "primaryCategory": "World Cinema",
    "heading": "GirlsBlade / Девочки учатся бриться",
    "country": "Russia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Olga Pankratova",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:33:47.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796794435846096356.jpg",
+    "https://iffk.in/uploads/filmalbum/17967944351126132323.jpg",
+    "https://iffk.in/uploads/filmalbum/1796794435873575931.jpg",
+    "https://iffk.in/uploads/filmalbum/179679443590993082.jpg",
+    "https://iffk.in/uploads/filmalbum/17967944351271016764.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -1072,7 +1261,7 @@
   },
   {
    "id": "ODgyNTQ2NDAuMzI=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:08:22.png",
    "originalTitle": "Sar beh Sar (سر به سر)",
    "title": "Head to Head",
    "year": "",
@@ -1084,13 +1273,24 @@
    "primaryCategory": "World Cinema",
    "heading": "Head to Head / Sar beh Sar (سر به سر)",
    "country": "Iran, Germany",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Ghasideh Golmakani",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:08:22.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967929411392399256.png",
+    "https://iffk.in/uploads/filmalbum/17967929741863713526.png",
+    "https://iffk.in/uploads/filmalbum/1796793014303878.png",
+    "https://iffk.in/uploads/filmalbum/1796793043211539352.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -1192,7 +1392,7 @@
   },
   {
    "id": "ODE0MjU0MTIuMg==",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:46:52.png",
    "originalTitle": "Skyrybos karo metu",
    "title": "How to Divorce During the War",
    "year": "",
@@ -1204,23 +1404,38 @@
    "primaryCategory": "World Cinema",
    "heading": "How to Divorce During the War / Skyrybos karo metu",
    "country": "Lithuania, Luxembourg, Ireland, Czechia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Andrius Blaževičius",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:46:52.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796798822984493712.png",
+    "https://iffk.in/uploads/filmalbum/17967988221496687506.png",
+    "https://iffk.in/uploads/filmalbum/1796798823128765015.png",
+    "https://iffk.in/uploads/filmalbum/17967988231635134969.png",
+    "https://iffk.in/uploads/filmalbum/17967988231533554202.png",
+    "https://iffk.in/uploads/filmalbum/17967988601336042841.png",
+    "https://iffk.in/uploads/filmalbum/1796798860607457426.png",
+    "https://iffk.in/uploads/filmalbum/179679886044283859.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTAwODYyNDQ2LjA4",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:17:48.jpg",
    "originalTitle": "I Plant My Hand in the Garden",
    "title": "I Plant My Hand in the Garden",
    "year": "",
-   "language": "English, Farsi, German, Serbo-Croatian",
+   "language": "English, Farsi, German, Serbo Croatian",
    "categories": [
     "MjEwMTMwMC45Ng=="
    ],
@@ -1228,19 +1443,30 @@
    "primaryCategory": "World Cinema",
    "heading": "I Plant My Hand in the Garden / I Plant My Hand in the Garden",
    "country": "Germany, Serbia, United States",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Boris Hadžija, Hoda Taheri",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:17:48.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967935341278038651.jpg",
+    "https://iffk.in/uploads/filmalbum/1796793534559848406.jpg",
+    "https://iffk.in/uploads/filmalbum/17967935341106455188.jpg",
+    "https://iffk.in/uploads/filmalbum/17967935341824426654.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "NzI0OTQ4ODMuMTI=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:11:13.jpg",
    "originalTitle": "I Rarely Wake Up Dreaming",
    "title": "I Rarely Wake Up Dreaming",
    "year": "",
@@ -1252,13 +1478,25 @@
    "primaryCategory": "World Cinema",
    "heading": "I Rarely Wake Up Dreaming / I Rarely Wake Up Dreaming",
    "country": "Ukraine, Germany",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Isabelle Stever",
+     "photo": "https://iffk.in/uploads/Films/director_0812202615:11:13.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967426831394224350.jpg",
+    "https://iffk.in/uploads/filmalbum/17967427011941918389.jpg",
+    "https://iffk.in/uploads/filmalbum/17967427011436248139.jpg",
+    "https://iffk.in/uploads/filmalbum/1796742701240857677.jpg",
+    "https://iffk.in/uploads/filmalbum/1796742701622373512.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -1288,7 +1526,7 @@
   },
   {
    "id": "NzcyMjI4MTAuMjg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:20:03.png",
    "originalTitle": "Muyou no hito",
    "title": "In My Father's Room",
    "year": "",
@@ -1300,19 +1538,31 @@
    "primaryCategory": "World Cinema",
    "heading": "In My Father's Room / Muyou no hito",
    "country": "Japan",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Maha Harada",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:20:03.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796790039419119416.png",
+    "https://iffk.in/uploads/filmalbum/17967900741893547923.png",
+    "https://iffk.in/uploads/filmalbum/1796790119657917741.png",
+    "https://iffk.in/uploads/filmalbum/17967901601863438379.png",
+    "https://iffk.in/uploads/filmalbum/179679020618992880.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "Nzk4NDk0MzYuNDg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:56:19.png",
    "originalTitle": "Ivan & Hadoum",
    "title": "Iván & Hadoum",
    "year": "",
@@ -1324,19 +1574,29 @@
    "primaryCategory": "World Cinema",
    "heading": "Iván & Hadoum / Ivan & Hadoum",
    "country": "Spain, Germany, Belgium",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Ian de la Rosa",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:56:19.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796792267219168967.png",
+    "https://iffk.in/uploads/filmalbum/1796792417776423301.png",
+    "https://iffk.in/uploads/filmalbum/1796792526328701174.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "ODk4MzA2MTYuMDQ=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:13:22.png",
    "originalTitle": "Krux",
    "title": "Krux",
    "year": "",
@@ -1348,19 +1608,28 @@
    "primaryCategory": "World Cinema",
    "heading": "Krux / Krux",
    "country": "Poland, Germany",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Ulrike Vahl",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:13:22.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967932431110153725.png",
+    "https://iffk.in/uploads/filmalbum/17967932941146080289.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "OTg3NjExNDUuMTI=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:25:25.jpg",
    "originalTitle": "La La Falls",
    "title": "La La Falls",
    "year": "",
@@ -1372,19 +1641,29 @@
    "primaryCategory": "World Cinema",
    "heading": "La La Falls / La La Falls",
    "country": "Australia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Alan King",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:25:25.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967939332139777844.jpg",
+    "https://iffk.in/uploads/filmalbum/17967939331851646870.jpg",
+    "https://iffk.in/uploads/filmalbum/1796793934286280829.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "ODkzMDUyOTAuOA==",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202607:00:00.jpg",
    "originalTitle": "Le Faux Soir",
    "title": "Le Faux Soir",
    "year": "",
@@ -1402,7 +1681,12 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967996091245086810.jpg",
+    "https://iffk.in/uploads/filmalbum/1796799609618241353.jpg",
+    "https://iffk.in/uploads/filmalbum/17967996092056712180.jpg",
+    "https://iffk.in/uploads/filmalbum/17967996091846788880.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -1528,7 +1812,7 @@
   },
   {
    "id": "OTUwODM4NjguNDQ=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:42:22.jpg",
    "originalTitle": "Butterflies",
    "title": "Moths",
    "year": "",
@@ -1540,19 +1824,30 @@
    "primaryCategory": "World Cinema",
    "heading": "Moths / Butterflies",
    "country": "Russia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Gelya Stankevich",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:42:22.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967949501313338371.jpg",
+    "https://iffk.in/uploads/filmalbum/17967949501321247743.jpg",
+    "https://iffk.in/uploads/filmalbum/17967949501845760375.jpg",
+    "https://iffk.in/uploads/filmalbum/1796794950241290294.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "OTU2MDkxOTMuNjg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:39:41.jpg",
    "originalTitle": "My North",
    "title": "My North",
    "year": "",
@@ -1564,19 +1859,31 @@
    "primaryCategory": "World Cinema",
    "heading": "My North / My North",
    "country": "Russia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Yulia Krylova",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:39:41.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967947902662524.jpg",
+    "https://iffk.in/uploads/filmalbum/1796794790371741149.jpg",
+    "https://iffk.in/uploads/filmalbum/17967947901154337149.jpg",
+    "https://iffk.in/uploads/filmalbum/17967947901434490871.jpg",
+    "https://iffk.in/uploads/filmalbum/17967947901186794566.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "NzYxNzIxNTkuOA==",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:41:40.jpg",
    "originalTitle": "بەهەشت نابینیت ئەگەر ژن بتکوژێت",
    "title": "No Paradise If You Are Killed by a Woman",
    "year": "",
@@ -1588,19 +1895,27 @@
    "primaryCategory": "World Cinema",
    "heading": "No Paradise If You Are Killed by a Woman / بەهەشت نابینیت ئەگەر ژن بتکوژێت",
    "country": "Norway, Iraq, United Arab Emirates, Sweden",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Halkawt Mustafa",
+     "photo": "https://iffk.in/uploads/Films/director_0812202615:41:40.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796744508934322015.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTA4MjE2OTk5LjQ0",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:38:02.jpg",
    "originalTitle": "Ne Zoloto",
    "title": "Not Gold",
    "year": "",
@@ -1612,19 +1927,30 @@
    "primaryCategory": "World Cinema",
    "heading": "Not Gold / Ne Zoloto",
    "country": "Russia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Takhmina Miusse",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:38:02.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967910911823946868.jpg",
+    "https://iffk.in/uploads/filmalbum/17967910911053150941.jpg",
+    "https://iffk.in/uploads/filmalbum/1796791091397864048.jpg",
+    "https://iffk.in/uploads/filmalbum/1796791091486593764.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTA0MDE0Mzk3LjUy",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:48:51.jpg",
    "originalTitle": "Cattiva strada",
    "title": "On Edge",
    "year": "",
@@ -1636,13 +1962,21 @@
    "primaryCategory": "World Cinema",
    "heading": "On Edge / Cattiva strada",
    "country": "Italy",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Davide Angiuli",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:48:51.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967917692085031863.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -1672,7 +2006,7 @@
   },
   {
    "id": "OTQwMzMyMTcuOTY=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:52:40.jpg",
    "originalTitle": "Gente de la ruta",
    "title": "People from the Road",
    "year": "",
@@ -1682,15 +2016,25 @@
    ],
    "url": "https://iffk.in/filmdetail/OTQwMzMyMTcuOTY=",
    "primaryCategory": "World Cinema",
-   "heading": "People from the Road /\nGente de la ruta",
+   "heading": "People from the Road / Gente de la ruta",
    "country": "Argentina",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Lucas Koziarski",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:52:40.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796795569650598527.jpg",
+    "https://iffk.in/uploads/filmalbum/17967955691271912105.jpg",
+    "https://iffk.in/uploads/filmalbum/17967955701758643206.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -1792,7 +2136,7 @@
   },
   {
    "id": "ODAzNzQ3NjEuNzI=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:37:32.png",
    "originalTitle": "Shame And Money",
    "title": "Shame and Money",
    "year": "",
@@ -1804,13 +2148,25 @@
    "primaryCategory": "World Cinema",
    "heading": "Shame and Money / Shame And Money",
    "country": "Kosovo, Germany, Slovenia, North Macedonia, Albania, Belgium",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Visar Morina",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:37:32.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796791087363859409.png",
+    "https://iffk.in/uploads/filmalbum/17967911181881715972.png",
+    "https://iffk.in/uploads/filmalbum/1796791155618962015.png",
+    "https://iffk.in/uploads/filmalbum/17967911901481342377.png",
+    "https://iffk.in/uploads/filmalbum/17967912251478772164.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -1840,7 +2196,7 @@
   },
   {
    "id": "MTA2MTE1Njk4LjQ4",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:45:50.jpg",
    "originalTitle": "Den' Rozhdeniya Sidney Lumeta",
    "title": "Sidney Lumet's Birthday",
    "year": "",
@@ -1852,13 +2208,24 @@
    "primaryCategory": "World Cinema",
    "heading": "Sidney Lumet's Birthday / Den' Rozhdeniya Sidney Lumeta",
    "country": "Russia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Raul Geidarov",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:45:50.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796791560898018401.jpg",
+    "https://iffk.in/uploads/filmalbum/1796791560601863420.jpg",
+    "https://iffk.in/uploads/filmalbum/17967915601718936486.jpg",
+    "https://iffk.in/uploads/filmalbum/1796791560895081384.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -1888,7 +2255,7 @@
   },
   {
    "id": "MTAyNDM4NDIxLjg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:06:05.jpg",
    "originalTitle": "Staubwelt",
    "title": "Staubwelt",
    "year": "",
@@ -1900,19 +2267,31 @@
    "primaryCategory": "World Cinema",
    "heading": "Staubwelt / Staubwelt",
    "country": "Finland, Sweden",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Sawandi Groskind",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:06:05.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967928002047311433.jpg",
+    "https://iffk.in/uploads/filmalbum/1796792800679410511.jpg",
+    "https://iffk.in/uploads/filmalbum/1796792801925545543.jpg",
+    "https://iffk.in/uploads/filmalbum/1796792801757093393.jpg",
+    "https://iffk.in/uploads/filmalbum/17967928011528712853.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "OTgyMzU4MTkuODg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:29:45.jpg",
    "originalTitle": "Ostrov Sukho",
    "title": "Sukho Island",
    "year": "",
@@ -1930,13 +2309,19 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967941942082466547.jpg",
+    "https://iffk.in/uploads/filmalbum/1796794194867622201.jpg",
+    "https://iffk.in/uploads/filmalbum/17967941951769946278.jpg",
+    "https://iffk.in/uploads/filmalbum/17967941951931198183.jpg",
+    "https://iffk.in/uploads/filmalbum/1796794195250322483.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTExODk0Mjc2LjEy",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202604:25:13.jpg",
    "originalTitle": "Meorekhariskhovani roli",
    "title": "Supporting Role",
    "year": "",
@@ -1947,20 +2332,31 @@
    "url": "https://iffk.in/filmdetail/MTExODk0Mjc2LjEy",
    "primaryCategory": "World Cinema",
    "heading": "Supporting Role / Meorekhariskhovani roli",
-   "country": "Georgia, Estonia, Türkiye, Switzerland, United States",
-   "directors": [],
+   "country": "Georgia, Estonia, Turkiye, Switzerland, United States",
+   "directors": [
+    {
+     "name": "Ana Urushadze",
+     "photo": "https://iffk.in/uploads/Films/director_0912202604:25:13.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796790324114891362.jpg",
+    "https://iffk.in/uploads/filmalbum/1796790324712997141.jpg",
+    "https://iffk.in/uploads/filmalbum/17967903241882808995.jpg",
+    "https://iffk.in/uploads/filmalbum/1796790324965459792.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTEzOTk1NTc3LjA4",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:17:46.png",
    "originalTitle": "告別的年代",
    "title": "The Age of Goodbyes",
    "year": "",
@@ -1978,13 +2374,18 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967971051847170667.png",
+    "https://iffk.in/uploads/filmalbum/1796797156563659542.png",
+    "https://iffk.in/uploads/filmalbum/1796797205314508739.png",
+    "https://iffk.in/uploads/filmalbum/1796797256219169132.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "OTAzNTU5NDEuMjg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:11:39.jpg",
    "originalTitle": "El mal hijo",
    "title": "The Bad Son",
    "year": "",
@@ -1996,19 +2397,30 @@
    "primaryCategory": "World Cinema",
    "heading": "The Bad Son / El mal hijo",
    "country": "Spain",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Jaime Lorente",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:11:39.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796796740700746706.jpg",
+    "https://iffk.in/uploads/filmalbum/1796796741590089784.png",
+    "https://iffk.in/uploads/filmalbum/1796796741179071455.jpg",
+    "https://iffk.in/uploads/filmalbum/17967967411420355727.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTA5NzkyOTc1LjE2",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202607:12:44.jpg",
    "originalTitle": "El ser querido",
    "title": "The Beloved",
    "year": "",
@@ -2020,19 +2432,29 @@
    "primaryCategory": "World Cinema",
    "heading": "The Beloved / El ser querido",
    "country": "Spain, France",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Rodrigo Sorogoyen",
+     "photo": "https://iffk.in/uploads/Films/director_0912202607:12:44.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17968003741009157179.jpg",
+    "https://iffk.in/uploads/filmalbum/17968003742010714767.jpg",
+    "https://iffk.in/uploads/filmalbum/17968003741382502049.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "ODc3MjkzMTUuMDg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202607:18:04.jpg",
    "originalTitle": "El bovino de los cuernos curvos",
    "title": "The Bovine with the Curved Horns",
    "year": "",
@@ -2044,13 +2466,23 @@
    "primaryCategory": "World Cinema",
    "heading": "The Bovine with the Curved Horns / El bovino de los cuernos curvos",
    "country": "Colombia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Omar E. Ospina Giraldo",
+     "photo": "https://iffk.in/uploads/Films/director_0912202607:18:04.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17968006922056224534.jpg",
+    "https://iffk.in/uploads/filmalbum/1796800692804029076.jpg",
+    "https://iffk.in/uploads/filmalbum/17968006921818790473.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -2176,7 +2608,7 @@
   },
   {
    "id": "OTcxODUxNjkuNA==",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202607:21:24.jpg",
    "originalTitle": "Bolshaya zemlya",
    "title": "The Mainland",
    "year": "",
@@ -2188,19 +2620,28 @@
    "primaryCategory": "World Cinema",
    "heading": "The Mainland / Bolshaya zemlya",
    "country": "Russia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Yuliya Trofimova",
+     "photo": "https://iffk.in/uploads/Films/director_0912202607:21:24.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17968008961983807375.jpg",
+    "https://iffk.in/uploads/filmalbum/17968008961296423577.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "OTkyODY0NzAuMzY=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202607:24:34.jpg",
    "originalTitle": "El Deshielo",
    "title": "The Meltdown",
    "year": "",
@@ -2212,19 +2653,30 @@
    "primaryCategory": "World Cinema",
    "heading": "The Meltdown / El Deshielo",
    "country": "Chile, Mexico, Spain, United States",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Manuela Martelli",
+     "photo": "https://iffk.in/uploads/Films/director_0912202607:27:45.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17968010841303874115.jpg",
+    "https://iffk.in/uploads/filmalbum/1796801084720442999.jpg",
+    "https://iffk.in/uploads/filmalbum/179680108546564316.jpg",
+    "https://iffk.in/uploads/filmalbum/17968010852057818408.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTA1NTkwMzczLjI0",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202607:20:07.png",
    "originalTitle": "Die Miserable Mutter",
    "title": "The Miserable Mother",
    "year": "",
@@ -2242,7 +2694,13 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796800815956824493.png",
+    "https://iffk.in/uploads/filmalbum/17968008511077788236.png",
+    "https://iffk.in/uploads/filmalbum/17968008971099516984.png",
+    "https://iffk.in/uploads/filmalbum/17968009331692813091.png",
+    "https://iffk.in/uploads/filmalbum/1796800985689304647.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -2259,14 +2717,20 @@
    "url": "https://iffk.in/filmdetail/OTM1MDc4OTIuNzI=",
    "primaryCategory": "World Cinema",
    "heading": "The Name of the Song / Sırtına Bir Şey Giy",
-   "country": "Türkiye",
+   "country": "Turkiye",
    "directors": [],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17968003961503900750.png",
+    "https://iffk.in/uploads/filmalbum/1796800441822003135.png",
+    "https://iffk.in/uploads/filmalbum/17968004771773185598.png",
+    "https://iffk.in/uploads/filmalbum/1796800524136250546.png",
+    "https://iffk.in/uploads/filmalbum/17968005682136926694.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -2296,7 +2760,7 @@
   },
   {
    "id": "MTEyNDE5NjAxLjM2",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:01:10.png",
    "originalTitle": "첫세계",
    "title": "The World Before",
    "year": "",
@@ -2314,13 +2778,18 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796795680998432825.png",
+    "https://iffk.in/uploads/filmalbum/1796795753951500280.png",
+    "https://iffk.in/uploads/filmalbum/1796795824654543956.png",
+    "https://iffk.in/uploads/filmalbum/1796795917827358271.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTA2NjQxMDIzLjcy",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202607:06:06.png",
    "originalTitle": "Vgainoun mesa ap ti Margo",
    "title": "They Come Out of Margo",
    "year": "",
@@ -2338,13 +2807,19 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796799974281453619.png",
+    "https://iffk.in/uploads/filmalbum/1796800009656365951.png",
+    "https://iffk.in/uploads/filmalbum/1796800047887162574.png",
+    "https://iffk.in/uploads/filmalbum/1796800081860530705.png",
+    "https://iffk.in/uploads/filmalbum/17968001191328040380.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "OTE0MDY1OTEuNzY=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202607:00:32.png",
    "originalTitle": "Ghaza 13 (غزة ١٣)",
    "title": "Thirteen in Gaza",
    "year": "",
@@ -2356,19 +2831,31 @@
    "primaryCategory": "World Cinema",
    "heading": "Thirteen in Gaza / Ghaza 13 (غزة ١٣)",
    "country": "State of Palestine",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Hosam Abu Dan",
+     "photo": "https://iffk.in/uploads/Films/director_0912202607:00:32.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967996841956601626.png",
+    "https://iffk.in/uploads/filmalbum/1796799721365360839.png",
+    "https://iffk.in/uploads/filmalbum/1796799769937035345.png",
+    "https://iffk.in/uploads/filmalbum/17967998091618921874.png",
+    "https://iffk.in/uploads/filmalbum/1796799851771876798.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTA5MjY3NjQ5Ljky",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:55:50.png",
    "originalTitle": "Titanic Ocean",
    "title": "Titanic Ocean",
    "year": "",
@@ -2380,19 +2867,28 @@
    "primaryCategory": "World Cinema",
    "heading": "Titanic Ocean / Titanic Ocean",
    "country": "Spain, France, Greece, Japan, Romania, Germany, Netherlands",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Konstantina Kotzamani",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:55:50.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796799400249028162.png",
+    "https://iffk.in/uploads/filmalbum/17967994421408469455.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTE2MDk2ODc4LjA0",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:44:19.png",
    "originalTitle": "Heimsuchung – Eine Jahrhundertgeschichte",
    "title": "Visitation",
    "year": "",
@@ -2404,19 +2900,28 @@
    "primaryCategory": "World Cinema",
    "heading": "Visitation / Heimsuchung – Eine Jahrhundertgeschichte",
    "country": "Germany",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Volker Schlöndorff",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:44:19.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967986971043780275.png",
+    "https://iffk.in/uploads/filmalbum/1796798732801230485.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "ODcyMDM5ODkuODQ=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:41:28.png",
    "originalTitle": "Dziki, dziki wschód",
    "title": "Wild, Wild East",
    "year": "",
@@ -2428,19 +2933,27 @@
    "primaryCategory": "World Cinema",
    "heading": "Wild, Wild East / Dziki, dziki wschód",
    "country": "Poland, Cyprus",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Jan Holoubek",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:41:47.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967984111390555473.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTEzNDcwMjUxLjg0",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:33:36.png",
    "originalTitle": "Зогсоол",
    "title": "Zogsool",
    "year": "",
@@ -2452,13 +2965,23 @@
    "primaryCategory": "World Cinema",
    "heading": "Zogsool / Зогсоол",
    "country": "Mongolia, Germany",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Byamba Sakhya",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:33:36.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796798056610894314.png",
+    "https://iffk.in/uploads/filmalbum/1796798095330406376.png",
+    "https://iffk.in/uploads/filmalbum/1796798133754549912.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -3357,6 +3880,150 @@
    "durationText": null
   },
   {
+   "id": "MTMzNDMyNjEwLjk2",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:28:04.png",
+   "originalTitle": "Mommy Blue",
+   "title": "Mommy Blue",
+   "year": "",
+   "language": "Hungarian",
+   "categories": [
+    "Mjg4OTI4ODguMg=="
+   ],
+   "url": "https://iffk.in/filmdetail/MTMzNDMyNjEwLjk2",
+   "primaryCategory": "Jury Films",
+   "heading": "Mommy Blue / Mommy Blue",
+   "country": "Hungary",
+   "directors": [
+    {
+     "name": "Mayer Bernadette",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:28:04.png",
+     "bio": null
+    }
+   ],
+   "synopsis": null,
+   "cast": null,
+   "crew": null,
+   "producer": null,
+   "writer": null,
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967942021396459046.png",
+    "https://iffk.in/uploads/filmalbum/1796794246966675934.png",
+    "https://iffk.in/uploads/filmalbum/17967942952051107222.png",
+    "https://iffk.in/uploads/filmalbum/179679434156392657.png",
+    "https://iffk.in/uploads/filmalbum/1796794381372080549.png"
+   ],
+   "iffkTrailer": null,
+   "durationText": null
+  },
+  {
+   "id": "MTMxMzMxMzEw",
+   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "originalTitle": "سگ‌های ولگرد",
+   "title": "Stray Dogs",
+   "year": "",
+   "language": "Persian",
+   "categories": [
+    "Mjg4OTI4ODguMg=="
+   ],
+   "url": "https://iffk.in/filmdetail/MTMxMzMxMzEw",
+   "primaryCategory": "Jury Films",
+   "heading": "Stray Dogs / سگ‌های ولگرد",
+   "country": "Afghanistan, France, Iran",
+   "directors": [],
+   "synopsis": null,
+   "cast": null,
+   "crew": null,
+   "producer": null,
+   "writer": null,
+   "stills": [],
+   "iffkTrailer": null,
+   "durationText": null
+  },
+  {
+   "id": "MTMxODU2NjM1LjI0",
+   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "originalTitle": "Dweepa",
+   "title": "The Island",
+   "year": "",
+   "language": "Kannada",
+   "categories": [
+    "Mjg4OTI4ODguMg=="
+   ],
+   "url": "https://iffk.in/filmdetail/MTMxODU2NjM1LjI0",
+   "primaryCategory": "Jury Films",
+   "heading": "The Island / Dweepa",
+   "country": "India",
+   "directors": [],
+   "synopsis": null,
+   "cast": null,
+   "crew": null,
+   "producer": null,
+   "writer": null,
+   "stills": [],
+   "iffkTrailer": null,
+   "durationText": null
+  },
+  {
+   "id": "MTMyOTA3Mjg1Ljcy",
+   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "originalTitle": "Sekala Niskala",
+   "title": "The Seen and Unseen",
+   "year": "",
+   "language": "Indonesian",
+   "categories": [
+    "Mjg4OTI4ODguMg=="
+   ],
+   "url": "https://iffk.in/filmdetail/MTMyOTA3Mjg1Ljcy",
+   "primaryCategory": "Jury Films",
+   "heading": "The Seen and Unseen / Sekala Niskala",
+   "country": "Australia, Indonesia, Netherlands, Qatar",
+   "directors": [],
+   "synopsis": null,
+   "cast": null,
+   "crew": null,
+   "producer": null,
+   "writer": null,
+   "stills": [],
+   "iffkTrailer": null,
+   "durationText": null
+  },
+  {
+   "id": "MTMyMzgxOTYwLjQ4",
+   "poster": "https://iffk.in/uploads/Films/poster0912202605:35:10.png",
+   "originalTitle": "Xiang hun nu",
+   "title": "Woman Sesame Oil Maker",
+   "year": "",
+   "language": "Mandarin, Chinese",
+   "categories": [
+    "Mjg4OTI4ODguMg=="
+   ],
+   "url": "https://iffk.in/filmdetail/MTMyMzgxOTYwLjQ4",
+   "primaryCategory": "Jury Films",
+   "heading": "Woman Sesame Oil Maker / Xiang hun nu",
+   "country": "China",
+   "directors": [
+    {
+     "name": "Xie Fie",
+     "photo": "https://iffk.in/uploads/Films/director_0912202605:35:10.png",
+     "bio": null
+    }
+   ],
+   "synopsis": null,
+   "cast": null,
+   "crew": null,
+   "producer": null,
+   "writer": null,
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796794542752764822.png",
+    "https://iffk.in/uploads/filmalbum/17967945801993272032.png",
+    "https://iffk.in/uploads/filmalbum/17967946291239815580.png",
+    "https://iffk.in/uploads/filmalbum/17967946651818473259.png",
+    "https://iffk.in/uploads/filmalbum/1796794714565522409.png"
+   ],
+   "iffkTrailer": null,
+   "durationText": null
+  },
+  {
    "id": "MTM1NTMzOTExLjky",
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Takdir Terakhir",
@@ -3969,140 +4636,11 @@
    "durationText": null
   },
   {
-   "id": "MzMwOTU0OTAuMTI=",
-   "poster": "https://iffk.in/uploads/Films/poster0812202610:03:15.jpg",
-   "originalTitle": "Kabul Jan",
-   "title": "No Good Men",
-   "year": "2026",
-   "language": "Dari, Pashto",
-   "categories": [
-    "NTI1MzI1MjQ="
-   ],
-   "url": "https://iffk.in/filmdetail/MzMwOTU0OTAuMTI=",
-   "primaryCategory": "Spirit of Cinema Award: Shahrbanoo Sadat",
-   "heading": "No Good Men / Kabul Jan",
-   "country": "Afghanistan, Denmark, France, Germany, Norway",
-   "directors": [
-    {
-     "name": "Shahrbanoo Sadat",
-     "photo": "https://iffk.in/uploads/Films/director_0812202610:03:15.jpg",
-     "bio": null
-    }
-   ],
-   "synopsis": "2021, Afghanistan, right before the Taliban’s return. Naru, the only camerawoman at Kabul’s main TV station, struggles to keep custody of her three-year-old son after leaving her serial cheater husband. Convinced no good men exist in her country, Naru is caught off guard when Qodrat, Kabul TV’s most important journalist, gives her a career opportunity. As the two crisscross the city reporting on its last days of freedom, sparks fly and Naru starts to doubt herself: could there actually be a good man out there?",
-   "cast": "Shahrbanoo Sadat, Anwar Hashimi, Liam Hussaini",
-   "crew": "Dop: Virginie Surdej\nEditor: Alexandra Strauss\nMusic: Harpreet Bansal, Therese Aune, Kristian Eidnes Andersen\nSound: Anne Gry Friis Kristensen, Sigrid DPA Jensen",
-   "producer": "Katja Adomeit, Shahrbanoo Sadat, Marina Perales Marhuenda, Xavier Rocher, Ingvil Sæther Berger, Balthasar Busmann, Maxi Haslberger, Jeppe Wowk",
-   "writer": null,
-   "stills": [
-    "https://iffk.in/uploads/filmalbum/1796724210239085733.jpg",
-    "https://iffk.in/uploads/filmalbum/1796724210937309109.jpg",
-    "https://iffk.in/uploads/filmalbum/17967242102024560299.jpg",
-    "https://iffk.in/uploads/filmalbum/17967242101402589070.jpg",
-    "https://iffk.in/uploads/filmalbum/17967242101589825989.jpg"
-   ],
-   "iffkTrailer": null,
-   "durationText": null
-  },
-  {
-   "id": "MzE1MTk1MTQuNA==",
-   "poster": "https://iffk.in/uploads/Films/poster0812202609:47:01.jpg",
-   "originalTitle": "Not at Home",
-   "title": "Not at Home",
-   "year": "2014",
-   "language": "Arabic, Dari, German, Russian, Swahili",
-   "categories": [
-    "NTI1MzI1MjQ="
-   ],
-   "url": "https://iffk.in/filmdetail/MzE1MTk1MTQuNA==",
-   "primaryCategory": "Spirit of Cinema Award: Shahrbanoo Sadat",
-   "heading": "Not at Home / Not at Home",
-   "country": "Afghanistan, Denmark, France, Germany, Hong Kong, Netherlands, Sweden, Switzerland, United States",
-   "directors": [
-    {
-     "name": "Shahrbanoo Sadat, Katja Adomeit",
-     "photo": "https://iffk.in/uploads/Films/director_0812202609:47:01.jpg",
-     "bio": null
-    }
-   ],
-   "synopsis": "​In Kabul, a family of mother, father and four daughters is moving into a new house, where tensions rise as old traditions clash with changing realities. With the eldest daughter earning and supporting the household, the father feels his patriarchal authority slipping, while each member navigates their own struggles. Meanwhile, an 18-year-old Afghan girl arrives at an isolated refugee camp in Germany, feeling lonely and trying to adapt to daily life. When a young man starts a hunger strike in the canteen, she becomes both concerned and drawn to him, looking after him. Blending fiction with real refugee camp settings and documentary elements, the film explores alienation, displacement and belonging.",
-   "cast": "Hilla Wali Mohammad, Nikmal Dostakhel",
-   "crew": "Dop: Niels Buchholzer, Jamil Jallah, Jalal Hussaini, Morteza Shahed\nEditor: Janina Gerkens\nSound: Kristoffer Salting, Brian Dyrby.",
-   "producer": "Shahrbanoo Sadat, Katja Adomeit, Verena Gräfe-Höft",
-   "writer": null,
-   "stills": [
-    "https://iffk.in/uploads/filmalbum/1796723237761309479.jpg",
-    "https://iffk.in/uploads/filmalbum/1796723237486346702.jpg",
-    "https://iffk.in/uploads/filmalbum/17967232371122342917.jpg"
-   ],
-   "iffkTrailer": null,
-   "durationText": null
-  },
-  {
-   "id": "MzI1NzAxNjQuODg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
-   "originalTitle": "Parwareshghah (پرورشگاه)",
-   "title": "The Orphanage",
-   "year": "2019",
-   "language": "Dari, Russian, Hindi, Urdu",
-   "categories": [
-    "NTI1MzI1MjQ="
-   ],
-   "url": "https://iffk.in/filmdetail/MzI1NzAxNjQuODg=",
-   "primaryCategory": "Spirit of Cinema Award: Shahrbanoo Sadat",
-   "heading": "The Orphanage / Parwareshghah (پرورشگاه)",
-   "country": "Afghanistan, Denmark, France, Germany, Luxembourg",
-   "directors": [],
-   "synopsis": "Set in late-1980s Kabul, the film follows 15-year-old Qodrat, a street-smart teenager who survives by scalping cinema tickets and escapes his harsh reality by daydreaming himself into classic Bollywood movies. After police catch him reselling tickets, he is placed in a Soviet-run state orphanage, where he experiences steady meals, schooling, and new friendships alongside dorm-room bullying and first love. As the Soviet withdrawal from Afghanistan nears and armed conflict closes in on the city, Qodrat and the other children must confront the end of their sheltered youth and the uncertain future waiting beyond the orphanage walls.",
-   "cast": "Qodratollah Qadiri, Sediqa Rasuli, Masihullah Feraji, Hasibullah Rasooli, Ahmad Fayaz Osmani, Anwar Hashimi",
-   "crew": "Dop: Virginie Surdej\nEditor: Alexandra Strauss\nSound: Anne Gry Friis Kristensen,Daniel Vogl,Thomas Arent",
-   "producer": "Katja Adomeit",
-   "writer": null,
-   "stills": [],
-   "iffkTrailer": null,
-   "durationText": null
-  },
-  {
-   "id": "MzIwNDQ4MzkuNjQ=",
-   "poster": "https://iffk.in/uploads/Films/poster0812202609:57:39.jpg",
-   "originalTitle": "Wolf and Sheep",
-   "title": "Wolf and Sheep",
-   "year": "2016",
-   "language": "Dari",
-   "categories": [
-    "NTI1MzI1MjQ="
-   ],
-   "url": "https://iffk.in/filmdetail/MzIwNDQ4MzkuNjQ=",
-   "primaryCategory": "Spirit of Cinema Award: Shahrbanoo Sadat",
-   "heading": "Wolf and Sheep / Wolf and Sheep",
-   "country": "Afghanistan, Denmark",
-   "directors": [
-    {
-     "name": "Shahrbanoo Sadat",
-     "photo": "https://iffk.in/uploads/Films/director_0812202609:57:39.jpg",
-     "bio": null
-    }
-   ],
-   "synopsis": "In rural Afghanistan, people are storytellers who make up and tell each other tales of mystery and imagination to explain the world in which they live. The shepherd children own the mountains and, although no adults are around, they know the rules; they know that boys and girls are not allowed to be together. The boys practice with their slings to fight wolves. The girls smoke secretly and play at getting married, dreaming of finding a husband soon. They gossip about Sediqa; she is eleven years old and an outsider. The girls think she is cursed. Qodrat, also eleven years old, becomes the subject of gossip when his mother remarries an old man with two wives. Qodrat roams alone in the most isolated parts of the mountains, where he meets Sediqa and they become friends.",
-   "cast": "Sediqa,Qodrat,Amina,Sahar,Masuma,Mohammad Amin,Zekria,Qorban Ali,Ali Khan",
-   "crew": "Dop: Virginie Surdej\nEditor: Alexandra Strauss\nSound: Thomas Jæger, Thomas Arent (sound design); Sigrid DPA Jensen (sound recordist)",
-   "producer": "Katja Adomeit",
-   "writer": null,
-   "stills": [
-    "https://iffk.in/uploads/filmalbum/17967238731089816365.jpg",
-    "https://iffk.in/uploads/filmalbum/17967238741314572079.jpg",
-    "https://iffk.in/uploads/filmalbum/17967238741936410613.jpg",
-    "https://iffk.in/uploads/filmalbum/17967238742058265470.jpg"
-   ],
-   "iffkTrailer": null,
-   "durationText": null
-  },
-  {
    "id": "MzQ2NzE0NjUuODQ=",
    "poster": "https://iffk.in/uploads/Films/poster0812202609:52:50.png",
    "originalTitle": "Powidoki",
    "title": "Afterimage",
-   "year": "",
+   "year": "2016",
    "language": "Polish",
    "categories": [
     "NTMwNTc4NDkuMjQ="
@@ -4118,10 +4656,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Set in post-war Poland, the film follows Wladyslaw Strzemiński, a respected painter and teacher who refuses to change his artistic style to please the Communist government. Although his students admire him, the authorities dismiss him from his job and remove him from the artists’ union. He continues to share his ideas through private lessons, supported by loyal students. But without work, Strzemiński struggles with poverty and poor health. Despite his difficulties, he remains committed to his beliefs and refuses to compromise his art.",
+   "cast": "Bogusław Linda , Zofia Wichłacz , Bronisława Zamachowska , Aleksandra Justa , Krzysztof Pieczyński",
+   "crew": "Dop: Paweł Edelman\nEditor: Grażyna Gradoń\nMusic: Andrzej Panufnik",
+   "producer": "Michał Kwieciński",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/1796723765893684339.png",
@@ -4137,7 +4675,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Popiół i diament",
    "title": "Ashes and Diamonds",
-   "year": "",
+   "year": "1958",
    "language": "Polish",
    "categories": [
     "NTMwNTc4NDkuMjQ="
@@ -4147,10 +4685,10 @@
    "heading": "Ashes and Diamonds / Popiół i diament",
    "country": "Poland",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "In the final days of World War II, young Polish Home Army soldier Maciek Chełmicki is ordered to assassinate a communist party official. At a hotel, he meets Krystyna, a barwoman, and finds himself\ntorn between his duty and a budding romance. As celebrations mark the end of the war, Maciek must choose between his mission and the possibility of another life. The consequences prove tragic in a story of moral ambiguity and Poland’s uncertain transition from wartime resistance to communist rule.",
+   "cast": "Zbigniew Cybulski , Ewa Krzyżewska , Wacław Zastrzeżyński , Adam Pawlikowski , Bogumił Kobiela , Jan Ciecierski, Stanisław Milski, Halina Kwiatkowska",
+   "crew": "Dop: Jerzy Wójcik\nEditor: Halina Nawrocka\nMusic: Filip Nowak\nSound: Bohdan Bieńkowski",
+   "producer": "Zespół Filmowy „Kadr”",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4161,7 +4699,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Człowiek z marmuru",
    "title": "Man of Marble",
-   "year": "",
+   "year": "1977",
    "language": "Polish",
    "categories": [
     "NTMwNTc4NDkuMjQ="
@@ -4171,10 +4709,10 @@
    "heading": "Man of Marble / Człowiek z marmuru",
    "country": "Poland",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Agnieszka, a young film student, sets out to make a graduation documentary about Mateusz Birkut, a once-celebrated “shock worker” held up by 1950s Stalinist propaganda. By interviewing people\nwho knew him and tracking down archival footage, she uncovers contradictions in the official story. Her investigation brings her into conflict with the authorities, who seize her equipment and shut down the production. Undeterred, Agnieszka follows new leads to Birkut’s son and continues her search for the truth.",
+   "cast": "Krystyna Janda Jerzy Radziwiłowicz ,Tadeusz Łomnicki , Michał Tarkowski , Jacek Łomnicki, Piotr Cieślak, Wiesław Wójcik, Krystyna Zachwatowicz",
+   "crew": "Dop: Edward Kłosiński\nEditor: Halina Prugar-Ketling\nMusic: Andrzej Korzyński\nSound: Piotr Zawadzki",
+   "producer": "Zespół Filmowy „X”",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4185,7 +4723,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Ziemia obiecana",
    "title": "The Promised Land",
-   "year": "",
+   "year": "1975",
    "language": "Polish, German",
    "categories": [
     "NTMwNTc4NDkuMjQ="
@@ -4195,10 +4733,10 @@
    "heading": "The Promised Land / Ziemia obiecana",
    "country": "Poland",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Set in 19th-century Lodz, the film follows Karol Borowiecki, an ambitious Polish engineer who dreams of owning a textile factory. He teams up with two friends, a German mill owner and a Jewish businessman, to make money from a predicted rise in cotton prices. However, personal affairs, rising costs, business rivals and workers’ protests threaten their plans.",
+   "cast": "Daniel Olbrychski , Wojciech Pszoniak , Andrzej Seweryn , Anna Nehrebecka",
+   "crew": "Dop: Witold Sobociński, Edward Kłosiński, Wacław Dybowski\nEditor: Halina Prugar-Ketling, Zofia Dwornik\nMusic: Wojciech Kilar\nSound: Krzysztof Wodziński,Leszek Wronko",
+   "producer": "Zespół Filmowy „X”",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4209,7 +4747,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:05:26.png",
    "originalTitle": "Habsora al pi Yehuda",
    "title": "Judas",
-   "year": "",
+   "year": "2023",
    "language": "Hebrew",
    "categories": [
     "NTM1ODMxNzQuNDg="
@@ -4219,10 +4757,10 @@
    "heading": "Judas / Habsora al pi Yehuda",
    "country": "Israel",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "In Jerusalem in the winter of 1959, Shmuel, a university dropout, takes a job as a live-in companion to the elderly Gershom Wald. While the two men keep arguing over his belief that Judas was not a traitor but Jesus's truest follower, Shmuel begins to fall in love with Wald's mysterious daughter-in-law, Atalia. The theme of betrayal intertwines with the story of Atalia's father, who opposed David Ben-Gurion over the founding of Israel, linking personal lives with the history of a young nation.",
+   "cast": "Yuval Livni, Einav Markel, Doron Tavory",
+   "crew": "DoP: Daniel Schneor\nEditor: Eyal Amir\nSound: Robert Shiloni",
+   "producer": "Dan Wolman, Amir Gedalia",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/1796724357744531314.png",
@@ -4236,7 +4774,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:09:34.png",
    "originalTitle": "Murders Too Close, Love Too Far",
    "title": "Murders Too Close, Love Too Far",
-   "year": "",
+   "year": "2026",
    "language": "Hindi",
    "categories": [
     "NTM1ODMxNzQuNDg="
@@ -4246,10 +4784,10 @@
    "heading": "Murders Too Close, Love Too Far / Murders Too Close, Love Too Far",
    "country": "India, Israel",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Two police officers are brutally murdered in a small police station on the outskirts of the city, and Ram Chaudhary (35), a senior Central Bureau of Investigation (CBI) officer who deals with terrorism, is put in charge of the investigation. While investigating, Ram meets Gita (33), a talented and beautiful artist whose works deal with the conduct of individuals when they are part of a group or a mob, and their acquaintance deepens as their relationship warms up. When two more police officers are murdered, Ram is pressured to move forward; a number of suspects are arrested and interrogated, but no connection is found between them and the murders. The two storylines, the friendship between Ram and Gita and the investigation, intertwine and feed each other, increasing the tension and mystery until the secret behind the story is revealed.",
+   "cast": "Siddharth Nipon Goswami, Shaminn Mannan, Seema Biswas, Bhagirathi Bai Kadam, Adil Hussain",
+   "crew": "DoP: Partha Borgohain\nEditor: Eyal Amir\nMusic: Sanket Joshi\nSound: Debajit Gayan",
+   "producer": "Manju Borah, Moshe Ederi, Eviatar Feldman, Amir Gedalia, Dan Wolman; Executive Producer: U. Radhakrishnan",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/1796724500385393768.png",
@@ -4264,7 +4802,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Roya",
    "title": "Roya",
-   "year": "",
+   "year": "2026",
    "language": "Farsi",
    "categories": [
     "NTM1ODMxNzQuNDg="
@@ -4274,10 +4812,10 @@
    "heading": "Roya / Roya",
    "country": "Germany, Czechia, Luxembourg, Iran",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Roya, an Iranian teacher held in Tehran’s Evin Prison, must choose between making a televised statement and remaining in confinement. As she spends time in a small prison cell, memories and present experiences begin to overlap, creating an increasingly uncertain sense of time and place. Moving between her recollections and immediate surroundings, the film follows her changing perceptions. It explores isolation, memory and the effects of prolonged confinement on an individual’s sense of self.",
+   "cast": "Melisa Sözen, Hamid Reza Djavdan, Mohammad Ali Hosseinalipour, Bacho Meburishvili, Maryam Palizban, Gholamhassan Taseiri",
+   "crew": "DoP: Ashkan Ashkani\nEditor: Esmaeel Monsef\nMusic: Andrius Arutiunian\nSound: Ensieh Leyla Maleki, Hirad Alavifard, Philipp Kemptner, Tirdaad Shabankareh",
+   "producer": "Farzad Pak, Kaveh Farnam, Alexander Dumreicher-Ivanceanu, Bady Minck",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4288,7 +4826,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Pesar-Madar",
    "title": "Son-Mother",
-   "year": "",
+   "year": "2019",
    "language": "Farsi",
    "categories": [
     "NTM1ODMxNzQuNDg="
@@ -4298,10 +4836,10 @@
    "heading": "Son-Mother / Pesar-Madar",
    "country": "Iran, Czechia",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "As economic sanctions tighten on Iran, Leila, a widow who works tirelessly at a failing factory, struggles to provide for her infant and her 12-year-old son, Amir. A marriage proposal from the factory bus driver, Kazem, offers a way out of her hardship, but with one condition: because Kazem has a young daughter of Amir’s age, tradition and propriety dictate that Amir cannot share the family home. Under the judgmental eyes of her community and her hostile co-workers, Leila is forced to consider a utilitarian decision for her family. It is a choice that could also fracture it.",
+   "cast": "Raha Khodayari, Mahan Nasiri, Reza Behbudi, Maryam Boubani, Shiva Ordooie",
+   "crew": "DoP: Ashkan Ashkani\nEditor: Mohammad Reza Muini\nMusic: Amir Molookpour\nSound: Ensieh Leyla Maleki, Reza Narimizadeh, Ahmad Saberi, Tirdaad Shabankareh, Alireza Nekoolal Tak",
+   "producer": "Kaveh Farnam, Farzad Pak, Mohammad Rasoulof",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4312,7 +4850,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:11:54.png",
    "originalTitle": "Yadaim Kshurot",
    "title": "Tied Hands",
-   "year": "",
+   "year": "2006",
    "language": "Hebrew",
    "categories": [
     "NTM1ODMxNzQuNDg="
@@ -4322,10 +4860,10 @@
    "heading": "Tied Hands / Yadaim Kshurot",
    "country": "Israel",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "“Tied Hands” tells the story of a sensitive and complex relationship between a mother and her ailing son who has AIDS.\nLike in Hans Christian Anderson’s legend “The Loveliest Rose in the World” where a child is looking for a rose to save his mother the queen on her death bed, so in “TIED HANDS” in a reversal of roles a mother goes out on a desperate search for a little Marijuana, to ease her son’s pain.\nIn her turbulent journey in the streets of Tel-Aviv, old truths from her past come back to life and threaten to break down a wall of denials behind which she's been hiding all her life.",
+   "cast": "Gila Almagor, Ido Tadmor, Nelli Tagar, Issagani Leal, Tami and Orel Yerushalmi",
+   "crew": "DoP: Itamar Hadar\nEditor: Shoshi Wolman\nMusic: Slava Ganelin\nSound: Israel David (re-recording mixer), Tomer Eliav (sound editor), John Purcell (dialogue editor), Alon Shapira (boom operator)",
+   "producer": "Dan Wolman",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/1796724748741875623.png",
@@ -4340,7 +4878,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:09:47.jpg",
    "originalTitle": "Todo sobre mi madre",
    "title": "All About My Mother",
-   "year": "",
+   "year": "1999",
    "language": "Spanish, Catalan",
    "categories": [
     "NTQxMDg0OTkuNzI="
@@ -4350,10 +4888,10 @@
    "heading": "All About My Mother / Todo sobre mi madre",
    "country": "Spain, France",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Following the tragic death of her teenage son, Manuela travels from Madrid to Barcelona in an attempt to contact the long-estranged father the boy never knew. She reunites with an old friend, an outspoken transgender sex worker, and befriends a troubled actress and a pregnant, HIV-positive nun",
+   "cast": "Cecilia Roth , Marisa Paredes , Penélope Cruz , Candela Peña , Antonia San Juan , Rosa María Sardà, Toni Cantó , Eloy Azorín",
+   "crew": "Dop: Affonso Beato\nEditor: José Salcedo\nMusic: Alberto Iglesias\nSound: Miguel Rejas , José Antonio Bermúdez ,Jaime Fernández-Cid Buscató,Diego Garrido",
+   "producer": "Agustín Almodóvar, Michel Ruben",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/17967246081570040777.jpg",
@@ -4369,7 +4907,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Amarga Navidad",
    "title": "Bitter Christmas",
-   "year": "",
+   "year": "2026",
    "language": "Spanish",
    "categories": [
     "NTQxMDg0OTkuNzI="
@@ -4379,10 +4917,10 @@
    "heading": "Bitter Christmas / Amarga Navidad",
    "country": "Spain",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Elsa, an advertising director, loses her mother during a long December holiday. To cope with the loss, she immerses herself in work. When a panic attack forces her to take a break, she travels to Lanzarote with her friend Patricia. Running alongside her story is that of Raúl, a screenwriter and director in a creative drought, who increasingly draws on the lives of those closest to him. The film explores how life and fiction are inseparably linked, sometimes painfully so.",
+   "cast": "Bárbara Lennie , Leonardo Sbaraglia , Aitana Sánchez-Gijón , Victoria Luengo , Patrick Criado, Milena Smit, Quim Gutiérrez, Rossy de Palma, Carmen Machi",
+   "crew": "Dop: Pau Esteve Birba\nEditor: Teresa Font\nMusic: Alberto Iglesias\nSound: Sergio Burmann,Valeria Arcieri,Marta Monistrol,Marc Orts,Laia Picón,Marta Vicente",
+   "producer": "Agustín Almodóvar,Bárbara Peiró,Diego Pajuelo",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4393,7 +4931,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Dolor y gloria",
    "title": "Pain and Glory",
-   "year": "",
+   "year": "2019",
    "language": "Spanish",
    "categories": [
     "NTQxMDg0OTkuNzI="
@@ -4403,10 +4941,10 @@
    "heading": "Pain and Glory / Dolor y gloria",
    "country": "Spain",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Salvador Mallo, a filmmaker in the twilight of his career, remembers his life: his mother, his lovers, the actors he worked with. The sixties in a small village in Valencia, the eighties in Madrid, the present, when he feels an immeasurable emptiness, facing his mortality, the incapability of continuing filming, the impossibility of separating creation from his own life. The need of narrating his past can be his salvation.",
+   "cast": "Antonio Banderas , Penélope Cruz , Asier Etxeandia , Leonardo Sbaraglia, Nora Navas, Julieta Serrano , César Vicente, Asier Flores",
+   "crew": "Dop: José Luis Alcaine\nEditor: Teresa Font\nMusic: Alberto Iglesias\nSound: Marta Monistrol,Pelayo Gutiérrez,Marc Orts,Miguel Muñoz Huete,Sergio Burmann,Berta Sabatés,Ana Belén Martín,Abraham F. Apresa",
+   "producer": "Francisco Celma,Ignacio Salazar-Simpson,Ricardo Marco Budé,Clever Beretta Custodio,Fernando Baldellou,Esther García,Agustín Almodóvar,Bárbara Peiró,Diego Pajuelo",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4417,7 +4955,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Hable con ella",
    "title": "Talk to Her",
-   "year": "",
+   "year": "2002",
    "language": "Spanish",
    "categories": [
     "NTQxMDg0OTkuNzI="
@@ -4427,10 +4965,10 @@
    "heading": "Talk to Her / Hable con ella",
    "country": "Spain",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Two men share an odd friendship while they care for two women who are both in deep comas.",
+   "cast": "Javier Cámara , Darío Grandinetti , Leonor Watling , Rosario Flores , Geraldine Chaplin, Mariola Fuentes, Paz Vega",
+   "crew": "Dop: Javier Aguirresarobe\nEditor: José Salcedo\nMusic: Alberto Iglesias,Vicente Amigo\nSound: Miguel Rejas,José A. Bermúdez",
+   "producer": "Michel Ruben",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4465,7 +5003,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Volver",
    "title": "Volver",
-   "year": "",
+   "year": "2006",
    "language": "Spanish",
    "categories": [
     "NTQxMDg0OTkuNzI="
@@ -4475,10 +5013,10 @@
    "heading": "Volver / Volver",
    "country": "Spain",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Raimunda, a working-class woman in Madrid, struggles to hold her family together after a sudden tragedy at home. When her mother, long believed dead, seems to return to the La Mancha village where the family grew up, three generations of women are forced to face old secrets, in a story of grief, love and dark humor",
+   "cast": "Penélope Cruz , Carmen Maura , Lola Dueñas , Blanca Portillo , Yohana Cobo, Chus Lampreave, Antonio de la Torre",
+   "crew": "Dop: José Luis Alcaine\nEditor: José Salcedo\nMusic: Alberto Iglesias\nSound: Miguel Rejas,José Antonio Bermúdez,Diego Garrido,Manuel Laguna,Miguel Rejas",
+   "producer": "Esther García",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4489,7 +5027,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Imagi Ningthem",
    "title": "My Son, My Precious",
-   "year": "",
+   "year": "1981",
    "language": "Manipuri",
    "categories": [
     "NTQ2MzM4MjQuOTY="
@@ -4499,10 +5037,10 @@
    "heading": "My Son, My Precious / Imagi Ningthem",
    "country": "India",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "A teacher comes to a village and an old man asks her to tutor his sickly grandson. The teacher becomes curious about the old man and the boy. She finds out from a colleague that the boy’s mother had been seduced by a man and died in childbirth.",
+   "cast": "Ingudam Mangi , Master Leikhendra , Kshetrimayum Rashi, Huirem Manglem",
+   "crew": "Dop: K. Ibohal Sharma\nEditor: Madhusudan Banerjee\nMusic: Khundrakpam Joykumar",
+   "producer": "K. Ibohal Sharma",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4513,7 +5051,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Ishanou",
    "title": "The Chosen One",
-   "year": "",
+   "year": "1990",
    "language": "Manipuri",
    "categories": [
     "NTQ2MzM4MjQuOTY="
@@ -4523,10 +5061,10 @@
    "heading": "The Chosen One / Ishanou",
    "country": "India",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "This Manipuri drama opens as a happy young couple are preparing for an ear-piercing ceremony for their first child, a daughter. This is an important custom in their region of India, signifying the beginning of a responsible stage in life. Things go awry when the wife begins talking to flowers, singing odd songs, and having fits. In fact, the fits get so violent that she has to be physically restrained and tied down to prevent her from hurting herself. It eventually emerges that she has been chosen by a spirit which is special to a particular religious cult, the Meibis. Things proceed swiftly with her new, unsought, allegiance as she makes contact with the cult and its leader and prepares to leave her heartsick husband and child behind.",
+   "cast": "Anoubam Kiranmala, Kangabam Tomba, Manbi, Soraisam Dhiren, Baby Molly, Baby Premita",
+   "crew": "Dop: Girish Padhiar\nEditor: Ujjal Nandy\nMusic: Aribam Syam Sharma\nSound: Durgadas Mitra",
+   "producer": "Aribam Syam Sharma",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4537,7 +5075,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Sanabi",
    "title": "The Grey Mare",
-   "year": "",
+   "year": "1995",
    "language": "Manipuri",
    "categories": [
     "NTQ2MzM4MjQuOTY="
@@ -4547,10 +5085,10 @@
    "heading": "The Grey Mare / Sanabi",
    "country": "India",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "A man, irritated by his childhood friend’s refusal to marry him, steals her beloved grey mare in order to force her to agree.",
+   "cast": "Haorongbam Deben , R. K. Sushila, Takhelambam Nobokumar, Gurumayum Tomba, Thokchom Ongbi Jamini",
+   "crew": "Dop: Sunny Joseph,Girish Padhiar",
+   "producer": "National Film Development Corporation",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4561,7 +5099,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:24:08.jpg",
    "originalTitle": "Chhuak A",
    "title": "Be Gone",
-   "year": "",
+   "year": "2026",
    "language": "Mizo",
    "categories": [
     "NTUxNTkxNTAuMg=="
@@ -4577,10 +5115,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Hannah suffers from excruciating pain that leaves doctors unable to find a medical cause. As her condition worsens, her family believes she has been cursed by Khawhring (a kind of Demon that can cause stomach ache and uncontrollable hunger). After several failed attempts are made to drive out the curse, in desperation they turn to a traditional ritual performed by Bawlpu (Shaman) in the hope of driving the curse away. But what begins as an attempt to save Hannah soon takes a far more sinister turn, drawing her into a darkness that is more powerful and terrifying than what they had initially believed.",
+   "cast": "Zoparmawii, Vanlalliana, Lalhriatpuia, Timothy Vangchhia, Juliet Hnamte, Maruata Rawite, Rosalyn Pachuau, Amanda Lalrinzuali, Hk Lalrramthari, Rj Manoa, Lucy L Pachuau, Lalrinmawia, David Lalhmachhuana, Rsa Hnamte, Johan Rodingliana, Maruata Hnamte, Saia, Zonuna, Stephen Singson, Vla Chhangte, Kc Mali",
+   "crew": "DoP: B S Pictures\nEditor: R O Chhara\nMusic: Steward Larlochama\nSound: Ricky R L",
+   "producer": "Runmawi",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/17967254642039895218.jpg",
@@ -4596,7 +5134,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:30:02.jpg",
    "originalTitle": "Panisokori",
    "title": "In the Swirls",
-   "year": "",
+   "year": "2026",
    "language": "Assamese",
    "categories": [
     "NTUxNTkxNTAuMg=="
@@ -4612,10 +5150,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "For Ratiram, a broken bicycle is more than a loss; it is the only inheritance left by his father. When his young son falls mysteriously ill, fear draws him towards an unseen world of spirits and deeply rooted beliefs. Convinced that a distant field holds the source of his child's suffering, Ratiram embarks on a desperate search for a traditional cure. Along the way, his journey reveals a world shaped by superstition, blind faith, social hierarchies and invisible power structures.",
+   "cast": "Bimol Chetia,Dipamoni Chetia,Minakhi Chetia,Dimpol Baruah,Pronamika Chetia,Binod Baruah,Kumila Gandhia,Amoia Baruah,Ghanen Baruah,Lovit Gandhia.",
+   "crew": "DoP: Aantarik Borbora\nEditor: Arindam Barooah\nSound: Rinku Boro",
+   "producer": "Panchoi Productions",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/17967258581416672078.jpg",
@@ -4630,7 +5168,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:38:33.jpg",
    "originalTitle": "Prem XL",
    "title": "Prem XL",
-   "year": "",
+   "year": "2026",
    "language": "Assamese",
    "categories": [
     "NTUxNTkxNTAuMg=="
@@ -4646,10 +5184,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Set in Guwahati, the film follows Mihir, a carefree young man under strict parental supervision after struggling with his college studies. His life changes when he falls for Diya, a focused student who moves into a girls' PG run by Mihir's mother.",
+   "cast": "Jaanu Boruah,Johnny Deori,Nandini Handique,Anisha Hazarika,Sanjib Kalita,Mridupawan Parashar",
+   "crew": "DoP: Bhaskar Jyoti Tamuli\nEditor: Gautam Mazumdar\nMusic: Anubhav Gogoi,Pritom\nSound: Chintu Nick,Ranjan Patnaik",
+   "producer": "Prena Bordoloi",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/1796726329170583985.jpg",
@@ -4665,7 +5203,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:32:47.png",
    "originalTitle": "9 วัด สู่สวรรค์",
    "title": "9 Temples to Heaven",
-   "year": "",
+   "year": "2026",
    "language": "Thai",
    "categories": [
     "NTU2ODQ0NzUuNDQ="
@@ -4681,10 +5219,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "The film is a Thai drama that marks Sompot Chidgasornpongse's feature-film directorial debut. It explores human relationships, faith and the search for meaning through its narrative.",
+   "cast": "Jirawut Chiwaruck,Surachai Ningsanond,Klaichan Phunman,Amara Ramnarong,Nichmon Shintadapong,Poon Sirapob,Sompop Songkampol",
+   "crew": "DoP: Jonathan Ricquebourg\nEditor: Tham Kattiyakul, Jirapat Mekkrajai, Daniel Hui, and Sompot Chidgasornpongse\nSound: Pawat Weerasethakul,Akritchalerm Kalayanamitr, Chalermrat Kaweewattana, and Ting Li Lim",
+   "producer": "Kissada Kamyoung,Apichatpong Weerasethakul",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/17967261171836113984.png",
@@ -4700,7 +5238,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "泡泡糖女孩",
    "title": "Ah Girl",
-   "year": "",
+   "year": "2026",
    "language": "Mandarin, English",
    "categories": [
     "NTU2ODQ0NzUuNDQ="
@@ -4710,10 +5248,10 @@
    "heading": "Ah Girl / 泡泡糖女孩",
    "country": "Singapore, Hongkong",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Set in 1994 Singapore, the film follows seven-year-old Ah Girl as she navigates life after her parents' separation. Living between two households, she struggles to understand the complicated relationships and decisions of the adults around her. As her parents begin new relationships, she and her younger sister face an uncertain future. The film explores childhood, family separation and the emotional world of growing up.",
+   "cast": "Ong Xuan Jing, Sydney Wong, Doreen Toh, James Seah, Carrie Wong",
+   "crew": "DoP: Lim Teck Siang\nEditor: Hoping Chen\nMusic: Kin Leonn\nSound: Ross Williams",
+   "producer": "Wendy Lie, Charlyn Ng, Ang Geck Geck Priscilla",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4724,7 +5262,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Filipiñana",
    "title": "Filipiñana",
-   "year": "",
+   "year": "2026",
    "language": "Filipino, English, Ilocano",
    "categories": [
     "NTU2ODQ0NzUuNDQ="
@@ -4734,10 +5272,10 @@
    "heading": "Filipiñana / Filipiñana",
    "country": "United Kingdom, Philippines, Singapore, France, Netherlands",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Seventeen-year-old Isabel works as a tee-girl at an elite country club outside Manila, serving wealthy and powerful members. She becomes strangely drawn to Dr. Palanca, the club's president, and attempts to return his misplaced golf club. However, her curiosity leads her to uncover disturbing secrets hidden beneath the club's luxurious appearance. As she investigates further, she discovers unsettling connections to her own past and the country's history.",
+   "cast": "Jorrybell Agoto, Carmen Castellanos, Teroy Guzman, Carlitos Siguion-Reyna, Isabel Sicat, Nour Hooshmand, Angeli Bayani",
+   "crew": "DoP: Xenia Patricia\nEditor: Rafael Manuel\nMusic: Phil Canning\nSound: Vincent Villa",
+   "producer": "Jeremy Chua, Alex Polunin, Bianca Balbuena, Bradley Liew, Nadia Turincev, Omar El Kadi, Rafael Manuel",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4748,7 +5286,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:25:12.png",
    "originalTitle": "Empat Musim Pertiwi",
    "title": "Four Seasons in Java",
-   "year": "",
+   "year": "2026",
    "language": "Indonesian, Javanese",
    "categories": [
     "NTU2ODQ0NzUuNDQ="
@@ -4764,10 +5302,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Pertiwi returns to her village after twenty years in prison for killing a man who tried to rape her. The film follows her through the \"seasons\" of her life as she faces the town and her own rage. It mixes psychological drama with magical realism.",
+   "cast": "Putri Marino, Arya Saloka, Christine Hakim, Hana Malasan",
+   "crew": "DoP: Batara Goempar\nEditor: Jasmine Ng\nMusic: Ricky Lionardi,Bottlesmoker\nSound: Sreymoch Kim ,Vincent Villa, Sutrisno",
+   "producer": "Ifa Isfansyah",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/17967255531426078792.png"
@@ -4780,7 +5318,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:21:06.png",
    "originalTitle": "Thit-thee Khu",
    "title": "Fruit Gathering",
-   "year": "",
+   "year": "2026",
    "language": "Burmese",
    "categories": [
     "NTU2ODQ0NzUuNDQ="
@@ -4796,10 +5334,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Set in industrial Yangon, the film follows two young textile factory workers, San Kyi and Theint Theint Oo, who gradually develop a close bond. While San Kyi dreams of returning to her native village, both women struggle with exhausting work and social expectations. Their growing feelings challenge the restrictions of the society around them. The film explores female friendship, intimacy, longing and the desire for freedom.",
+   "cast": "Nandar Myat Aung, Nandar Myint Lwin, Thida Soe Khant, Tin Tin Ei, Min Nyo",
+   "crew": "DoP: Thaiddhi\nEditor: Emily Swe\nSound: Jan Richtr",
+   "producer": "Thu Thu Shein, Thaiddhi",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/17967252961655490821.png",
@@ -4815,7 +5353,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:27:08.png",
    "originalTitle": "Semusim Lara",
    "title": "The Fox King",
-   "year": "",
+   "year": "2026",
    "language": "Malay, Indonesian, English, Japanese",
    "categories": [
     "NTU2ODQ0NzUuNDQ="
@@ -4831,10 +5369,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Fraternal twins with a telepathic bond are abandoned by their father after his remarriage. Left to fend for themselves, their brotherly connection faces a test with the arrival of a new teacher, Lara.",
+   "cast": "Dian Sastrowardoyo,Idan Aedan,Hadi Putra",
+   "crew": "DoP: Kong Pahurak\nEditor: Carlo Francisco Manatad,Edmund Yeo\nMusic: Chapavich Temnitikul\nSound: Vincent Villa",
+   "producer": "Yulia Evina BharaWoo Ming Jin,Edmund Yeo,Chua Jing Xuan",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/17967256591491138428.png",
@@ -4850,7 +5388,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "3 nedelje posle",
    "title": "3 Weeks After",
-   "year": "",
+   "year": "2026",
    "language": "Serbian",
    "categories": [
     "NTYyMDk4MDAuNjg="
@@ -4860,10 +5398,10 @@
    "heading": "3 Weeks After / 3 nedelje posle",
    "country": "Serbia, Bulgaria, Italy, Croatia, Luxembourg",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "What begins as an ordinary high school trip gradually exposes the tensions, alliances and unspoken cruelties within a seemingly ordinary class. When their bus breaks down, a group of students and their teachers become stranded in a remote, crumbling hotel. Among them is Zoza, haunted by the recent suicide of his best friend Andrija. As old wounds resurface and the group’s fragile hierarchy begins to crack, the trip turns into a confrontation with guilt, silence and the need to belong. In a world where compassion is often mistaken for weakness, each of them must decide how far they are willing to go to remain part of the group.",
+   "cast": "Jovan Ginić as Vladimir Coca , Tihana Lazović as Viktorija Drašković - Razredna ,Branislav Trifunović as Markuš – Matematičar ,Andjela Alavirević as Darija Ivanović ,Klara Karaulić as Milica Janković , Andrija Marković as Miloš Bogdanović",
+   "crew": "DoP:\nDamjan Radovanović\nEditor:\nMarko Ferković\nMusic:\nLP DUO, Sonja Lončar & Andy Pavlov\nSound:\nPaolo Segat",
+   "producer": "Snežana van Houwelingen, Branislav Trifunović",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4874,7 +5412,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:49:35.png",
    "originalTitle": "Amor es el monstruo",
    "title": "Love is the Monster",
-   "year": "",
+   "year": "2026",
    "language": "Spanish",
    "categories": [
     "NTYyMDk4MDAuNjg="
@@ -4890,10 +5428,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "In the heart of a tropical dystopia, a grandmother tries to make the most of the time she has left with her granddaughter. But a series of unforeseen events forces her to make choices she never imagined having to make.",
+   "cast": "Paulina García as Grandmother, Natalia Regidor as Daughter, Gloriana Vargas as Grand daughter, Ericka Reikendorf as Nanny",
+   "crew": "DoP:\nNicolás Wong Díaz\nEditor:\nYibrán Asuad & Neto Villalobos Brenes\nMusic:\nPablo Rojas Carballo\nSound:\nJosé Rommel Tuñón",
+   "producer": "Ana Lucía Arias - Felipe Zúñiga Sánchez, Jimena Hospina - Neto Villalobos Brenes",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/1796727004558560214.png",
@@ -4908,7 +5446,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:40:30.png",
    "originalTitle": "Se busca",
    "title": "Missing",
-   "year": "",
+   "year": "2026",
    "language": "Spanish",
    "categories": [
     "NTYyMDk4MDAuNjg="
@@ -4918,10 +5456,10 @@
    "heading": "Missing / Se busca",
    "country": "Mexico",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "René, a fifteen-year-old girl, is withdrawn and temperamental, feeling suffocated by her mother, Úrsula. Though she’s an excellent basketball player, she struggles to connect with her teammates. After saving an important game, she begins to feel accepted—especially by Camila, the charismatic team captain.",
+   "cast": "Rocío Guzmán (René), Camila Calónico (Lara), Eileen Yáñez (Úrsula), Fabián Corres (Augusto), Ishbel Bautista (Leony), Tamara Vallarta (Trabajadora Social), Paulina Montes (Camila), Gizeh Beltrán del Ríos (Cristal), Elena Puig (Entrenadora)",
+   "crew": "DoP:\nCésar Gutiérrez Miranda, AMC\nEditor:\nGilberto González Penilla\nMusic:\nTomás Barreiro\nSound:\nEnrique Fernández Tanco",
+   "producer": "Janeth Mora, Jacobo Nazar & Kenya Márquez",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/17967264381420122138.png",
@@ -4938,7 +5476,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Wo Kan Jian Liang Duo Yi Yang De Yun",
    "title": "The Boy Who Counted Cars",
-   "year": "",
+   "year": "2026",
    "language": "Mandarin Chinese",
    "categories": [
     "NTYyMDk4MDAuNjg="
@@ -4948,10 +5486,10 @@
    "heading": "The Boy Who Counted Cars / Wo Kan Jian Liang Duo Yi Yang De Yun",
    "country": "China",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Have you ever questioned reality? Have you wondered if you might be the only real person in the entire world? Z (played by Roy Wang) is consumed by the belief that he is living in a Simulation. He spends all his time searching for proof—that not only the world, but everyone in it, is virtual. He’s convinced he’s the only real person alive… the loneliest predicament there can be. One day, he encounters the enigmatic Xiaoyi (played by WEN Qi), she urges him to have faith in the world, to believe in reality. An epic love story unfolds, challenging the very fabric of reality and destiny.",
+   "cast": "Roy WANG as Xiaozhi ZHANG, Qi WEN as Xiaoyi DU, Moyan WEN as Zi TU Songwen,ZHANG as Ming DU ,Nan YAN as Miao JIAO",
+   "crew": "DoP:\nFlorian J.E.Zinke BVK\nEditor:\nLin Zhu, Yakun Li, Wenders Li\nMusic:\nKe Ding\nSound:\nJianqiang Jiang",
+   "producer": "Xiaozhao Liu, AVIVA, Yue Ouyang, Li Zhang",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4962,7 +5500,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Zi",
    "title": "Zi",
-   "year": "",
+   "year": "2026",
    "language": "English, Cantonese, Mandarin Chinese",
    "categories": [
     "NTYyMDk4MDAuNjg="
@@ -4972,10 +5510,10 @@
    "heading": "Zi / Zi",
    "country": "United States, Hong Kong",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "In Hong Kong, a young woman haunted by visions of her future self meets a stranger who changes the course of her night—and possibly her life. Kogonada plays with — and returns to — form in this sensitive cinematic poem. Held within a stylish jaunt through the streets of Hong Kong, zi is a film with soul and a wavelike confidence that commits to recursivity as a mode and central theme. Kogonada regulars Michelle Mao, Haley Lu Richardson, and Jin Ha carefully portray transitory misfits, grappling with a clever fusion of existential anxiety, romantic misgiving, and personal memory. Somewhere between sci-fi and supernatural, a deep, easy warmth takes root. Kogonada crafts a decidedly contained film, exploring a pervasive sense of unmooring, yet cultivating an unrelenting sense of peace. Through the igniting/smoldering embers of relationships lost/forming, zi is an invitation to surrender to Kogonada’s truly indie world of temporal fragmentation.",
+   "cast": "Michelle Mao (Zi), Haley Lu Richardson (Elle), Jin Ha (Min)",
+   "crew": "DoP: Benjamin Loeb FNF\nEditor: Kogonada\nSound: Eugenio Battaglia MPSE",
+   "producer": "Chung An Christopher Radcliff Benjamin Loeb Kogonada Haley Lu Richardson Michelle Mao Jin Ha",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -4986,7 +5524,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:51:15.jpg",
    "originalTitle": "我本是高山",
    "title": "Beyond the Clouds",
-   "year": "",
+   "year": "2023",
    "language": "Chinese",
    "categories": [
     "NTY3MzUxMjUuOTI="
@@ -5002,10 +5540,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "The film is based on the true story of Zhang Guimei, who founded Huaping High School for Girls in Yunnan. It is China’s first free public high school for girls.",
+   "cast": "Hai Qing (as principal Zhang Guimei), Chen Yongsheng, Chai Ye, Wang Yueting, Wan Guopeng",
+   "crew": "DoP: Wang Shiqing\nEditor: Kong Jinlei\nSound: Xiaozhu Long",
+   "producer": "Wu Yanyan, Zhang Yang, Ren Xiaoyi",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/1796727167846646689.jpg",
@@ -5021,7 +5559,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:55:26.jpg",
    "originalTitle": "白云之下",
    "title": "Chaogtu with Sarula",
-   "year": "",
+   "year": "2019",
    "language": "Chinese",
    "categories": [
     "NTY3MzUxMjUuOTI="
@@ -5037,10 +5575,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Set on the Mongolian grasslands, the film follows a married couple, Chaogtu and Sarula, who have different ideas about life. While Sarula is happy with their peaceful life as herders, Chaogtu dreams of leaving the countryside for a different future. Their contrasting ambitions create conflicts in their marriage and family.",
+   "cast": "Qi Na Ri Tu, Ta Na, Ai Liya",
+   "crew": "DoP: Li Wai",
+   "producer": "Authrule (Shanghai) Digital Media Co., Ltd., Youth Film Studio, Wuxi Prodfilms Production Co., Ltd.",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/17967273371892363330.jpg",
@@ -5056,7 +5594,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202610:44:35.jpg",
    "originalTitle": "追月",
    "title": "Off the Stage",
-   "year": "",
+   "year": "2022",
    "language": "Chinese",
    "categories": [
     "NTY3MzUxMjUuOTI="
@@ -5072,10 +5610,10 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "After decades away pursuing fame, renowned Yueju opera actress Ms. Qi falls seriously ill and returns to her hometown to reconcile with her estranged children. In the process, she uncovers buried family secrets.",
+   "cast": "He Saifei (as Ms. Qi), Yuan Wenkang, Lou Yujian, Tu Ling, Gao Zifeng, Xu Ge",
+   "crew": "DoP: Huang Lian\nEditor: Huang Yidan",
+   "producer": "Hu Zhifeng",
    "writer": null,
    "stills": [
     "https://iffk.in/uploads/filmalbum/1796726685786903172.jpg",
@@ -5145,10 +5683,10 @@
   },
   {
    "id": "NTQ2MzM4MjQuOTY=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202614:21:06.jpg",
    "originalTitle": "Everytime",
    "title": "Everytime",
-   "year": "",
+   "year": "2026",
    "language": "German, Spanish, English",
    "categories": [
     "NTcyNjA0NTEuMTY="
@@ -5157,13 +5695,25 @@
    "primaryCategory": "Festival Winners",
    "heading": "Everytime / Everytime",
    "country": "Austria, Germany",
-   "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "directors": [
+    {
+     "name": "Sandra Wollner",
+     "photo": "https://iffk.in/uploads/Films/director_0812202614:21:06.jpg",
+     "bio": null
+    }
+   ],
+   "synopsis": "A tragedy brings a mother, daughter, and teenage boy together. Struggling with blame and forgiveness, the unlikely trio take a trip to Tenerife for a family holiday that never happened. Under the glow of the sun, past and present quietly start to overlap.",
+   "cast": "Birgit Minichmayr ,Tristan Lopez,Lotte Shirin Keiling,Carla Hüttermann,Naomi Elia Richard",
+   "crew": "DoP: Gregory Oke\nEditor: Hannes Bruun\nMusic: David Schweighart\nSound: Johannes Schmelzer-Ziringer",
+   "producer": "Lixi Frank, Viktoria Stolpe, David Bohun",
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967398012058141941.jpg",
+    "https://iffk.in/uploads/filmalbum/17967398011264039146.jpg",
+    "https://iffk.in/uploads/filmalbum/1796739802500883971.jpg",
+    "https://iffk.in/uploads/filmalbum/17967398021705088151.jpg",
+    "https://iffk.in/uploads/filmalbum/17967398021845319743.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -5172,7 +5722,7 @@
    "poster": "https://iffk.in/uploads/Films/poster0812202614:00:19.jpg",
    "originalTitle": "Ojczyzna",
    "title": "Fatherland",
-   "year": "",
+   "year": "2026",
    "language": "German, English, Russian, French, Polish",
    "categories": [
     "NTcyNjA0NTEuMTY="
@@ -5188,12 +5738,18 @@
      "bio": null
     }
    ],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "FATHERLAND centres on Nobel Prize-winning writer Thomas Mann (Hanns Zischler) and his daughter Erika (Sandra Hüller), an actress, writer, and rally driver. In the summer of 1949, at the height of the Cold War, they took an emotional road trip in a black Buick across a ruined Germany, from US-controlled Frankfurt to Soviet-controlled Weimar. Returning after sixteen years of exile in the US, Mann confronts both a divided homeland and a deep family rift. Following Ida and Cold War, Pawlikowski brings his distilled style to themes of identity,family, love, and guilt in post-war Europe.",
+   "cast": "Sandra Hüller,Hanns Zischler,August Diehl,Anna Madeley,Devid Striesow,David Menkin,Joachim Meyerhoff,Enno Trebs,Theo Trebs,Waldemar Kobus,Daniel Wagner,Fritzi Haberlandt,Milan Peschel,Joanna Kulig",
+   "crew": "DoP: Łukasz Żal\nEditor: Piotr Wójcik,Paweł Pawlikowski\nMusic: David Schweighart\nSound: Tarn Willers",
+   "producer": "Edward Berger,Mario Gianani,Lorenzo Mieli,Ewa Puszczyńska,Jeanne Tremsal,Dimitri Rassam,Lorenzo Gangarossa",
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967389371096664756.jpg",
+    "https://iffk.in/uploads/filmalbum/1796738937199524197.jpg",
+    "https://iffk.in/uploads/filmalbum/1796738937152495155.jpg",
+    "https://iffk.in/uploads/filmalbum/1796738937461258679.jpg",
+    "https://iffk.in/uploads/filmalbum/1796738937345609858.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -5202,7 +5758,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Fjord",
    "title": "Fjord",
-   "year": "",
+   "year": "2026",
    "language": "English, Norwegian, Romanian, Swedish",
    "categories": [
     "NTcyNjA0NTEuMTY="
@@ -5212,10 +5768,10 @@
    "heading": "Fjord / Fjord",
    "country": "France, Romania, Norway, Finland, Denmark, United States",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Fjord follows Mihai and Lisbet Gheorghiu, a Romanian-Norwegian couple who move with their five children from Romania to Lisbet's birthplace in a remote Norwegian fjord community. The family becomes acquainted with their neighbours and their children, who begin spending time together.Their circumstances change when bruises are noticed on their eldest daughter, Elia, leading to questions about the family's approach to discipline. The school and other local authorities become involved, and the family is required to respond to concerns about the children and their home environment. The film follows the family as they deal with the situation and the changes it brings to their relationships and daily life",
+   "cast": "Sebastian Stan, Renate Reinsve, Lisa Carlehed, Ellen Dorrit Petersen, Lisa Loven Kongsli",
+   "crew": "DoP: Tudor Vladimir Panduru\nEditor: Mircea Olteanu\nMusic: Kaspar Kaae\nSound: Constantin Fleancu, Pietu Korhonen, Kristian Eidnes Andersen",
+   "producer": "Cristian Mungiu, Pascal Caucheteux, Vincent Maraval, Grégory Sorlat, Dyveke Bjørkly Graver, Andrea Berentsen Ottmar, Adela Vrânceanu Celibidachi, Sean Wheelan, Kristina Börjeson, Mimmi Spång, Marco Perego, Katrin Pors, Mikkel Jersin, Jussi Rantamäki, Emilia Haukka",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -5226,7 +5782,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "Minotaure",
    "title": "Minotaur",
-   "year": "",
+   "year": "2026",
    "language": "Russian",
    "categories": [
     "NTcyNjA0NTEuMTY="
@@ -5236,10 +5792,10 @@
    "heading": "Minotaur / Minotaure",
    "country": "Germany, France, Latvia, United States, Switzerland",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "Minotaur is set in a provincial Russian town in 2022 and follows Gleb, a successful businessman whose company is required to provide a number of employees for military service. Seeking to maintain the operation of his business, Gleb attempts to arrange the required list of employees while managing the changing circumstances around him. At the same time. his personal life is affected when he discovers that his wife, Galina, is involved in a relationship with another man. As these situations develop, Gleb's professional and family circumstances become increasingly difficult to manage. The film follows Gleb as he responds to these events and the consequences of the decisions he makes.",
+   "cast": "Dmitriy Mazurov, Iris Lebedeva, Boris Kudrin, Yuriy Zavalnyouk, Varvara Shmykova",
+   "crew": "DoP: Mikhail Krichman\nEditor: Andrey Zvyagintsev\nMusic: Evgueni Galperine, Sacha Galperine\nSound: Andrey Dergachev",
+   "producer": "Nathanaël Karmitz, Charles Gillibert, Marco Perego, Andrey Zvyagintsev",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -5307,10 +5863,10 @@
   },
   {
    "id": "NTUxNTkxNTAuMg==",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202614:17:06.jpg",
    "originalTitle": "Kurtuluş",
    "title": "Salvation",
-   "year": "",
+   "year": "2026",
    "language": "Turkish, Arabic, Kurdish",
    "categories": [
     "NTcyNjA0NTEuMTY="
@@ -5320,12 +5876,14 @@
    "heading": "Salvation / Kurtuluş",
    "country": "Turkey, France, Netherlands, Greece, Sweden, Saudi Arabia",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "In a remote village high in the Turkish mountains, the return of an exiled clan reignites a decades-old land dispute.Dormant resentments resurface and Mesut, the local leader's brother, is seized by unsettling visions believed to be divine warnings. As religious convictions, power struggles and tensions surge in the community, will they move toward tragedy or salvation?",
+   "cast": "Caner Cindoruk,Berkay Ateş,Feyyaz Duman,Naz Göktan,Özlem Taş,Eren Demir,Selim Akgül,Hichi Demi,Nazmi Karaman,Uğur Karabulut",
+   "crew": "DoP: Ahmet Sesigürgil, Barış Aygen\nEditor: Özcan Vardar\nMusic: Christiaan Verbeek\nSound: Dimitris Kanellopoulos",
+   "producer": "Nadir Öperli",
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967394341118526480.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -5334,7 +5892,7 @@
    "poster": "https://iffk.in/uploads/film_default.jpg",
    "originalTitle": "La bola negra",
    "title": "The Black Ball",
-   "year": "",
+   "year": "2026",
    "language": "Spanish, English, Italian",
    "categories": [
     "NTcyNjA0NTEuMTY="
@@ -5344,10 +5902,10 @@
    "heading": "The Black Ball / La bola negra",
    "country": "Spain, France",
    "directors": [],
-   "synopsis": null,
-   "cast": null,
-   "crew": null,
-   "producer": null,
+   "synopsis": "The Black Ball follows three interconnected stories set in Spain in 1932, 1937 and 2017. Each story centres on a man whose personal circumstances and relationships are shaped by the period in which he lives. The three narratives are connected through family history, personal relationships and events that are revealed across the different periods. Inspired by Federico García Lorca'sunfnished work La bola negra and Alberto Conejero's play La piedra oscura, the film combines elements of historical drama, music and romance. The film follows the three characters and the connections between their lives across different generations of Spanish history.",
+   "cast": "Guitarricadelafuente, Miguel Bernardeau, Carlos González, Milo Quifes, Penélope Cruz, Glenn Close, Lola Dueñas",
+   "crew": "DoP: Gris Jordana\nEditor: Alberto Gutiérrez\nMusic: Raül Refree\nSound: Alejandro Lopez, Anna Harrington",
+   "producer": "Javier Calvo, Javier Ambrossi, Jorge Pezzi",
    "writer": null,
    "stills": [],
    "iffkTrailer": null,
@@ -5413,7 +5971,7 @@
   },
   {
    "id": "NTc3ODU3NzYuNA==",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202614:31:09.jpg",
    "originalTitle": "Queen at Sea",
    "title": "Queen at Sea",
    "year": "",
@@ -5425,19 +5983,30 @@
    "primaryCategory": "American Independent Cinema",
    "heading": "Queen at Sea / Queen at Sea",
    "country": "United Kingdom",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Lance Hammer",
+     "photo": "https://iffk.in/uploads/Films/director_0812202614:31:09.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967402791481107072.jpg",
+    "https://iffk.in/uploads/filmalbum/1796740280990457503.jpg",
+    "https://iffk.in/uploads/filmalbum/1796740280353902346.jpg",
+    "https://iffk.in/uploads/filmalbum/17967402801424693760.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "NTg4MzY0MjYuODg=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202614:36:29.jpg",
    "originalTitle": "خانه دوست اینجاست",
    "title": "The Friend's House Is Here",
    "year": "",
@@ -5455,13 +6024,22 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796740602387611276.jpg",
+    "https://iffk.in/uploads/filmalbum/17967406022100919549.jpg",
+    "https://iffk.in/uploads/filmalbum/17967406021041469634.jpg",
+    "https://iffk.in/uploads/filmalbum/179674060213675486.jpg",
+    "https://iffk.in/uploads/filmalbum/1796740602514432856.jpg",
+    "https://iffk.in/uploads/filmalbum/17967406141777972601.jpg",
+    "https://iffk.in/uploads/filmalbum/17967406141031691496.jpg",
+    "https://iffk.in/uploads/filmalbum/1796740615157321282.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "NTkzNjE3NTIuMTI=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202614:42:55.jpg",
    "originalTitle": "Union County",
    "title": "Union County",
    "year": "",
@@ -5473,13 +6051,22 @@
    "primaryCategory": "American Independent Cinema",
    "heading": "Union County / Union County",
    "country": "United States, United Kingdom",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Adam Meeks",
+     "photo": "https://iffk.in/uploads/Films/director_0812202614:42:55.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967409991053000677.jpg",
+    "https://iffk.in/uploads/filmalbum/17967409992060569517.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -5893,7 +6480,7 @@
   },
   {
    "id": "MTE3MTQ3NTI4LjUy",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:46:09.jpg",
    "originalTitle": "À voix basse",
    "title": "In a Whisper",
    "year": "",
@@ -5905,19 +6492,30 @@
    "primaryCategory": "Arabian Tales",
    "heading": "In a Whisper / À voix basse",
    "country": "France, Tunisia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Leyla Bouzid",
+     "photo": "https://iffk.in/uploads/Films/director_0812202615:46:09.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967447881762845485.jpg",
+    "https://iffk.in/uploads/filmalbum/17967447882129951423.jpg",
+    "https://iffk.in/uploads/filmalbum/1796744788104706482.jpg",
+    "https://iffk.in/uploads/filmalbum/179674478886026508.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTE3NjcyODUzLjc2",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:48:48.jpg",
    "originalTitle": "خروج آمن",
    "title": "Safe Exit",
    "year": "",
@@ -5929,19 +6527,28 @@
    "primaryCategory": "Arabian Tales",
    "heading": "Safe Exit / خروج آمن",
    "country": "Egypt, Libya, Tunisia, Qatar, Germany",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Mohammed Hammad",
+     "photo": "https://iffk.in/uploads/Films/director_0812202615:48:48.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967449361436335762.jpg",
+    "https://iffk.in/uploads/filmalbum/17967449361126675605.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTE4MTk4MTc5",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:52:30.jpg",
    "originalTitle": "La más dulce",
    "title": "Strawberries",
    "year": "",
@@ -5953,19 +6560,27 @@
    "primaryCategory": "Arabian Tales",
    "heading": "Strawberries / La más dulce",
    "country": "France, Morocco, Spain, Belgium",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Laïla Marrakchi",
+     "photo": "https://iffk.in/uploads/Films/director_0812202615:52:30.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/179674515720830276.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTE4NzIzNTA0LjI0",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202615:55:07.jpg",
    "originalTitle": "Hiwar ma' albahr",
    "title": "Yesterday the Eye Didn't Sleep",
    "year": "",
@@ -5977,13 +6592,23 @@
    "primaryCategory": "Arabian Tales",
    "heading": "Yesterday the Eye Didn't Sleep / Hiwar ma' albahr",
    "country": "Belgium, Lebanon, State of Palestine, Qatar, Saudi Arabia",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Rakan Mayasi",
+     "photo": "https://iffk.in/uploads/Films/director_0812202615:55:07.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967453191741476856.jpg",
+    "https://iffk.in/uploads/filmalbum/17967453191574378388.jpg",
+    "https://iffk.in/uploads/filmalbum/17967453191866963017.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -6493,7 +7118,7 @@
   },
   {
    "id": "MTM0NDgzMjYxLjQ0",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202616:09:18.jpg",
    "originalTitle": "Teenage Sex and Death at Camp Miasma",
    "title": "Teenage Sex and Death at Camp Miasma",
    "year": "",
@@ -6511,7 +7136,13 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796746168882040907.jpg",
+    "https://iffk.in/uploads/filmalbum/1796746168448692125.jpg",
+    "https://iffk.in/uploads/filmalbum/17967461681516043622.jpg",
+    "https://iffk.in/uploads/filmalbum/1796746168162720863.jpg",
+    "https://iffk.in/uploads/filmalbum/17967461691085427532.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -6541,7 +7172,7 @@
   },
   {
    "id": "MTM3MTA5ODg3LjY0",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:24:45.png",
    "originalTitle": "Chroniques des années de siège",
    "title": "Chronicles from the Siege",
    "year": "",
@@ -6553,13 +7184,25 @@
    "primaryCategory": "Africa: Whispers of the Continent",
    "heading": "Chronicles from the Siege / Chroniques des années de siège",
    "country": "Algeria, France, Palestine",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Abdallah Alkhatib",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:24:45.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967975292109029021.png",
+    "https://iffk.in/uploads/filmalbum/17967975791202069183.png",
+    "https://iffk.in/uploads/filmalbum/17967976321116395327.png",
+    "https://iffk.in/uploads/filmalbum/17967976841603812363.png",
+    "https://iffk.in/uploads/filmalbum/1796797741400250112.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -6589,7 +7232,7 @@
   },
   {
    "id": "MTM3NjM1MjEyLjg4",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:37:14.png",
    "originalTitle": "La Maison du vent",
    "title": "House of the Wind",
    "year": "",
@@ -6601,19 +7244,29 @@
    "primaryCategory": "Africa: Whispers of the Continent",
    "heading": "House of the Wind / La Maison du vent",
    "country": "Cameroon, Benin, France, Belgium",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Auguste Bernard Kouemo Yanghu",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:37:59.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796798261256673994.png",
+    "https://iffk.in/uploads/filmalbum/17967982611294244940.png",
+    "https://iffk.in/uploads/filmalbum/1796798261519653654.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTM5MjExMTg4LjY=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0812202616:14:22.jpg",
    "originalTitle": "Lady",
    "title": "Lady",
    "year": "",
@@ -6631,13 +7284,16 @@
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796746474624259283.jpg",
+    "https://iffk.in/uploads/filmalbum/17967464751448056573.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTM4Njg1ODYzLjM2",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:56:32.jpg",
    "originalTitle": "Language of The Wind",
    "title": "Language of the Wind",
    "year": "",
@@ -6649,19 +7305,28 @@
    "primaryCategory": "Africa: Whispers of the Continent",
    "heading": "Language of the Wind / Language of The Wind",
    "country": "Nigeria",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Shimataver Igbawua",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:56:32.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796799413412131354.jpg",
+    "https://iffk.in/uploads/filmalbum/17967994141626080716.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTM4MTYwNTM4LjEy",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202607:05:13.jpg",
    "originalTitle": "Soumsoum, la nuit des astres",
    "title": "Soumsoum, the Night of the Stars",
    "year": "",
@@ -6673,19 +7338,29 @@
    "primaryCategory": "Africa: Whispers of the Continent",
    "heading": "Soumsoum, the Night of the Stars / Soumsoum, la nuit des astres",
    "country": "France, Chad",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Mahamat-Saleh Haroun",
+     "photo": "https://iffk.in/uploads/Films/director_0912202607:05:13.jpg",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796799925687696342.jpg",
+    "https://iffk.in/uploads/filmalbum/1796799925573821303.jpg",
+    "https://iffk.in/uploads/filmalbum/17967999251138479880.jpg"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
   {
    "id": "MTM2NTg0NTYyLjQ=",
-   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "poster": "https://iffk.in/uploads/Films/poster0912202606:49:42.png",
    "originalTitle": "Variations on a Theme",
    "title": "Variations on a Theme",
    "year": "",
@@ -6697,13 +7372,25 @@
    "primaryCategory": "Africa: Whispers of the Continent",
    "heading": "Variations on a Theme / Variations on a Theme",
    "country": "South Africa, Netherlands, Qatar",
-   "directors": [],
+   "directors": [
+    {
+     "name": "Jason Jacobs, Devon Delmar",
+     "photo": "https://iffk.in/uploads/Films/director_0912202606:49:42.png",
+     "bio": null
+    }
+   ],
    "synopsis": null,
    "cast": null,
    "crew": null,
    "producer": null,
    "writer": null,
-   "stills": [],
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796799018679583958.png",
+    "https://iffk.in/uploads/filmalbum/17967990662033649546.png",
+    "https://iffk.in/uploads/filmalbum/17967991332146667751.png",
+    "https://iffk.in/uploads/filmalbum/17967991871856619151.png",
+    "https://iffk.in/uploads/filmalbum/1796799227918686397.png"
+   ],
    "iffkTrailer": null,
    "durationText": null
   },
@@ -7375,6 +8062,139 @@
    ],
    "iffkTrailer": null,
    "durationText": null
+  },
+  {
+   "id": "MzMwOTU0OTAuMTI=",
+   "poster": "https://iffk.in/uploads/Films/poster0812202610:03:15.jpg",
+   "originalTitle": "Kabul Jan",
+   "title": "No Good Men",
+   "year": "2026",
+   "language": "Dari, Pashto",
+   "categories": [
+    "NTI1MzI1MjQ="
+   ],
+   "url": "https://iffk.in/filmdetail/MzMwOTU0OTAuMTI=",
+   "primaryCategory": "Spirit of Cinema Award: Shahrbanoo Sadat",
+   "heading": "No Good Men / Kabul Jan",
+   "country": "Afghanistan, Denmark, France, Germany, Norway",
+   "directors": [
+    {
+     "name": "Shahrbanoo Sadat",
+     "photo": "https://iffk.in/uploads/Films/director_0812202610:03:15.jpg",
+     "bio": null
+    }
+   ],
+   "synopsis": "2021, Afghanistan, right before the Taliban’s return. Naru, the only camerawoman at Kabul’s main TV station, struggles to keep custody of her three-year-old son after leaving her serial cheater husband. Convinced no good men exist in her country, Naru is caught off guard when Qodrat, Kabul TV’s most important journalist, gives her a career opportunity. As the two crisscross the city reporting on its last days of freedom, sparks fly and Naru starts to doubt herself: could there actually be a good man out there?",
+   "cast": "Shahrbanoo Sadat, Anwar Hashimi, Liam Hussaini",
+   "crew": "Dop: Virginie Surdej\nEditor: Alexandra Strauss\nMusic: Harpreet Bansal, Therese Aune, Kristian Eidnes Andersen\nSound: Anne Gry Friis Kristensen, Sigrid DPA Jensen",
+   "producer": "Katja Adomeit, Shahrbanoo Sadat, Marina Perales Marhuenda, Xavier Rocher, Ingvil Sæther Berger, Balthasar Busmann, Maxi Haslberger, Jeppe Wowk",
+   "writer": null,
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796724210239085733.jpg",
+    "https://iffk.in/uploads/filmalbum/1796724210937309109.jpg",
+    "https://iffk.in/uploads/filmalbum/17967242102024560299.jpg",
+    "https://iffk.in/uploads/filmalbum/17967242101402589070.jpg",
+    "https://iffk.in/uploads/filmalbum/17967242101589825989.jpg"
+   ],
+   "iffkTrailer": null,
+   "durationText": null,
+   "missingSince": "2026-12-09"
+  },
+  {
+   "id": "MzE1MTk1MTQuNA==",
+   "poster": "https://iffk.in/uploads/Films/poster0812202609:47:01.jpg",
+   "originalTitle": "Not at Home",
+   "title": "Not at Home",
+   "year": "2014",
+   "language": "Arabic, Dari, German, Russian, Swahili",
+   "categories": [
+    "NTI1MzI1MjQ="
+   ],
+   "url": "https://iffk.in/filmdetail/MzE1MTk1MTQuNA==",
+   "primaryCategory": "Spirit of Cinema Award: Shahrbanoo Sadat",
+   "heading": "Not at Home / Not at Home",
+   "country": "Afghanistan, Denmark, France, Germany, Hong Kong, Netherlands, Sweden, Switzerland, United States",
+   "directors": [
+    {
+     "name": "Shahrbanoo Sadat, Katja Adomeit",
+     "photo": "https://iffk.in/uploads/Films/director_0812202609:47:01.jpg",
+     "bio": null
+    }
+   ],
+   "synopsis": "​In Kabul, a family of mother, father and four daughters is moving into a new house, where tensions rise as old traditions clash with changing realities. With the eldest daughter earning and supporting the household, the father feels his patriarchal authority slipping, while each member navigates their own struggles. Meanwhile, an 18-year-old Afghan girl arrives at an isolated refugee camp in Germany, feeling lonely and trying to adapt to daily life. When a young man starts a hunger strike in the canteen, she becomes both concerned and drawn to him, looking after him. Blending fiction with real refugee camp settings and documentary elements, the film explores alienation, displacement and belonging.",
+   "cast": "Hilla Wali Mohammad, Nikmal Dostakhel",
+   "crew": "Dop: Niels Buchholzer, Jamil Jallah, Jalal Hussaini, Morteza Shahed\nEditor: Janina Gerkens\nSound: Kristoffer Salting, Brian Dyrby.",
+   "producer": "Shahrbanoo Sadat, Katja Adomeit, Verena Gräfe-Höft",
+   "writer": null,
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/1796723237761309479.jpg",
+    "https://iffk.in/uploads/filmalbum/1796723237486346702.jpg",
+    "https://iffk.in/uploads/filmalbum/17967232371122342917.jpg"
+   ],
+   "iffkTrailer": null,
+   "durationText": null,
+   "missingSince": "2026-12-09"
+  },
+  {
+   "id": "MzI1NzAxNjQuODg=",
+   "poster": "https://iffk.in/uploads/film_default.jpg",
+   "originalTitle": "Parwareshghah (پرورشگاه)",
+   "title": "The Orphanage",
+   "year": "2019",
+   "language": "Dari, Russian, Hindi, Urdu",
+   "categories": [
+    "NTI1MzI1MjQ="
+   ],
+   "url": "https://iffk.in/filmdetail/MzI1NzAxNjQuODg=",
+   "primaryCategory": "Spirit of Cinema Award: Shahrbanoo Sadat",
+   "heading": "The Orphanage / Parwareshghah (پرورشگاه)",
+   "country": "Afghanistan, Denmark, France, Germany, Luxembourg",
+   "directors": [],
+   "synopsis": "Set in late-1980s Kabul, the film follows 15-year-old Qodrat, a street-smart teenager who survives by scalping cinema tickets and escapes his harsh reality by daydreaming himself into classic Bollywood movies. After police catch him reselling tickets, he is placed in a Soviet-run state orphanage, where he experiences steady meals, schooling, and new friendships alongside dorm-room bullying and first love. As the Soviet withdrawal from Afghanistan nears and armed conflict closes in on the city, Qodrat and the other children must confront the end of their sheltered youth and the uncertain future waiting beyond the orphanage walls.",
+   "cast": "Qodratollah Qadiri, Sediqa Rasuli, Masihullah Feraji, Hasibullah Rasooli, Ahmad Fayaz Osmani, Anwar Hashimi",
+   "crew": "Dop: Virginie Surdej\nEditor: Alexandra Strauss\nSound: Anne Gry Friis Kristensen,Daniel Vogl,Thomas Arent",
+   "producer": "Katja Adomeit",
+   "writer": null,
+   "stills": [],
+   "iffkTrailer": null,
+   "durationText": null,
+   "missingSince": "2026-12-09"
+  },
+  {
+   "id": "MzIwNDQ4MzkuNjQ=",
+   "poster": "https://iffk.in/uploads/Films/poster0812202609:57:39.jpg",
+   "originalTitle": "Wolf and Sheep",
+   "title": "Wolf and Sheep",
+   "year": "2016",
+   "language": "Dari",
+   "categories": [
+    "NTI1MzI1MjQ="
+   ],
+   "url": "https://iffk.in/filmdetail/MzIwNDQ4MzkuNjQ=",
+   "primaryCategory": "Spirit of Cinema Award: Shahrbanoo Sadat",
+   "heading": "Wolf and Sheep / Wolf and Sheep",
+   "country": "Afghanistan, Denmark",
+   "directors": [
+    {
+     "name": "Shahrbanoo Sadat",
+     "photo": "https://iffk.in/uploads/Films/director_0812202609:57:39.jpg",
+     "bio": null
+    }
+   ],
+   "synopsis": "In rural Afghanistan, people are storytellers who make up and tell each other tales of mystery and imagination to explain the world in which they live. The shepherd children own the mountains and, although no adults are around, they know the rules; they know that boys and girls are not allowed to be together. The boys practice with their slings to fight wolves. The girls smoke secretly and play at getting married, dreaming of finding a husband soon. They gossip about Sediqa; she is eleven years old and an outsider. The girls think she is cursed. Qodrat, also eleven years old, becomes the subject of gossip when his mother remarries an old man with two wives. Qodrat roams alone in the most isolated parts of the mountains, where he meets Sediqa and they become friends.",
+   "cast": "Sediqa,Qodrat,Amina,Sahar,Masuma,Mohammad Amin,Zekria,Qorban Ali,Ali Khan",
+   "crew": "Dop: Virginie Surdej\nEditor: Alexandra Strauss\nSound: Thomas Jæger, Thomas Arent (sound design); Sigrid DPA Jensen (sound recordist)",
+   "producer": "Katja Adomeit",
+   "writer": null,
+   "stills": [
+    "https://iffk.in/uploads/filmalbum/17967238731089816365.jpg",
+    "https://iffk.in/uploads/filmalbum/17967238741314572079.jpg",
+    "https://iffk.in/uploads/filmalbum/17967238741936410613.jpg",
+    "https://iffk.in/uploads/filmalbum/17967238742058265470.jpg"
+   ],
+   "iffkTrailer": null,
+   "durationText": null,
+   "missingSince": "2026-12-09"
   }
  ]
 }

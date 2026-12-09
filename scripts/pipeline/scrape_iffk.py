@@ -151,6 +151,20 @@ for d in details:
         if v not in (None, [], "") or k not in f:
             f[k] = v
 
+# Films announced earlier but missing from iffk.in now (the site drops pages during maintenance) are kept,
+# marked with the date they went missing. Remove one by hand from iffk_raw.json once it is really out of the programme.
+prev_path = os.path.join(os.path.dirname(__file__), "iffk_raw.json")
+if os.path.exists(prev_path):
+    prev = json.load(open(prev_path, encoding="utf-8"))
+    for c in prev.get("categories", []):
+        if c["id"] not in cats and any(c["id"] in f.get("categories", []) for f in prev["films"] if f["id"] not in films):
+            cats[c["id"]] = {**c, "scraped": 0, "missingFromSite": True}
+    seen_titles = {(f.get("title") or "").lower() for f in films.values()}
+    for f in prev["films"]:
+        if f["id"] not in films and (f.get("title") or "").lower() not in seen_titles:
+            films[f["id"]] = {**f, "missingSince": f.get("missingSince") or time.strftime("%Y-%m-%d")}
+            print("kept (missing from site):", f.get("title"), file=sys.stderr)
+
 json.dump({"categories": list(cats.values()), "films": list(films.values())},
           open(os.path.join(os.path.dirname(__file__), "iffk_raw.json"), "w"), ensure_ascii=False, indent=1)
 print("done", file=sys.stderr)

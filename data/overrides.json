@@ -1,4 +1,28 @@
 {
   "_help": "Manual corrections, keyed by the film's IFFK id (iffkId in data/films.json). 'imdb' forces the IMDb match; everything else (Letterboxd, MUBI, JustWatch, ratings, Wikidata) is then derived from it.",
-  "MTI3MTI4NzA4LjA4": { "title": "C.I.D", "imdb": "tt0257461", "note": "C.I.D. Nazir (1971, P. Venu). Confirmed by Jabir." }
+  "MTI3MTI4NzA4LjA4": {
+    "title": "C.I.D",
+    "imdb": "tt0257461",
+    "note": "C.I.D. Nazir (1971, P. Venu). Confirmed by Jabir."
+  },
+  "MTMxMzMxMzEw": {
+    "title": "Stray Dogs",
+    "imdb": "tt0423277",
+    "note": "Marziyeh Meshkini, 2004. IFFK listing has no year or director."
+  },
+  "MTMxODU2NjM1LjI0": {
+    "title": "The Island (Dweepa)",
+    "imdb": "tt0330241",
+    "note": "Girish Kasaravalli, 2002. IFFK listing has no year or director."
+  },
+  "MTMyOTA3Mjg1Ljcy": {
+    "title": "The Seen and Unseen",
+    "imdb": "tt7215548",
+    "note": "Kamila Andini, 2017. IFFK listing has no year or director."
+  },
+  "MTMyMzgxOTYwLjQ4": {
+    "title": "Woman Sesame Oil Maker",
+    "imdb": "tt0108608",
+    "note": "Xie Fei, 1993. IFFK listing has no year."
+  }
 }

@@ -14,7 +14,7 @@ const EXACT: Record<string, string> = {
   "Arabian Tales": "ARB",
   "American Independent Cinema": "AIC",
   "Restored Classics": "RC",
-  "Special Screening": "SPL",
+  "Special Screening": "SPL", "Jury Films": "JF",
 };
 const PREFIX: [string, string][] = [
   ["She Cinema", "SHE"],
