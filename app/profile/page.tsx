@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { TopBar, toast } from "@/components/ui";
+import { FILMS } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
 import { MyReviews, ReviewerSection, useReviewerBackend } from "@/components/profile";
 
@@ -14,12 +15,14 @@ export default function Profile() {
   const backend = useReviewerBackend();
   const file = useRef<HTMLInputElement>(null);
 
-  const entries = Object.values(list);
+  // same counting as My festival, so each number matches the list it opens
+  const on = (p: string) => FILMS.filter((f) => list[f.s]?.pick === p).length;
+  const must = on("must"), maybe = on("maybe");
   const stats = [
-    { label: "Shortlisted", n: entries.filter((e) => e.pick === "must" || e.pick === "maybe").length, href: "/list/" },
-    { label: "Seen", n: entries.filter((e) => e.pick === "seen").length, href: "/list/" },
-    { label: "Rated", n: entries.filter((e) => e.stars).length, href: "/list/" },
-    { label: "Reviews", n: Object.keys(me?.reviews ?? {}).length, href: "#reviews" },
+    { label: "Shortlisted", n: must + maybe, href: must || !maybe ? "/list/" : "/list/?show=maybe" },
+    { label: "Seen", n: on("seen"), href: "/list/?show=seen" },
+    { label: "Rated", n: FILMS.filter((f) => list[f.s]?.stars).length, href: "/list/?show=rated" },
+    { label: "Reviews", n: Object.keys(me?.reviews ?? {}).length, href: backend?.on ? "#reviews" : null },
   ];
   const name = me?.name ?? me?.account?.name ?? null;
 
@@ -50,7 +53,8 @@ export default function Profile() {
       </section>
       <div className="profile-stats">
         {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="press" prefetch={false}><b>{s.n}</b><span>{s.label}</span></Link>
+          s.href ? <Link key={s.label} href={s.href} className="press" prefetch={false}><b>{s.n}</b><span>{s.label}</span></Link>
+            : <div key={s.label}><b>{s.n}</b><span>{s.label}</span></div>
         ))}
       </div>
 

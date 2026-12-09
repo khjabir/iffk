@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FILMS, fmtRuntime, origTitle } from "@/lib/data";
 import { Row, toast } from "@/components/ui";
 import { actions, useStore, orphans, type Pick } from "@/lib/store";
@@ -14,11 +14,27 @@ const TABS: { key: Pick; label: string; empty: string }[] = [
   { key: "seen", label: "Seen", empty: "Mark films as seen to rate them and keep notes." },
 ];
 
+type View = Pick | "rated";
+const VIEWS: View[] = ["must", "maybe", "seen", "rated"];
+
 export default function MyFestival() {
   const list = useStore((s) => s.list);
   const gone = orphans({ v: 1, list, recent: [] });
-  const [tab, setTab] = useState<Pick>("must");
-  const films = FILMS.filter((f) => list[f.s]?.pick === tab).sort((a, b) => (list[b.s].added ?? 0) - (list[a.s].added ?? 0));
+  const signedIn = useStore((s) => !!s.me?.account);
+  // which list is open: ?show=must|maybe|seen|rated (the profile links here), kept in the address so Back returns to it
+  const [tab, setTabState] = useState<View>("must");
+  useEffect(() => {
+    const v = new URLSearchParams(location.search).get("show");
+    if (v && VIEWS.includes(v as View)) setTabState(v as View);
+  }, []);
+  const setTab = (v: View) => {
+    setTabState(v);
+    try { history.replaceState(history.state, "", v === "must" ? "/list/" : `/list/?show=${v}`); } catch {}
+  };
+  const rated = tab === "rated";
+  const films = rated
+    ? FILMS.filter((f) => list[f.s]?.stars).sort((a, b) => (list[b.s].stars ?? 0) - (list[a.s].stars ?? 0) || (list[b.s].u ?? list[b.s].added ?? 0) - (list[a.s].u ?? list[a.s].added ?? 0))
+    : FILMS.filter((f) => list[f.s]?.pick === tab).sort((a, b) => (list[b.s].added ?? 0) - (list[a.s].added ?? 0));
   const counts = Object.fromEntries(TABS.map((t) => [t.key, FILMS.filter((f) => list[f.s]?.pick === t.key).length]));
   const notInterested = FILMS.filter((f) => list[f.s]?.pick === "skip");
   const learning = useStore((s) => s.taste?.learn !== false);
@@ -42,23 +58,29 @@ export default function MyFestival() {
       <div className="largetitle with-avatar" style={{ paddingTop: "calc(var(--safe-top) + 26px)" }}>
         <ProfileButton />
         <h1>My festival</h1>
-        <p>{counts.must} must see, {counts.maybe} maybe, {counts.seen} seen. Saved on this device.</p>
+        <p>{counts.must} must see, {counts.maybe} maybe, {counts.seen} seen. {signedIn ? "Synced with your Google account." : "Saved on this device."}</p>
       </div>
       <div className="seg ui" role="group" aria-label="List">
         {TABS.map((t) => (
           <button key={t.key} aria-pressed={tab === t.key} onClick={() => setTab(t.key)} className={`segpick ${t.key}`}><PickIcon pick={t.key} size={13} />{t.label}{counts[t.key] ? ` ${counts[t.key]}` : ""}</button>
         ))}
       </div>
-      {films.length > 0 && (
+      {rated && (
+        <div className="ratedhead">
+          <div><b>Your ratings</b><small>{films.length ? `${films.length} ${films.length === 1 ? "film" : "films"} you rated, highest first` : "Nothing rated yet"}</small></div>
+          <button className="linkbtn press" onClick={() => setTab("seen")}>Show seen list</button>
+        </div>
+      )}
+      {films.length > 0 && !rated && (
         <p className="note" style={{ padding: "12px var(--pad) 0" }}>
           {films.length} {films.length === 1 ? "film" : "films"}, about {fmtRuntime(minutes) ?? "0m"} of cinema{unknown ? ` (running time unknown for ${unknown})` : ""}.
         </p>
       )}
       <div className="rows">
         {films.map((f) => (
-          <div key={f.s} className={tab === "seen" ? "seenitem" : undefined}>
+          <div key={f.s} className={tab === "seen" || rated ? "seenitem" : undefined}>
             <Row f={f} />
-            {tab === "seen" && (
+            {(tab === "seen" || rated) && (
               <div className="seenrate">
                 <StarPicker value={list[f.s]?.stars} size={22} onChange={(n) => { actions.setStars(f.s, n); toast(rateFeedback(n, learning)); }} />
               </div>
@@ -68,8 +90,8 @@ export default function MyFestival() {
       </div>
       {!films.length && (
         <div className="empty">
-          <h2>{TABS.find((t) => t.key === tab)!.label} is empty</h2>
-          <p>{TABS.find((t) => t.key === tab)!.empty}</p>
+          <h2>{rated ? "No ratings yet" : `${TABS.find((t) => t.key === tab)!.label} is empty`}</h2>
+          <p>{rated ? "Mark a film as seen and give it stars. Your ratings also improve your match scores." : TABS.find((t) => t.key === tab)!.empty}</p>
           <Link href="/" className="btn primary press">Explore the programme</Link>
         </div>
       )}
