@@ -699,7 +699,7 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .evbadge { display: block; width: fit-content; margin-bottom: 8px; padding: 3px 9px; border-radius: 999px; background: var(--ochre); color: var(--ochre-ink); font-size: 12.5px; font-weight: 700; }
 .fact.event { background: rgba(226,164,58,.18); color: var(--ochre); font-weight: 700; }
 .spotlight { margin: 14px var(--pad) 0; border-radius: 16px; background: linear-gradient(135deg, rgba(226,164,58,.16), rgba(226,164,58,.04)); border: 1px solid rgba(226,164,58,.35); overflow: hidden; }
-.spotlight .row { border-bottom: 0; }
+.spotlight .row { border-bottom: 0; padding: 14px 16px; }
 
 /* original title in lists: one quiet line, only when it differs from the English title */
 .tile .o { font-size: 12.5px; line-height: 1.3; color: var(--kasavu-faint); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
