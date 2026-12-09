@@ -1,6 +1,7 @@
 import { db, json } from "@/lib/server/db";
 import { sessionAccount } from "@/lib/server/auth";
-import { overQuota } from "@/lib/server/guard";
+import { extrasPaused, overQuota } from "@/lib/server/guard";
+import { ipHash } from "@/lib/server/db";
 import { cleanDoc, emptyDoc, mergeDocs, type SyncDoc } from "@/lib/listsync";
 
 export const dynamic = "force-dynamic";
@@ -36,8 +37,12 @@ export async function POST(req: Request) {
   try { body = JSON.parse(text); } catch { return json({ error: "bad request" }, { status: 400 }); }
   const incoming = cleanDoc(body.doc);
   if (!incoming) return json({ error: "bad request" }, { status: 400 });
-  if (await overQuota(q, `lists:${a.sub}`, 1, 3000)) return json({ error: "Too many syncs today. Your lists are still saved on this device." , code: "quota" }, { status: 429 });
-  const merged = mergeDocs(await stored(q, a.sub), incoming);
+  if ((await overQuota(q, `lists:${a.sub}`, 1, 3000)) || (await overQuota(q, `lists:ip:${await ipHash(req)}`, 1, 20000)))
+    return json({ error: "Too many syncs today. Your lists are still saved on this device.", code: "quota" }, { status: 429 });
+  const current = await stored(q, a.sub);
+  const merged = mergeDocs(current, incoming);
+  // storage nearly full: keep syncing people who already have a copy, but don't start new copies
+  if (await extrasPaused(q) && !Object.keys(current.list).length && !current.taste) return json({ ok: true, doc: merged, paused: true });
   await q(`INSERT INTO lists (sub, data, updated) VALUES ($1, $2::jsonb, now()) ON CONFLICT (sub) DO UPDATE SET data = EXCLUDED.data, updated = now()`, [a.sub, JSON.stringify(merged)]);
   return json({ ok: true, doc: merged });
 }

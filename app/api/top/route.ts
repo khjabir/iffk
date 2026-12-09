@@ -17,7 +17,9 @@ const BASE_MIN = 5;
  * - the score is a weighted average that pulls films with few votes towards the overall average,
  *   so 5 five-star votes don't outrank 40 votes averaging 4.8.
  */
-export async function GET() {
+export async function GET(req: Request) {
+  // no parameters: an extra one would make every request a cache miss that reaches the database
+  if (new URL(req.url).search) return json({ error: "bad request" }, { status: 400, cache: "public, s-maxage=3600" });
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { cache: "public, s-maxage=300" });
   const rows = await q(`SELECT slug, device, avg(stars)::float AS stars FROM reviews

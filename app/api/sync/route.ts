@@ -1,7 +1,7 @@
 import { db, ipHash, json, validDevice } from "@/lib/server/db";
 import { validStars } from "@/lib/stars";
 import { BY_SLUG } from "@/lib/server/films";
-import { overQuota } from "@/lib/server/guard";
+import { extrasPaused, overQuota } from "@/lib/server/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,8 @@ export async function POST(req: Request) {
   if (!validDevice(b.d) || !Array.isArray(b.picks)) return json({ error: "bad request" }, { status: 400 });
   const device = b.d;
   const ip = await ipHash(req);
-  if ((await overQuota(q, `sync:d:${device}`, 1, 3)) || (await overQuota(q, `sync:ip:${ip}`, 1, 500))) return json({ error: "Too many syncs today." }, { status: 429 });
+  if (await extrasPaused(q)) return json({ ok: true, added: 0, paused: true });
+  if ((await overQuota(q, `sync:ip:${ip}`, 1, 300)) || (await overQuota(q, `sync:d:${device}`, 1, 3))) return json({ error: "Too many syncs today." }, { status: 429 });
 
   const rows: [string, string, number | null, Date][] = [];
   const seen = new Set<string>();

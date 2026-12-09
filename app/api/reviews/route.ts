@@ -24,8 +24,11 @@ const clean = (s: unknown, max: number) =>
 const APP_MIN = 5;
 
 export async function GET(req: Request) {
-  const slug = new URL(req.url).searchParams.get("slug") || "";
+  const params = new URL(req.url).searchParams;
+  const slug = params.get("slug") || "";
   if (!BY_SLUG[slug]) return json({ error: "unknown film" }, { status: 404 });
+  // only ?slug= is allowed: extra parameters would make every request a cache miss that reaches the database
+  if ([...params.keys()].some((k) => k !== "slug")) return json({ error: "bad request" }, { status: 400, cache: "public, s-maxage=3600" });
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { cache: "public, s-maxage=60" });
   const rows = await q(`SELECT id::text AS id, device, author, name, stars, body, ts, updated, edits FROM reviews

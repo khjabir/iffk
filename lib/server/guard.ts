@@ -42,6 +42,12 @@ export async function dbBytes(q: Q, fresh = false) {
   return sizeCache.bytes;
 }
 export const eventsPaused = async (q: Q) => (await dbBytes(q)) > EVENT_STORAGE_LIMIT;
+/**
+ * Above 920 MB, everything except reviews and sign-in stops growing the database (feedback, list sync,
+ * catch-up syncs), so the last ~100 MB under Neon's 1 GB limit is kept for reviews.
+ */
+const EXTRA_STORAGE_LIMIT = 920 * 1024 * 1024;
+export const extrasPaused = async (q: Q) => (await dbBytes(q)) > EXTRA_STORAGE_LIMIT;
 export const STORAGE_LIMIT_BYTES = EVENT_STORAGE_LIMIT;
 
 /** Names that would pass for the festival, its organisers or staff. */

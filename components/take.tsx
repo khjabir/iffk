@@ -184,15 +184,15 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
           <div className="sharerow">
             <div>
               <b>Share as a public review</b>
-              <small>{sharing ? "Shown with your name in IFFK audience reviews on this film’s page." : "Only you can see your thoughts. Your rating still counts, anonymously, in the audience score."}</small>
+              <small>{sharing ? "Appears on this film’s page under your name." : "Private for now. Share it to help other festival-goers pick their films."}</small>
             </div>
             <button className="switch press" role="switch" aria-checked={share} aria-label="Share as a public review" onClick={() => setShare(!share)} />
           </div>
         )}
         {needsSignIn && (
           <div className="signin-box">
-            <b>Sign in to post</b>
-            <small>Reviews are tied to a Google account, so every reviewer is a real person with one name and one review per film. Your email is never shown.</small>
+            <b>Sign in once to post your review</b>
+            <small>It appears here in the app, under a name you choose. Nothing is posted to Google, and your email stays private.</small>
             <GoogleButton clientId={google!} />
           </div>
         )}

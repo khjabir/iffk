@@ -1,10 +1,15 @@
 import { db, getReviewer, json, validDevice } from "@/lib/server/db";
 import { clearSessionCookie, googleClientId, newSession, readCookie, sessionAccount, setSessionCookie, verifyGoogle } from "@/lib/server/auth";
 import { ipHash, sha256 } from "@/lib/server/db";
-import { BANNED_MESSAGE, banned } from "@/lib/server/guard";
+import { BANNED_MESSAGE, banned, overQuota } from "@/lib/server/guard";
 
 /** How many different Google accounts may sign in on one phone (a shared family phone is fine; an account farm isn't). */
 const ACCOUNTS_PER_PHONE = 3;
+/** Sign-ins a day: per account (a Google token can be replayed for an hour) and per network (a venue shares one). */
+const SIGNINS_PER_ACCOUNT_DAY = 20;
+const SIGNINS_PER_NETWORK_DAY = 300;
+/** Sessions kept per account: older ones (other browsers, long ago) are signed out. */
+const SESSIONS_PER_ACCOUNT = 10;
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +33,9 @@ export async function POST(req: Request) {
   try { g = await verifyGoogle(String(b.credential ?? "")); }
   catch { return json({ error: "Couldn’t verify that Google sign-in. Try again." }, { status: 401 }); }
 
+  const net = await ipHash(req);
+  if ((await overQuota(q, `signin:ip:${net}`, 1, SIGNINS_PER_NETWORK_DAY)) || (await overQuota(q, `signin:g:${g.sub}`, 1, SIGNINS_PER_ACCOUNT_DAY)))
+    return json({ error: "Too many sign-ins today. Try again tomorrow.", code: "quota" }, { status: 429 });
   const device0 = validDevice(b.d) ? b.d : null;
   if (await banned(q, { author: `g:${g.sub}`, device: device0, ip: await ipHash(req) })) return json({ error: BANNED_MESSAGE, code: "banned" }, { status: 403 });
   if (device0) {
@@ -49,6 +57,7 @@ export async function POST(req: Request) {
     if (r) await q(`UPDATE reviews SET name = $2 WHERE author = $1`, [who, r.name]);
   }
   const token = await newSession(q, g.sub, device);
+  await q(`DELETE FROM sessions WHERE sub = $1 AND token_hash NOT IN (SELECT token_hash FROM sessions WHERE sub = $1 ORDER BY created DESC LIMIT ${SESSIONS_PER_ACCOUNT})`, [g.sub]);
   const reviewer = await getReviewer(q, who);
   return json({ ok: true, email: g.email, googleName: g.name, reviewer: { name: reviewer?.name ?? null, canRename: !reviewer || reviewer.renamed < 1 } },
     { headers: { "set-cookie": setSessionCookie(token) } });

@@ -66,6 +66,10 @@ What protects the reviews and the free-plan limits:
 - **Hold queue:** reviews with abusive words (common English and Malayalam ones built in, add your own) wait for approval. You can also hold each person's first review, or all reviews (admin → Safety).
 - **Reserved names:** names like "IFFK Official", "KSCA", "Jury" or "Moderator" are refused; you can rename any reviewer from the admin page.
 - **Flood protection:** usage events are capped per phone and per network each day, and stop being stored above 850 MB so reviews keep working under Neon's 1 GB limit (storage is shown on the admin page).
+- **Networks, not addresses:** per-network limits count an IPv6 caller by its /64 block (what one home or phone connection owns), since one connection can rotate through billions of addresses inside it. IPv4 counts the address.
+- **Everything else that writes has a ceiling too:** feedback (15 per phone, 60 per network and 1,000 in total a day), Google sign-in (20 a day per account, 300 per network; an account keeps its 10 newest sessions), account list sync (3,000 a day per account; 600 KB per copy), and the one-time catch-up sync (3 per phone, 300 per network). Above 920 MB, feedback, catch-up syncs and new synced copies pause, so the last ~100 MB stays free for reviews.
+- **Cache can't be skipped:** the cached public endpoints (film reviews, audience favourites) refuse unknown query parameters, so random parameters can't turn every request into a database query.
+- **Suggested extra layer:** one Vercel Firewall rate-limiting rule (free on Hobby, one rule per project) on `/api/`, for example 120 requests a minute per IP, returning 429. It stops request floods before they use function time.
 - **CSV exports** neutralise cells that would run as spreadsheet formulas. "All events" exports the chosen period, up to 35,000 rows.
 
 Recommended one-time setup:

@@ -612,7 +612,7 @@ function FeedbackTab({ data, H, onChange }: { data: FeedbackData | null; H: Reco
             {f.body ? <p style={{ whiteSpace: "pre-wrap" }}>{f.body}</p> : <p className="note">No message, just love.</p>}
             <footer>
               <small>
-                {f.contact ? <>Reply to <a href={`mailto:${f.contact}?subject=${encodeURIComponent("Your feedback on the IFFK 2026 planner")}`}>{f.contact}</a></> : "No email left"}
+                {f.contact ? <>Reply to <a href={`mailto:${encodeURIComponent(f.contact).replace("%40", "@")}?subject=${encodeURIComponent("Your feedback on the IFFK 2026 planner")}`}>{f.contact}</a></> : "No email left"}
                 {f.signed_in ? `, signed in${f.account_email && f.account_email !== f.contact ? ` as ${f.account_email}` : ""}` : ""}
                 , <code className="who">{f.who}</code>
               </small>

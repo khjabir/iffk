@@ -123,7 +123,21 @@ export async function sha256(s: string) {
 export async function ipHash(req: Request) {
   // Vercel sets x-real-ip itself, so it can't be spoofed by the caller there
   const ip = req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
-  return (await sha256(`${ip}|${URL.slice(-24)}|iffk`)).slice(0, 24);
+  return (await sha256(`${netOf(ip)}|${URL.slice(-24)}|iffk`)).slice(0, 24);
+}
+
+/**
+ * The network a caller is on, for rate limits. IPv4: the address. IPv6: its /64 block, the part one home or phone
+ * connection owns (a single connection can use billions of addresses inside it, so counting whole addresses
+ * would let one person dodge every per-network limit).
+ */
+export function netOf(ip: string) {
+  if (!ip.includes(":")) return ip;
+  const [head, tail = ""] = ip.toLowerCase().split("%")[0].split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const full = ip.includes("::") ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return full.slice(0, 4).map((x) => (x || "0").replace(/^0+(?=.)/, "")).join(":") + "::/64";
 }
 
 export const json = (data: unknown, init: ResponseInit & { cache?: string } = {}) =>
