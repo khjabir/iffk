@@ -18,7 +18,7 @@ const FESTIVAL_LD = {
   sameAs: ["https://iffk.in"],
   image: `${SITE_URL}/og.png`,
 };
-import { FILMS, META, filmsHref, facetCounts, fmtRuntime } from "@/lib/data";
+import { FILMS, META, SCHEDULE, filmsHref, facetCounts, fmtRuntime } from "@/lib/data";
 import { Row, Shelf } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { FacetLogo } from "@/components/facetlogo";
@@ -51,15 +51,23 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FESTIVAL_LD) }} />
       <header className="hero-home">
         <div className="hero-avatar"><ProfileButton /></div>
-        <div className="kicker">31st International Film Festival of Kerala</div>
-        <h1>IFFK 2026</h1>
-        <p>Thiruvananthapuram, 11–18 December 2026. Plan your festival: every film in the programme, with trailers, credits, ratings and where each one has played before. Screening times arrive when the festival publishes the schedule.</p>
+        <div className="festid">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/iffk-emblem.webp" alt="IFFK emblem" width={151} height={168} />
+          <div>
+            <p className="festname">31st International Film Festival of Keralam</p>
+            <p className="when">11–18 December 2026, Thiruvananthapuram</p>
+          </div>
+        </div>
+        <h1>Plan your IFFK 2026</h1>
+        <p>Every film in the programme, with trailers, ratings and festival history.{SCHEDULE.published ? "" : " Schedule coming soon."}</p>
+        <p className="indie">An independent planner, not the festival’s official app.</p>
       </header>
 
       <div className="stats ui">
-        <Link href="/films/" className="press" prefetch={false}><b>{FILMS.length}</b><span>films</span></Link>
-        <Link href="/browse/country/" className="press" prefetch={false}><b>{countries}</b><span>countries</span></Link>
-        <Link href="/browse/section/" className="press" prefetch={false}><b>{sections}</b><span>sections</span></Link>
+        <Link href="/films/" className="press" prefetch={false}><b>{FILMS.length}</b><span>films<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg></span></Link>
+        <Link href="/browse/country/" className="press" prefetch={false}><b>{countries}</b><span>countries<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg></span></Link>
+        <Link href="/browse/section/" className="press" prefetch={false}><b>{sections}</b><span>sections<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg></span></Link>
       </div>
 
 
@@ -67,9 +75,10 @@ export default function Home() {
         picked.length > 0 && <Shelf title="Picked for you" sub="Best matches for your taste that aren’t on your list yet." href={filmsHref({}, "match")}
           films={picked.map((x) => x.f)} tileSub={(f) => `${picked.find((x) => x.f.s === f.s)?.m?.pct}% match`} />
       ) : (
-        <Link href="/taste/" className="matchcta press" prefetch={false} style={{ marginTop: 22 }}>
-          <b>Get your match scores</b>
-          <span>Pick the languages, genres, directors and festivals you like. Every film then shows how likely you are to enjoy it.</span>
+        <Link href="/taste/" className="tastecard press" prefetch={false}>
+          <b><svg className="spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M11 2.5c.4 4.6 2.4 6.6 7 7-4.6.4-6.6 2.4-7 7-.4-4.6-2.4-6.6-7-7 4.6-.4 6.6-2.4 7-7Z" /><path d="M18.5 13.5c.2 2.3 1.2 3.3 3.5 3.5-2.3.2-3.3 1.2-3.5 3.5-.2-2.3-1.2-3.3-3.5-3.5 2.3-.2 3.3-1.2 3.5-3.5Z" /></svg>Find films you may love</b>
+          <span>Tell us what you like and every film gets a match score.</span>
+          <em>Set my taste<small>1 minute</small></em>
         </Link>
       )}
 
