@@ -4,6 +4,11 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const { meta, films } = JSON.parse(readFileSync(new URL("../data/films.json", import.meta.url)));
 
+// opening / closing films and other highlights (data/highlights.json)
+const hlPath = new URL("../data/highlights.json", import.meta.url);
+const highlights = existsSync(hlPath) ? JSON.parse(readFileSync(hlPath)) : {};
+const eventOf = (slug) => (highlights.opening ?? []).includes(slug) ? "opening" : (highlights.closing ?? []).includes(slug) ? "closing" : undefined;
+
 const index = films.map((f) => ({
   s: f.slug,
   id: f.iffkId,
@@ -34,6 +39,7 @@ const index = films.map((f) => ({
   rent: f.ott.IN.some((o) => o.type === "Rent" || o.type === "Buy"),
   pg: f.certification.guidance,
   tr: !!f.trailer,
+  ev: eventOf(f.slug),
 }));
 
 // provider name -> JustWatch icon, for streaming chips and filters

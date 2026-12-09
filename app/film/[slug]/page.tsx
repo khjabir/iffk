@@ -1,3 +1,4 @@
+import { EVENT_LABEL, sectionCode } from "@/lib/sections";
 import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
@@ -103,7 +104,8 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
         <div className="head">
           <Poster f={{ p: f.poster, p2: f.posterLarge, t: f.title, s: f.slug, pc: f.posterColor }} width={112} priority />
           <div style={{ paddingBottom: 4 }}>
-            <Link href={filmsHref({ section: [f.section] })} className="sec">{f.section}</Link>
+            {idx.ev && <span className="evbadge">{EVENT_LABEL[idx.ev]} of IFFK 2026</span>}
+            <Link href={filmsHref({ section: [f.section] })} className="sec">{sectionCode(f.section) && <span className="seccode inline" aria-hidden>{sectionCode(f.section)}</span>}{f.section}</Link>
             {idx.sc != null && <p style={{ marginTop: 6, fontSize: 14, color: "var(--kasavu-dim)" }}><span style={{ color: "var(--ochre)", fontWeight: 700 }}>★ {idx.sc.toFixed(1)}</span> audience average</p>}
             {heroFests.length > 0 ? (
               <div className="festrow" aria-label={`Played ${heroFests.map((z) => z.event).join(", ")}`}>

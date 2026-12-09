@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { FILMS, META, filmsHref, facetCounts, fmtRuntime } from "@/lib/data";
-import { Shelf } from "@/components/ui";
+import { Row, Shelf } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { FacetLogo } from "@/components/facetlogo";
 import { useMatcher } from "@/components/match";
@@ -9,6 +9,8 @@ import { AudienceShelf } from "@/components/audienceshelf";
 import { ProfileButton } from "@/components/profile";
 
 const bySec = (name: string) => FILMS.filter((f) => f.sec === name);
+// opening and closing films, opening first (data/highlights.json)
+const highlights = FILMS.filter((f) => f.ev).sort((a, b) => (a.ev === "opening" ? -1 : 1) - (b.ev === "opening" ? -1 : 1));
 const countries = facetCounts("country").length;
 const sections = META.sections.filter((s) => s.count > 0).length;
 
@@ -34,6 +36,12 @@ export default function Home() {
         <h1>IFFK 2026</h1>
         <p>Plan your festival. Every film in the programme, with trailers, credits, ratings and where each one has played before. Screening times arrive when the festival publishes the schedule.</p>
       </header>
+
+      {highlights.length > 0 && (
+        <section className="spotlight" aria-label="Festival highlights">
+          {highlights.map((f) => <Row key={f.s} f={f} />)}
+        </section>
+      )}
 
       <div className="stats ui">
         <Link href="/films/" className="press" prefetch={false}><b>{FILMS.length}</b><span>films</span></Link>

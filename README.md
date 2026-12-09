@@ -94,6 +94,10 @@ When IFFK publishes the timetable, edit `data/schedule.json`, set `"published": 
 
 Each film's `slug` is the last part of its page address (`/film/<slug>/`). Then rebuild and deploy. Saved lists aren't affected.
 
+### Opening and closing films, and section codes
+
+Opening and closing films are marked in `data/highlights.json` by slug (Fjord is the opening film), and get a badge across the app and a spotlight on the home page. Each section has a short code shown on posters (IC for International Competition, WC for World Cinema, MCT for Malayalam Cinema Today and so on); the full list is in `lib/sections.ts`. Rebuild after changing either.
+
 ### Refreshing film data
 
 ```bash

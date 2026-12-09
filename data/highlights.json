@@ -1,0 +1,5 @@
+{
+  "note": "Festival highlights, shown as badges across the app. Use the film's slug (the last part of /film/<slug>/).",
+  "opening": ["fjord"],
+  "closing": []
+}

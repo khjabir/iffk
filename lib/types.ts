@@ -1,5 +1,7 @@
 export type IndexFilm = {
   s: string;
+  /** festival highlight: opening or closing film */
+  ev?: "opening" | "closing";
   id: string;
   t: string;
   o: string | null;
