@@ -33,12 +33,21 @@ export function useReviewerBackend() {
   return st;
 }
 
+function syncAgo(t: number) {
+  const m = Math.round((Date.now() - t) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `${h} h ago` : new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
 /**
  * Reviewer account: Google sign-in (when it's on) and the one name all reviews appear under.
  * Setting it the first time is free; after that it can be changed once, and the change shows on every past review.
  */
 export function ReviewerSection({ google }: { google: string | null }) {
   const me = useStore((s) => s.me);
+  const syncedAt = useStore((s) => s.syncedAt);
   const reviews = Object.keys(me?.reviews ?? {}).length;
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
@@ -48,11 +57,11 @@ export function ReviewerSection({ google }: { google: string | null }) {
   if (google && !me?.account) {
     return (
       <>
-        <h2 className="group-title">Reviewer account</h2>
+        <h2 className="group-title">Account</h2>
         <div className="group">
           <div className="cell" style={{ display: "block" }}>
-            <div className="main"><b>Sign in to post reviews</b>
-              <small>Reviews are tied to a Google account, so every reviewer is a real person. Your reviews then follow you to any phone. Only your reviewer name is shown, never your email.</small>
+            <div className="main"><b>Sync your lists and post reviews</b>
+              <small>Sign in with Google to keep your shortlist, ratings, notes and taste the same on your phone and computer, and to post reviews. Only your reviewer name is ever shown, never your email.</small>
             </div>
             <div style={{ marginTop: 12 }}><GoogleButton clientId={google} /></div>
           </div>
@@ -85,12 +94,12 @@ export function ReviewerSection({ google }: { google: string | null }) {
 
   return (
     <>
-      <h2 className="group-title">Reviewer account</h2>
+      <h2 className="group-title">Account</h2>
       <div className="group">
         {google && me?.account && (
           <div className="cell">
-            <div className="main"><b>Signed in with Google</b><small>{me.account.email ?? me.account.name}. Only your reviewer name is shown on reviews.</small></div>
-            <button className="linkbtn press" onClick={() => signOut().then(() => toast("Signed out"))}>Sign out</button>
+            <div className="main"><b>Signed in with Google</b><small>{me.account.email ?? me.account.name}. Your lists sync to every device you sign in on{syncedAt ? `, last synced ${syncAgo(syncedAt)}` : ""}. Only your reviewer name is shown on reviews.</small></div>
+            <button className="linkbtn press" onClick={() => signOut().then(() => toast("Signed out. Your lists stay on this device."))}>Sign out</button>
           </div>
         )}
         <div className="cell">

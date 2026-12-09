@@ -45,7 +45,7 @@ export default function Profile() {
         <div className="avatar-lg" aria-hidden>{name ? name.trim()[0]?.toUpperCase() : "★"}</div>
         <div>
           <h1>{name ?? "Your festival"}</h1>
-          <p>{me?.account?.email ? `Signed in with Google as ${me.account.email}` : backend?.google ? "Not signed in. Your lists are saved on this phone." : "Your lists are saved on this phone."}</p>
+          <p>{me?.account?.email ? `Signed in as ${me.account.email}. Your lists sync across your devices.` : backend?.google ? "Not signed in. Your lists are saved on this device only." : "Your lists are saved on this device."}</p>
         </div>
       </section>
       <div className="profile-stats">
@@ -67,14 +67,14 @@ export default function Profile() {
       <h2 className="group-title">Your data</h2>
       <div className="group">
         <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={exportList}>
-          <div className="main"><b>Back up list</b><small>Save a file with your lists, ratings, notes and taste, to import on another phone</small></div>
+          <div className="main"><b>Back up list</b><small>Save a file with your lists, ratings, notes and taste. Signed in, you don’t need this: your lists sync on their own.</small></div>
         </button>
         <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={() => file.current?.click()}>
-          <div className="main"><b>Import list</b><small>Merge a backup file into this phone. Nothing already here is overwritten.</small></div>
+          <div className="main"><b>Import list</b><small>Merge a backup file into this device. Nothing already here is overwritten.</small></div>
         </button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importList(e.target.files[0])} />
       </div>
-      <p className="note" style={{ padding: "14px var(--pad) 28px" }}>Your lists, ratings and notes live on this phone. Public reviews are stored with the festival app so others can read them. The app also counts anonymous usage (which films are opened, shortlisted and rated) to show what the festival audience likes; it has no name or account attached.</p>
+      <p className="note" style={{ padding: "14px var(--pad) 28px" }}>Your lists, ratings and notes live on this device. If you sign in with Google, they are also saved to your account so they appear on every device you sign in on; signing out keeps them on this device. Public reviews are stored with the festival app so others can read them. The app also counts anonymous usage (which films are opened, shortlisted and rated) to show what the festival audience likes; it has no name or account attached.</p>
     </main>
   );
 }

@@ -2,10 +2,13 @@
 import { useSyncExternalStore } from "react";
 import { BY_SLUG, FILMS } from "./data";
 import type { Taste } from "./taste";
+import { mergeDocs, type SyncDoc } from "./listsync";
 import { analyticsOff, backendEnabled, deviceId, track } from "./track";
 
 /**
- * Personal data (picks, ratings, notes, chosen screenings) lives only on this device in localStorage.
+ * Personal data (picks, ratings, notes, chosen screenings) lives on this device in localStorage.
+ * When the person signs in with Google, the same data is also synced to their account (see lib/listsync.ts and
+ * components/cloudsync.tsx), so it appears on every device they sign in on.
  *
  * Safety rules:
  * - Nothing in the programme data or the schedule ever writes here; only the person's own taps do.
@@ -14,14 +17,18 @@ import { analyticsOff, backendEnabled, deviceId, track } from "./track";
  * - Entries for films that disappear from the programme are kept, not deleted.
  * - If stored data can't be read, it is copied to a backup key before anything new is written.
  * - The previous state is kept under a second key, and the browser is asked to keep storage persistent.
+ * - Before a device syncs with a Google account for the first time, its lists are copied to a third key.
+ * - Sync only adds or updates films and applies removals made on the person's devices; it never replaces
+ *   the whole list with the account's copy.
  */
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
-export type Entry = { pick: Pick; added: number; stars?: number; note?: string; screening?: string; id?: string; t?: string };
+export type Entry = { pick: Pick; added: number; u?: number; stars?: number; note?: string; screening?: string; id?: string; t?: string }; // u = last changed, for sync
 export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number; status?: string; edits?: number; verified?: boolean };
-type State = { v: 1; list: Record<string, Entry>; recent: string[]; taste?: Taste; me?: { name?: string; canRename?: boolean; share?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
+type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; me?: { name?: string; canRename?: boolean; share?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
 
 const KEY = "iffk26.v1";
 const PREV = "iffk26.v1.prev";
+const PRESYNC = "iffk26.v1.presync"; // this device's lists from just before its first sync
 const empty: State = { v: 1, list: {}, recent: [] };
 let state: State = empty;
 let loaded = false;
@@ -36,27 +43,44 @@ function stamp(slug: string, e: Entry): Entry {
   const f = BY_SLUG[slug];
   return f ? { ...e, id: f.id, t: f.t } : e;
 }
+/** Marks an entry as changed now, so the change wins when lists from two devices are merged. */
+const touch = (slug: string, e: Entry): Entry => stamp(slug, { ...e, u: Date.now() });
+/** Remembers that a film was removed, so the removal reaches the person's other devices. */
+const removed = (s: State, slug: string) => ({ ...(s.del ?? {}), [slug]: Date.now() });
+const unremoved = (s: State, slug: string) => { if (!s.del?.[slug]) return s.del; const d = { ...s.del }; delete d[slug]; return d; };
 
-/** Re-attach entries whose slug no longer exists; never drop anything. */
+const changed = (e: Entry) => Number(e.u ?? e.added ?? 0) || 0;
+
+/**
+ * Re-attach entries whose slug no longer exists; never drop anything.
+ * If the same film ends up under both its old and new name (for example, synced from a device still running an
+ * older version of the app), the two are combined into one entry under the new name: the newer change wins and
+ * anything only the other copy has (a note, rating or screening) is kept.
+ */
 function reconcile(s: State): { state: State; changed: boolean } {
   const list: Record<string, Entry> = {};
-  let changed = false;
+  let dirty = false;
+  const orphans: [string, Entry][] = [];
   for (const [slug, e] of Object.entries(s.list)) {
-    if (BY_SLUG[slug]) {
-      const st = stamp(slug, e);
-      if (st.id !== e.id || st.t !== e.t) changed = true;
-      list[slug] = st;
-      continue;
-    }
-    const match = (e.id && BY_ID.get(e.id)) || (e.t && BY_TITLE.get(norm(e.t)));
-    if (match && !s.list[match.s] && !list[match.s]) {
-      list[match.s] = { ...e, id: match.id, t: match.t };
-      changed = true;
-    } else {
-      list[slug] = e; // film no longer listed: keep it so nothing is lost
-    }
+    if (!BY_SLUG[slug]) { orphans.push([slug, e]); continue; }
+    const st = stamp(slug, e);
+    if (st.id !== e.id || st.t !== e.t) dirty = true;
+    list[slug] = st;
   }
-  return { state: { ...s, v: 1, list }, changed };
+  for (const [slug, e] of orphans) {
+    const match = (e.id && BY_ID.get(e.id)) || (e.t && BY_TITLE.get(norm(e.t)));
+    if (!match) { list[slug] = e; continue; } // film no longer listed: keep it so nothing is lost
+    const cur = list[match.s];
+    const moved: Entry = { ...e, id: match.id, t: match.t };
+    if (!cur) list[match.s] = moved;
+    else {
+      const [win, other] = changed(moved) > changed(cur) ? [moved, cur] : [cur, moved];
+      list[match.s] = { ...win, note: win.note || other.note, stars: win.stars ?? other.stars, screening: win.screening ?? other.screening, added: Math.min(win.added || other.added, other.added || win.added) };
+      for (const k of ["note", "stars", "screening"] as const) if (list[match.s][k] === undefined) delete list[match.s][k];
+    }
+    dirty = true;
+  }
+  return { state: { ...s, v: 1, list }, changed: dirty };
 }
 
 function read(raw: string | null): State | null {
@@ -109,6 +133,10 @@ function subscribe(f: () => void) {
   return () => subs.delete(f);
 }
 
+/** For the sync component: read the current state and listen for changes outside React. */
+export const getState = () => { load(); return state; };
+export const onStoreChange = (f: () => void) => subscribe(f);
+
 export function useStore<T>(sel: (s: State) => T): T {
   return useSyncExternalStore(subscribe, () => { load(); return sel(state); }, () => sel(empty));
 }
@@ -119,20 +147,19 @@ export const orphans = (s: State) => Object.entries(s.list).filter(([slug]) => !
 export const actions = {
   setPick(slug: string, pick: Pick | null) {
     const list = { ...state.list };
-    if (pick == null) delete list[slug];
-    else list[slug] = stamp(slug, { ...(list[slug] ?? { added: Date.now() }), pick });
-    save({ ...state, list });
+    if (pick == null) { delete list[slug]; save({ ...state, list, del: removed(state, slug) }); }
+    else { list[slug] = touch(slug, { ...(list[slug] ?? { added: Date.now() }), pick }); save({ ...state, list, del: unremoved(state, slug) }); }
     track("pick", slug, pick ?? "none");
     if (typeof navigator !== "undefined" && "vibrate" in navigator) try { navigator.vibrate(8); } catch {}
   },
   /** 1–5 marks the film as seen with that rating; 0 clears the rating but keeps it as seen. */
   setStars(slug: string, stars: number) {
     const cur = state.list[slug] ?? { pick: "seen" as Pick, added: Date.now() };
-    const next: Entry = stamp(slug, { ...cur, pick: "seen" });
+    const next: Entry = touch(slug, { ...cur, pick: "seen" });
     if (stars > 0) next.stars = Math.max(1, Math.min(5, Math.round(stars)));
     else delete next.stars;
     // a public review keeps the stars it was posted with; it only changes through an edit (one allowed)
-    save({ ...state, list: { ...state.list, [slug]: next } });
+    save({ ...state, list: { ...state.list, [slug]: next }, del: unremoved(state, slug) });
     track("rate", slug, null, stars > 0 ? next.stars! : 0);
   },
   /** Saving your thoughts about a film means you've seen it. */
@@ -141,20 +168,20 @@ export const actions = {
     if (!cur && !note.trim()) return;
     if (!cur || cur.pick !== "seen") track("pick", slug, "seen");
     const base: Entry = cur ?? { pick: "seen", added: Date.now() };
-    save({ ...state, list: { ...state.list, [slug]: stamp(slug, { ...base, pick: "seen", note }) } });
+    save({ ...state, list: { ...state.list, [slug]: touch(slug, { ...base, pick: "seen", note }) }, del: unremoved(state, slug) });
   },
   /** Choosing a screening keeps the film's existing pick; a film not yet on the list is added as Must see. */
   setScreening(slug: string, screening: string | undefined) {
     const prev = state.list[slug];
     // choosing a screening of a film marked Not interested means you changed your mind: make it Must see
     const cur = prev && prev.pick !== "skip" ? prev : { ...(prev ?? {}), pick: "must" as Pick, added: prev?.added ?? Date.now() };
-    save({ ...state, list: { ...state.list, [slug]: stamp(slug, { ...cur, screening }) } });
+    save({ ...state, list: { ...state.list, [slug]: touch(slug, { ...cur, screening }) }, del: unremoved(state, slug) });
   },
   removeOrphan(slug: string) {
     if (BY_SLUG[slug]) return;
     const list = { ...state.list };
     delete list[slug];
-    save({ ...state, list });
+    save({ ...state, list, del: removed(state, slug) });
   },
   pushRecent(q: string) {
     const t = q.trim();
@@ -163,7 +190,7 @@ export const actions = {
   },
   clearRecent() { save({ ...state, recent: [] }); },
   setTaste(taste: Taste) {
-    save({ ...state, taste });
+    save({ ...state, taste, tasteU: Date.now() });
     track("taste", null, JSON.stringify(taste));
   },
   /** Your reviewer name as the server knows it (one per device; it can be changed once). */
@@ -183,9 +210,29 @@ export const actions = {
     const entries = { ...state.list };
     for (const r of list) {
       const cur = entries[r.slug];
-      if (!cur || (cur.pick === "seen" && !cur.stars)) entries[r.slug] = stamp(r.slug, { ...(cur ?? { added: Date.now() }), pick: "seen", stars: r.stars, note: cur?.note || r.body });
+      if (!cur || (cur.pick === "seen" && !cur.stars)) entries[r.slug] = touch(r.slug, { ...(cur ?? { added: Date.now() }), pick: "seen", stars: r.stars, note: cur?.note || r.body });
     }
     save({ ...state, list: entries, me: { ...state.me, reviews } });
+  },
+  /** This device's lists in the form that is synced to the Google account. */
+  cloudDoc(): SyncDoc {
+    load();
+    const d: SyncDoc = { list: state.list as SyncDoc["list"], del: state.del ?? {} };
+    if (state.taste) { d.taste = state.taste; d.tasteU = state.tasteU ?? 0; }
+    return d;
+  },
+  /** Merges the account's copy into this device (newer change wins, film by film). Returns true if anything changed here. */
+  applyCloud(doc: SyncDoc) {
+    load();
+    // the first time this device syncs, keep a copy of its lists exactly as they were, never overwritten
+    try { if (!localStorage.getItem(PRESYNC)) localStorage.setItem(PRESYNC, JSON.stringify({ at: Date.now(), state })); } catch {}
+    const mine = actions.cloudDoc();
+    const m = mergeDocs(mine, doc);
+    const same = JSON.stringify(m.list) === JSON.stringify(mine.list) && JSON.stringify(m.del) === JSON.stringify(mine.del) && JSON.stringify(m.taste ?? null) === JSON.stringify(mine.taste ?? null);
+    if (same) { save({ ...state, syncedAt: Date.now() }); return false; }
+    const r = reconcile({ ...state, list: m.list as Record<string, Entry>, del: m.del }).state;
+    save({ ...r, taste: (m.taste as Taste | undefined) ?? state.taste, tasteU: m.tasteU ?? state.tasteU, syncedAt: Date.now() });
+    return true;
   },
   setShareDefault(share: boolean) { if (state.me?.share !== share) save({ ...state, me: { ...state.me, share } }); },
   saveMyReview(slug: string, r: MyReview) { save({ ...state, me: { ...state.me, name: r.name, reviews: { ...(state.me?.reviews ?? {}), [slug]: r } } }); },
@@ -216,7 +263,9 @@ export const actions = {
   importJson(text: string) {
     const d = JSON.parse(text);
     if (!d || typeof d.list !== "object") throw new Error("This file is not an IFFK planner backup.");
-    const merged = reconcile({ ...state, list: { ...d.list, ...state.list }, taste: state.taste ?? d.taste ?? undefined, me: state.me ?? d.me ?? undefined }).state;
+    const now = Date.now();
+    const incoming = Object.fromEntries(Object.entries(d.list as Record<string, Entry>).map(([k, e]) => [k, { ...e, u: e.u ?? now }]));
+    const merged = reconcile({ ...state, list: { ...incoming, ...state.list }, taste: state.taste ?? d.taste ?? undefined, tasteU: state.taste ? state.tasteU : d.taste ? now : undefined, me: state.me ?? d.me ?? undefined }).state;
     const added = Object.keys(merged.list).length - Object.keys(state.list).length;
     save(merged);
     return added;

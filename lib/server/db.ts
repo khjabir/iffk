@@ -83,9 +83,11 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS review_versions (id bigserial PRIMARY KEY, review_id bigint NOT NULL, version smallint NOT NULL, name text, stars smallint, body text, status text, written timestamptz, replaced timestamptz NOT NULL DEFAULT now())`,
   `CREATE INDEX IF NOT EXISTS review_versions_review ON review_versions (review_id)`,
   `CREATE TABLE IF NOT EXISTS device_accounts (device text NOT NULL, sub text NOT NULL, first timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (device, sub))`,
+  // personal lists synced to a Google account (shortlists, ratings, notes, screenings, taste), one row per account
+  `CREATE TABLE IF NOT EXISTS lists (sub text PRIMARY KEY, data jsonb NOT NULL, updated timestamptz NOT NULL DEFAULT now())`,
 ];
 /** Bump when SCHEMA changes: setup then runs once on the next cold start instead of on every one. */
-const SCHEMA_VERSION = "9";
+const SCHEMA_VERSION = "10";
 
 export async function db(): Promise<Q | null> {
   if (!dbEnabled()) return null;

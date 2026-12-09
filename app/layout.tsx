@@ -3,6 +3,7 @@ import "@fontsource/young-serif";
 import "@fontsource-variable/familjen-grotesk";
 import "./globals.css";
 import { TabBar, Toaster, SWRegister } from "@/components/ui";
+import { CloudSync } from "@/components/cloudsync";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, KEYWORDS } from "@/lib/site";
 
 const verification: Metadata["verification"] = {
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TabBar />
         <Toaster />
         <SWRegister />
+        <CloudSync />
       </body>
     </html>
   );
