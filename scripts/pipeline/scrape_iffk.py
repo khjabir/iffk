@@ -162,6 +162,9 @@ if os.path.exists(prev_path):
     seen_titles = {(f.get("title") or "").lower() for f in films.values()}
     for f in prev["films"]:
         if f["id"] not in films and (f.get("title") or "").lower() not in seen_titles:
+            if f.get("source") == "handbook":  # added from the festival handbook; dropped automatically once iffk.in lists the same title
+                films[f["id"]] = f
+                continue
             films[f["id"]] = {**f, "missingSince": f.get("missingSince") or time.strftime("%Y-%m-%d")}
             print("kept (missing from site):", f.get("title"), file=sys.stderr)
 

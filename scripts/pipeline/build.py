@@ -252,6 +252,8 @@ for f in films_raw:
         syn_src = None
 
     runtime = lb.get("runtime") or mb.get("duration") or jc.get("runtime")
+    if not runtime and re.match(r"\s*\d{2,3}", f.get("durationText") or ""):  # handbook / IFFK listing, e.g. "115 min"
+        runtime = int(re.match(r"\s*(\d{2,3})", f["durationText"]).group(1))
     genres = []
     for g in (lb.get("genres2") or []) + (lb.get("genres") or []) + (mb.get("genres") or []) + [g.get("translation") for g in jc.get("genres") or []] + (wd.get("genres") or []):
         g2 = fix_genre(g.replace("-", " ") if g else "") if g else None
