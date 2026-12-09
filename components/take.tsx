@@ -53,8 +53,10 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
       setCanShare(st.enabled);
       setGoogle(st.google);
       if (!st.enabled) return;
-      // public reviews open only after the film has screened (the server enforces the same rule)
-      const at = st.gate ? reviewsOpenAt(slug, SCHEDULE) : null;
+      // with Google sign-in on, every public review comes from a signed-in account, and those can be posted any time
+      // (people may have seen the film elsewhere). Without sign-in, reviews open only after the film has screened;
+      // the server enforces the same rule.
+      const at = st.gate && !st.google ? reviewsOpenAt(slug, SCHEDULE) : null;
       if (at && Date.now() < at.getTime()) {
         const fromScreening = SCHEDULE.published && SCHEDULE.screenings.some((x) => x.slug === slug);
         setGate({ ok: false, reason: "closed", message: fromScreening

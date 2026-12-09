@@ -76,7 +76,9 @@ export async function POST(req: Request) {
   if ("error" in who) return json({ error: who.error, code: who.code }, { status: who.status });
   const ip = await ipHash(req);
   if (await banned(q, { author: who.who, device, ip })) return json({ error: BANNED_MESSAGE, code: "banned" }, { status: 403 });
-  const win = reviewWindow(slug);
+  // the review window (an hour after a film's first screening) only applies to reviews without Google sign-in:
+  // a signed-in account may have seen the film elsewhere (another festival, a release, streaming)
+  const win = who.verified ? { open: true as const } : reviewWindow(slug);
   if (!win.open) return json({ error: "Public reviews for this film aren’t open yet.", code: "closed", opensAt: win.opensAt }, { status: 403 });
   const reviewer = await getReviewer(q, who.who);
   const name = reviewer?.name ?? clean(b.name, 40);

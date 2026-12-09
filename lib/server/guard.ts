@@ -53,7 +53,10 @@ export function nameProblem(name: string) {
   return null;
 }
 
-/** Public reviews only open once a film has screened (production only, so previews and local testing stay open). */
+/**
+ * Reviews without Google sign-in only open once a film has screened (production only, so previews and local testing
+ * stay open). Signed-in accounts can review any time: they may have seen the film elsewhere.
+ */
 export function reviewWindow(slug: string): { open: true } | { open: false; opensAt: string } {
   if (!gateActive() || !BY_SLUG[slug]) return { open: true };
   const at = reviewsOpenAt(slug, SCHEDULE);
