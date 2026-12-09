@@ -700,7 +700,7 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .fact.event { background: rgba(226,164,58,.18); color: var(--ochre); font-weight: 700; }
 .evband.wp, .evbadge.wp { background: var(--kasavu); color: var(--backwater); }
 .fact.event.wp { background: rgba(239,230,207,.14); color: var(--kasavu); }
-.spotlight { margin: 14px var(--pad) 0; border-radius: 16px; background: linear-gradient(135deg, rgba(226,164,58,.16), rgba(226,164,58,.04)); border: 1px solid rgba(226,164,58,.35); overflow: hidden; }
+.spotlight { margin: 4px var(--pad) 0; border-radius: 16px; background: linear-gradient(135deg, rgba(226,164,58,.16), rgba(226,164,58,.04)); border: 1px solid rgba(226,164,58,.35); overflow: hidden; }
 .spotlight .row { border-bottom: 0; padding: 14px 16px; }
 
 /* original title in lists: one quiet line, only when it differs from the English title */

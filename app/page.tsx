@@ -56,12 +56,6 @@ export default function Home() {
         <p>Thiruvananthapuram, 11–18 December 2026. Plan your festival: every film in the programme, with trailers, credits, ratings and where each one has played before. Screening times arrive when the festival publishes the schedule.</p>
       </header>
 
-      {highlights.length > 0 && (
-        <section className="spotlight" aria-label="Festival highlights">
-          {highlights.map((f) => <Row key={f.s} f={f} />)}
-        </section>
-      )}
-
       <div className="stats ui">
         <Link href="/films/" className="press" prefetch={false}><b>{FILMS.length}</b><span>films</span></Link>
         <Link href="/browse/country/" className="press" prefetch={false}><b>{countries}</b><span>countries</span></Link>
@@ -99,6 +93,14 @@ export default function Home() {
 
       <Shelf title="International Competition" sub="The films competing for the Golden Crow Pheasant." href={filmsHref({ section: ["International Competition"] })} films={bySec("International Competition")}
         tileSub={(f) => [f.c[0], f.d[0]].filter(Boolean).join(", ")} />
+      {highlights.length > 0 && (
+        <section className="shelf">
+          <div className="shelf-head"><h2>{highlights.length > 1 ? "Opening and closing films" : highlights[0].ev === "closing" ? "Closing film" : "Opening film"}</h2></div>
+          <div className="spotlight">
+            {highlights.map((f) => <Row key={f.s} f={f} />)}
+          </div>
+        </section>
+      )}
       <Shelf title="Malayalam Cinema Today" href={filmsHref({ section: ["Malayalam Cinema Today"] })} films={bySec("Malayalam Cinema Today")} tileSub={(f) => f.d[0] ?? ""} />
       <Shelf title="Indian Cinema Now" href={filmsHref({ section: ["Indian Cinema Now"] })} films={bySec("Indian Cinema Now")} tileSub={(f) => f.l[0] ?? ""} />
       <Shelf title="Prize winners elsewhere" sub="New films that have already won at other festivals." href={filmsHref({ honours: ["Won awards elsewhere"], era: ["New (2025–26)"] }, "festivals")} films={winners}
