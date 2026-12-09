@@ -145,7 +145,7 @@ export function MyReviews() {
     const err = await deletePublicReview(confirmSlug);
     setBusy(false);
     setConfirmSlug(null);
-    toast(err ?? "Review deleted. Your rating and words are still saved privately on this phone.");
+    toast(err ?? "Review deleted. Your rating and words are still saved privately on this device.");
   };
   return (
     <>
@@ -174,7 +174,7 @@ export function MyReviews() {
       )}
       <Sheet open={!!confirmSlug} onClose={() => setConfirmSlug(null)} title="Delete this review?">
         <div style={{ padding: "0 var(--pad)" }} className="reviewform">
-          <p style={{ color: "var(--kasavu-dim)" }}>Your review of {confirmSlug ? BY_SLUG[confirmSlug]?.t ?? confirmSlug : ""} will be removed for everyone. Your rating and words stay on this phone as a private note. If you post it again later, that counts as your one edit.</p>
+          <p style={{ color: "var(--kasavu-dim)" }}>Your review of {confirmSlug ? BY_SLUG[confirmSlug]?.t ?? confirmSlug : ""} will be removed for everyone. Your rating and words stay on this device as a private note. If you post it again later, that counts as your one edit.</p>
           <button className="btn primary block press danger" disabled={busy} onClick={del}>{busy ? "Deleting…" : "Delete review"}</button>
           <button className="btn quiet block press" style={{ marginTop: 8 }} onClick={() => setConfirmSlug(null)}>Keep it</button>
         </div>

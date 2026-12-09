@@ -61,7 +61,7 @@ export async function GET(req: Request) {
  * The author is the signed-in Google account when sign-in is on, otherwise the device.
  * Every review from an author appears under one reviewer name: the name sent is only used
  * for the very first review; after that it can only be changed (once) through /api/reviewer.
- * Reviews are accepted from phones only.
+ * Signed-in Google accounts can post from any device; without sign-in, reviews are accepted from phones only.
  */
 export async function POST(req: Request) {
   const q = await db().catch(() => null);
@@ -71,9 +71,10 @@ export async function POST(req: Request) {
   const device = clean(b.d, 64), slug = clean(b.slug, 80), body = clean(b.body, 1500);
   const stars = validStars(b.stars) ?? 0; // quarter steps
   if (!/^[\w-]{8,64}$/.test(device) || !BY_SLUG[slug]) return json({ error: "Unknown film." }, { status: 400 });
-  if (!fromPhone(req)) return json({ error: "Public reviews can only be posted from a phone.", code: "desktop" }, { status: 403 });
   const who = await author(q, req, device);
   if ("error" in who) return json({ error: who.error, code: who.code }, { status: who.status });
+  // signed-in Google accounts can post from any device; reviews without sign-in stay phone-only
+  if (!who.verified && !fromPhone(req)) return json({ error: "Public reviews can only be posted from a phone.", code: "desktop" }, { status: 403 });
   const ip = await ipHash(req);
   if (await banned(q, { author: who.who, device, ip })) return json({ error: BANNED_MESSAGE, code: "banned" }, { status: 403 });
   // the review window (an hour after a film's first screening) only applies to reviews without Google sign-in:

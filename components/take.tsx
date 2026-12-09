@@ -64,7 +64,8 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
           : `Public reviews open when the festival starts, at ${fmtOpen(at)}. You can rate films and keep private notes now.` });
         return;
       }
-      canPostReview().then(setGate);
+      // with Google sign-in, an account is the check: post from a phone or a computer. Without it, phones only.
+      if (st.google) setGate({ ok: true }); else canPostReview().then(setGate);
       // reviewers from before names existed (or on a new phone): fetch the name the server already has
       if (!me?.name && (!st.google || me?.account)) fetch(`/api/reviewer/?d=${deviceId()}`).then((r) => r.json()).then((d) => d.name && actions.setReviewer(d.name, d.canRename)).catch(() => {});
     });
@@ -109,7 +110,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
       setBusy(false);
       if (!r?.ok) {
         if (r?.status === 401) actions.setAccount(null);
-        return setErr(r?.status === 401 ? "Sign in with Google again to remove your public review. Your words are saved on this phone." : "Couldn’t remove the public review. Check your connection and try again.");
+        return setErr(r?.status === 401 ? "Sign in with Google again to remove your public review. Your words are saved on this device." : "Couldn’t remove the public review. Check your connection and try again.");
       }
       actions.removeMyReview(slug);
       toast("Saved privately. Your public review was removed.");
@@ -129,7 +130,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
       const r = await fetch("/api/reviews/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug, name: me?.name ?? name.trim(), stars, body: text.trim() }) });
       const d = await r.json().catch(() => ({}));
       if (r.status === 401 && d.code === "signin") { actions.setAccount(null); throw new Error("Your Google sign-in has ended. Sign in again to post."); }
-      if (d.code === "closed" && d.opensAt) throw new Error(`Public reviews for this film open at ${fmtOpen(new Date(d.opensAt))}. Your words are saved on this phone.`);
+      if (d.code === "closed" && d.opensAt) throw new Error(`Public reviews for this film open at ${fmtOpen(new Date(d.opensAt))}. Your words are saved on this device.`);
       if (!r.ok || !d.ok) throw new Error(d.error || "Couldn’t post the review. Check your connection and try again.");
       const mr: MyReview = { id: d.review.id, name: d.review.name, stars: d.review.stars, body: d.review.body, ts: Date.now(), status: d.review.status, edits: Number(d.review.edits ?? 0), verified: !!d.review.verified };
       actions.setNote(slug, mr.body);
@@ -200,11 +201,11 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
           : (
             <label>Your name <small>shown on all your reviews</small>
               <input value={name} onChange={(ev) => setName(ev.target.value)} maxLength={40} autoComplete="nickname" placeholder="e.g. Anjali from Kochi" />
-              <small>Every review from this phone appears under this name. You can change it once later, in your Profile.</small>
+              <small>All your reviews appear under this name. You can change it once later, in your Profile.</small>
             </label>
           ))}
         {removing && <p className="formerr">Saving will remove your public review. Your rating and words stay on this device.</p>}
-        {mine && gate && !gate.ok && <p className="note" style={{ marginTop: 10 }}>Your public review stays as it is. To edit it, open this film on your phone.</p>}
+        {mine && gate && !gate.ok && <p className="note" style={{ marginTop: 10 }}>Your public review stays as it is. To edit it, open this film on your phone, or sign in.</p>}
 
         {err && <p className="formerr" role="alert">{err}</p>}
         {needsSignIn ? null : sharing
@@ -214,7 +215,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
           : <button className="btn primary block press" disabled={busy} onClick={savePrivately}>{removing ? "Save privately" : "Save"}</button>}
         {mine && (confirmDel ? (
           <div className="confirm-del" role="alert">
-            <p>Delete your public review? It’s removed for everyone. Your rating and words stay on this phone.</p>
+            <p>Delete your public review? It’s removed for everyone. Your rating and words stay on this device.</p>
             <div>
               <button className="btn quiet press" disabled={busy} onClick={() => setConfirmDel(false)}>Keep it</button>
               <button className="btn primary press danger" disabled={busy} onClick={async () => {

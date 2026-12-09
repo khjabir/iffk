@@ -19,7 +19,7 @@ function loadGis(): Promise<GIS> {
   return script;
 }
 
-/** After signing in, load the account's reviewer name and reviews into this phone. */
+/** After signing in, load the account's reviewer name and reviews into this device. */
 export async function syncReviewer() {
   const d = await (await fetch(`/api/reviewer/?d=${deviceId()}`)).json();
   if (d.signIn) { actions.setAccount(null); return; }

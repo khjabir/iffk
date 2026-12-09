@@ -76,7 +76,7 @@ Recommended one-time setup:
 
 ### Keeping reviews authentic
 
-- **Phone only.** Public reviews can only be posted from a phone. On the phone, the app also refuses a computer pretending to be one (Chrome DevTools device mode is caught by its wide browser window and desktop graphics card) and, where the browser makes it detectable, a private or incognito window (Safari and Firefox; Chrome deliberately hides incognito). The server repeats the phone check on every review. Rating and private notes work everywhere.
+- **Phone only, unless signed in.** With Google sign-in on, every public review belongs to a verified account, so signed-in people can post from a phone or a computer (they may have seen the film elsewhere). Without sign-in, public reviews can only be posted from a phone. On the phone, the app also refuses a computer pretending to be one (Chrome DevTools device mode is caught by its wide browser window and desktop graphics card) and, where the browser makes it detectable, a private or incognito window (Safari and Firefox; Chrome deliberately hides incognito). The server repeats the phone check on every review. Rating and private notes work everywhere.
 - These checks stop casual abuse, but a determined person can fake a browser. For real verification, turn on **Sign in with Google** (free, no email service needed). Every reviewer is then a Google account: one name, one review per film, the same reviews on any phone, and a fresh incognito window can't create a new reviewer. Reviews a phone posted before signing in move to the account. Email addresses are stored for your moderation only and never shown in the app.
 
 #### Turning on Sign in with Google (about 10 minutes, free)
