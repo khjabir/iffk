@@ -8,6 +8,8 @@
  * - Taste is one block with its own time, `tasteU`; the newer one wins.
  * Merging is order-independent and can be repeated safely, so devices can sync whenever they like.
  */
+import { validStars } from "./stars";
+
 export type SyncEntry = { pick?: string; added?: number; u?: number; [k: string]: unknown };
 export type SyncDoc = { list: Record<string, SyncEntry>; del: Record<string, number>; taste?: unknown; tasteU?: number };
 
@@ -71,7 +73,8 @@ export function cleanDoc(x: unknown): SyncDoc | null {
     if (!["must", "maybe", "seen", "skip"].includes(String(e.pick))) continue;
     const entry: SyncEntry = { pick: String(e.pick) };
     for (const k of ["added", "u"] as const) if (Number.isFinite(e[k])) entry[k] = time(e[k]);
-    if (Number.isFinite(e.stars) && Number(e.stars) >= 1 && Number(e.stars) <= 5) entry.stars = Math.round(Number(e.stars));
+    const st = validStars(e.stars);
+    if (st) entry.stars = st;
     for (const k of ["note", "screening", "id", "t"]) if (typeof e[k] === "string") entry[k] = (e[k] as string).slice(0, LIMITS.text);
     list[slug] = entry;
   }

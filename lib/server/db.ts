@@ -85,9 +85,14 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS device_accounts (device text NOT NULL, sub text NOT NULL, first timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (device, sub))`,
   // personal lists synced to a Google account (shortlists, ratings, notes, screenings, taste), one row per account
   `CREATE TABLE IF NOT EXISTS lists (sub text PRIMARY KEY, data jsonb NOT NULL, updated timestamptz NOT NULL DEFAULT now())`,
+  // quarter-star ratings (0.25 to 5): whole-number columns become real numbers; existing ratings keep their values
+  `ALTER TABLE picks ALTER COLUMN stars TYPE real`,
+  `ALTER TABLE reviews ALTER COLUMN stars TYPE real`,
+  `ALTER TABLE review_versions ALTER COLUMN stars TYPE real`,
+  `ALTER TABLE film_tags ALTER COLUMN stars TYPE real`,
 ];
 /** Bump when SCHEMA changes: setup then runs once on the next cold start instead of on every one. */
-const SCHEMA_VERSION = "10";
+const SCHEMA_VERSION = "11";
 
 export async function db(): Promise<Q | null> {
   if (!dbEnabled()) return null;

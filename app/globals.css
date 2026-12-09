@@ -398,10 +398,12 @@ textarea.notes { width: 100%; min-height: 70px; background: rgba(239,230,207,.07
 /* ---------- ratings ---------- */
 .stars-pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .starrow { display: flex; gap: 0; }
-.star { line-height: 1; color: rgba(239,230,207,.22); display: grid; place-items: center; transition: transform .12s ease, color .12s ease; }
-.star.on { color: var(--ochre); }
-.star:active { transform: scale(1.18); }
-.starlabel { color: var(--kasavu-dim); font-size: 14.5px; font-weight: 600; min-width: 90px; }
+.starrow.swipe { touch-action: pan-y; cursor: pointer; padding: 4px 2px; border-radius: 8px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.starrow.swipe:focus-visible { outline: 2px solid var(--ochre); outline-offset: 2px; }
+.starrow.swipe .stars { font-size: var(--sz); letter-spacing: 0; line-height: 1; }
+.starrow.swipe .stars.frac .st { margin: 0 calc(var(--sz) * .09); }
+.starlabel { color: var(--kasavu-dim); font-size: 14.5px; font-weight: 600; min-width: 112px; }
+.starlabel b { color: var(--ochre); font-variant-numeric: tabular-nums; margin-right: 3px; }
 .seenitem { border-bottom: 1px solid var(--line); }
 .seenitem:last-child { border-bottom: 0; }
 .seenitem .row { border-bottom: 0; padding-bottom: 4px; }
@@ -761,3 +763,10 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .ratedhead b { display: block; font-family: var(--serif); font-weight: 400; font-size: 20px; }
 .ratedhead small { color: var(--kasavu-dim); font-size: 13px; }
 .ratedhead .linkbtn { white-space: nowrap; }
+
+/* partly filled stars: each star is a faint star with a gold copy on top, clipped to the fraction */
+.stars.frac { display: inline-flex; letter-spacing: 0; }
+.stars.frac .st { position: relative; display: inline-block; color: rgba(239,230,207,.18); }
+.stars.frac .st + .st { margin-left: 1px; }
+.stars.frac .st i { position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap; font-style: normal; color: var(--ochre); }
+.starrow.swipe .stars.frac .st { color: rgba(239,230,207,.3); }

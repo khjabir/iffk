@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { BY_SLUG, FILMS } from "./data";
 import type { Taste } from "./taste";
 import { mergeDocs, type SyncDoc } from "./listsync";
+import { validStars } from "./stars";
 import { analyticsOff, backendEnabled, deviceId, track } from "./track";
 
 /**
@@ -156,11 +157,12 @@ export const actions = {
   setStars(slug: string, stars: number) {
     const cur = state.list[slug] ?? { pick: "seen" as Pick, added: Date.now() };
     const next: Entry = touch(slug, { ...cur, pick: "seen" });
-    if (stars > 0) next.stars = Math.max(1, Math.min(5, Math.round(stars)));
+    const v = validStars(stars); // quarter steps, 0.25 to 5
+    if (v) next.stars = v;
     else delete next.stars;
     // a public review keeps the stars it was posted with; it only changes through an edit (one allowed)
     save({ ...state, list: { ...state.list, [slug]: next }, del: unremoved(state, slug) });
-    track("rate", slug, null, stars > 0 ? next.stars! : 0);
+    track("rate", slug, null, v ?? 0);
   },
   /** Saving your thoughts about a film means you've seen it. */
   setNote(slug: string, note: string) {

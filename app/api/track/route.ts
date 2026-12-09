@@ -1,4 +1,5 @@
 import { db, ipHash, json, saveTags } from "@/lib/server/db";
+import { validStars } from "@/lib/stars";
 import { eventsPaused, overQuota } from "@/lib/server/guard";
 import { cleanTagList } from "@/lib/tags";
 import { BY_SLUG } from "@/lib/server/films";
@@ -69,11 +70,11 @@ export async function POST(req: Request) {
       else await q(`INSERT INTO picks (device, slug, pick) VALUES ($1, $2, $3)
                     ON CONFLICT (device, slug) DO UPDATE SET pick = EXCLUDED.pick, updated = now()`, [device, slug, val]);
     } else if (type === "rate" && slug) {
-      const stars = num && num >= 1 && num <= 5 ? Math.round(num) : null;
+      const stars = validStars(num);
       await q(`INSERT INTO picks (device, slug, pick, stars) VALUES ($1, $2, 'seen', $3)
                ON CONFLICT (device, slug) DO UPDATE SET pick = 'seen', stars = EXCLUDED.stars, updated = now()`, [device, slug, stars]);
     } else if (type === "tags" && slug) {
-      await saveTags(q, device, slug, val ? val.split(",") : [], num && num >= 1 && num <= 5 ? Math.round(num) : null);
+      await saveTags(q, device, slug, val ? val.split(",") : [], validStars(num));
     } else if (type === "taste" && val) {
       try {
         JSON.parse(val);

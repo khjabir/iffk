@@ -1,4 +1,5 @@
 import { db, ipHash, json, validDevice } from "@/lib/server/db";
+import { validStars } from "@/lib/stars";
 import { BY_SLUG } from "@/lib/server/films";
 import { overQuota } from "@/lib/server/guard";
 
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
     const [slug, pick, stars, added] = raw as unknown[];
     if (typeof slug !== "string" || !BY_SLUG[slug] || seen.has(slug) || typeof pick !== "string" || !PICKS.has(pick)) continue;
     seen.add(slug);
-    const st = typeof stars === "number" && stars >= 1 && stars <= 5 ? Math.round(stars) : null;
+    const st = validStars(stars);
     const t = typeof added === "number" && added > Date.parse("2026-01-01") && added <= Date.now() ? new Date(added) : new Date();
     rows.push([slug, pick, pick === "seen" ? st : null, t]);
   }

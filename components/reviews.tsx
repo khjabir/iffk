@@ -1,4 +1,5 @@
 "use client";
+import { Stars } from "./rate";
 import { useCallback, useEffect, useState } from "react";
 import { actions, useStore } from "@/lib/store";
 import { backendEnabled, backendStatus, deviceId } from "@/lib/track";
@@ -70,7 +71,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
       {a.count > 0 ? (
         <div className="aud">
           <div className="aud-score">
-            <b>{a.avg!.toFixed(1)}</b><span className="stars">{"★".repeat(Math.round(a.avg!))}<i>{"★".repeat(5 - Math.round(a.avg!))}</i></span>
+            <b>{a.avg!.toFixed(1)}</b><Stars value={a.avg!} />
             <small>from {a.count} verified review{a.count === 1 ? "" : "s"}</small>
           </div>
           <div className="aud-dist" role="img" aria-label={`Ratings: ${a.dist.map((n, i) => `${i + 1} star ${n}`).join(", ")}`}>
@@ -100,7 +101,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
           <header>
             <b>{r.name}</b>
             {r.verified === false && <span className="unverified" title="Posted without Google sign-in. Not counted in the score or the audience favourites.">Unverified</span>}
-            <span className="stars" aria-label={`${r.stars} out of 5`}>{"★".repeat(r.stars)}<i>{"★".repeat(5 - r.stars)}</i></span>
+            <Stars value={r.stars} />
           </header>
           <p><TagText text={r.body} /></p>
           <footer>

@@ -1,4 +1,5 @@
 "use client";
+import { Stars } from "./rate";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { actions, useStore, type MyReview } from "@/lib/store";
@@ -157,7 +158,7 @@ export function MyReviews() {
             <div key={slug} className="myreview">
               <div className="myreview-top">
                 <Link href={`/film/${slug}/`} prefetch={false}><b>{BY_SLUG[slug]?.t ?? slug}</b></Link>
-                <span className="stars" aria-label={`${r.stars} out of 5`}>{"★".repeat(r.stars)}<i>{"★".repeat(5 - r.stars)}</i></span>
+                <Stars value={r.stars} />
               </div>
               {!!r.edits && <small className="myreview-meta">Edited</small>}
               {r.status === "pending" && <small className="myreview-status">Waiting for a quick check before it appears</small>}

@@ -1,4 +1,5 @@
 "use client";
+import { fmtStars } from "@/lib/stars";
 import { useEffect, useState } from "react";
 import { FILMS, fmtRuntime, origTitle } from "@/lib/data";
 import { Row, toast } from "@/components/ui";
@@ -116,7 +117,7 @@ export default function MyFestival() {
           <p>IFFK removed {gone.length === 1 ? "this film" : "these films"} after you saved {gone.length === 1 ? "it" : "them"}. Your pick is kept here until you remove it.</p>
           {gone.map((g) => (
             <div key={g.slug} className="cell" style={{ padding: "10px 0" }}>
-              <div className="main"><b>{g.t ?? g.slug}</b><small>{g.pick === "must" ? "Must see" : g.pick === "maybe" ? "Maybe" : g.pick === "skip" ? "Not interested" : "Seen"}{g.stars ? `, ${"★".repeat(g.stars)}` : ""}</small></div>
+              <div className="main"><b>{g.t ?? g.slug}</b><small>{g.pick === "must" ? "Must see" : g.pick === "maybe" ? "Maybe" : g.pick === "skip" ? "Not interested" : "Seen"}{g.stars ? `, ${fmtStars(g.stars)}★` : ""}</small></div>
               <button className="linkbtn press" onClick={() => actions.removeOrphan(g.slug)}>Remove</button>
             </div>
           ))}

@@ -1,4 +1,5 @@
 import { db, getReviewer, ipHash, json, saveTags } from "@/lib/server/db";
+import { q4, validStars } from "@/lib/stars";
 import { TAG_INFO, extractTags } from "@/lib/tags";
 import { author, fromPhone } from "@/lib/server/auth";
 import { BANNED_MESSAGE, banned, moderate, nameProblem, reviewWindow } from "@/lib/server/guard";
@@ -39,8 +40,9 @@ export async function GET(req: Request) {
     perPhone.set(ph, [...(perPhone.get(ph) ?? []), Number(r.stars)]);
     for (const t of extractTags(String(r.body))) tagPhones.set(t, (tagPhones.get(t) ?? new Set()).add(ph));
   }
-  const votes = [...perPhone.values()].map((v) => Math.round(v.reduce((a, b) => a + b, 0) / v.length));
-  const dist = [1, 2, 3, 4, 5].map((n) => votes.filter((v) => v === n).length);
+  const votes = [...perPhone.values()].map((v) => q4(v.reduce((a, b) => a + b, 0) / v.length));
+  // bar chart buckets: nearest whole star (3.75 counts as 4)
+  const dist = [1, 2, 3, 4, 5].map((n) => votes.filter((v) => Math.min(5, Math.max(1, Math.round(v))) === n).length);
   // private star ratings people give when they mark a film as seen (anonymous, one per phone); only shown once there are enough
   const [app] = await q(`SELECT count(*)::int AS n, avg(stars)::float AS avg FROM picks WHERE slug = $1 AND stars IS NOT NULL`, [slug]);
   const appRatings = Number(app?.n) >= APP_MIN ? { count: Number(app.n), avg: Number(app.avg) } : null;
@@ -67,7 +69,7 @@ export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ error: "Could not read the review." }, { status: 400 }); }
   const device = clean(b.d, 64), slug = clean(b.slug, 80), body = clean(b.body, 1500);
-  const stars = Math.round(Number(b.stars));
+  const stars = validStars(b.stars) ?? 0; // quarter steps
   if (!/^[\w-]{8,64}$/.test(device) || !BY_SLUG[slug]) return json({ error: "Unknown film." }, { status: 400 });
   if (!fromPhone(req)) return json({ error: "Public reviews can only be posted from a phone.", code: "desktop" }, { status: 403 });
   const who = await author(q, req, device);
@@ -79,7 +81,7 @@ export async function POST(req: Request) {
   const reviewer = await getReviewer(q, who.who);
   const name = reviewer?.name ?? clean(b.name, 40);
   if (!reviewer) { const bad = nameProblem(name); if (bad) return json({ error: bad, code: "name" }, { status: 400 }); }
-  if (!(stars >= 1 && stars <= 5)) return json({ error: "Pick a star rating." }, { status: 400 });
+  if (!stars) return json({ error: "Pick a star rating." }, { status: 400 });
   if (body.length < 10) return json({ error: "Write at least a sentence (10 characters)." }, { status: 400 });
   if (/https?:\/\/|www\./i.test(body + name)) return json({ error: "Links aren’t allowed in reviews." }, { status: 400 });
 

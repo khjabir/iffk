@@ -1,4 +1,5 @@
 "use client";
+import { Stars } from "@/components/rate";
 import Link from "next/link";
 import { Row, TopBar } from "@/components/ui";
 import { useAudienceTop } from "@/lib/audience";
@@ -33,7 +34,7 @@ export default function AudienceFavourites() {
               <span className="rank" aria-label={`Rank ${i + 1}`}>{i + 1}</span>
               <div className="rankrow">
                 <Row f={t.f} />
-                <p className="rankmeta"><span className="stars">{"★".repeat(Math.round(t.avg))}<i>{"★".repeat(5 - Math.round(t.avg))}</i></span> {t.avg.toFixed(1)} from {t.n} reviews</p>
+                <p className="rankmeta"><Stars value={t.avg} /> {t.avg.toFixed(1)} from {t.n} reviews</p>
               </div>
             </li>
           ))}

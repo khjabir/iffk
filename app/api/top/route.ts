@@ -1,4 +1,5 @@
 import { db, json } from "@/lib/server/db";
+import { q4 } from "@/lib/stars";
 import { BY_SLUG } from "@/lib/server/films";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function GET() {
   const rows = await q(`SELECT slug, device, avg(stars)::float AS stars FROM reviews
     WHERE status = 'visible' AND author LIKE 'g:%' GROUP BY slug, device`);
   const films = new Map<string, number[]>();
-  for (const r of rows) if (BY_SLUG[r.slug as string]) films.set(r.slug as string, [...(films.get(r.slug as string) ?? []), Math.round(Number(r.stars))]);
+  for (const r of rows) if (BY_SLUG[r.slug as string]) films.set(r.slug as string, [...(films.get(r.slug as string) ?? []), q4(Number(r.stars))]);
   const counts = [...films.values()].map((v) => v.length).sort((a, b) => a - b);
   const median = counts.length ? counts[Math.floor(counts.length / 2)] : 0;
   const minReviews = Math.min(15, Math.max(BASE_MIN, Math.ceil(median / 3)));

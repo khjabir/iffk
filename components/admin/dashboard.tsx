@@ -1,4 +1,5 @@
 "use client";
+import { fmtStars } from "@/lib/stars";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { BarList, Columns, Diverging, Funnel, Heatmap, Kpi, Legend, Limited, LineChart, Scatter, StackedColumns, ToneBar, fmt, pct } from "./charts";
@@ -473,7 +474,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         {shownReviews.slice(0, rvLimit).map((r) => (
           <article key={r.id} className={`areview mod ${r.status === "hidden" || r.deleted_at ? "hidden" : ""} ${r.status === "pending" && !r.deleted_at ? "pending" : ""}`}>
             <header>
-              <b>{r.name} <code className="who">{r.who}{r.verified ? " ✓ Google" : ""}</code> <span className="stars">{"★".repeat(r.stars)}</span></b>
+              <b>{r.name} <code className="who">{r.who}{r.verified ? " ✓ Google" : ""}</code> <span className="stars">{fmtStars(r.stars)}★</span></b>
               <small><FilmLink slug={r.slug} title={s.films.find((f) => f.slug === r.slug)?.title ?? r.slug} />, {new Date(r.ts).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small>
             </header>
             <p>{r.body}</p>
@@ -481,7 +482,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
               <details className="versions">
                 <summary>Edited {r.edited_at ? new Date(r.edited_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : ""}: show the earlier version{r.versions.length > 1 ? "s" : ""}</summary>
                 {r.versions.map((v) => (
-                  <blockquote key={v.version}><span className="stars">{"★".repeat(v.stars)}</span> {v.body}<small>Written {new Date(v.written).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} as {v.name}</small></blockquote>
+                  <blockquote key={v.version}><span className="stars">{fmtStars(v.stars)}★</span> {v.body}<small>Written {new Date(v.written).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} as {v.name}</small></blockquote>
                 ))}
               </details>
             )}

@@ -9,7 +9,8 @@ import { SCHEDULE } from "@/lib/data";
 import { fmtOpen, reviewsOpenAt } from "@/lib/reviewwindow";
 import { TAGS_BY_STARS, TAG_INFO, extractTags } from "@/lib/tags";
 import { Sheet, toast } from "./ui";
-import { StarPicker, STAR_LABELS, rateFeedback } from "./rate";
+import { StarPicker, Stars, rateFeedback } from "./rate";
+import { fmtStars, starLabel } from "@/lib/stars";
 
 /** Review text with the suggested hashtags highlighted. */
 export function TagText({ text }: { text: string }) {
@@ -78,7 +79,8 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
   useEffect(() => { if (open && !name && me?.account?.name) setName(me.account.name); }, [open, me?.account?.name]); // eslint-disable-line react-hooks/exhaustive-deps
   const stars = e?.stars ?? 0;
   const used = extractTags(text);
-  const suggestions = stars ? [...TAGS_BY_STARS[stars], ...used.filter((t) => !TAGS_BY_STARS[stars].includes(t))] : used;
+  const byStars = stars ? TAGS_BY_STARS[Math.min(5, Math.max(1, Math.round(stars)))] ?? [] : []; // nearest whole star, so 3.75 suggests 4-star tags
+  const suggestions = stars ? [...byStars, ...used.filter((t) => !byStars.includes(t))] : used;
   const toggleTag = (t: string) => {
     if (used.includes(t)) setText(text.replace(new RegExp(`(^|\\s)#${t}(?![A-Za-z])`, "i"), "$1").replace(/[ \t]{2,}/g, " ").replace(/^ +/, ""));
     else { const base = text.replace(/\s+$/, ""); setText(base ? `${base} #${t} ` : `#${t} `); }
@@ -261,12 +263,12 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
         <button className="linkbtn press" onClick={() => setOpen(true)}>Edit</button>
       </header>
       {stars > 0
-        ? <p className="take-stars"><span className="stars" aria-label={`${stars} out of 5`}>{"★".repeat(stars)}<i>{"★".repeat(5 - stars)}</i></span>{STAR_LABELS[stars]}</p>
+        ? <p className="take-stars"><Stars value={stars} /><span><b className="num">{fmtStars(stars)}</b> {starLabel(stars)}</span></p>
         : <p className="take-stars"><button className="linkbtn press" onClick={() => setOpen(true)}>Add a rating</button></p>}
       {text && <p className="take-text"><TagText text={text} /></p>}
       <small className="take-vis">
         {mine ? `Public review as ${mine.name}${mine.verified === false ? ", unverified (sign in with Google in your Profile to count it)" : ""}${mine.edits ? ", edited" : ""}${mine.status === "pending" ? ", waiting for a quick check before it appears" : mine.status === "hidden" ? ", hidden by the organisers" : ""}` : "Only you can see this"}
-        {mine && stars > 0 && stars !== mine.stars ? `. Your public review still shows ${mine.stars}★${(mine.edits ?? 0) < 1 ? "; edit it to update" : ""}` : ""}
+        {mine && stars > 0 && stars !== mine.stars ? `. Your public review still shows ${fmtStars(mine.stars)}★${(mine.edits ?? 0) < 1 ? "; edit it to update" : ""}` : ""}
         {mine && e?.note && e.note.trim() !== mine.body.trim() ? ". You have changes that aren’t posted yet." : ""}
       </small>
       {sheet}

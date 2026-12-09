@@ -89,7 +89,8 @@ export async function GET(req: Request) {
   const searches = await q(`SELECT lower(trim(val)) AS q, count(*)::int AS n, min(num)::int AS min_results
     FROM events WHERE type = 'search' AND ts > ${since} AND val IS NOT NULL GROUP BY 1 ORDER BY n DESC LIMIT 200`);
   const filters = await q(`SELECT val, count(*)::int AS n FROM events WHERE type = 'filter' AND ts > ${since} GROUP BY val ORDER BY n DESC LIMIT 30`);
-  const dist = await q(`SELECT stars, count(*)::int AS n FROM picks WHERE stars IS NOT NULL GROUP BY stars ORDER BY stars`);
+  // nearest whole star (3.75 counts as 4), so the chart keeps five bars with quarter-step ratings
+  const dist = await q(`SELECT LEAST(5, GREATEST(1, round(stars)))::int AS stars, count(*)::int AS n FROM picks WHERE stars IS NOT NULL GROUP BY 1 ORDER BY 1`);
   const tastes = await q(`SELECT data FROM tastes`);
   const taste: Record<string, Record<string, { love: number; avoid: number }>> = {};
   const prefs: Record<string, Record<string, number>> = { era: {}, maxRuntime: {}, ratings: {}, warnings: {} };
