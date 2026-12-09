@@ -94,3 +94,39 @@ export function NotInterested({ slug }: { slug: string }) {
     </div>
   );
 }
+
+/* ---------- synopsis: IFFK handbook text in English and Malayalam ---------- */
+const LANG_KEY = "iffk26.synlang";
+
+export function Synopsis({ en, ml, page, other, otherSource }: { en: string | null; ml: string | null; page?: number; other: string | null; otherSource: string | null }) {
+  const [lang, setLang] = useState<"en" | "ml">("en");
+  useEffect(() => {
+    try { if (localStorage.getItem(LANG_KEY) === "ml" && ml) setLang("ml"); } catch { /* storage unavailable */ }
+  }, [ml]);
+  const pick = (l: "en" | "ml") => {
+    setLang(l);
+    try { localStorage.setItem(LANG_KEY, l); } catch { /* storage unavailable */ }
+  };
+  const fromHandbook = !!(en || ml);
+  const text = lang === "ml" && ml ? ml : en ?? other;
+  const showOther = fromHandbook && other && other !== en;
+  return (
+    <section className="block synblock">
+      {en && ml && (
+        <div className="seg synseg" role="group" aria-label="Synopsis language">
+          <button aria-pressed={lang === "en"} onClick={() => pick("en")}>English</button>
+          <button aria-pressed={lang === "ml"} onClick={() => pick("ml")} lang="ml">മലയാളം</button>
+        </div>
+      )}
+      {text && <p className={`synopsis${lang === "ml" && ml ? " ml" : ""}`} lang={lang === "ml" && ml ? "ml" : "en"}>{text}</p>}
+      {fromHandbook && (showOther || ml) && <p className="src">From the IFFK 2026 festival handbook{page ? `, page ${page}` : ""}</p>}
+      {showOther && (
+        <details className="othersyn">
+          <summary className="linkbtn">Synopsis from {otherSource ?? "another source"}</summary>
+          <p className="synopsis">{other}</p>
+        </details>
+      )}
+      {!fromHandbook && otherSource && otherSource !== "IFFK" && <p className="src">Synopsis from {otherSource}</p>}
+    </section>
+  );
+}

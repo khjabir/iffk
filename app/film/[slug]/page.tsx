@@ -5,11 +5,12 @@ import { notFound } from "next/navigation";
 import full from "@/data/films.json";
 import posters from "@/data/posters.json";
 import releases from "@/data/releases.json";
+import handbook from "@/data/handbook.json";
 import { FILMS, filmsHref, fmtRuntime } from "@/lib/data";
 import type { Film } from "@/lib/types";
 import { Poster, Tile } from "@/components/ui";
 import { I } from "@/components/icons";
-import { FilmTopBar, Ticket, NotInterested } from "./client";
+import { FilmTopBar, Ticket, NotInterested, Synopsis } from "./client";
 import { MatchPanel } from "@/components/match";
 import { AudienceReviews } from "@/components/reviews";
 import { SiteLogo, FestLogo, LINK_DOMAIN, hasFest, domainOf } from "@/components/logos";
@@ -18,6 +19,10 @@ const POSTERS = posters as unknown as Record<string, Partial<Film>>;
 const ALL = (full as unknown as { films: Film[] }).films.map((f) => (POSTERS[f.slug] ? { ...f, ...POSTERS[f.slug] } : f));
 type Release = { date: string; note?: string; source?: string };
 const RELEASES = releases as unknown as Record<string, Release>;
+const HANDBOOK = handbook as unknown as Record<string, { en?: string; ml?: string; page?: number }>;
+// two synopses count as the same when their opening words match (the handbook copy is often the website text, lightly edited)
+const opening = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").slice(0, 12).join(" ");
+const sameSynopsis = (a?: string | null, b?: string | null) => !!a && !!b && opening(a) === opening(b);
 const BUILT = new Date().toISOString().slice(0, 10);
 const fmtRelease = (d: string) => {
   const [y, m, day] = d.split("-").map(Number);
@@ -37,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!f) return {};
   return {
     title: f.title,
-    description: f.synopsis ?? `${f.title} (${f.year ?? ""}) at IFFK 2026, ${f.section}.`,
+    description: HANDBOOK[f.slug]?.en ?? f.synopsis ?? `${f.title} (${f.year ?? ""}) at IFFK 2026, ${f.section}.`,
     openGraph: { images: f.poster ? [f.poster] : [] },
   };
 }
@@ -87,6 +92,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
   const extraWins = wins.length ? [] : f.wins; // Wikidata fallback
   const ottIN = f.ott.IN;
   const rel = RELEASES[f.slug];
+  const hb = HANDBOOK[f.slug];
   const relSoon = rel ? rel.date.length === 10 && rel.date > BUILT : false;
   const ottElse = [...f.ott.US.map((o) => ({ ...o, where: "US" })), ...f.ott.GB.map((o) => ({ ...o, where: "UK" }))];
   const credits: [string, string[]][] = [
@@ -143,11 +149,8 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
       <NotInterested slug={f.slug} />
       <MatchPanel slug={f.slug} />
 
-      {f.synopsis && (
-        <section className="block">
-          <p className="synopsis">{f.synopsis}</p>
-          {f.synopsisSource !== "IFFK" && <p className="src">Synopsis from {f.synopsisSource}</p>}
-        </section>
+      {(f.synopsis || hb) && (
+        <Synopsis en={hb?.en ?? null} ml={hb?.ml ?? null} page={hb?.page} other={hb?.en && sameSynopsis(hb.en, f.synopsis) ? null : f.synopsis} otherSource={f.synopsisSource === "IFFK" ? "the IFFK website" : f.synopsisSource} />
       )}
 
       {f.genres.length > 0 && (

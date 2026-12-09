@@ -711,3 +711,11 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .ott.cinema .cinemaicon svg { width: 22px; height: 22px; }
 .ott.cinema.soon b { color: var(--ochre); }
 .ott.cinema .relnote { display: block; color: var(--kasavu-faint); font-size: 13px; margin-top: 1px; }
+
+/* synopsis with handbook English / Malayalam */
+.synblock .synseg { margin: 0 0 14px; max-width: 260px; }
+.synopsis.ml { font-size: 16px; line-height: 1.85; }
+.othersyn { margin-top: 10px; }
+.othersyn summary { cursor: pointer; padding: 6px 0; list-style: none; }
+.othersyn summary::-webkit-details-marker { display: none; }
+.othersyn .synopsis { font-size: 15.5px; color: var(--kasavu-dim); margin-top: 6px; }
