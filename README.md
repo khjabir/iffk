@@ -96,7 +96,7 @@ Each film's `slug` is the last part of its page address (`/film/<slug>/`). Then 
 
 ### Opening and closing films, and section codes
 
-Opening and closing films are marked in `data/highlights.json` by slug (Fjord is the opening film), and get a badge across the app and a spotlight on the home page. Each section has a short code shown on posters (IC for International Competition, WC for World Cinema, MCT for Malayalam Cinema Today and so on); the full list is in `lib/sections.ts`. Rebuild after changing either.
+Opening and closing films are marked in `data/highlights.json` by slug (Fjord is the opening film), and get a badge across the app and a spotlight on the home page. World premieres (films shown publicly for the first time anywhere at IFFK 2026) are listed under `worldPremiere` in the same file, with a news source for each under `sources`; they get a cream "World premiere" band on the poster, a chip in lists and a badge on the film page. Each section has a short code shown on posters (IC for International Competition, WC for World Cinema, MCT for Malayalam Cinema Today and so on); the full list is in `lib/sections.ts`. Rebuild after changing either.
 
 ### Posters and cinema release dates
 

@@ -45,6 +45,7 @@ const index = films.map((f) => ({
   pg: f.certification.guidance,
   tr: !!f.trailer,
   ev: eventOf(f.slug),
+  wp: (highlights.worldPremiere ?? []).includes(f.slug) || undefined,
 }));
 
 // provider name -> JustWatch icon, for streaming chips and filters

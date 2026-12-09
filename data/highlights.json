@@ -1,5 +1,21 @@
 {
-  "note": "Festival highlights, shown as badges across the app. Use the film's slug (the last part of /film/<slug>/).",
-  "opening": ["fjord"],
-  "closing": []
+  "note": "Festival highlights, shown as badges across the app. Use the film's slug (the last part of /film/<slug>/). worldPremiere lists films whose first public screening anywhere is at IFFK 2026; add one only with a source (put it in sources).",
+  "opening": [
+    "fjord"
+  ],
+  "closing": [],
+  "worldPremiere": [
+    "a-journey-on-foot",
+    "bonolata-sen",
+    "whispers-of-shadows",
+    "a-duck-tale",
+    "mosco"
+  ],
+  "sources": {
+    "a-journey-on-foot": "https://particle.news/story/mammootty-sets-january-8-2027-release-for-adoor-gopalakrishnans-padayaatra-after-iffk-selection",
+    "bonolata-sen": "https://www.daily-sun.com/entertainment/911108",
+    "whispers-of-shadows": "https://www.sentinelassam.com/north-east-india-news/assam-news/romi-meiteis-whispers-of-the-shadow-selected-for-31st-iffk",
+    "a-duck-tale": "https://www.thenewsminute.com/flix/a-ducks-tale-arun-varghese-on-his-quirky-satire-rooted-in-the-backwaters-of-kuttanad",
+    "mosco": "https://irinjalakudalive.com/latest/mosco-world-premiere-at-iffk-2026/"
+  }
 }

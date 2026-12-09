@@ -67,7 +67,7 @@ export function TopBar({ title, back = true, right, always }: { title?: string; 
 }
 
 /* ---------------- poster ---------------- */
-export function Poster({ f, width, priority }: { f: Pick<IndexFilm, "p" | "t" | "s"> & { pc?: string | null; p2?: string | null; sec?: string; ev?: IndexFilm["ev"] }; width?: number; priority?: boolean }) {
+export function Poster({ f, width, priority }: { f: Pick<IndexFilm, "p" | "t" | "s"> & { pc?: string | null; p2?: string | null; sec?: string; ev?: IndexFilm["ev"]; wp?: boolean }; width?: number; priority?: boolean }) {
   const code = sectionCode(f.sec);
   const [broken, setBroken] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -94,6 +94,7 @@ export function Poster({ f, width, priority }: { f: Pick<IndexFilm, "p" | "t" | 
       ) : null}
       {code && <span className={`seccode${(width ?? 118) < 80 ? " small" : ""}`} title={f.sec} aria-label={f.sec}>{code}</span>}
       {f.ev && <span className={`evband${(width ?? 118) < 80 ? " small" : ""}`}>{(width ?? 118) < 80 ? (f.ev === "opening" ? "Opening" : "Closing") : EVENT_LABEL[f.ev]}</span>}
+      {f.wp && !f.ev && <span className={`evband wp${(width ?? 118) < 80 ? " small" : ""}`}>{(width ?? 118) < 80 ? "Premiere" : "World premiere"}</span>}
       {pick && <span className={`mark ${pick}`} role="img" aria-label={pick === "must" ? "Must see" : pick === "maybe" ? "Maybe" : pick === "skip" ? "Not interested" : "Seen"}><PickIcon pick={pick} size={pick === "seen" ? 12 : 13} /></span>}
     </div>
   );
@@ -125,6 +126,7 @@ export function Row({ f }: { f: IndexFilm }) {
         <div className="facts">
           <MatchChip f={f} />
           {f.ev && <span className="fact event">{EVENT_LABEL[f.ev]}</span>}
+          {f.wp && <span className="fact event wp">World premiere</span>}
           {f.sc != null && <span className="fact score">★ {f.sc.toFixed(1)}</span>}
           {f.win > 0 && <span className="fact win">{f.win} award{f.win > 1 ? "s" : ""}</span>}
           {f.ott.length > 0 && <span className="fact ott withlogo" style={{ gap: 5 }}><ProviderIcon name={f.ott[0]} />{f.ott[0]}</span>}

@@ -2,6 +2,8 @@ export type IndexFilm = {
   s: string;
   /** festival highlight: opening or closing film */
   ev?: "opening" | "closing";
+  /** first public screening anywhere is at IFFK 2026 */
+  wp?: boolean;
   id: string;
   t: string;
   o: string | null;
