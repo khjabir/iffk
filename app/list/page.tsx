@@ -59,9 +59,9 @@ export default function MyFestival() {
   const shareText = async () => {
     const lines = TABS.filter((t) => t.key !== "seen").flatMap((t) => {
       const fs = FILMS.filter((f) => list[f.s]?.pick === t.key);
-      return fs.length ? [`${t.label}:`, ...fs.map((f) => `• ${f.t}${f.y ? ` (${f.y})` : ""} — ${f.sec}`), ""] : [];
+      return fs.length ? [`${t.label}:`, ...fs.map((f) => `• ${f.t}${f.y ? ` (${f.y})` : ""} — ${f.sec}\n  ${location.origin}/film/${f.s}/`), ""] : [];
     });
-    const text = `My IFFK 2026 list\n\n${lines.join("\n")}`;
+    const text = `My IFFK 2026 list\n\n${lines.join("\n")}\nMade with ${location.origin}`;
     if (navigator.share) { try { await navigator.share({ text }); return; } catch {} }
     await navigator.clipboard.writeText(text);
     toast("List copied");

@@ -63,10 +63,10 @@ export function GoingView() {
     const lines: string[] = [];
     for (const d of [...new Set(items.map((x) => festDay(x.s.start)))]) {
       lines.push(dayLabel(d));
-      for (const x of items.filter((y) => festDay(y.s.start) === d)) lines.push(`• ${timeLabel(x.s.start)}${isAfterMidnight(x.s.start) ? ` (${shortDate(x.s.start)})` : ""}  ${BY_SLUG[x.slug].t}, ${x.s.venue}`);
+      for (const x of items.filter((y) => festDay(y.s.start) === d)) lines.push(`• ${timeLabel(x.s.start)}${isAfterMidnight(x.s.start) ? ` (${shortDate(x.s.start)})` : ""}  ${BY_SLUG[x.slug].t}, ${x.s.venue}\n  ${location.origin}/film/${x.slug}/`);
       lines.push("");
     }
-    const text = `My IFFK 2026 schedule\n\n${lines.join("\n")}Planned with ${location.origin}`;
+    const text = `My IFFK 2026 schedule\n\n${lines.join("\n")}\nPlanned with ${location.origin}`;
     if (navigator.share) { try { await navigator.share({ text }); return; } catch {} }
     await navigator.clipboard.writeText(text);
     toast("Schedule copied");
