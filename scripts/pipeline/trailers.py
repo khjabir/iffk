@@ -73,7 +73,7 @@ def age_years(age):
     return n if u in ("year", "y") else n / 12 if u in ("month", "mo") else 0
 
 
-def find(film, now_year=2026):
+def find(film, now_year=2026, extra_queries=()):
     """film: dict with title, original, year, directors, cast, studios, festivals (event names)."""
     titles = [t for t in dict.fromkeys([film["title"], film.get("original")]) if t]
     orig = film.get("original") if film.get("original") and norm(film["original"]) != norm(film["title"]) else None
@@ -82,6 +82,7 @@ def find(film, now_year=2026):
         queries.append(f"{orig} trailer")
     if film.get("directors"):
         queries.append(f'{film["title"]} {film["directors"][0]} trailer')
+    queries += list(extra_queries)
     seen, cands = set(), []
     for q in queries:
         for r in search(q)[:10]:
