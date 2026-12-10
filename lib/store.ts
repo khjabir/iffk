@@ -25,7 +25,7 @@ import { analyticsOff, backendEnabled, deviceId, track } from "./track";
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
 export type Entry = { pick: Pick; added: number; u?: number; stars?: number; note?: string; screening?: string; missed?: string; id?: string; t?: string }; // u = last changed, for sync; missed = the screening you didn't make it to
 export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number; status?: string; edits?: number; verified?: boolean };
-type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; me?: { name?: string; canRename?: boolean; share?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
+type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; me?: { name?: string; canRename?: boolean; share?: boolean; pub?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
 
 const KEY = "iffk26.v1";
 const PREV = "iffk26.v1.prev";
@@ -248,7 +248,11 @@ export const actions = {
     save({ ...r, taste: (m.taste as Taste | undefined) ?? state.taste, tasteU: m.tasteU ?? state.tasteU, syncedAt: Date.now() });
     return true;
   },
-  setShareDefault(share: boolean) { if (state.me?.share !== share) save({ ...state, me: { ...state.me, share } }); },
+  /**
+   * Whether "Share as a public review" starts switched on. On unless you switched it off yourself and saved privately.
+   * (The older "share" flag was set to off for everyone who ever saved a rating, so it's no longer read.)
+   */
+  setShareDefault(pub: boolean) { if (state.me?.pub !== pub) save({ ...state, me: { ...state.me, pub } }); },
   saveMyReview(slug: string, r: MyReview) { save({ ...state, me: { ...state.me, name: r.name, reviews: { ...(state.me?.reviews ?? {}), [slug]: r } } }); },
   removeMyReview(slug: string) {
     const reviews = { ...(state.me?.reviews ?? {}) };

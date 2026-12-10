@@ -45,7 +45,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
     startText.current = t;
     startStars.current = e?.stars ?? 0;
     setText(t);
-    setShare(!!mine || !!me?.share);
+    setShare(!!mine || me?.pub !== false); // public by default; private only if you chose that before
     setName("");
     setErr(null);
     setConfirmDel(false);
@@ -72,7 +72,10 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sharing = canShare && share && gate?.ok === true;
-  const needsSignIn = sharing && !!google && !me?.account;
+  const postable = text.trim().length >= 10; // a review needs at least a sentence; a bare rating is saved privately
+  // sign-in is asked for only once there is something to post
+  const needsSignIn = sharing && !!google && !me?.account && (postable || !!mine);
+
   // only an explicit switch-off (on a phone that can post) removes a public review; editing elsewhere never does
   const removing = canShare && gate?.ok === true && !share && !!mine;
   // a public review can be edited once; the earlier version is kept and the review shows "edited"
@@ -100,10 +103,11 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
     onClose();
   };
 
-  const savePrivately = async () => {
+  // chosen = you switched sharing off yourself, so it stays off next time; a rating saved without words doesn't count
+  const savePrivately = async (chosen = true) => {
     actions.setNote(slug, text);
     sendTags(text);
-    if (canShare) actions.setShareDefault(false);
+    if (canShare && chosen) actions.setShareDefault(false);
     if (removing) {
       setBusy(true);
       const r = await fetch("/api/reviews/", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug }) }).catch(() => null);
@@ -194,9 +198,10 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
             <b>Sign in once to post your review</b>
             <small>It appears here in the app, under a name you choose. Nothing is posted to Google, and your email stays private.</small>
             <GoogleButton clientId={google!} />
+            <button className="linkbtn press" style={{ marginTop: 10 }} onClick={() => savePrivately(false)}>Not now, just save it on this phone</button>
           </div>
         )}
-        {sharing && !needsSignIn && (me?.name
+        {sharing && !needsSignIn && (postable || !!mine) && (me?.name
           ? <p className="postas">Posting as <b>{me.name}</b>.{me.canRename !== false ? " You can change your name once, in your Profile." : ""}</p>
           : (
             <label>Your name <small>shown on all your reviews</small>
@@ -208,11 +213,16 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
         {mine && gate && !gate.ok && <p className="note" style={{ marginTop: 10 }}>Your public review stays as it is. To edit it, open this film on your phone, or sign in.</p>}
 
         {err && <p className="formerr" role="alert">{err}</p>}
-        {needsSignIn ? null : sharing
+        {needsSignIn ? null : sharing && !postable && !mine
+          ? <>
+              <button className="btn primary block press" disabled={busy} onClick={() => savePrivately(false)}>{stars ? "Save rating" : "Save"}</button>
+              <p className="note" style={{ marginTop: 8 }}>Write a sentence or two above to post it as a public review.</p>
+            </>
+          : sharing
           ? <button className="btn primary block press" disabled={busy || (!!mine && (unchanged || !editsLeft))} onClick={post}>
               {busy ? "Posting…" : !mine ? "Post review" : !editsLeft ? "Already edited once" : unchanged ? "No changes to post" : "Update review"}
             </button>
-          : <button className="btn primary block press" disabled={busy} onClick={savePrivately}>{removing ? "Save privately" : "Save"}</button>}
+          : <button className="btn primary block press" disabled={busy} onClick={() => savePrivately()}>{removing ? "Save privately" : "Save"}</button>}
         {mine && (confirmDel ? (
           <div className="confirm-del" role="alert">
             <p>Delete your public review? It’s removed for everyone. Your rating and words stay on this device.</p>
