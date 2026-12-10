@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { SCHEDULE, BY_SLUG, FILMS, fmtRuntime, origTitle } from "@/lib/data";
 import { SCREENINGS, VENUES, clashesWith, dayLabel, festDay, isAfterMidnight, shortDate, sid, timeLabel, todayFestDay } from "@/lib/schedule";
-import { actions, useStore } from "@/lib/store";
+import { actions, getState, useStore } from "@/lib/store";
 import { track } from "@/lib/track";
 import { Poster, toast } from "@/components/ui";
 import { I, PickIcon } from "@/components/icons";
@@ -12,6 +12,12 @@ import { SeqDots } from "@/components/seqdots";
 import { sectionCode } from "@/lib/sections";
 import type { Screening } from "@/lib/types";
 
+const TAB_KEY = "iffk26.schedTab";
+/** A screening of a film on your list (or one you're going to). */
+const isMine = (list: Record<string, { pick: string; screening?: string }>, s: Screening) => {
+  const e = list[s.slug];
+  return !!e && (e.screening === sid(s) || (e.pick !== "skip" && e.pick !== "seen"));
+};
 const AREAS = [...new Set((SCHEDULE.venues ?? []).map((v) => v.area).filter(Boolean))] as string[];
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 /** Parts of the day, by start time (IST). Late shows after midnight count as "Late". */
@@ -79,7 +85,14 @@ function OfflineCard() {
 
 export default function SchedulePage() {
   const list = useStore((s) => s.list);
-  const [mineOnly, setMineOnly] = useState(true);
+  const [mineOnly, setMineState] = useState(false);
+  const [pref, setPref] = useState<"mine" | "all" | null>(null);
+  // tab chosen by the person: remembered on this device
+  const setMineOnly = (m: boolean) => {
+    setMineState(m);
+    setPref(m ? "mine" : "all");
+    try { localStorage.setItem(TAB_KEY, m ? "mine" : "all"); } catch {}
+  };
   const [place, setPlace] = useState("");
   const [q, setQ] = useState("");
   const [when, setWhen] = useState("");
@@ -96,6 +109,16 @@ export default function SchedulePage() {
     const t = todayFestDay();
     setDayState(q && days.includes(q) ? q : t ?? days[0]);
   }, [days]);
+  // Which tab a day opens on: Everything if you prefer it, or if none of your films screen that day; otherwise My films.
+  useEffect(() => {
+    let p = pref;
+    if (p === null) { try { const v = localStorage.getItem(TAB_KEY); p = v === "mine" || v === "all" ? v : null; } catch {} if (p) setPref(p); }
+    const saved = getState().list; // read the saved list directly: on the first render the page hasn't loaded it yet
+    const hasMine = SCREENINGS.some((s) => festDay(s.start) === day && isMine(saved, s));
+    setMineState(p !== "all" && hasMine);
+    // only when the day changes: adding a film while browsing Everything mustn't switch tabs under you
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [day]);
   const setDay = (d: string) => {
     setDayState(d);
     try { history.replaceState(history.state, "", `/schedule/?day=${d}`); } catch {}
@@ -137,7 +160,7 @@ export default function SchedulePage() {
   const dayAll = SCREENINGS.filter((s) => festDay(s.start) === day);
   const shown = dayAll.filter((s) => atPlace(s.venue) && notOver(s.start) && inWhen(s.start) && matchesQ(s) &&
     (!section || BY_SLUG[s.slug]?.sec === section) &&
-    (!mineOnly || chosen.has(sid(s)) || (list[s.slug] && list[s.slug].pick !== "skip" && list[s.slug].pick !== "seen")));
+    (!mineOnly || chosen.has(sid(s)) || isMine(list, s)));
   const events = mineOnly || qn || section ? [] : (SCHEDULE.events ?? []).filter((e) => festDay(e.start) === day && atPlace(e.venue) && notOver(e.start) && inWhen(e.start));
   const filtered = !!(qn || when || section || place);
   const clearAll = () => { setQ(""); setWhen(""); setSection(""); setPlace(""); };
