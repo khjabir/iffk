@@ -11,6 +11,8 @@ import { PickerSheet, type PickerGroup } from "@/components/picker";
 import { SeqDots } from "@/components/seqdots";
 import { ClashNote } from "@/components/screenings";
 import { sectionCode } from "@/lib/sections";
+import { useMatcher } from "@/components/match";
+import { fmtStars } from "@/lib/stars";
 import type { Screening } from "@/lib/types";
 
 const TAB_KEY = "iffk26.schedTab";
@@ -28,6 +30,13 @@ const WHEN = [
   { key: "evening", label: "Evening", test: (h: number) => h >= 17 && h < 21 },
   { key: "late", label: "Late night", test: (h: number) => h >= 21 || h < 5 },
 ] as const;
+/**
+ * "For you": your best-matching films (the top 30% of the programme by match score, and at least a "good match"),
+ * plus anything on your list. Match scores bunch together, so a fixed bar would let most films through.
+ */
+const FOR_YOU_KEY = "iffk26.schedForYou";
+const GOOD_MATCH = 63;
+const TOP_SHARE = 0.3;
 const hourIST = (iso: string) => Number(new Date(iso).toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }));
 
 function OfflineCard() {
@@ -99,6 +108,16 @@ export default function SchedulePage() {
   const [when, setWhen] = useState("");
   const [section, setSection] = useState("");
   const [sheet, setSheet] = useState<"" | "venue" | "section">("");
+  const { score, active: matchOn } = useMatcher();
+  const [forYouPref, setForYouPref] = useState(false);
+  useEffect(() => { try { setForYouPref(localStorage.getItem(FOR_YOU_KEY) === "1"); } catch {} }, []);
+  const setForYou = (v: boolean) => { setForYouPref(v); try { localStorage.setItem(FOR_YOU_KEY, v ? "1" : "0"); } catch {} };
+  const forYou = forYouPref && matchOn;
+  const bar = useMemo(() => {
+    if (!matchOn) return 101;
+    const all = FILMS.map((f) => score(f)?.pct ?? 0).sort((a, b) => b - a);
+    return Math.max(GOOD_MATCH, all[Math.floor(all.length * TOP_SHARE)] ?? GOOD_MATCH);
+  }, [matchOn, score]);
   const [hidePast, setHidePast] = useState(true);
   const days = useMemo(() => [...new Set(SCREENINGS.map((s) => festDay(s.start)))], []);
   const [day, setDayState] = useState(days[0]);
@@ -157,14 +176,20 @@ export default function SchedulePage() {
     const f = BY_SLUG[s.slug];
     return !!f && norm([f.t, f.o ?? "", ...f.d, ...f.c, f.sec, s.venue].join(" ")).includes(qn);
   };
+  const suits = (s: Screening) => {
+    const e = list[s.slug];
+    if (e && e.pick !== "skip") return true; // your own picks always show
+    const f = BY_SLUG[s.slug];
+    return !!f && (score(f)?.pct ?? 0) >= bar;
+  };
   const inWhen = (iso: string) => !when || WHEN.find((w) => w.key === when)!.test(hourIST(iso));
   const dayAll = SCREENINGS.filter((s) => festDay(s.start) === day);
   const shown = dayAll.filter((s) => atPlace(s.venue) && notOver(s.start) && inWhen(s.start) && matchesQ(s) &&
-    (!section || BY_SLUG[s.slug]?.sec === section) &&
+    (!section || BY_SLUG[s.slug]?.sec === section) && (!forYou || suits(s)) &&
     (!mineOnly || chosen.has(sid(s)) || isMine(list, s)));
   const events = mineOnly || qn || section ? [] : (SCHEDULE.events ?? []).filter((e) => festDay(e.start) === day && atPlace(e.venue) && notOver(e.start) && inWhen(e.start));
-  const filtered = !!(qn || when || section || place);
-  const clearAll = () => { setQ(""); setWhen(""); setSection(""); setPlace(""); };
+  const filtered = !!(qn || when || section || place || forYou);
+  const clearAll = () => { setQ(""); setWhen(""); setSection(""); setPlace(""); setForYou(false); };
   // picker options, with how many screenings each has on this day
   const venueGroups: PickerGroup[] = AREAS.map((a) => {
     const vs = Object.values(VENUES).filter((v) => v.area === a);
@@ -213,6 +238,11 @@ export default function SchedulePage() {
         {q && <button aria-label="Clear search" onClick={() => setQ("")} style={{ width: 20, height: 20, color: "var(--kasavu-dim)" }}><I.x /></button>}
       </label>
       <div className="chips ui schedfilters">
+        {matchOn && (
+          <button className={`chip press foryou ${forYou ? "on" : ""}`} aria-pressed={forYou} onClick={() => setForYou(!forYou)} title="Films that match your taste, plus the ones on your list">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M11 2.5c.4 4.6 2.4 6.6 7 7-4.6.4-6.6 2.4-7 7-.4-4.6-2.4-6.6-7-7 4.6-.4 6.6-2.4 7-7Z" /></svg>For you
+          </button>
+        )}
         {WHEN.map((w) => <button key={w.key} className={`chip press ${when === w.key ? "on" : ""}`} aria-pressed={when === w.key} onClick={() => setWhen(when === w.key ? "" : w.key)}>{w.label}</button>)}
         <button className={`chip press ${section ? "on" : ""}`} onClick={() => setSheet("section")}>{section ? (sectionCode(section) ?? section) : "Section"} ▾</button>
       </div>
@@ -221,7 +251,7 @@ export default function SchedulePage() {
       <PickerSheet open={sheet === "section"} onClose={() => setSheet("")} title="Section" placeholder="Search sections" allLabel="All sections"
         groups={sectionGroups} value={section} onPick={setSection} />
       <p className="note schedsum">
-        {mineOnly ? `${shown.length} ${shown.length === 1 ? "screening" : "screenings"} of films on your list` : `${shown.length} screenings`}
+        {mineOnly ? `${shown.length} ${shown.length === 1 ? "screening" : "screenings"} of films on your list` : forYou ? `${shown.length} ${shown.length === 1 ? "screening" : "screenings"} for you` : `${shown.length} screenings`}
         {going ? `, ${going} you’re going to` : ""}{place ? ` at ${place}` : ""}.
         {filtered && <> <button className="linkbtn" onClick={clearAll}>Clear filters</button></>}
         {isToday && <> <button className="linkbtn" onClick={() => setHidePast(!hidePast)}>{hidePast ? "Show earlier ones" : "Hide finished"}</button></>}
@@ -253,6 +283,7 @@ export default function SchedulePage() {
                 <div>
                   {mine && <span className={`minetag ${mine}`}><PickIcon pick={mine} size={11} />{mine === "must" ? "Must see" : "Maybe"}{on ? ", going" : ""}</span>}
                   {pick === "skip" && <span className="minetag skip"><PickIcon pick="skip" size={11} />Not interested</span>}
+                  {pick === "seen" && <span className="minetag seen"><PickIcon pick="seen" size={11} />Already seen{list[s.slug]?.stars ? `, ★ ${fmtStars(list[s.slug]!.stars!)}` : ""}</span>}
                   <Link href={`/film/${f.s}/`} prefetch={false}>
                     <b style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 16 }}>{f.t}</b>
                     {origTitle(f) && <small className="origline">{origTitle(f)}</small>}

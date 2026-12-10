@@ -939,3 +939,8 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .seg.seg4 { grid-auto-columns: auto; }
 .seg.seg4 .segpick { white-space: nowrap; gap: 5px; padding: 0 6px; }
 @media (max-width: 400px) { .seg.seg4 .segpick { font-size: 13.5px; gap: 4px; padding: 0 3px; } .seg.seg4 .segpick svg { display: none; } }
+.minetag.seen { background: var(--leaf); color: #0d2a18; }
+.chip.foryou { display: inline-flex; align-items: center; gap: 5px; }
+.chip.foryou svg { color: var(--ochre); }
+.chip.foryou.on svg { color: inherit; }
+.profile-hero h1 .editname { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-left: 8px; vertical-align: middle; border-radius: 50%; color: var(--kasavu-dim); background: rgba(239,230,207,.08); }

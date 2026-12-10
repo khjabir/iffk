@@ -1,4 +1,4 @@
-import { db, getReviewer, json, validDevice } from "@/lib/server/db";
+import { db, getReviewer, json, validDevice, canRename } from "@/lib/server/db";
 import { clearSessionCookie, googleClientId, newSession, readCookie, sessionAccount, setSessionCookie, verifyGoogle } from "@/lib/server/auth";
 import { ipHash, sha256 } from "@/lib/server/db";
 import { BANNED_MESSAGE, banned, overQuota } from "@/lib/server/guard";
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
   const token = await newSession(q, g.sub, device);
   await q(`DELETE FROM sessions WHERE sub = $1 AND token_hash NOT IN (SELECT token_hash FROM sessions WHERE sub = $1 ORDER BY created DESC LIMIT ${SESSIONS_PER_ACCOUNT})`, [g.sub]);
   const reviewer = await getReviewer(q, who);
-  return json({ ok: true, email: g.email, googleName: g.name, reviewer: { name: reviewer?.name ?? null, canRename: !reviewer || reviewer.renamed < 1 } },
+  return json({ ok: true, email: g.email, googleName: g.name, reviewer: { name: reviewer?.name ?? null, canRename: canRename(reviewer, true) } },
     { headers: { "set-cookie": setSessionCookie(token) } });
 }
 

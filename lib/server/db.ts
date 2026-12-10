@@ -156,13 +156,13 @@ export const disabled = () => json({ enabled: false }, { status: 200 });
 export const validDevice = (d: unknown): d is string => typeof d === "string" && /^[\w-]{8,64}$/.test(d);
 
 /** The author's reviewer row. Authors who posted reviews before reviewer names existed get one from their latest review. */
-export async function getReviewer(q: Q, who: string): Promise<{ name: string; renamed: number } | null> {
-  let [r] = await q(`SELECT name, renamed FROM reviewers WHERE device = $1`, [who]);
+export async function getReviewer(q: Q, who: string): Promise<{ name: string; renamed: number; updated: number } | null> {
+  let [r] = await q(`SELECT name, renamed, updated FROM reviewers WHERE device = $1`, [who]);
   if (!r) {
     await q(`INSERT INTO reviewers (device, name) SELECT author, name FROM reviews WHERE author = $1 ORDER BY updated DESC LIMIT 1 ON CONFLICT (device) DO NOTHING`, [who]);
-    [r] = await q(`SELECT name, renamed FROM reviewers WHERE device = $1`, [who]);
+    [r] = await q(`SELECT name, renamed, updated FROM reviewers WHERE device = $1`, [who]);
   }
-  return r ? { name: String(r.name), renamed: Number(r.renamed) } : null;
+  return r ? { name: String(r.name), renamed: Number(r.renamed), updated: Date.parse(String(r.updated)) || 0 } : null;
 }
 
 /** Remember which known hashtags a person used for a film (an empty list clears them). */
@@ -170,6 +170,16 @@ export async function saveTags(q: Q, device: string, slug: string, tags: string[
   if (!tags.length) await q(`DELETE FROM film_tags WHERE device = $1 AND slug = $2`, [device, slug]);
   else await q(`INSERT INTO film_tags (device, slug, tags, stars) VALUES ($1, $2, $3, $4)
                 ON CONFLICT (device, slug) DO UPDATE SET tags = EXCLUDED.tags, stars = EXCLUDED.stars, updated = now()`, [device, slug, tags.join(","), stars]);
+}
+
+/**
+ * Whether a reviewer may change their name now. Google-signed-in people (one real account each) can change it
+ * once a day; people without an account get one change, so a phone can't hop between names.
+ */
+export const RENAME_GAP_MS = 24 * 3600e3;
+export function canRename(r: { renamed: number; updated: number } | null, verified: boolean) {
+  if (!r || r.renamed < 1) return true;
+  return verified && Date.now() - r.updated >= RENAME_GAP_MS;
 }
 
 /** "Android" / "iPhone" / "Windows"… and "Chrome" / "Safari" / "Instagram"… from a user agent, for the insights page. */

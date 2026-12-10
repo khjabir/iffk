@@ -44,8 +44,10 @@ function syncAgo(t: number) {
 
 /**
  * Reviewer account: Google sign-in (when it's on) and the one name all reviews appear under.
- * Setting it the first time is free; after that it can be changed once, and the change shows on every past review.
+ * Setting it the first time is free; after that, signed-in people can change it once a day (everyone else once),
+ * and the change shows on every past review. The profile header's Edit button opens the same sheet.
  */
+export const RENAME_EVENT = "iffk:rename";
 export function ReviewerSection({ google }: { google: string | null }) {
   const me = useStore((s) => s.me);
   const syncedAt = useStore((s) => s.syncedAt);
@@ -54,11 +56,23 @@ export function ReviewerSection({ google }: { google: string | null }) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const signedIn = !!me?.account;
+  const first = !me?.name;
+  const canChange = first || me?.canRename !== false;
+  useEffect(() => {
+    const go = () => {
+      if (google && !signedIn) { toast("Sign in with Google below to set your name"); document.getElementById("account")?.scrollIntoView({ behavior: "smooth" }); return; }
+      if (!canChange) { toast(signedIn ? "You changed your name today. You can change it again tomorrow." : "You’ve already changed your name once."); return; }
+      setName(me?.name ?? me?.account?.name ?? ""); setErr(null); setOpen(true);
+    };
+    window.addEventListener(RENAME_EVENT, go);
+    return () => window.removeEventListener(RENAME_EVENT, go);
+  }, [google, signedIn, canChange, me?.name, me?.account?.name]);
 
   if (google && !me?.account) {
     return (
       <>
-        <h2 className="group-title">Account</h2>
+        <h2 className="group-title" id="account">Account</h2>
         <div className="group">
           <div className="cell" style={{ display: "block" }}>
             <div className="main"><b>Sync your lists and post reviews</b>
@@ -71,8 +85,6 @@ export function ReviewerSection({ google }: { google: string | null }) {
     );
   }
 
-  const first = !me?.name;
-  const canChange = first || me?.canRename !== false;
   const submit = async () => {
     setErr(null);
     const n = name.trim();
@@ -95,7 +107,7 @@ export function ReviewerSection({ google }: { google: string | null }) {
 
   return (
     <>
-      <h2 className="group-title">Account</h2>
+      <h2 className="group-title" id="account">Account</h2>
       <div className="group">
         {google && me?.account && (
           <div className="cell">
@@ -108,8 +120,9 @@ export function ReviewerSection({ google }: { google: string | null }) {
             <b>{me?.name ?? "No reviewer name yet"}</b>
             <small>
               {first ? "Set when you post your first review, or set it now. All your reviews appear under it."
-                : canChange ? "All your reviews appear under this name. You can change it once, and the change shows on every review."
-                : "You’ve already changed your name once, so it stays as it is."}
+                : canChange ? `All your reviews appear under this name. You can change it ${signedIn ? "once a day" : "once"}, and the change shows on every review.`
+                : signedIn ? "You changed your name today. You can change it again tomorrow."
+                : "You’ve already changed your name once. Sign in with Google to change it again."}
             </small>
           </div>
           {canChange && <button className="linkbtn press" onClick={() => { setName(me?.name ?? ""); setErr(null); setOpen(true); }}>{first ? "Set name" : "Change"}</button>}
@@ -121,7 +134,9 @@ export function ReviewerSection({ google }: { google: string | null }) {
           <label>Name <small>shown on all your reviews</small>
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoComplete="nickname" placeholder="e.g. Anjali from Kochi" />
           </label>
-          {!first && <p className="formerr">You can change your name only once. After this it can’t be changed again{reviews ? `, and all ${reviews} of your reviews will show the new name` : ""}.</p>}
+          {!first && (signedIn
+            ? <p className="note">{reviews ? `All ${reviews} of your reviews will show the new name. ` : ""}After this you can change it again tomorrow.</p>
+            : <p className="formerr">You can change your name only once. After this it can’t be changed again{reviews ? `, and all ${reviews} of your reviews will show the new name` : ""}.</p>)}
           {err && <p className="formerr" role="alert">{err}</p>}
           <button className="btn primary block press" disabled={busy} onClick={submit}>{busy ? "Saving…" : first ? "Save name" : "Change name"}</button>
         </div>

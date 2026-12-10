@@ -6,6 +6,7 @@ import { FILMS } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
 import {
   MyReviews,
+  RENAME_EVENT,
   ReviewerSection,
   useReviewerBackend,
 } from "@/components/profile";
@@ -107,7 +108,31 @@ export default function Profile() {
           {name ? name.trim()[0]?.toUpperCase() : "★"}
         </div>
         <div>
-          <h1>{name ?? "Your festival"}</h1>
+          <h1>
+            {name ?? "Your festival"}
+            {backend?.on && (
+              <button
+                className="editname press"
+                aria-label="Edit your name"
+                onClick={() => window.dispatchEvent(new Event(RENAME_EVENT))}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+                  <path d="m13.5 6.5 4 4" />
+                </svg>
+              </button>
+            )}
+          </h1>
           <p>
             {me?.account?.email
               ? `Signed in as ${me.account.email}. Your lists sync across your devices.`
