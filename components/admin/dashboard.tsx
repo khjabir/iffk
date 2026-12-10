@@ -2,6 +2,7 @@
 import { fmtStars } from "@/lib/stars";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { PeopleTab } from "./people";
 import { BarList, Columns, Diverging, Funnel, Heatmap, Kpi, Legend, Limited, LineChart, Scatter, StackedColumns, ToneBar, fmt, pct } from "./charts";
 
 /* ---------------- types ---------------- */
@@ -110,7 +111,7 @@ const SORTS: { key: keyof FilmRow | "shortlist"; label: string }[] = [
   { key: "must", label: "Must see" }, { key: "seen", label: "Seen" }, { key: "skip", label: "Not interested" }, { key: "trailers", label: "Trailer plays" },
   { key: "avg", label: "Audience ★" }, { key: "reviews", label: "Reviews" }, { key: "shortlistRate", label: "Shortlist rate" },
 ];
-const TABS = ["Overview", "Films", "Audience", "Reviews", "Feedback", "Safety & data"] as const;
+const TABS = ["Overview", "People", "Films", "Audience", "Reviews", "Feedback", "Safety & data"] as const;
 type Tab = (typeof TABS)[number];
 const DAYNAMES = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
 const hour12 = (h: number) => `${((h + 11) % 12) + 1} ${h < 12 ? "am" : "pm"}`;
@@ -241,7 +242,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
   const overview = (
     <>
       <div className="kpis">
-        <Kpi label="People active" value={fmt(c.active)} cur={c.active} prev={c.active_prev} series={series("active")} sub={`${fmt(o.devices)} people have used the app in total`} />
+        <Kpi label="People active" value={fmt(c.active)} cur={c.active} prev={c.active_prev} series={series("active")} sub={`Phones and browsers, each counted once. ${fmt(o.devices)} in total; see People`} />
         <Kpi label="New people" value={fmt(c.new)} cur={c.new} prev={c.new_prev} series={series("new")} />
         <Kpi label="Film page views" value={fmt(c.views)} cur={c.views} prev={c.views_prev} series={series("views")} sub={c.active ? `${fmt(c.views / c.active, 1)} per person` : undefined} />
         <Kpi label="Trailer plays" value={fmt(c.trailers)} cur={c.trailers} prev={c.trailers_prev} series={series("trailers")} />
@@ -556,6 +557,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
       </header>
       <div className={busy ? "admin-body busy" : "admin-body"}>
         {tab === "Overview" && overview}
+        {tab === "People" && <PeopleTab days={days} H={H} periodName={periodName} />}
         {tab === "Films" && filmsTab}
         {tab === "Audience" && audienceTab}
         {tab === "Reviews" && reviewsTab}

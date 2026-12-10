@@ -878,3 +878,25 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .clashlink { color: #ffc2b8; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; font-weight: 700; }
 .clashlink:hover, .clashlink:active { color: #fff; }
 .clashwhen { font-weight: 500; color: #f2a89c; white-space: nowrap; }
+
+/* admin: People tab */
+.card ul.plain { list-style: none; padding: 0; display: grid; gap: 8px; color: var(--kasavu-dim); line-height: 1.55; font-size: 14px; }
+.card ul.plain b { color: var(--kasavu); }
+.admin-table.people td:first-child { min-width: 240px; }
+.personbtn { display: inline-flex; align-items: center; gap: 8px; }
+.personbtn code.who { font-size: 13px; color: var(--kasavu); font-weight: 600; }
+.personbtn span { color: var(--ochre); font-size: 12.5px; font-weight: 600; }
+.pbadges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.pbadges i { font-style: normal; font-size: 11.5px; padding: 1px 7px; border-radius: 99px; background: rgba(239,230,207,.08); color: var(--kasavu-dim); }
+.admin-table tr.open td { border-bottom-color: transparent; background: rgba(239,230,207,.04); }
+.admin-table tr.pdetail > td { text-align: left; white-space: normal; background: rgba(239,230,207,.04); padding: 4px 14px 18px; }
+.pdetail-body h3 { font-family: var(--serif); font-size: 17px; margin: 14px 0 6px; }
+.pcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 28px; }
+.plist { font-size: 14px; color: var(--kasavu-dim); line-height: 1.6; margin-bottom: 6px; }
+.plist b { color: var(--kasavu); }
+.pdetail-body a { color: var(--kasavu); }
+.pday { margin-top: 10px; }
+.pday > b { font-size: 13px; color: var(--kasavu-faint); }
+.pday ul.plain { gap: 3px; margin-top: 4px; list-style: none; padding: 0; font-size: 14px; color: var(--kasavu-dim); }
+.pday time { display: inline-block; min-width: 72px; color: var(--kasavu-faint); font-variant-numeric: tabular-nums; }
+.pdetail-body .pday small { display: inline; margin-left: 6px; font-size: 12px; }
