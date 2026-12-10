@@ -9,6 +9,7 @@ import { Poster, toast } from "@/components/ui";
 import { I, PickIcon } from "@/components/icons";
 import { PickerSheet, type PickerGroup } from "@/components/picker";
 import { SeqDots } from "@/components/seqdots";
+import { ClashNote } from "@/components/screenings";
 import { sectionCode } from "@/lib/sections";
 import type { Screening } from "@/lib/types";
 
@@ -245,12 +246,13 @@ export default function SchedulePage() {
           const pick = list[s.slug]?.pick;
           const mine = pick === "must" || pick === "maybe" ? pick : null;
           return (
-            <div key={sid(s)} className={`slot${on ? " going" : ""}${mine ? ` mine ${mine}` : ""}`}>
+            <div key={sid(s)} className={`slot${on ? " going" : ""}${mine ? ` mine ${mine}` : ""}${pick === "skip" ? " skipped" : ""}`}>
               <div><div className="time">{timeLabel(s.start)}</div><SeqDots s={s} /><small className="note">{isAfterMidnight(s.start) ? `(${shortDate(s.start)})` : fmtRuntime(f.rt)}</small></div>
               <div style={{ display: "grid", gridTemplateColumns: "44px minmax(0, 1fr) auto", gap: 10, alignItems: "center" }}>
                 <Link href={`/film/${f.s}/`} prefetch={false}><Poster f={f} width={44} noMark /></Link>
                 <div>
                   {mine && <span className={`minetag ${mine}`}><PickIcon pick={mine} size={11} />{mine === "must" ? "Must see" : "Maybe"}{on ? ", going" : ""}</span>}
+                  {pick === "skip" && <span className="minetag skip"><PickIcon pick="skip" size={11} />Not interested</span>}
                   <Link href={`/film/${f.s}/`} prefetch={false}>
                     <b style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 16 }}>{f.t}</b>
                     {origTitle(f) && <small className="origline">{origTitle(f)}</small>}
@@ -258,7 +260,7 @@ export default function SchedulePage() {
                   <small style={{ display: "block", color: "var(--kasavu-dim)" }}>
                     {v?.map ? <a href={v.map} target="_blank" rel="noopener" className="venuelink">{s.venue}</a> : s.venue}{v?.area ? `, ${v.area}` : ""}{s.note ? `. ${s.note}` : ""}
                   </small>
-                  {cl.length > 0 && <span className="clash">Clashes with {cl.map((c) => BY_SLUG[c.slug]?.t).join(", ")}</span>}
+                  <ClashNote with={cl} />
                 </div>
                 <button className={`chip press ${on ? "on" : ""}`} aria-pressed={on} onClick={() => actions.setScreening(s.slug, on ? undefined : sid(s))}>{on ? "Going" : "Go"}</button>
               </div>

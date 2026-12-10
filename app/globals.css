@@ -302,7 +302,7 @@ a.tag:active { background: rgba(239,230,207,.16); }
 .slot { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; padding: 10px var(--pad); border-bottom: 1px solid var(--line); }
 .slot b, .slot .origline { overflow-wrap: anywhere; }
 .slot .time { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
-.slot .clash { color: var(--kumkum); font-size: 13px; font-weight: 600; }
+
 .notice { margin: 16px var(--pad) 0; padding: 16px; border-radius: 14px; background: var(--deep); }
 .notice h2 { font-family: var(--serif); font-size: 20px; margin-bottom: 6px; }
 .notice p { color: var(--kasavu-dim); font-size: 15px; }
@@ -810,11 +810,11 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .screenings li:last-child { border-bottom: 0; }
 .screenings .when b { display: block; font-size: 14.5px; }
 .screenings .when span { font-size: 14px; color: var(--ochre); font-weight: 600; font-variant-numeric: tabular-nums; }
-.screenings .where a, .screenings .where > span { font-weight: 600; color: var(--kasavu); text-decoration: none; }
-.screenings .where a::after { content: " ↗"; color: var(--kasavu-faint); font-weight: 400; }
+.screenings .where > a, .screenings .where > span:not(.clash) { font-weight: 600; color: var(--kasavu); text-decoration: none; }
+.screenings .where > a::after { content: " ↗"; color: var(--kasavu-faint); font-weight: 400; }
 .screenings .where small { display: block; color: var(--kasavu-dim); font-size: 13px; }
 .screenings .where .snote { color: var(--kasavu); }
-.screenings .where .clash { color: var(--kumkum); font-weight: 600; }
+
 .screenings li.on { background: rgba(214,163,72,.08); margin: 0 calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); }
 .screenings li.past { opacity: .5; }
 
@@ -859,6 +859,8 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .minetag { display: flex; width: fit-content; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; padding: 2px 7px 2px 6px; border-radius: 6px; margin-bottom: 3px; }
 .minetag.must { background: var(--kumkum); color: #fff; }
 .minetag.maybe { background: var(--ochre); color: var(--ochre-ink); }
+.minetag.skip { background: rgba(239,230,207,.12); color: var(--kasavu-dim); }
+.slot.skipped b, .slot.skipped .origline { opacity: .6; }
 .pickopt.none { opacity: .45; }
 
 /* screening sequence, as IFFK's schedule: one dot per showing of the film, filled = this one */
@@ -869,3 +871,10 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .screenings .when .seqdots { margin-top: 5px; }
 .seeall { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px var(--pad) 4px; }
 .seeall small { color: var(--kasavu-faint); font-size: 13px; }
+
+/* clash warning: a light red that reads well on the dark background (about 7:1 contrast), with each film linked */
+.clash { display: flex; width: fit-content; max-width: 100%; gap: 5px; align-items: baseline; margin-top: 4px; padding: 2px 7px; border-radius: 6px; background: rgba(255,122,104,.1); color: #ff9e8f; font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+.clash > svg { flex: none; align-self: center; width: 12px; height: 12px; }
+.clashlink { color: #ffc2b8; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; font-weight: 700; }
+.clashlink:hover, .clashlink:active { color: #fff; }
+.clashwhen { font-weight: 500; color: #f2a89c; white-space: nowrap; }

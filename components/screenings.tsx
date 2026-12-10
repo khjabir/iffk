@@ -6,6 +6,29 @@ import { BY_ID, VENUES, clashesWith, dayLabel, festDay, isAfterMidnight, screeni
 import { actions, useStore } from "@/lib/store";
 import { toast } from "./ui";
 import { SeqDots } from "./seqdots";
+import type { Screening } from "@/lib/types";
+
+/**
+ * "Clashes with …": each clashing film links to its page, with its start time. Two picks clash when they overlap
+ * anywhere from start to end (runtime plus 15 minutes to get between venues); see clashesWith in lib/schedule.
+ */
+export function ClashNote({ with: cl }: { with: Screening[] }) {
+  if (!cl.length) return null;
+  return (
+    <span className="clash" role="note">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z" /><path d="M12 10v4.5M12 17.5v.01" /></svg>
+      <span>Clashes with{" "}
+        {cl.map((c, i) => (
+          <span key={sid(c)}>
+            {i > 0 ? ", " : ""}
+            <Link href={`/film/${c.slug}/`} prefetch={false} className="clashlink">{BY_SLUG[c.slug]?.t ?? c.slug}<span aria-hidden="true"> ›</span></Link>
+            <span className="clashwhen"> {timeLabel(c.start)}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
 
 /**
  * Film page: every screening of this film, with "Go" to pick one. Picking one puts it on your schedule and adds the
@@ -45,7 +68,7 @@ export function FilmScreenings({ slug }: { slug: string }) {
                 {v?.map ? <a href={v.map} target="_blank" rel="noopener">{s.venue}</a> : <span>{s.venue}</span>}
                 {v?.area && <small>{v.area}</small>}
                 {s.note && <small className="snote">{s.note}</small>}
-                {cl.length > 0 && <small className="clash">Clashes with {cl.map((c) => BY_SLUG[c.slug]?.t).join(", ")}</small>}
+                <ClashNote with={cl} />
               </div>
               <button className={`chip press ${on ? "on" : ""}`} disabled={past && !on} aria-pressed={on}
                 onClick={() => {
