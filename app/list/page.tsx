@@ -9,6 +9,7 @@ import Link from "next/link";
 import { PickIcon } from "@/components/icons";
 import { StarPicker, rateFeedback } from "@/components/rate";
 import { ProfileButton } from "@/components/profile";
+import { GoingIcon, GoingView, useGoing } from "@/components/going";
 
 const TABS: { key: Pick; label: string; empty: string }[] = [
   { key: "must", label: "Must see", empty: "Films you won’t miss. Open any film and tap Must see on its ticket." },
@@ -16,7 +17,7 @@ const TABS: { key: Pick; label: string; empty: string }[] = [
   { key: "seen", label: "Seen", empty: "Mark films as seen to rate them and keep notes." },
 ];
 
-type View = Pick | "rated";
+type View = Pick | "rated" | "going";
 
 /** Under a shortlisted film: the screening you're going to, or how many there are to choose from. */
 function PlanLine({ slug, chosen }: { slug: string; chosen?: string }) {
@@ -25,7 +26,7 @@ function PlanLine({ slug, chosen }: { slug: string; chosen?: string }) {
   if (s) return <Link href={`/film/${slug}/`} className="planline going" prefetch={false}>Going: {dayLabel(festDay(s.start))}, {timeLabel(s.start)}, {s.venue}</Link>;
   return <Link href={`/film/${slug}/`} className="planline" prefetch={false}>{n ? `${n} ${n === 1 ? "screening" : "screenings"}. Pick one` : "No screenings announced yet"}</Link>;
 }
-const VIEWS: View[] = ["must", "maybe", "seen", "rated"];
+const VIEWS: View[] = ["must", "maybe", "going", "seen", "rated"];
 
 export default function MyFestival() {
   const list = useStore((s) => s.list);
@@ -42,8 +43,11 @@ export default function MyFestival() {
     try { history.replaceState(history.state, "", v === "must" ? "/list/" : `/list/?show=${v}`); } catch {}
   };
   const rated = tab === "rated";
+  const goingTab = tab === "going";
+  const goingN = useGoing().length;
   const films = rated
     ? FILMS.filter((f) => list[f.s]?.stars).sort((a, b) => (list[b.s].stars ?? 0) - (list[a.s].stars ?? 0) || (list[b.s].u ?? list[b.s].added ?? 0) - (list[a.s].u ?? list[a.s].added ?? 0))
+    : goingTab ? []
     : FILMS.filter((f) => list[f.s]?.pick === tab).sort((a, b) => (list[b.s].added ?? 0) - (list[a.s].added ?? 0));
   const counts = Object.fromEntries(TABS.map((t) => [t.key, FILMS.filter((f) => list[f.s]?.pick === t.key).length]));
   const notInterested = FILMS.filter((f) => list[f.s]?.pick === "skip");
@@ -68,12 +72,16 @@ export default function MyFestival() {
       <div className="largetitle with-avatar" style={{ paddingTop: "calc(var(--safe-top) + 26px)" }}>
         <ProfileButton />
         <h1>My festival</h1>
-        <p>{counts.must} must see, {counts.maybe} maybe, {counts.seen} seen. {signedIn ? "Synced with your Google account." : "Saved on this device."}</p>
+        <p>{counts.must} must see, {counts.maybe} maybe{SCHEDULE.published ? `, ${goingN} ${goingN === 1 ? "screening" : "screenings"} going` : ""}, {counts.seen} seen. {signedIn ? "Synced with your Google account." : "Saved on this device."}</p>
       </div>
-      <div className="seg ui" role="group" aria-label="List">
-        {TABS.map((t) => (
-          <button key={t.key} aria-pressed={tab === t.key} onClick={() => setTab(t.key)} className={`segpick ${t.key}`}><PickIcon pick={t.key} size={13} />{t.label}{counts[t.key] ? ` ${counts[t.key]}` : ""}</button>
-        ))}
+      <div className={`seg ui${SCHEDULE.published ? " seg4" : ""}`} role="group" aria-label="List">
+        {TABS.flatMap((t) => {
+          const b = <button key={t.key} aria-pressed={tab === t.key} onClick={() => setTab(t.key)} className={`segpick ${t.key}`}><PickIcon pick={t.key} size={13} />{t.label}{counts[t.key] ? ` ${counts[t.key]}` : ""}</button>;
+          // Going (your screenings, day by day) sits between the shortlist and what you've seen
+          return t.key === "seen" && SCHEDULE.published
+            ? [<button key="going" aria-pressed={goingTab} onClick={() => setTab("going")} className="segpick going"><GoingIcon size={13} />Going{goingN ? ` ${goingN}` : ""}</button>, b]
+            : [b];
+        })}
       </div>
       {rated && (
         <div className="ratedhead">
@@ -81,6 +89,7 @@ export default function MyFestival() {
           <button className="linkbtn press" onClick={() => setTab("seen")}>Show seen list</button>
         </div>
       )}
+      {goingTab && <GoingView />}
       {films.length > 0 && !rated && (
         <p className="note" style={{ padding: "12px var(--pad) 0" }}>
           {films.length} {films.length === 1 ? "film" : "films"}, about {fmtRuntime(minutes) ?? "0m"} of cinema{unknown ? ` (running time unknown for ${unknown})` : ""}.
@@ -99,7 +108,7 @@ export default function MyFestival() {
           </div>
         ))}
       </div>
-      {!films.length && (
+      {!films.length && !goingTab && (
         <div className="empty">
           <h2>{rated ? "No ratings yet" : `${TABS.find((t) => t.key === tab)!.label} is empty`}</h2>
           <p>{rated ? "Mark a film as seen and give it stars. Your ratings also improve your match scores." : TABS.find((t) => t.key === tab)!.empty}</p>

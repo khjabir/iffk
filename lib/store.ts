@@ -23,7 +23,7 @@ import { analyticsOff, backendEnabled, deviceId, track } from "./track";
  *   the whole list with the account's copy.
  */
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
-export type Entry = { pick: Pick; added: number; u?: number; stars?: number; note?: string; screening?: string; id?: string; t?: string }; // u = last changed, for sync
+export type Entry = { pick: Pick; added: number; u?: number; stars?: number; note?: string; screening?: string; missed?: string; id?: string; t?: string }; // u = last changed, for sync; missed = the screening you didn't make it to
 export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number; status?: string; edits?: number; verified?: boolean };
 type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; me?: { name?: string; canRename?: boolean; share?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
 
@@ -177,8 +177,19 @@ export const actions = {
     const prev = state.list[slug];
     // choosing a screening of a film marked Not interested means you changed your mind: make it Must see
     const cur = prev && prev.pick !== "skip" ? prev : { ...(prev ?? {}), pick: "must" as Pick, added: prev?.added ?? Date.now() };
-    save({ ...state, list: { ...state.list, [slug]: touch(slug, { ...cur, screening }) }, del: unremoved(state, slug) });
+    const next: Entry = { ...cur, screening };
+    delete next.missed; // a new screening starts fresh
+    save({ ...state, list: { ...state.list, [slug]: touch(slug, next) }, del: unremoved(state, slug) });
     track("plan", slug, screening ?? "none");
+  },
+  /** After a screening you were going to: you didn't make it (the film stays on your list, so you can pick another showing). */
+  setMissed(slug: string, missed: boolean) {
+    const cur = state.list[slug];
+    if (!cur?.screening) return;
+    const next: Entry = { ...cur };
+    if (missed) next.missed = cur.screening; else delete next.missed;
+    save({ ...state, list: { ...state.list, [slug]: touch(slug, next) } });
+    if (missed) track("missed", slug, cur.screening);
   },
   removeOrphan(slug: string) {
     if (BY_SLUG[slug]) return;

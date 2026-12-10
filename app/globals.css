@@ -920,3 +920,22 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .legal a { color: var(--ochre); }
 .legal-link { padding: 18px var(--pad) 32px; text-align: center; font-size: 13px; }
 .legal-link a { color: var(--kasavu-faint); text-decoration: underline; text-underline-offset: 3px; }
+
+/* My festival → Going */
+.segpick.going svg { color: var(--leaf); }
+.goinghead { padding: 12px var(--pad) 2px; }
+.goinghead .clashcount { color: #ff9e8f; }
+.goingday h3 { font-family: var(--serif); font-weight: 400; font-size: 19px; padding: 18px var(--pad) 6px; border-bottom: 1px solid var(--line); }
+.slot.over:not(.missed) { background: rgba(239,230,207,.03); }
+.slot.missed > div:not(.gask) { opacity: .6; }
+.gstate { font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+.gstate.live { background: color-mix(in srgb, var(--ochre) 22%, transparent); color: var(--ochre); }
+.gstate.seen { background: color-mix(in srgb, var(--leaf) 22%, transparent); color: var(--leaf); }
+.gstate.missed { background: rgba(239,230,207,.1); color: var(--kasavu-dim); }
+.gask { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 86px; }
+.gask > span { color: var(--kasavu-dim); font-size: 14px; }
+@media (max-width: 380px) { .gask { padding-left: 0; } }
+.goingacts { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px var(--pad) 0; }
+.seg.seg4 { grid-auto-columns: auto; }
+.seg.seg4 .segpick { white-space: nowrap; gap: 5px; padding: 0 6px; }
+@media (max-width: 400px) { .seg.seg4 .segpick { font-size: 13.5px; gap: 4px; padding: 0 3px; } .seg.seg4 .segpick svg { display: none; } }

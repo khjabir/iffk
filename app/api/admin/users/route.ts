@@ -238,7 +238,7 @@ async function detail(q: Q, id: string) {
   const title = (s: unknown) => (s ? BY_SLUG[String(s)]?.t ?? String(s) : null);
   const [acc] = person.startsWith("g:") ? await q(`SELECT name, email, created, last_login FROM accounts WHERE sub = $1`, [person.slice(2)]) : [];
   const [rn] = await q(`SELECT name FROM reviewers WHERE device = $1`, [person.startsWith("g:") ? person : person.slice(2)]);
-  const ev = await q(`SELECT ts, type, slug, CASE WHEN type IN ('search','filter','sort','pick','plan','page','arrive') THEN val END AS val, num, device FROM events
+  const ev = await q(`SELECT ts, type, slug, CASE WHEN type IN ('search','filter','sort','pick','plan','page','arrive','missed') THEN val END AS val, num, device FROM events
     WHERE device = ANY($1) AND type <> 'taste' ORDER BY ts DESC LIMIT 400`, [ids]);
   const picks = await q(`SELECT DISTINCT ON (slug) slug, pick, stars, updated FROM picks WHERE device = ANY($1) ORDER BY slug, updated DESC`, [ids]);
   const [t] = await q(`SELECT data, updated FROM tastes WHERE device = ANY($1) ORDER BY updated DESC LIMIT 1`, [ids]);
@@ -256,6 +256,6 @@ async function detail(q: Q, id: string) {
     planned,
     reviews: reviews.map((r) => ({ slug: r.slug, title: title(r.slug), stars: Number(r.stars), body: r.body, status: r.status, ts: r.ts })),
     timeline: ev.map((e) => ({ ts: e.ts, type: e.type, slug: e.slug, title: title(e.slug), val: e.val, num: e.num == null ? null : Number(e.num), device: devIndex.get(String(e.device)) ?? 1,
-      screening: e.type === "plan" && e.val ? SCREENING.get(String(e.val)) ?? null : null })),
+      screening: (e.type === "plan" || e.type === "missed") && e.val ? SCREENING.get(String(e.val)) ?? null : null })),
   });
 }

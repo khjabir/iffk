@@ -1,0 +1,164 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { BY_ID, VENUES, clashesWith, dayLabel, dayLong, endOf, festDay, isAfterMidnight, screeningsOf, shortDate, sid, timeLabel } from "@/lib/schedule";
+import { BY_SLUG, fmtRuntime, origTitle } from "@/lib/data";
+import { actions, useStore } from "@/lib/store";
+import { Poster, toast } from "./ui";
+import { ClashNote } from "./screenings";
+import { SeqDots } from "./seqdots";
+import { StarPicker, rateFeedback } from "./rate";
+import type { Screening } from "@/lib/types";
+
+export const GoingIcon = ({ size = 14 }: { size?: number }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /><path d="m9 15 2 2 4-4" />
+  </svg>
+);
+
+type Item = { slug: string; s: Screening };
+
+/** Every screening you said you're going to, in time order, across all festival days. */
+export function useGoing(): Item[] {
+  const list = useStore((st) => st.list);
+  return Object.entries(list)
+    .filter(([slug, e]) => e.screening && e.pick !== "skip" && BY_ID[e.screening] && BY_SLUG[slug])
+    .map(([slug, e]) => ({ slug, s: BY_ID[e.screening!] }))
+    .sort((a, b) => a.s.start.localeCompare(b.s.start));
+}
+
+/**
+ * My festival → Going: your own schedule, day by day, without the films you didn't pick.
+ * After a show ends it asks whether you made it: Seen (then rate it) or Missed (then pick another showing).
+ */
+export function GoingView() {
+  const items = useGoing();
+  const list = useStore((st) => st.list);
+  const learning = useStore((st) => st.taste?.learn !== false);
+  const [now, setNow] = useState(0);
+  const [hidePast, setHidePast] = useState(false);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  if (!items.length) return (
+    <div className="empty">
+      <h2>No screenings picked yet</h2>
+      <p>Tap Go on a screening in the schedule or on a film’s page, and your own day-by-day schedule builds up here.</p>
+      <Link href="/schedule/" className="btn primary press" prefetch={false}>Open the schedule</Link>
+    </div>
+  );
+
+  const chosen = items.map((x) => x.s);
+  const doneAt = (x: Item) => { const rt = BY_SLUG[x.slug]?.rt; return rt ? Date.parse(x.s.start) + rt * 60000 : endOf(x.s); };
+  const past = now ? items.filter((x) => doneAt(x) < now) : [];
+  const shown = hidePast ? items.filter((x) => !past.includes(x)) : items;
+  const days = [...new Set(shown.map((x) => festDay(x.s.start)))];
+  const minutes = items.reduce((n, x) => n + (BY_SLUG[x.slug]?.rt ?? 0), 0);
+  const clashes = items.filter((x) => clashesWith(x.s, chosen).length).length;
+  const toCheck = past.filter((x) => list[x.slug]?.pick !== "seen" && list[x.slug]?.missed !== sid(x.s)).length;
+
+  const share = async () => {
+    const lines: string[] = [];
+    for (const d of [...new Set(items.map((x) => festDay(x.s.start)))]) {
+      lines.push(dayLabel(d));
+      for (const x of items.filter((y) => festDay(y.s.start) === d)) lines.push(`• ${timeLabel(x.s.start)}${isAfterMidnight(x.s.start) ? ` (${shortDate(x.s.start)})` : ""}  ${BY_SLUG[x.slug].t}, ${x.s.venue}`);
+      lines.push("");
+    }
+    const text = `My IFFK 2026 schedule\n\n${lines.join("\n")}Planned with ${location.origin}`;
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch {} }
+    await navigator.clipboard.writeText(text);
+    toast("Schedule copied");
+  };
+
+  return (
+    <>
+      <p className="note goinghead">
+        {items.length} {items.length === 1 ? "screening" : "screenings"} over {new Set(items.map((x) => festDay(x.s.start))).size} {new Set(items.map((x) => festDay(x.s.start))).size === 1 ? "day" : "days"}, about {fmtRuntime(minutes) ?? "0m"} of cinema.
+        {clashes > 0 && <span className="clashcount"> {clashes} overlap.</span>}
+        {toCheck > 0 && <> {toCheck} to mark as seen or missed.</>}
+      </p>
+      <div className="goingacts">
+        <button className="chip press" onClick={share}>Share my schedule</button>
+        {past.length > 0 && <button className="chip press" onClick={() => setHidePast(!hidePast)}>{hidePast ? `Show ${past.length} finished` : "Hide finished"}</button>}
+      </div>
+      {days.map((d) => (
+        <section key={d} className="goingday">
+          <h3>{dayLong(d)}</h3>
+          {shown.filter((x) => festDay(x.s.start) === d).map((x) => (
+            <GoingSlot key={x.slug} item={x} now={now} chosen={chosen} learning={learning} />
+          ))}
+        </section>
+      ))}
+    </>
+  );
+}
+
+function GoingSlot({ item: { slug, s }, now, chosen, learning }: { item: Item; now: number; chosen: Screening[]; learning: boolean }) {
+  const e = useStore((st) => st.list[slug]);
+  const f = BY_SLUG[slug];
+  const v = VENUES[s.venue];
+  const filmEnd = f.rt ? Date.parse(s.start) + f.rt * 60000 : null;
+  const end = filmEnd ?? endOf(s);
+  const started = !!now && Date.parse(s.start) <= now;
+  const over = !!now && end < now;
+  const seen = e?.pick === "seen";
+  const missed = e?.missed === sid(s);
+  const later = missed ? screeningsOf(slug).filter((o) => sid(o) !== sid(s) && Date.parse(o.start) > now) : [];
+  const cl = over ? [] : clashesWith(s, chosen);
+
+  return (
+    <div className={`slot going${over ? " over" : ""}${missed ? " missed" : ""}`}>
+      <div>
+        <div className="time">{timeLabel(s.start)}</div>
+        <SeqDots s={s} />
+        <small className="note">{isAfterMidnight(s.start) ? `(${shortDate(s.start)})` : filmEnd ? `till ${timeLabel(new Date(filmEnd).toISOString())}` : ""}</small>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "44px minmax(0, 1fr) auto", gap: 10, alignItems: "center" }}>
+        <Link href={`/film/${slug}/`} prefetch={false}><Poster f={f} width={44} noMark /></Link>
+        <div>
+          <Link href={`/film/${slug}/`} prefetch={false}>
+            <b style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 16 }}>{f.t}</b>
+            {origTitle(f) && <small className="origline">{origTitle(f)}</small>}
+          </Link>
+          <small style={{ display: "block", color: "var(--kasavu-dim)" }}>
+            {v?.map ? <a href={v.map} target="_blank" rel="noopener" className="venuelink">{s.venue}</a> : s.venue}{v?.area ? `, ${v.area}` : ""}{fmtRuntime(f.rt) ? `, ${fmtRuntime(f.rt)}` : ""}
+          </small>
+          <ClashNote with={cl} />
+        </div>
+        {!started && <button className="chip press on" aria-pressed onClick={() => { actions.setScreening(slug, undefined); toast(`Not going to ${f.t}. It stays on your list.`); }}>Going</button>}
+        {started && !over && <span className="gstate live">On now</span>}
+        {over && seen && <span className="gstate seen">Seen</span>}
+        {over && missed && <span className="gstate missed">Missed</span>}
+      </div>
+      {over && !seen && !missed && (
+        <div className="gask">
+          <span>Did you go?</span>
+          <button className="chip press" onClick={() => { actions.setPick(slug, "seen"); toast("Marked as seen. Rate it below"); }}>Seen it</button>
+          <button className="chip press" onClick={() => actions.setMissed(slug, true)}>Missed it</button>
+        </div>
+      )}
+      {over && seen && (
+        <div className="gask">
+          <StarPicker value={e?.stars} size={22} onChange={(n) => { actions.setStars(slug, n); toast(rateFeedback(n, learning)); }} />
+        </div>
+      )}
+      {over && missed && (
+        <div className="gask">
+          {later.length ? (
+            <>
+              <span>Catch it later:</span>
+              {later.map((o) => (
+                <button key={sid(o)} className="chip press" onClick={() => { actions.setScreening(slug, sid(o)); toast(`Going: ${dayLabel(festDay(o.start))}, ${timeLabel(o.start)}`); }}>
+                  {dayLabel(festDay(o.start))}, {timeLabel(o.start)}, {o.venue}
+                </button>
+              ))}
+            </>
+          ) : <span>No more screenings of this film.</span>}
+          <button className="linkbtn" onClick={() => actions.setMissed(slug, false)}>Undo</button>
+        </div>
+      )}
+    </div>
+  );
+}

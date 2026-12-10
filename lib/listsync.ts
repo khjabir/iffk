@@ -75,7 +75,7 @@ export function cleanDoc(x: unknown): SyncDoc | null {
     for (const k of ["added", "u"] as const) if (Number.isFinite(e[k])) entry[k] = time(e[k]);
     const st = validStars(e.stars);
     if (st) entry.stars = st;
-    for (const k of ["note", "screening", "id", "t"]) if (typeof e[k] === "string") entry[k] = (e[k] as string).slice(0, LIMITS.text);
+    for (const k of ["note", "screening", "missed", "id", "t"]) if (typeof e[k] === "string") entry[k] = (e[k] as string).slice(0, LIMITS.text);
     list[slug] = entry;
   }
   const del: Record<string, number> = {};

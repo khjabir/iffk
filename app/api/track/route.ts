@@ -6,7 +6,7 @@ import { BY_SLUG } from "@/lib/server/films";
 
 export const dynamic = "force-dynamic";
 
-const TYPES = new Set(["view", "trailer", "pick", "rate", "search", "filter", "sort", "share", "offline", "install", "taste", "page", "tags", "plan", "arrive"]);
+const TYPES = new Set(["view", "trailer", "pick", "rate", "search", "filter", "sort", "share", "offline", "install", "taste", "page", "tags", "plan", "arrive", "missed"]);
 const PICKS = new Set(["must", "maybe", "seen", "skip", "none"]);
 
 /** Daily limits. A real phone sends a few hundred events on a busy festival day; a whole venue shares one network. */
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     const [type, slug, val, num] = raw as [unknown, unknown, unknown, unknown];
     if (typeof type !== "string" || !TYPES.has(type)) continue;
     const s = typeof slug === "string" && BY_SLUG[slug] ? slug : null;
-    if (["view", "trailer", "pick", "rate", "tags", "plan"].includes(type) && !s) continue;
+    if (["view", "trailer", "pick", "rate", "tags", "plan", "missed"].includes(type) && !s) continue;
     let v = typeof val === "string" ? val.slice(0, type === "taste" ? 6000 : 200) : null;
     if (type === "tags") v = cleanTagList(v ?? "").join(","); // only suggested hashtags, never free text
     const n = typeof num === "number" && Number.isFinite(num) ? num : null;

@@ -279,6 +279,7 @@ function PersonDetail({ id, H }: { id: string; H: Record<string, string> }) {
     if (e.type === "filter" || e.type === "sort") return <>{ACTION[e.type]} {e.val}</>;
     if (e.type === "page") return <>{ACTION.page} <b>{PAGE[e.val ?? ""] ?? e.val}</b></>;
     if (e.type === "arrive") { const [src, med, camp] = (e.val ?? "").split("|"); return <>{ACTION.arrive} <b>{SOURCE[src] ?? src}</b>{med ? `, ${med}` : ""}{camp ? `, ${camp}` : ""}</>; }
+    if (e.type === "missed") return <>Missed the {e.screening?.when ?? ""} screening of {film}</>;
     if (e.type === "plan") return e.screening ? <>Picked the {e.screening.when} screening of {film} at {e.screening.venue}</> : <>Cleared the screening for {film}</>;
     return <>{ACTION[e.type] ?? e.type} {film}</>;
   };
