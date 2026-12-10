@@ -8,6 +8,7 @@ import { track } from "@/lib/track";
 import { Poster, toast } from "@/components/ui";
 import { I, PickIcon } from "@/components/icons";
 import { PickerSheet, type PickerGroup } from "@/components/picker";
+import { SeqDots } from "@/components/seqdots";
 import { sectionCode } from "@/lib/sections";
 import type { Screening } from "@/lib/types";
 
@@ -222,7 +223,7 @@ export default function SchedulePage() {
           const mine = pick === "must" || pick === "maybe" ? pick : null;
           return (
             <div key={sid(s)} className={`slot${on ? " going" : ""}${mine ? ` mine ${mine}` : ""}`}>
-              <div><div className="time">{timeLabel(s.start)}</div><small className="note">{isAfterMidnight(s.start) ? `(${shortDate(s.start)})` : fmtRuntime(f.rt)}</small></div>
+              <div><div className="time">{timeLabel(s.start)}</div><SeqDots s={s} /><small className="note">{isAfterMidnight(s.start) ? `(${shortDate(s.start)})` : fmtRuntime(f.rt)}</small></div>
               <div style={{ display: "grid", gridTemplateColumns: "44px minmax(0, 1fr) auto", gap: 10, alignItems: "center" }}>
                 <Link href={`/film/${f.s}/`} prefetch={false}><Poster f={f} width={44} /></Link>
                 <div>

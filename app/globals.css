@@ -858,3 +858,10 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .minetag.must { background: var(--kumkum); color: #fff; }
 .minetag.maybe { background: var(--ochre); color: var(--ochre-ink); }
 .pickopt.none { opacity: .45; }
+
+/* screening sequence, as IFFK's schedule: one dot per showing of the film, filled = this one */
+.seqdots { display: flex; align-items: center; gap: 3px; margin: 4px 0 2px; }
+.seqdots i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--kasavu-dim); box-sizing: border-box; }
+.seqdots i.on { background: var(--kasavu); border-color: var(--kasavu); }
+.seqdots small { margin-left: 5px; font-size: 12px; color: var(--kasavu-dim); }
+.screenings .when .seqdots { margin-top: 5px; }

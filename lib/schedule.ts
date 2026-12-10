@@ -22,6 +22,15 @@ export const endOf = (s: Screening) => s.end ? Date.parse(s.end) : Date.parse(s.
 export const SCREENINGS: Screening[] = [...SCHEDULE.screenings].sort((a, b) => a.start.localeCompare(b.start));
 export const BY_ID: Record<string, Screening> = Object.fromEntries(SCREENINGS.map((s) => [sid(s), s]));
 export const screeningsOf = (slug: string) => SCREENINGS.filter((s) => s.slug === slug);
+
+/** Which showing of its film a screening is, and how many there are: [2, 3] = second of three (as IFFK's ●○○ markers). */
+export const SEQ: Record<string, [number, number]> = (() => {
+  const out: Record<string, [number, number]> = {};
+  const by: Record<string, Screening[]> = {};
+  for (const s of SCREENINGS) (by[s.slug] ??= []).push(s);
+  for (const list of Object.values(by)) list.forEach((s, i) => { out[sid(s)] = [i + 1, list.length]; });
+  return out;
+})();
 export const VENUES: Record<string, Venue> = Object.fromEntries((SCHEDULE.venues ?? []).map((v) => [v.name, v]));
 
 /** Screenings you picked that overlap this one (with 15 minutes to get between venues). */

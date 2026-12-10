@@ -5,6 +5,7 @@ import { BY_SLUG, SCHEDULE } from "@/lib/data";
 import { BY_ID, VENUES, clashesWith, dayLabel, festDay, isAfterMidnight, screeningsOf, shortDate, sid, timeLabel } from "@/lib/schedule";
 import { actions, useStore } from "@/lib/store";
 import { toast } from "./ui";
+import { SeqDots } from "./seqdots";
 
 /**
  * Film page: every screening of this film, with "Go" to pick one. Picking one puts it on your schedule and adds the
@@ -38,6 +39,7 @@ export function FilmScreenings({ slug }: { slug: string }) {
               <div className="when">
                 <b>{dayLabel(festDay(s.start))}</b>
                 <span>{timeLabel(s.start)}{isAfterMidnight(s.start) ? <small className="late"> ({shortDate(s.start)})</small> : null}</span>
+                <SeqDots s={s} />
               </div>
               <div className="where">
                 {v?.map ? <a href={v.map} target="_blank" rel="noopener">{s.venue}</a> : <span>{s.venue}</span>}
