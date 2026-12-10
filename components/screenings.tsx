@@ -20,7 +20,7 @@ export function FilmScreenings({ slug }: { slug: string }) {
   if (!mine.length) return (
     <section className="block screenings">
       <h2>Screenings</h2>
-      <p className="note">Not in the published schedule. IFFK may add it later.</p>
+      <p className="note">No screenings announced yet. This film isn’t in IFFK’s published schedule; we’ll add its times here if it’s scheduled later.</p>
     </section>
   );
   const chosenId = list[slug]?.screening;

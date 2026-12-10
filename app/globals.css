@@ -292,6 +292,8 @@ a.tag:active { background: rgba(239,230,207,.16); }
 .stats b { font-family: var(--serif); font-size: 26px; font-weight: 400; display: block; line-height: 1.1; }
 .stats span { display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--kasavu-dim); }
 .stats span svg { width: 14px; height: 14px; flex: none; color: var(--ochre); }
+.stats .statsub { display: block; font-size: 11.5px; color: var(--kasavu-faint); margin-top: 1px; }
+.statnote { padding: 10px var(--pad) 0; font-size: 13.5px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 var(--pad) 10px; align-items: center; }
 .chips .linkbtn { align-self: center; }
 .toolbar .grow { flex: 1; color: var(--kasavu-dim); font-size: 14px; }
@@ -865,3 +867,5 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .seqdots i.on { background: var(--kasavu); border-color: var(--kasavu); }
 .seqdots small { margin-left: 5px; font-size: 12px; color: var(--kasavu-dim); }
 .screenings .when .seqdots { margin-top: 5px; }
+.seeall { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px var(--pad) 4px; }
+.seeall small { color: var(--kasavu-faint); font-size: 13px; }

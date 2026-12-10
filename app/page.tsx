@@ -26,6 +26,11 @@ import { useMatcher } from "@/components/match";
 import { AudienceShelf } from "@/components/audienceshelf";
 import { ProfileButton } from "@/components/profile";
 
+/** Films with at least one screening in the published schedule (the programme announced more). */
+const SCHEDULED = SCHEDULE.published ? new Set(SCHEDULE.screenings.map((x) => x.slug).filter((slug) => FILMS.some((f) => f.s === slug))) : new Set<string>();
+const scheduled = SCHEDULED.size;
+const SCREENINGS_N = SCHEDULE.published ? SCHEDULE.screenings.length : 0;
+
 const bySec = (name: string) => FILMS.filter((f) => f.sec === name);
 // opening and closing films, opening first (data/highlights.json)
 const highlights = FILMS.filter((f) => f.ev).sort((a, b) => (a.ev === "opening" ? -1 : 1) - (b.ev === "opening" ? -1 : 1));
@@ -65,10 +70,19 @@ export default function Home() {
       </header>
 
       <div className="stats ui">
-        <Link href="/films/" className="press" prefetch={false}><b>{FILMS.length}</b><span>films<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg></span></Link>
+        {scheduled ? (
+          <Link href="/schedule/" className="press" prefetch={false}><b>{scheduled}</b><span>scheduled<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg></span><small className="statsub">of {FILMS.length} films</small></Link>
+        ) : (
+          <Link href="/films/" className="press" prefetch={false}><b>{FILMS.length}</b><span>films<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg></span></Link>
+        )}
         <Link href="/browse/country/" className="press" prefetch={false}><b>{countries}</b><span>countries<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg></span></Link>
         <Link href="/browse/section/" className="press" prefetch={false}><b>{sections}</b><span>sections<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg></span></Link>
       </div>
+      {scheduled > 0 && scheduled < FILMS.length && (
+        <p className="note statnote">
+          {SCREENINGS_N} screenings of {scheduled} films in the official schedule. All {FILMS.length} announced films stay listed here; {FILMS.length - scheduled} don’t have screenings yet.
+        </p>
+      )}
 
 
       {active ? (

@@ -23,7 +23,7 @@ function PlanLine({ slug, chosen }: { slug: string; chosen?: string }) {
   const s = chosen ? BY_ID[chosen] : undefined;
   const n = screeningsOf(slug).length;
   if (s) return <Link href={`/film/${slug}/`} className="planline going" prefetch={false}>Going: {dayLabel(festDay(s.start))}, {timeLabel(s.start)}, {s.venue}</Link>;
-  return <Link href={`/film/${slug}/`} className="planline" prefetch={false}>{n ? `${n} ${n === 1 ? "screening" : "screenings"}. Pick one` : "Not in the schedule"}</Link>;
+  return <Link href={`/film/${slug}/`} className="planline" prefetch={false}>{n ? `${n} ${n === 1 ? "screening" : "screenings"}. Pick one` : "No screenings announced yet"}</Link>;
 }
 const VIEWS: View[] = ["must", "maybe", "seen", "rated"];
 

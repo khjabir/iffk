@@ -225,7 +225,7 @@ export default function SchedulePage() {
             <div key={sid(s)} className={`slot${on ? " going" : ""}${mine ? ` mine ${mine}` : ""}`}>
               <div><div className="time">{timeLabel(s.start)}</div><SeqDots s={s} /><small className="note">{isAfterMidnight(s.start) ? `(${shortDate(s.start)})` : fmtRuntime(f.rt)}</small></div>
               <div style={{ display: "grid", gridTemplateColumns: "44px minmax(0, 1fr) auto", gap: 10, alignItems: "center" }}>
-                <Link href={`/film/${f.s}/`} prefetch={false}><Poster f={f} width={44} /></Link>
+                <Link href={`/film/${f.s}/`} prefetch={false}><Poster f={f} width={44} noMark /></Link>
                 <div>
                   {mine && <span className={`minetag ${mine}`}><PickIcon pick={mine} size={11} />{mine === "must" ? "Must see" : "Maybe"}{on ? ", going" : ""}</span>}
                   <Link href={`/film/${f.s}/`} prefetch={false}>
@@ -242,6 +242,15 @@ export default function SchedulePage() {
             </div>
           );
         })}
+        {mineOnly && items.length > 0 && (() => {
+          const more = dayAll.filter((s) => atPlace(s.venue) && notOver(s.start) && inWhen(s.start) && matchesQ(s) && (!section || BY_SLUG[s.slug]?.sec === section)).length - shown.length;
+          return more > 0 ? (
+            <div className="seeall">
+              <button className="btn quiet press" onClick={() => setMineOnly(false)}>See everything on {dayLabel(day)}</button>
+              <small>{more} more {more === 1 ? "screening" : "screenings"}{filtered ? " with these filters" : ""}</small>
+            </div>
+          ) : null;
+        })()}
         {!items.length && (
           <div className="empty">
             <p>{filtered ? "Nothing matches these filters on this day." : mineOnly ? "None of your films screen this day." : "No screenings this day."}</p>
