@@ -137,13 +137,14 @@ export function Row({ f }: { f: IndexFilm }) {
   );
 }
 
-export function Shelf({ title, sub, href, films, tileSub }: { title: string; sub?: string; href?: string; films: IndexFilm[]; tileSub?: (f: IndexFilm) => string }) {
+export function Shelf({ title, sub, href, films, tileSub, total }: { title: string; sub?: string; href?: string; films: IndexFilm[]; tileSub?: (f: IndexFilm) => string; total?: number }) {
   if (!films.length) return null;
+  const all = total ?? films.length; // what "See all" opens, which may hold more than the shelf shows
   return (
     <section className="shelf">
       <div className="shelf-head">
         <h2>{title}</h2>
-        {href && <Link href={href} className="press" prefetch={false}>See all {films.length > 12 ? films.length : ""}</Link>}
+        {href && <Link href={href} className="press" prefetch={false}>See all {all > 12 ? all : ""}</Link>}
       </div>
       {sub && <p className="shelf-sub">{sub}</p>}
       <div className="rail">

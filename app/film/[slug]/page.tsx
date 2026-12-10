@@ -11,7 +11,7 @@ import handbook from "@/data/handbook.json";
 import watchExtra from "@/data/watch-extra.json";
 import directorsData from "@/data/directors.json";
 import { FilmScreenings } from "@/components/screenings";
-import { FILMS, filmsHref, fmtRuntime } from "@/lib/data";
+import { FILMS, filmsHref, fmtRuntime, onlyScheduled } from "@/lib/data";
 import type { Film } from "@/lib/types";
 import { Poster, Tile } from "@/components/ui";
 import { I } from "@/components/icons";
@@ -133,9 +133,11 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
   if (!f) notFound();
   const idx = FILMS.find((x) => x.s === f.slug)!;
 
-  const sameDirector = FILMS.filter((x) => x.s !== f.slug && x.d.some((d) => f.directors.some((fd) => fd.name === d)));
-  const sameSection = FILMS.filter((x) => x.s !== f.slug && x.sec === f.section && !sameDirector.includes(x));
-  const similar = FILMS.filter((x) => x.s !== f.slug && x.sec !== f.section && !sameDirector.includes(x))
+  // suggestions below the film: only films that have screenings (all films stay in lists, categories and search)
+  const pool = onlyScheduled(FILMS);
+  const sameDirector = pool.filter((x) => x.s !== f.slug && x.d.some((d) => f.directors.some((fd) => fd.name === d)));
+  const sameSection = pool.filter((x) => x.s !== f.slug && x.sec === f.section && !sameDirector.includes(x));
+  const similar = pool.filter((x) => x.s !== f.slug && x.sec !== f.section && !sameDirector.includes(x))
     .map((x) => ({ x, s: x.g.filter((g) => g !== "Drama" && f.genres.includes(g)).length * 2 + x.reg.filter((r) => f.regions.includes(r)).length + (x.era === f.era ? 1 : 0) + (x.l.some((l) => f.languages.includes(l)) ? 2 : 0) }))
     .filter((o) => o.s >= 3).sort((a, b) => b.s - a.s || (b.x.sc ?? 0) - (a.x.sc ?? 0)).slice(0, 12).map((o) => o.x);
 

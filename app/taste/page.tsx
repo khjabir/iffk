@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { FILMS } from "@/lib/data";
+import { FILMS, onlyScheduled } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
 import { DIMS, dimValues, emptyTaste, loadTasteExtra, tasteIsSet, type Dim, type Extra, type Taste } from "@/lib/taste";
 import { TopBar, Tile, toast } from "@/components/ui";
@@ -64,7 +64,7 @@ export default function TastePage() {
   const [extra, setExtra] = useState<Record<string, Extra> | null>(null);
   useEffect(() => { loadTasteExtra().then(setExtra); }, []);
   const { score, active } = useMatcher();
-  const top = useMemo(() => (active ? FILMS.map((f) => ({ f, m: score(f) })).filter((x) => x.m && !list[x.f.s]).sort((a, b) => b.m!.pct - a.m!.pct).slice(0, 12) : []), [active, score, list]);
+  const top = useMemo(() => (active ? onlyScheduled(FILMS).map((f) => ({ f, m: score(f) })).filter((x) => x.m && !list[x.f.s]).sort((a, b) => b.m!.pct - a.m!.pct).slice(0, 12) : []), [active, score, list]);
   const warnings = useMemo(() => {
     const c = new Map<string, number>();
     for (const x of Object.values(extra ?? {})) for (const w of x.w) c.set(w, (c.get(w) ?? 0) + 1);

@@ -8,6 +8,16 @@ export const META = data.meta;
 export const SCHEDULE: Schedule = data.schedule;
 export const BY_SLUG: Record<string, IndexFilm> = Object.fromEntries(FILMS.map((f) => [f.s, f]));
 
+/** Films with at least one screening in the published schedule. */
+export const SCHEDULED_SLUGS = new Set(SCHEDULE.published ? SCHEDULE.screenings.map((x) => x.slug).filter((slug) => BY_SLUG[slug]) : []);
+/**
+ * Whether a film belongs in suggestions (Picked for you, home shelves, "You might also like").
+ * Films with no screenings stay in the full list, categories and search, but aren't suggested.
+ * Before the schedule is out, every film counts.
+ */
+export const isScheduled = (slug: string) => !SCHEDULE.published || SCHEDULED_SLUGS.has(slug);
+export const onlyScheduled = <T extends { s: string }>(films: T[]) => films.filter((f) => isScheduled(f.s));
+
 export type FacetKey =
   | "section" | "group" | "country" | "region" | "language" | "genre" | "decade" | "era"
   | "runtime" | "director" | "circuit" | "streaming" | "guidance" | "rating" | "honours";
