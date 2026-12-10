@@ -900,3 +900,5 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .pday ul.plain { gap: 3px; margin-top: 4px; list-style: none; padding: 0; font-size: 14px; color: var(--kasavu-dim); }
 .pday time { display: inline-block; min-width: 72px; color: var(--kasavu-faint); font-variant-numeric: tabular-nums; }
 .pdetail-body .pday small { display: inline; margin-left: 6px; font-size: 12px; }
+.fbnote + .fbnote { margin-top: 6px; }
+.fbnote a { color: var(--ochre); font-weight: 600; }

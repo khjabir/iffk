@@ -11,6 +11,8 @@ const KINDS: { key: Kind; label: string; placeholder: string }[] = [
   { key: "love", label: "Send love", placeholder: "A few words for the makers (optional)" },
 ];
 
+const MAIL = "iffkplanner@gmail.com";
+
 const Heart = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2 0 3.4 1.1 4.2 2.3h2.4C14 6.1 15.4 5 17.4 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z" /></svg>
 );
@@ -77,6 +79,7 @@ export function Feedback() {
           {busy ? "Sending…" : kind === "love" ? <><Heart />Send love</> : kind === "problem" ? "Report problem" : "Send suggestion"}
         </button>
         <small className="fbnote">Goes only to the people who make this app, never shown publicly. Your email, if you add one, is used only to reply.</small>
+        <small className="fbnote">Got more to share, like screenshots or a longer note? Email <a href={`mailto:${MAIL}?subject=${encodeURIComponent("IFFK 2026 planner")}`}>{MAIL}</a></small>
       </div>
     </div>
   );
