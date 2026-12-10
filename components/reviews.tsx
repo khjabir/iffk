@@ -20,7 +20,7 @@ const when = (iso: string) => {
 
 /**
  * "IFFK audience" block on the film page: the score and spread from festival-goers' public reviews, your own take,
- * and others' reviews. Every number here comes from reviews, never from anonymous usage data.
+ * and others' reviews. Every number here comes from reviews, never from usage data.
  * Without the backend (or offline) it is just "Your take": your rating and private thoughts.
  */
 export function AudienceReviews({ slug, title }: { slug: string; title: string }) {
@@ -82,8 +82,8 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
         </div>
       ) : <p style={{ color: "var(--kasavu-dim)" }}>{a.unverified ? `No verified reviews yet, so there’s no score. ${a.unverified} unverified review${a.unverified === 1 ? " is" : "s are"} listed below.` : myStars ? "No other festival-goers have reviewed it yet." : "No festival-goers have reviewed it in the app yet."}</p>}
       {data.app && (
-        <p className="appscore" title="Stars people give when they mark the film as seen. Anonymous and not verified, so they're kept apart from the score above.">
-          <b>★ {data.app.avg.toFixed(1)}</b> from {data.app.count} private star ratings by app users <span>(anonymous, not verified)</span>
+        <p className="appscore" title="Stars people give when they mark the film as seen. Not verified, so they're kept apart from the score above.">
+          <b>★ {data.app.avg.toFixed(1)}</b> from {data.app.count} private star ratings by app users <span>(not verified)</span>
         </p>
       )}
       {a.count > 0 && !!a.unverified && <p className="note" style={{ marginTop: 6 }}>{a.unverified} unverified review{a.unverified === 1 ? " isn’t" : "s aren’t"} counted in this score.</p>}

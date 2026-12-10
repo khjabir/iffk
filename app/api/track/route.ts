@@ -1,4 +1,4 @@
-import { db, ipHash, json, saveTags } from "@/lib/server/db";
+import { db, ipHash, json, platformOf, saveTags } from "@/lib/server/db";
 import { validStars } from "@/lib/stars";
 import { eventsPaused, overQuota } from "@/lib/server/guard";
 import { cleanTagList } from "@/lib/tags";
@@ -6,7 +6,7 @@ import { BY_SLUG } from "@/lib/server/films";
 
 export const dynamic = "force-dynamic";
 
-const TYPES = new Set(["view", "trailer", "pick", "rate", "search", "filter", "sort", "share", "offline", "install", "taste", "page", "tags"]);
+const TYPES = new Set(["view", "trailer", "pick", "rate", "search", "filter", "sort", "share", "offline", "install", "taste", "page", "tags", "plan", "arrive"]);
 const PICKS = new Set(["must", "maybe", "seen", "skip", "none"]);
 
 /** Daily limits. A real phone sends a few hundred events on a busy festival day; a whole venue shares one network. */
@@ -15,7 +15,7 @@ const PER_NETWORK = 40000;
 const NEW_PHONES_PER_NETWORK = 1500;
 
 /**
- * Batched, anonymous usage events: { d: deviceId, s: standalone, e: [[type, slug, val, num], ...] }.
+ * Batched usage events (see the privacy policy at /privacy/): { d: deviceId, s: standalone, e: [[type, slug, val, num], ...] }.
  * The app sends at most one batch every ~15 seconds (and when it goes to the background), so a whole
  * festival stays far inside the free function and database limits.
  */
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     const [type, slug, val, num] = raw as [unknown, unknown, unknown, unknown];
     if (typeof type !== "string" || !TYPES.has(type)) continue;
     const s = typeof slug === "string" && BY_SLUG[slug] ? slug : null;
-    if (["view", "trailer", "pick", "rate", "tags"].includes(type) && !s) continue;
+    if (["view", "trailer", "pick", "rate", "tags", "plan"].includes(type) && !s) continue;
     let v = typeof val === "string" ? val.slice(0, type === "taste" ? 6000 : 200) : null;
     if (type === "tags") v = cleanTagList(v ?? "").join(","); // only suggested hashtags, never free text
     const n = typeof num === "number" && Number.isFinite(num) ? num : null;
@@ -45,9 +45,14 @@ export async function POST(req: Request) {
   if (await eventsPaused(q)) return new Response(null, { status: 204 });
   if ((await overQuota(q, `ev:d:${device}`, rows.length, PER_PHONE)) || (await overQuota(q, `ev:ip:${ip}`, rows.length, PER_NETWORK)))
     return new Response(null, { status: 204 });
-  const [dev] = await q(`INSERT INTO devices (id, standalone) VALUES ($1, $2)
-           ON CONFLICT (id) DO UPDATE SET last_seen = now(), standalone = devices.standalone OR EXCLUDED.standalone
-           RETURNING (xmax = 0) AS created`, [device, !!body.s]);
+  const { platform, browser } = platformOf(req.headers.get("user-agent") ?? "");
+  // where they came from: the first "arrive" event's source (utm_source, the referring site, or direct)
+  const arrive = rows.find((r) => r[0] === "arrive")?.[2];
+  const source = arrive ? arrive.split("|")[0].slice(0, 60) || null : null;
+  const [dev] = await q(`INSERT INTO devices (id, standalone, platform, browser, source) VALUES ($1, $2, $3, $4, $5)
+           ON CONFLICT (id) DO UPDATE SET last_seen = now(), standalone = devices.standalone OR EXCLUDED.standalone,
+             platform = EXCLUDED.platform, browser = EXCLUDED.browser, source = coalesce(devices.source, EXCLUDED.source)
+           RETURNING (xmax = 0) AS created`, [device, !!body.s, platform, browser, source]);
   if (dev?.created && (await overQuota(q, `newdev:ip:${ip}`, 1, NEW_PHONES_PER_NETWORK))) {
     await q(`DELETE FROM devices WHERE id = $1`, [device]);
     return new Response(null, { status: 204 });

@@ -902,3 +902,21 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .pdetail-body .pday small { display: inline; margin-left: 6px; font-size: 12px; }
 .fbnote + .fbnote { margin-top: 6px; }
 .fbnote a { color: var(--ochre); font-weight: 600; }
+.personbtn .pname { color: var(--kasavu); font-weight: 600; font-size: 14px; }
+.pwho { font-size: 15px; color: var(--kasavu-dim); margin: 10px 0 2px; }
+.pwho b { color: var(--kasavu); }
+.pwho a { color: var(--ochre); }
+.pdetail-body ul.pplanned time { display: inline-block; min-width: 150px; color: var(--kasavu-faint); font-variant-numeric: tabular-nums; }
+.card .subh { font-family: var(--serif); font-size: 17px; margin: 16px 0 6px; }
+
+/* privacy policy */
+.legal { padding: 4px var(--pad) 36px; max-width: 70ch; color: var(--kasavu-dim); font-size: 15px; line-height: 1.6; }
+.legal section { margin-top: 22px; }
+.legal h2 { font-family: var(--serif); font-size: 21px; color: var(--kasavu); margin-bottom: 6px; }
+.legal h3 { font-size: 15px; color: var(--kasavu); margin: 14px 0 4px; }
+.legal ul { padding-left: 18px; display: grid; gap: 6px; }
+.legal p + p, .legal ul + p, .legal p + ul { margin-top: 8px; }
+.legal b { color: var(--kasavu); font-weight: 600; }
+.legal a { color: var(--ochre); }
+.legal-link { padding: 18px var(--pad) 32px; text-align: center; font-size: 13px; }
+.legal-link a { color: var(--kasavu-faint); text-decoration: underline; text-underline-offset: 3px; }

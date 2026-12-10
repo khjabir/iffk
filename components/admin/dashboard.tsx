@@ -537,7 +537,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         <div className="admin-head">
           <div>
             <h1>IFFK 2026 insights</h1>
-            <p className="note">Updated {new Date(s.generated).toLocaleString("en-IN", { timeStyle: "short", dateStyle: "medium" })}. Anonymous usage, compared with the previous {s.days >= 365 ? "period" : s.days === 1 ? "24 hours" : `${s.days} days`}.</p>
+            <p className="note">Updated {new Date(s.generated).toLocaleString("en-IN", { timeStyle: "short", dateStyle: "medium" })}. Usage compared with the previous {s.days >= 365 ? "period" : s.days === 1 ? "24 hours" : `${s.days} days`}.</p>
           </div>
           <div className="admin-actions">
             <div className="seg" style={{ margin: 0 }} role="group" aria-label="Period">

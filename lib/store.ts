@@ -178,6 +178,7 @@ export const actions = {
     // choosing a screening of a film marked Not interested means you changed your mind: make it Must see
     const cur = prev && prev.pick !== "skip" ? prev : { ...(prev ?? {}), pick: "must" as Pick, added: prev?.added ?? Date.now() };
     save({ ...state, list: { ...state.list, [slug]: touch(slug, { ...cur, screening }) }, del: unremoved(state, slug) });
+    track("plan", slug, screening ?? "none");
   },
   removeOrphan(slug: string) {
     if (BY_SLUG[slug]) return;

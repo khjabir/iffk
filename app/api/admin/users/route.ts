@@ -1,6 +1,6 @@
 import { checkAdmin } from "@/lib/server/admin";
 import { db, json, type Q } from "@/lib/server/db";
-import { BY_SLUG } from "@/lib/server/films";
+import { BY_SLUG, SCHEDULE } from "@/lib/server/films";
 
 export const dynamic = "force-dynamic";
 const TZ = "Asia/Kolkata";
@@ -11,15 +11,44 @@ const TZ = "Asia/Kolkata";
  * A "person" is a phone or browser (its random device id), except that every device that signed in with the
  * same Google account counts as one person. That fixes the main way one person shows up twice (phone + laptop).
  *
- * Usage stays anonymous, as the app promises: people are shown only by a short code made from that key,
- * never by name or email, and the timeline never includes what anyone typed except search words.
+ * Signed-in people are shown with their Google name and email, as the privacy policy (/privacy/) says.
+ * Everyone else is shown by a short code made from their device id. Private notes are never read here.
  */
 type Taste = { love?: Record<string, string[]>; avoid?: Record<string, string[]>; era?: string; maxRuntime?: number | null; warnings?: string[] };
 
 const PERSON = `WITH da AS (SELECT DISTINCT ON (device) device, sub FROM device_accounts ORDER BY device, first),
   dv AS (SELECT d.id AS device, CASE WHEN da.sub IS NOT NULL THEN 'g:' || da.sub ELSE 'd:' || d.id END AS person,
-            da.sub IS NOT NULL AS signed, d.first_seen, d.last_seen, d.standalone
+            da.sub IS NOT NULL AS signed, d.first_seen, d.last_seen, d.standalone, d.platform, d.browser, d.source
          FROM devices d LEFT JOIN da ON da.device = d.id)`;
+
+/** Screening id → "Film, Fri 12 Dec 6:00 PM, Tagore". */
+const SCREENING = new Map((SCHEDULE.screenings ?? []).map((x) => {
+  const id = x.id ?? `${x.slug}@${x.start}@${x.venue}`;
+  const t = new Date(x.start).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: TZ });
+  return [id, { slug: x.slug, title: BY_SLUG[x.slug]?.t ?? x.slug, when: t, venue: x.venue, start: x.start }];
+}));
+
+/** Screenings each person picked: signed-in people from their synced list, everyone else from "plan" events. */
+async function plansByPerson(q: Q) {
+  const out = new Map<string, Set<string>>();
+  const docs = await q(`SELECT 'g:' || sub AS person, data FROM lists`);
+  for (const r of docs) {
+    const d = (typeof r.data === "string" ? JSON.parse(r.data) : r.data) as { list?: Record<string, { screening?: unknown; pick?: unknown }> };
+    const set = new Set<string>();
+    for (const e of Object.values(d.list ?? {})) if (typeof e?.screening === "string" && e.pick !== "skip" && SCREENING.has(e.screening)) set.add(e.screening);
+    out.set(String(r.person), set);
+  }
+  const ev = await q(`${PERSON} SELECT DISTINCT ON (dv.person, e.slug) dv.person, e.val FROM events e JOIN dv ON dv.device = e.device
+    WHERE e.type = 'plan' ORDER BY dv.person, e.slug, e.ts DESC`);
+  for (const r of ev) {
+    const person = String(r.person);
+    if (person.startsWith("g:") && out.has(person)) continue; // the synced list is the full record
+    const set = out.get(person) ?? new Set<string>();
+    if (typeof r.val === "string" && SCREENING.has(r.val)) set.add(r.val);
+    out.set(person, set);
+  }
+  return out;
+}
 
 const tasteInfo = (raw: unknown) => {
   if (!raw) return null;
@@ -41,7 +70,12 @@ export async function GET(req: Request) {
 
   const rows = await q(`${PERSON},
     ppl AS (SELECT person, bool_or(signed) AS signed, count(*)::int AS devices, min(first_seen) AS first_seen, max(last_seen) AS last_seen,
-              bool_or(standalone) AS installed FROM dv GROUP BY person),
+              bool_or(standalone) AS installed,
+              (array_agg(platform ORDER BY last_seen DESC) FILTER (WHERE platform IS NOT NULL))[1] AS platform,
+              (array_agg(browser ORDER BY last_seen DESC) FILTER (WHERE browser IS NOT NULL))[1] AS browser,
+              (array_agg(source ORDER BY first_seen) FILTER (WHERE source IS NOT NULL))[1] AS source,
+              array_agg(DISTINCT platform) FILTER (WHERE platform IS NOT NULL) AS platforms
+           FROM dv GROUP BY person),
     ev AS (SELECT dv.person,
               count(*) FILTER (WHERE e.type = 'view' AND e.ts > ${since})::int AS views,
               count(DISTINCT e.slug) FILTER (WHERE e.type = 'view' AND e.ts > ${since})::int AS films,
@@ -51,7 +85,9 @@ export async function GET(req: Request) {
               count(*) FILTER (WHERE e.type = 'share' AND e.ts > ${since})::int AS shares,
               count(DISTINCT date_trunc('day', e.ts AT TIME ZONE '${TZ}')) FILTER (WHERE e.ts > ${since})::int AS days,
               count(DISTINCT date_trunc('day', e.ts AT TIME ZONE '${TZ}'))::int AS days_all,
-              max(e.ts) FILTER (WHERE e.ts > ${since}) AS last_ev
+              max(e.ts) FILTER (WHERE e.ts > ${since}) AS last_ev,
+              max(e.ts) AS last_any,
+              array_agg(DISTINCT e.val) FILTER (WHERE e.type = 'page' AND e.ts > ${since}) AS pages
            FROM events e JOIN dv ON dv.device = e.device GROUP BY dv.person),
     pk AS (SELECT dv.person,
               count(DISTINCT p.slug) FILTER (WHERE p.pick = 'must')::int AS must,
@@ -63,12 +99,16 @@ export async function GET(req: Request) {
     tz AS (SELECT dv.person, (array_agg(t.data ORDER BY t.updated DESC))[1] AS taste FROM tastes t JOIN dv ON dv.device = t.device GROUP BY dv.person),
     rv AS (SELECT CASE WHEN author LIKE 'g:%' THEN author ELSE 'd:' || author END AS person, count(*)::int AS reviews
            FROM reviews WHERE deleted_at IS NULL GROUP BY 1)
-    SELECT left(md5(ppl.person), 10) AS id, ppl.signed, ppl.devices, ppl.first_seen, ppl.last_seen, ppl.installed,
+    SELECT ppl.person, left(md5(ppl.person), 10) AS id, ppl.signed, ppl.devices, ppl.first_seen, ppl.last_seen, ppl.installed,
+      ppl.platform, ppl.browser, ppl.source, ppl.platforms, ev.pages, ev.last_any, a.name AS acc_name, a.email AS acc_email, rn.name AS reviewer_name,
       coalesce(ev.views, 0) AS views, coalesce(ev.films, 0) AS films, coalesce(ev.films_all, 0) AS films_all, coalesce(ev.trailers, 0) AS trailers,
       coalesce(ev.searches, 0) AS searches, coalesce(ev.shares, 0) AS shares, coalesce(ev.days, 0) AS days, coalesce(ev.days_all, 0) AS days_all, ev.last_ev,
       coalesce(pk.must, 0) AS must, coalesce(pk.maybe, 0) AS maybe, coalesce(pk.seen, 0) AS seen, coalesce(pk.skip, 0) AS skip, coalesce(pk.rated, 0) AS rated,
       tz.taste, coalesce(rv.reviews, 0) AS reviews, ppl.first_seen > ${since} AS is_new
-    FROM ppl LEFT JOIN ev USING (person) LEFT JOIN pk USING (person) LEFT JOIN tz USING (person) LEFT JOIN rv USING (person)`);
+    FROM ppl LEFT JOIN ev USING (person) LEFT JOIN pk USING (person) LEFT JOIN tz USING (person) LEFT JOIN rv USING (person)
+      LEFT JOIN accounts a ON 'g:' || a.sub = ppl.person
+      LEFT JOIN reviewers rn ON rn.device = CASE WHEN ppl.person LIKE 'g:%' THEN ppl.person ELSE substr(ppl.person, 3) END`);
+  const plans = await plansByPerson(q);
 
   const [dev] = await q(`SELECT count(*)::int AS devices, count(*) FILTER (WHERE last_seen > ${since})::int AS active_devices,
       count(*) FILTER (WHERE first_seen > ${since})::int AS new_devices,
@@ -83,6 +123,9 @@ export async function GET(req: Request) {
     const n = (k: string) => Number(r[k] ?? 0);
     return {
       id: String(r.id), signed: !!r.signed, devices: n("devices"), installed: !!r.installed, isNew: !!r.is_new,
+      name: (r.acc_name ?? r.reviewer_name ?? null) as string | null, email: (r.acc_email ?? null) as string | null,
+      platform: (r.platform ?? null) as string | null, browser: (r.browser ?? null) as string | null, source: (r.source ?? null) as string | null,
+      pages: ((r.pages ?? []) as string[]), plans: plans.get(String(r.person))?.size ?? 0, lastAny: r.last_any ?? null,
       firstSeen: r.first_seen, lastSeen: r.last_seen, lastActive: r.last_ev ?? null,
       views: n("views"), films: n("films"), filmsAll: n("films_all"), trailers: n("trailers"), searches: n("searches"), shares: n("shares"),
       days: n("days"), daysAll: n("days_all"),
@@ -91,6 +134,7 @@ export async function GET(req: Request) {
       tasteTop: (t?.loves ?? []).slice(0, 4).map((x) => x.v),
     };
   });
+  type Person = (typeof people)[number];
   const activeIn = people.filter((p) => p.lastActive || p.isNew);
 
   // segments: signed in vs not, among people active in the period
@@ -100,7 +144,7 @@ export async function GET(req: Request) {
       people: list.length, devices: list.reduce((a, p) => a + p.devices, 0),
       avgFilms: avg((p) => p.films), avgDays: avg((p) => p.days), avgShortlist: avg((p) => p.must + p.maybe),
       taste: share((p) => p.taste), shortlisted: share((p) => p.must + p.maybe > 0), rated: share((p) => p.rated > 0),
-      reviewed: share((p) => p.reviews > 0), returning: share((p) => p.days >= 2), installed: share((p) => p.installed), trailer: share((p) => p.trailers > 0),
+      reviewed: share((p) => p.reviews > 0), planned: share((p) => p.plans > 0), returning: share((p) => p.days >= 2), installed: share((p) => p.installed), trailer: share((p) => p.trailers > 0),
     };
   };
   const signedIn = activeIn.filter((p) => p.signed), anon = activeIn.filter((p) => !p.signed);
@@ -135,6 +179,32 @@ export async function GET(req: Request) {
       count(DISTINCT act.person) FILTER (WHERE act.d >= date_trunc('day', first.f AT TIME ZONE '${TZ}') + interval '7 days')::int AS after_week
     FROM first LEFT JOIN act USING (person) WHERE first.f > ${since} GROUP BY 1 ORDER BY 1`);
 
+  // where people came from, and what they use (people active in the period)
+  const countBy = (vals: (string | null)[], unknown: string) => {
+    const m = new Map<string, number>();
+    for (const v of vals) m.set(v ?? unknown, (m.get(v ?? unknown) ?? 0) + 1);
+    return [...m].map(([label, n]) => ({ label, n })).sort((a, b) => b.n - a.n);
+  };
+  const sources = countBy(activeIn.map((p) => p.source), "Not recorded");
+  const platforms = countBy(activeIn.map((p) => p.platform), "Not recorded");
+  const browsers = countBy(activeIn.map((p) => p.browser), "Not recorded");
+  const PAGE_LABEL: Record<string, string> = { "/": "Home", "/films/": "Programme list", "/browse/": "Browse", "/search/": "Search", "/list/": "My festival",
+    "/schedule/": "Schedule", "/taste/": "Your taste", "/profile/": "Profile", "/audience/": "Audience favourites", "/privacy/": "Privacy policy" };
+  const tracked = activeIn.filter((p) => p.pages.length);
+  const features = Object.entries(PAGE_LABEL).map(([path, label]) => ({ label, n: tracked.filter((p) => p.pages.includes(path)).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
+  const [since0] = await q(`SELECT min(ts) AS page_since FROM events WHERE type = 'page'`);
+  const [since1] = await q(`SELECT min(ts) AS plan_since FROM events WHERE type IN ('plan', 'arrive')`);
+
+  // screenings people plan to attend
+  const screeningCount = new Map<string, number>();
+  for (const set of plans.values()) for (const id of set) screeningCount.set(id, (screeningCount.get(id) ?? 0) + 1);
+  const topScreenings = [...screeningCount].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([id, n]) => ({ id, n, ...SCREENING.get(id)! }));
+  const planners = activeIn.filter((p) => p.plans > 0);
+
+  // how many came today and this week
+  const ago = (p: Person, h: number) => !!p.lastAny && Date.now() - Date.parse(String(p.lastAny)) < h * 3600e3;
+  const activeNow = { day: people.filter((p) => ago(p, 24)).length, week: people.filter((p) => ago(p, 24 * 7)).length };
+
   // the people table: most active first, capped so the response stays small
   const table = [...activeIn].sort((a, b) => b.views + 3 * (b.must + b.maybe) - (a.views + 3 * (a.must + a.maybe))).slice(0, 600);
 
@@ -149,6 +219,10 @@ export async function GET(req: Request) {
     dists: { shortlist: shortlistDist, films: filmsDist, days: daysDist },
     taste: { people: tastePeople, avgDims: tastePeople ? tasteDims / tastePeople : 0, love: top(love), avoid: top(avoid) },
     cohorts: cohort,
+    sources, platforms, browsers, features, trackedPeople: tracked.length,
+    trackingSince: { pages: since0?.page_since ?? null, sources: since1?.plan_since ?? null },
+    plans: { people: planners.length, avg: planners.length ? planners.reduce((a, p) => a + p.plans, 0) / planners.length : 0, top: topScreenings },
+    activeNow,
     people: table, peopleTotal: activeIn.length,
   });
 }
@@ -156,21 +230,32 @@ export async function GET(req: Request) {
 /** One person's history: shortlist, taste and a timeline of what they did, newest first. */
 async function detail(q: Q, id: string) {
   if (!/^[0-9a-f]{10}$/.test(id)) return json({ error: "bad id" }, { status: 400 });
-  const devs = await q(`${PERSON} SELECT device, signed, first_seen, last_seen, standalone FROM dv WHERE left(md5(person), 10) = $1`, [id]);
+  const devs = await q(`${PERSON} SELECT person, device, signed, first_seen, last_seen, standalone, platform, browser, source FROM dv
+    WHERE left(md5(person), 10) = $1 ORDER BY first_seen`, [id]);
   if (!devs.length) return json({ error: "not found" }, { status: 404 });
+  const person = String(devs[0].person);
   const ids = devs.map((d) => String(d.device));
   const title = (s: unknown) => (s ? BY_SLUG[String(s)]?.t ?? String(s) : null);
-  const ev = await q(`SELECT ts, type, slug, CASE WHEN type IN ('search','filter','sort','pick') THEN val END AS val, num, device FROM events
+  const [acc] = person.startsWith("g:") ? await q(`SELECT name, email, created, last_login FROM accounts WHERE sub = $1`, [person.slice(2)]) : [];
+  const [rn] = await q(`SELECT name FROM reviewers WHERE device = $1`, [person.startsWith("g:") ? person : person.slice(2)]);
+  const ev = await q(`SELECT ts, type, slug, CASE WHEN type IN ('search','filter','sort','pick','plan','page','arrive') THEN val END AS val, num, device FROM events
     WHERE device = ANY($1) AND type <> 'taste' ORDER BY ts DESC LIMIT 400`, [ids]);
   const picks = await q(`SELECT DISTINCT ON (slug) slug, pick, stars, updated FROM picks WHERE device = ANY($1) ORDER BY slug, updated DESC`, [ids]);
   const [t] = await q(`SELECT data, updated FROM tastes WHERE device = ANY($1) ORDER BY updated DESC LIMIT 1`, [ids]);
   let taste: ReturnType<typeof tasteInfo> = null;
   try { taste = tasteInfo(t?.data); } catch {}
+  const planned = [...((await plansByPerson(q)).get(person) ?? [])].map((x) => ({ id: x, ...SCREENING.get(x)! })).sort((a, b) => a.start.localeCompare(b.start));
+  const reviews = await q(`SELECT slug, stars, body, status, ts FROM reviews WHERE author = $1 AND deleted_at IS NULL ORDER BY ts DESC`, [person.startsWith("g:") ? person : person.slice(2)]);
   const devIndex = new Map(ids.map((d, i) => [d, i + 1]));
   return json({
-    id, signed: devs.some((d) => d.signed), devices: devs.map((d, i) => ({ n: i + 1, firstSeen: d.first_seen, lastSeen: d.last_seen, installed: !!d.standalone })),
+    id, signed: devs.some((d) => d.signed),
+    name: acc?.name ?? rn?.name ?? null, email: acc?.email ?? null, reviewerName: rn?.name ?? null, accountSince: acc?.created ?? null,
+    devices: devs.map((d, i) => ({ n: i + 1, firstSeen: d.first_seen, lastSeen: d.last_seen, installed: !!d.standalone, platform: d.platform ?? null, browser: d.browser ?? null, source: d.source ?? null })),
     taste: taste && { ...taste, updated: t?.updated },
     picks: picks.map((p) => ({ slug: p.slug, title: title(p.slug), pick: p.pick, stars: p.stars == null ? null : Number(p.stars), updated: p.updated })),
-    timeline: ev.map((e) => ({ ts: e.ts, type: e.type, slug: e.slug, title: title(e.slug), val: e.val, num: e.num == null ? null : Number(e.num), device: devIndex.get(String(e.device)) ?? 1 })),
+    planned,
+    reviews: reviews.map((r) => ({ slug: r.slug, title: title(r.slug), stars: Number(r.stars), body: r.body, status: r.status, ts: r.ts })),
+    timeline: ev.map((e) => ({ ts: e.ts, type: e.type, slug: e.slug, title: title(e.slug), val: e.val, num: e.num == null ? null : Number(e.num), device: devIndex.get(String(e.device)) ?? 1,
+      screening: e.type === "plan" && e.val ? SCREENING.get(String(e.val)) ?? null : null })),
   });
 }

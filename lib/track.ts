@@ -1,7 +1,7 @@
 "use client";
 /**
- * Anonymous usage tracking. No accounts, names or IPs: just a random id per device, and which films
- * are opened, shortlisted, rated, searched for. Events are queued and sent in small batches (every ~15s
+ * Usage tracking, as described in the privacy policy (/privacy/): a random id per device (linked to the Google account
+ * for signed-in people; no raw IPs), and which screens and films are opened, shortlisted, rated, planned and searched for. Events are queued and sent in small batches (every ~15s
  * and when the app goes to the background), so they cost very few requests and work on patchy networks.
  * People can switch it off in their Profile.
  */

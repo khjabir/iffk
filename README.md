@@ -169,12 +169,12 @@ To correct a director by hand, add their name under `overrides` in `data/directo
 
 ### Private ratings
 
-When someone marks a film as seen and gives it stars, those stars stay on their phone and, if they share anonymous usage, are counted under a random ID. They feed the insights dashboard. A film page also shows them as a separate line ("★ 4.3 from 6 private star ratings by app users") once 5 or more phones have rated it (`APP_MIN` in `app/api/reviews/route.ts`). They never count towards the verified IFFK audience score or the audience favourites.
+When someone marks a film as seen and gives it stars, those stars stay on their phone and, if they share usage data, are counted under their device ID. They feed the insights dashboard. A film page also shows them as a separate line ("★ 4.3 from 6 private star ratings by app users") once 5 or more phones have rated it (`APP_MIN` in `app/api/reviews/route.ts`). They never count towards the verified IFFK audience score or the audience favourites.
 
 ## Privacy
 
 - Lists, ratings, notes, chosen screenings and taste are stored on the user's device. When someone signs in with Google, they are also synced to their account (table `lists`, one row per account) so they appear on every device they sign in on. Each film keeps its most recent change, so edits on two devices merge instead of overwriting each other. Signing out keeps the lists on the device.
-- The app records anonymous usage (films opened, shortlisted and rated) under a random ID, with no names or accounts.
+- The app records usage (screens opened, films viewed, shortlists, ratings, screenings picked, searches, device type and where people came from) under a random device ID, linked to the Google account for people who sign in. Anyone can switch it off in Profile → Your data. The full policy is at `/privacy/` (`app/privacy/page.tsx`), linked at the bottom of the profile page.
 - Feedback sent from the profile page (suggestions, problems, thank-yous) is stored in the `feedback` table and shown only on the insights page, with the email the person chose to leave for a reply.
 - Public reviews show only the reviewer name. Email addresses from Google sign-in are visible only on the insights dashboard.
 

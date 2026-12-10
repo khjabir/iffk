@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TopBar, toast } from "@/components/ui";
 import { FILMS } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
 import { MyReviews, ReviewerSection, useReviewerBackend } from "@/components/profile";
 import { Feedback } from "@/components/feedback";
+import { analyticsOff, setAnalyticsOff } from "@/lib/track";
 
 const Chev = () => <svg viewBox="0 0 24 24" className="chev" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="m9 6 6 6-6 6" /></svg>;
 
@@ -15,6 +16,9 @@ export default function Profile() {
   const tasteSet = useStore((s) => !!s.taste && Object.values(s.taste.love ?? {}).some((v) => (v as string[] | undefined)?.length));
   const backend = useReviewerBackend();
   const file = useRef<HTMLInputElement>(null);
+  const [sharing, setSharing] = useState<boolean | null>(null);
+  useEffect(() => setSharing(!analyticsOff()), []);
+  const toggleSharing = () => { const next = !sharing; setAnalyticsOff(!next); setSharing(next); toast(next ? "Usage sharing is on" : "Usage sharing is off on this device"); };
 
   // same counting as My festival, so each number matches the list it opens
   const on = (p: string) => FILMS.filter((f) => list[f.s]?.pick === p).length;
@@ -86,8 +90,14 @@ export default function Profile() {
           <div className="main"><b>Import list</b><small>Merge a backup file into this device. Nothing already here is overwritten.</small></div>
         </button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importList(e.target.files[0])} />
+        {sharing !== null && (
+          <div className="cell">
+            <div className="main"><b>Share usage data</b><small>Helps improve the app and show what festival-goers like: which films are opened, shortlisted and planned.</small></div>
+            <button className="switch press" role="switch" aria-checked={sharing} aria-label="Share usage data" onClick={toggleSharing} />
+          </div>
+        )}
       </div>
-      <p className="note" style={{ padding: "14px var(--pad) 28px" }}>Your lists, ratings and notes live on this device. If you sign in with Google, they are also saved to your account so they appear on every device you sign in on; signing out keeps them on this device. Public reviews are stored with the festival app so others can read them. The app also counts anonymous usage (which films are opened, shortlisted and rated) to show what the festival audience likes; it has no name or account attached.</p>
+      <p className="legal-link"><Link href="/privacy/" prefetch={false}>Privacy policy</Link></p>
     </main>
   );
 }

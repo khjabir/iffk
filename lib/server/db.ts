@@ -94,9 +94,14 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS feedback (id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), kind text NOT NULL, body text NOT NULL DEFAULT '',
      contact text, device text, author text, ip_hash text, ua text, status text NOT NULL DEFAULT 'new')`,
   `CREATE INDEX IF NOT EXISTS feedback_ts ON feedback (ts DESC)`,
+  // what kind of phone or computer, and where the person first came from (a link's utm_source, or the referring site)
+  `ALTER TABLE devices ADD COLUMN IF NOT EXISTS platform text`,
+  `ALTER TABLE devices ADD COLUMN IF NOT EXISTS browser text`,
+  `ALTER TABLE devices ADD COLUMN IF NOT EXISTS source text`,
+  `CREATE INDEX IF NOT EXISTS events_device ON events (device, ts)`,
 ];
 /** Bump when SCHEMA changes: setup then runs once on the next cold start instead of on every one. */
-const SCHEMA_VERSION = "12";
+const SCHEMA_VERSION = "13";
 
 export async function db(): Promise<Q | null> {
   if (!dbEnabled()) return null;
@@ -165,4 +170,13 @@ export async function saveTags(q: Q, device: string, slug: string, tags: string[
   if (!tags.length) await q(`DELETE FROM film_tags WHERE device = $1 AND slug = $2`, [device, slug]);
   else await q(`INSERT INTO film_tags (device, slug, tags, stars) VALUES ($1, $2, $3, $4)
                 ON CONFLICT (device, slug) DO UPDATE SET tags = EXCLUDED.tags, stars = EXCLUDED.stars, updated = now()`, [device, slug, tags.join(","), stars]);
+}
+
+/** "Android" / "iPhone" / "Windows"… and "Chrome" / "Safari" / "Instagram"… from a user agent, for the insights page. */
+export function platformOf(ua: string): { platform: string; browser: string } {
+  const platform = /iPad/.test(ua) ? "iPad" : /iPhone|iPod/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows"
+    : /Macintosh|Mac OS X/.test(ua) ? "Mac" : /CrOS/.test(ua) ? "ChromeOS" : /Linux/.test(ua) ? "Linux" : "Other";
+  const browser = /Instagram/.test(ua) ? "Instagram" : /FBAN|FBAV|FB_IAB/.test(ua) ? "Facebook" : /WhatsApp/.test(ua) ? "WhatsApp" : /SamsungBrowser/.test(ua) ? "Samsung Internet"
+    : /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /CriOS|Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Other";
+  return { platform, browser };
 }

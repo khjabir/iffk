@@ -88,7 +88,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
     if (used.includes(t)) setText(text.replace(new RegExp(`(^|\\s)#${t}(?![A-Za-z])`, "i"), "$1").replace(/[ \t]{2,}/g, " ").replace(/^ +/, ""));
     else { const base = text.replace(/\s+$/, ""); setText(base ? `${base} #${t} ` : `#${t} `); }
   };
-  // hashtags (only the suggested ones, never your words) go into anonymous festival trends when you save
+  // hashtags (only the suggested ones, never your words) go into festival trends when you save
   const sendTags = (finalText: string) => {
     const tags = extractTags(finalText), before = extractTags(startText.current);
     if (tags.join() !== before.join() || (tags.length && stars !== startStars.current)) track("tags", slug, tags.join(","), stars || null);
@@ -234,7 +234,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
           {!mine ? "After posting, you can edit your review once. " : editsLeft ? "You can edit a review once. The earlier version is kept, and the review shows as edited. " : "You’ve already edited this review once, which is the limit. You can still delete it. "}
           Links aren’t allowed, and reviews reported by several people are hidden until checked.
         </p>}
-        {!sharing && used.length > 0 && !analyticsOff() && <p className="note" style={{ marginTop: 10 }}>The hashtags you add are counted anonymously in festival trends. Your words stay private.</p>}
+        {!sharing && used.length > 0 && !analyticsOff() && <p className="note" style={{ marginTop: 10 }}>The hashtags you add are counted in festival trends. Your words stay private.</p>}
       </div>
     </Sheet>
   );
