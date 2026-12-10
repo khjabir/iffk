@@ -43,7 +43,9 @@ export type Screening = {
   note?: string;
 };
 
-export type Schedule = { published: boolean; festival?: { start: string; end?: string }; screenings: Screening[]; venues?: { name: string; address?: string; map?: string }[] };
+export type ScheduleEvent = { title: string; venue: string; start: string };
+export type Venue = { name: string; area?: string; address?: string; map?: string };
+export type Schedule = { published: boolean; festival?: { start: string; end?: string }; screenings: Screening[]; events?: ScheduleEvent[]; venues?: Venue[]; source?: string };
 
 export type Person = { name: string; photo: string | null; bio: string | null };
 

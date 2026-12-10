@@ -10,6 +10,7 @@ import releases from "@/data/releases.json";
 import handbook from "@/data/handbook.json";
 import watchExtra from "@/data/watch-extra.json";
 import directorsData from "@/data/directors.json";
+import { FilmScreenings } from "@/components/screenings";
 import { FILMS, filmsHref, fmtRuntime } from "@/lib/data";
 import type { Film } from "@/lib/types";
 import { Poster, Tile } from "@/components/ui";
@@ -217,6 +218,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
 
       <Ticket slug={f.slug} title={f.title} trailer={f.trailer} />
       <NotInterested slug={f.slug} />
+      <FilmScreenings slug={f.slug} />
       <MatchPanel slug={f.slug} />
 
       {(f.synopsis || hb) && (

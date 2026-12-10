@@ -10,7 +10,7 @@ A mobile-first web app for planning the 31st International Film Festival of Kera
 - **Browse 15 ways:** by section, country, language, genre, director, decade, running time, festival, rating and more.
 - **My festival:** Must see, Maybe and Seen lists with your own ratings and notes, saved on your phone.
 - **Match scores:** set your taste once and every film shows how likely you are to enjoy it.
-- **Schedule:** ready for the official timetable, with clash warnings and offline saving.
+- **Schedule:** the official timetable (619 screenings at 21 screens), by day and venue, with a Go button on every screening, clash warnings, your plan on My festival, and offline saving.
 - **IFFK audience reviews:** ratings, reviews and hashtags from festival-goers, plus an audience favourites list.
 - **Insights dashboard:** a private page with usage trends, popular films and review moderation for the organiser of this app.
 
@@ -98,20 +98,15 @@ Open `https://<your-site>/<ADMIN_PATH>/` and enter the `ADMIN_KEY` passcode. It 
 
 ## Updating content
 
-### Adding the festival schedule
+### The festival schedule
 
-When IFFK publishes the timetable, edit `data/schedule.json`, set `"published": true` and add the screenings:
+`data/schedule.json` holds the official timetable: `screenings` (film slug, venue, start time in IST, and an `id`), `events` (film promotions, masterclasses, the closing ceremony), and `venues` (area, address and a map link for each screen). It was read from IFFK's schedule PDF, which is images only: each card was found on the page and read with OCR, matched to a film in `data/films.json`, and every time and doubtful title was then checked by eye against the PDF. Late shows (1–2 AM) count towards the festival day before, as they do in the PDF.
 
 ```json
-{
-  "published": true,
-  "screenings": [
-    { "slug": "gugu-s-world", "venue": "Kairali", "start": "2026-12-13T09:30:00+05:30" }
-  ]
-}
+{ "id": "eko@1212-1805@kairali", "slug": "eko", "venue": "Kairali", "start": "2026-12-12T18:05:00+05:30" }
 ```
 
-Each film's `slug` is the last part of its page address (`/film/<slug>/`). Then rebuild and deploy. Saved lists aren't affected.
+If IFFK changes a time, edit the screening (keep its `id` if it's the same screening, so people's picks stay attached; give it a new `id` if it's a different one, and the app tells people who picked the old one to choose again). Then rebuild and deploy. Saved lists aren't affected.
 
 ### Opening and closing films, and section codes
 

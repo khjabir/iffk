@@ -1,0 +1,62 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { BY_SLUG, SCHEDULE } from "@/lib/data";
+import { BY_ID, VENUES, clashesWith, dayLabel, festDay, isAfterMidnight, screeningsOf, shortDate, sid, timeLabel } from "@/lib/schedule";
+import { actions, useStore } from "@/lib/store";
+import { toast } from "./ui";
+
+/**
+ * Film page: every screening of this film, with "Go" to pick one. Picking one puts it on your schedule and adds the
+ * film to your list if it isn't there yet. Clashes with your other picks are shown.
+ */
+export function FilmScreenings({ slug }: { slug: string }) {
+  const list = useStore((s) => s.list);
+  const [now, setNow] = useState(0);
+  useEffect(() => setNow(Date.now()), []);
+  if (!SCHEDULE.published) return null;
+  const mine = screeningsOf(slug);
+  if (!mine.length) return (
+    <section className="block screenings">
+      <h2>Screenings</h2>
+      <p className="note">Not in the published schedule. IFFK may add it later.</p>
+    </section>
+  );
+  const chosenId = list[slug]?.screening;
+  const chosen = Object.entries(list).map(([s, e]) => (s !== slug && e.screening ? BY_ID[e.screening] : null)).filter(Boolean) as NonNullable<(typeof BY_ID)[string]>[];
+  return (
+    <section className="block screenings">
+      <h2>Screenings</h2>
+      <ul>
+        {mine.map((s) => {
+          const on = chosenId === sid(s);
+          const past = now > 0 && Date.parse(s.start) < now;
+          const cl = clashesWith(s, chosen);
+          const v = VENUES[s.venue];
+          return (
+            <li key={sid(s)} className={`${on ? "on" : ""}${past ? " past" : ""}`}>
+              <div className="when">
+                <b>{dayLabel(festDay(s.start))}</b>
+                <span>{timeLabel(s.start)}{isAfterMidnight(s.start) ? <small className="late"> ({shortDate(s.start)})</small> : null}</span>
+              </div>
+              <div className="where">
+                {v?.map ? <a href={v.map} target="_blank" rel="noopener">{s.venue}</a> : <span>{s.venue}</span>}
+                {v?.area && <small>{v.area}</small>}
+                {s.note && <small className="snote">{s.note}</small>}
+                {cl.length > 0 && <small className="clash">Clashes with {cl.map((c) => BY_SLUG[c.slug]?.t).join(", ")}</small>}
+              </div>
+              <button className={`chip press ${on ? "on" : ""}`} disabled={past && !on} aria-pressed={on}
+                onClick={() => {
+                  actions.setScreening(slug, on ? undefined : sid(s)); // also adds the film to Must see if it isn't on your list
+                  toast(on ? "Removed from your schedule" : `On your schedule: ${dayLabel(festDay(s.start))}, ${timeLabel(s.start)}`);
+                }}>
+                {on ? "Going" : past ? "Over" : "Go"}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="note" style={{ marginTop: 8 }}>Times from the official IFFK schedule. <Link href="/schedule/">See the full schedule</Link></p>
+    </section>
+  );
+}

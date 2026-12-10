@@ -1,10 +1,3921 @@
 {
- "published": false,
+ "published": true,
  "festival": {
   "start": "2026-12-11T09:00:00+05:30",
   "end": "2026-12-18T23:59:00+05:30"
  },
- "note": "Fill in when IFFK publishes the schedule. Each screening links to a film by its slug (see data/films.json). festival.start is when public reviews open for films without a listed screening.",
- "venues": [],
- "screenings": []
+ "source": "Official IFFK 2026 screening schedule (PDF, released 10 December 2026). Times are local (IST). Late shows after midnight are listed under the previous festival day, as in the PDF.",
+ "note": "Each screening links to a film by its slug (data/films.json). festival.start is when public reviews open for films without a listed screening.",
+ "venues": [
+  {
+   "name": "Kairali",
+   "area": "Thampanoor",
+   "address": "Kairali / Sree / Nila complex, Aristo Junction, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Kairali%20/%20Sree%20/%20Nila%20complex%2C%20Aristo%20Junction%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Sree",
+   "area": "Thampanoor",
+   "address": "Kairali / Sree / Nila complex, Aristo Junction, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Kairali%20/%20Sree%20/%20Nila%20complex%2C%20Aristo%20Junction%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Nila",
+   "area": "Thampanoor",
+   "address": "Kairali / Sree / Nila complex, Aristo Junction, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Kairali%20/%20Sree%20/%20Nila%20complex%2C%20Aristo%20Junction%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "New Theatre Screen 1",
+   "area": "Thampanoor",
+   "address": "New Theatre, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=New%20Theatre%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "New Theatre Screen 2",
+   "area": "Thampanoor",
+   "address": "New Theatre, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=New%20Theatre%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "New Theatre Screen 3",
+   "area": "Thampanoor",
+   "address": "New Theatre, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=New%20Theatre%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Kripa Screen 1",
+   "area": "Thampanoor",
+   "address": "Kripa Theatre, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Kripa%20Theatre%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Kripa Screen 2",
+   "area": "Thampanoor",
+   "address": "Kripa Theatre, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Kripa%20Theatre%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Ariesplex Audi 1",
+   "area": "Thampanoor",
+   "address": "Ariesplex, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Ariesplex%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Ariesplex Audi 4",
+   "area": "Thampanoor",
+   "address": "Ariesplex, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Ariesplex%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Ariesplex Audi 6",
+   "area": "Thampanoor",
+   "address": "Ariesplex, Thampanoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Ariesplex%2C%20Thampanoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Nishagandhi",
+   "area": "Kanakakkunnu",
+   "address": "Nishagandhi Auditorium, Kanakakkunnu Palace grounds",
+   "map": "https://www.google.com/maps/search/?api=1&query=Nishagandhi%20Auditorium%2C%20Kanakakkunnu%20Palace%20grounds%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Tagore",
+   "area": "Vazhuthacaud",
+   "address": "Tagore Theatre, Vellayambalam - Vazhuthacaud Road",
+   "map": "https://www.google.com/maps/search/?api=1&query=Tagore%20Theatre%2C%20Vellayambalam%20-%20Vazhuthacaud%20Road%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Kalabhavan",
+   "area": "Vazhuthacaud",
+   "address": "Kalabhavan Theatre, Women's College Road, Vazhuthacaud",
+   "map": "https://www.google.com/maps/search/?api=1&query=Kalabhavan%20Theatre%2C%20Women%27s%20College%20Road%2C%20Vazhuthacaud%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Ajantha",
+   "area": "East Fort",
+   "address": "Ajantha Theatre, Power House Road, East Fort",
+   "map": "https://www.google.com/maps/search/?api=1&query=Ajantha%20Theatre%2C%20Power%20House%20Road%2C%20East%20Fort%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Sree Padmanabha",
+   "area": "East Fort",
+   "address": "Sree Padmanabha Theatre, East Fort (same complex as Devipriya)",
+   "map": "https://www.google.com/maps/search/?api=1&query=Sree%20Padmanabha%20Theatre%2C%20East%20Fort%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Devipriya",
+   "area": "East Fort",
+   "address": "Devipriya Theatre, East Fort (same complex as Sree Padmanabha)",
+   "map": "https://www.google.com/maps/search/?api=1&query=Devipriya%20Theatre%2C%20East%20Fort%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Artech Screen 1",
+   "area": "Vanchiyoor",
+   "address": "Artech Cinemas, Vanchiyoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Artech%20Cinemas%2C%20Vanchiyoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Artech Screen 2",
+   "area": "Vanchiyoor",
+   "address": "Artech Cinemas, Vanchiyoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Artech%20Cinemas%2C%20Vanchiyoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Artech Screen 3",
+   "area": "Vanchiyoor",
+   "address": "Artech Cinemas, Vanchiyoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Artech%20Cinemas%2C%20Vanchiyoor%2C%20Thiruvananthapuram"
+  },
+  {
+   "name": "Artech Screen 4",
+   "area": "Vanchiyoor",
+   "address": "Artech Cinemas, Vanchiyoor",
+   "map": "https://www.google.com/maps/search/?api=1&query=Artech%20Cinemas%2C%20Vanchiyoor%2C%20Thiruvananthapuram"
+  }
+ ],
+ "events": [
+  {
+   "title": "Film Promotion",
+   "venue": "Nila",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "title": "Masterclass",
+   "venue": "Nila",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "title": "Film Promotion",
+   "venue": "Nila",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "title": "Masterclass",
+   "venue": "Nila",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "title": "Film Promotion",
+   "venue": "Nila",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "title": "Masterclass",
+   "venue": "Nila",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "title": "Film Promotion",
+   "venue": "Nila",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "title": "Masterclass",
+   "venue": "Nila",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "title": "Film Promotion",
+   "venue": "Nila",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "title": "Masterclass",
+   "venue": "Nila",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "title": "Film Promotion",
+   "venue": "Nila",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "title": "Masterclass",
+   "venue": "Nila",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "title": "Closing ceremony, followed by the award-winning film",
+   "venue": "Nishagandhi",
+   "start": "2026-12-18T18:00:00+05:30"
+  }
+ ],
+ "screenings": [
+  {
+   "id": "not-gold@1211-1000@kairali",
+   "slug": "not-gold",
+   "venue": "Kairali",
+   "start": "2026-12-11T10:00:00+05:30"
+  },
+  {
+   "id": "head-to-head@1211-1000@kalabhavan",
+   "slug": "head-to-head",
+   "venue": "Kalabhavan",
+   "start": "2026-12-11T10:00:00+05:30"
+  },
+  {
+   "id": "the-name-of-the-song@1211-1000@tagore",
+   "slug": "the-name-of-the-song",
+   "venue": "Tagore",
+   "start": "2026-12-11T10:00:00+05:30"
+  },
+  {
+   "id": "staubwelt@1211-1030@nila",
+   "slug": "staubwelt",
+   "venue": "Nila",
+   "start": "2026-12-11T10:30:00+05:30"
+  },
+  {
+   "id": "the-bovine-with-the-curved-horns@1211-1030@sree",
+   "slug": "the-bovine-with-the-curved-horns",
+   "venue": "Sree",
+   "start": "2026-12-11T10:30:00+05:30"
+  },
+  {
+   "id": "a-real-man@1211-1200@kairali",
+   "slug": "a-real-man",
+   "venue": "Kairali",
+   "start": "2026-12-11T12:00:00+05:30"
+  },
+  {
+   "id": "la-la-falls@1211-1200@kalabhavan",
+   "slug": "la-la-falls",
+   "venue": "Kalabhavan",
+   "start": "2026-12-11T12:00:00+05:30"
+  },
+  {
+   "id": "language-of-the-wind@1211-1230@nila",
+   "slug": "language-of-the-wind",
+   "venue": "Nila",
+   "start": "2026-12-11T12:30:00+05:30"
+  },
+  {
+   "id": "atlas-of-the-universe@1211-1230@sree",
+   "slug": "atlas-of-the-universe",
+   "venue": "Sree",
+   "start": "2026-12-11T12:30:00+05:30"
+  },
+  {
+   "id": "variations-on-a-theme@1211-1330@tagore",
+   "slug": "variations-on-a-theme",
+   "venue": "Tagore",
+   "start": "2026-12-11T13:30:00+05:30"
+  },
+  {
+   "id": "hold-onto-me@1211-1500@kairali",
+   "slug": "hold-onto-me",
+   "venue": "Kairali",
+   "start": "2026-12-11T15:00:00+05:30"
+  },
+  {
+   "id": "all-about-my-mother@1211-1500@kalabhavan",
+   "slug": "all-about-my-mother",
+   "venue": "Kalabhavan",
+   "start": "2026-12-11T15:00:00+05:30"
+  },
+  {
+   "id": "petty-thieves@1211-1500@nila",
+   "slug": "petty-thieves",
+   "venue": "Nila",
+   "start": "2026-12-11T15:00:00+05:30"
+  },
+  {
+   "id": "safe-exit@1211-1500@sree",
+   "slug": "safe-exit",
+   "venue": "Sree",
+   "start": "2026-12-11T15:00:00+05:30"
+  },
+  {
+   "id": "fjord@1211-1800@nishagandhi",
+   "slug": "fjord",
+   "venue": "Nishagandhi",
+   "start": "2026-12-11T18:00:00+05:30",
+   "note": "Inaugural ceremony, then the opening film"
+  },
+  {
+   "id": "chica-checa@1212-0700@kalabhavan",
+   "slug": "chica-checa",
+   "venue": "Kalabhavan",
+   "start": "2026-12-12T07:00:00+05:30"
+  },
+  {
+   "id": "the-days-off@1212-0700@nila",
+   "slug": "the-days-off",
+   "venue": "Nila",
+   "start": "2026-12-12T07:00:00+05:30"
+  },
+  {
+   "id": "the-chosen-one@1212-0900@ajantha",
+   "slug": "the-chosen-one",
+   "venue": "Ajantha",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "and-something-else@1212-0900@ariesplex-audi-1",
+   "slug": "and-something-else",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "mommy-blue@1212-0900@ariesplex-audi-4",
+   "slug": "mommy-blue",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "at-night@1212-0900@ariesplex-audi-6",
+   "slug": "at-night",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "a-day-in-the-life-of-jo-chapter-phaedra@1212-0900@artech-screen-1",
+   "slug": "a-day-in-the-life-of-jo-chapter-phaedra",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "ivan-hadoum@1212-0900@artech-screen-3",
+   "slug": "ivan-hadoum",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "forever-your-maternal-animal@1212-0900@artech-screen-4",
+   "slug": "forever-your-maternal-animal",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "ah-girl@1212-0900@devipriya",
+   "slug": "ah-girl",
+   "venue": "Devipriya",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "rose@1212-0900@kairali",
+   "slug": "rose",
+   "venue": "Kairali",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "diane-in-the-loop@1212-0900@kripa-screen-1",
+   "slug": "diane-in-the-loop",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "hold-onto-me@1212-0900@kripa-screen-2",
+   "slug": "hold-onto-me",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "moscas@1212-0900@new-theatre-screen-1",
+   "slug": "moscas",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "judas@1212-0900@new-theatre-screen-2",
+   "slug": "judas",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "afterimage@1212-0900@new-theatre-screen-3",
+   "slug": "afterimage",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "hunter-s-moon@1212-0900@sree",
+   "slug": "hunter-s-moon",
+   "venue": "Sree",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "jim-queen@1212-0900@sree-padmanabha",
+   "slug": "jim-queen",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-12T09:00:00+05:30"
+  },
+  {
+   "id": "take-me-home@1212-0915@kalabhavan",
+   "slug": "take-me-home",
+   "venue": "Kalabhavan",
+   "start": "2026-12-12T09:15:00+05:30"
+  },
+  {
+   "id": "a-duck-tale@1212-1000@tagore",
+   "slug": "a-duck-tale",
+   "venue": "Tagore",
+   "start": "2026-12-12T10:00:00+05:30"
+  },
+  {
+   "id": "kavyamela@1212-1100@new-theatre-screen-2",
+   "slug": "kavyamela",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-12T11:00:00+05:30"
+  },
+  {
+   "id": "seven-coloured-dream@1212-1100@sree-padmanabha",
+   "slug": "seven-coloured-dream",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-12T11:00:00+05:30"
+  },
+  {
+   "id": "chicas-tristes@1212-1105@ariesplex-audi-6",
+   "slug": "chicas-tristes",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-12T11:05:00+05:30"
+  },
+  {
+   "id": "you-don-t-belong-here@1212-1105@artech-screen-1",
+   "slug": "you-don-t-belong-here",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-12T11:05:00+05:30"
+  },
+  {
+   "id": "the-day-i-became-a-woman@1212-1110@ajantha",
+   "slug": "the-day-i-became-a-woman",
+   "venue": "Ajantha",
+   "start": "2026-12-12T11:10:00+05:30"
+  },
+  {
+   "id": "tharkkam@1212-1110@ariesplex-audi-1",
+   "slug": "tharkkam",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-12T11:10:00+05:30"
+  },
+  {
+   "id": "sing-geetham@1212-1110@kairali",
+   "slug": "sing-geetham",
+   "venue": "Kairali",
+   "start": "2026-12-12T11:10:00+05:30"
+  },
+  {
+   "id": "bitter-christmas@1212-1110@kripa-screen-1",
+   "slug": "bitter-christmas",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-12T11:10:00+05:30"
+  },
+  {
+   "id": "birds-in-the-dark@1212-1115@ariesplex-audi-4",
+   "slug": "birds-in-the-dark",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-12T11:15:00+05:30"
+  },
+  {
+   "id": "queen-at-sea@1212-1115@artech-screen-3",
+   "slug": "queen-at-sea",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-12T11:15:00+05:30"
+  },
+  {
+   "id": "congo-boy@1212-1115@artech-screen-4",
+   "slug": "congo-boy",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-12T11:15:00+05:30"
+  },
+  {
+   "id": "sudeeptham@1212-1115@devipriya",
+   "slug": "sudeeptham",
+   "venue": "Devipriya",
+   "start": "2026-12-12T11:15:00+05:30"
+  },
+  {
+   "id": "about-an-intimate-matter@1212-1115@new-theatre-screen-1",
+   "slug": "about-an-intimate-matter",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-12T11:15:00+05:30"
+  },
+  {
+   "id": "strawberries@1212-1115@new-theatre-screen-3",
+   "slug": "strawberries",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-12T11:15:00+05:30"
+  },
+  {
+   "id": "amma-ariyan@1212-1115@sree",
+   "slug": "amma-ariyan",
+   "venue": "Sree",
+   "start": "2026-12-12T11:15:00+05:30"
+  },
+  {
+   "id": "in-my-father-s-room@1212-1125@kalabhavan",
+   "slug": "in-my-father-s-room",
+   "venue": "Kalabhavan",
+   "start": "2026-12-12T11:25:00+05:30"
+  },
+  {
+   "id": "whispers-of-shadows@1212-1230@tagore",
+   "slug": "whispers-of-shadows",
+   "venue": "Tagore",
+   "start": "2026-12-12T12:30:00+05:30"
+  },
+  {
+   "id": "the-black-jew@1212-1400@ajantha",
+   "slug": "the-black-jew",
+   "venue": "Ajantha",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "an-evening-ballad@1212-1400@ariesplex-audi-1",
+   "slug": "an-evening-ballad",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "sayahnam@1212-1400@ariesplex-audi-6",
+   "slug": "sayahnam",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "viva-maria@1212-1400@artech-screen-3",
+   "slug": "viva-maria",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "body-of-glass@1212-1400@artech-screen-4",
+   "slug": "body-of-glass",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "chaogtu-with-sarula@1212-1400@devipriya",
+   "slug": "chaogtu-with-sarula",
+   "venue": "Devipriya",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "rehmat@1212-1400@kalabhavan",
+   "slug": "rehmat",
+   "venue": "Kalabhavan",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "complaint-no-713317@1212-1400@kripa-screen-1",
+   "slug": "complaint-no-713317",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "petty-thieves@1212-1400@kripa-screen-2",
+   "slug": "petty-thieves",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "everytime@1212-1400@new-theatre-screen-1",
+   "slug": "everytime",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "the-island@1212-1400@new-theatre-screen-2",
+   "slug": "the-island",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "beyond-the-clouds@1212-1400@new-theatre-screen-3",
+   "slug": "beyond-the-clouds",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "pensive-shyamala@1212-1400@sree",
+   "slug": "pensive-shyamala",
+   "venue": "Sree",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "the-beloved@1212-1400@sree-padmanabha",
+   "slug": "the-beloved",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-12T14:00:00+05:30"
+  },
+  {
+   "id": "jeanne-dielman-23-commerce-quay-1080-brussels@1212-1405@kairali",
+   "slug": "jeanne-dielman-23-commerce-quay-1080-brussels",
+   "venue": "Kairali",
+   "start": "2026-12-12T14:05:00+05:30"
+  },
+  {
+   "id": "a-long-winter@1212-1415@ariesplex-audi-4",
+   "slug": "a-long-winter",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-12T14:15:00+05:30"
+  },
+  {
+   "id": "people-from-the-road@1212-1415@artech-screen-1",
+   "slug": "people-from-the-road",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-12T14:15:00+05:30"
+  },
+  {
+   "id": "trace-of-wind@1212-1500@tagore",
+   "slug": "trace-of-wind",
+   "venue": "Tagore",
+   "start": "2026-12-12T15:00:00+05:30"
+  },
+  {
+   "id": "let-us-through-dear-ancestors@1212-1715@ariesplex-audi-1",
+   "slug": "let-us-through-dear-ancestors",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-12T17:15:00+05:30"
+  },
+  {
+   "id": "a-journey-on-foot@1212-1730@tagore",
+   "slug": "a-journey-on-foot",
+   "venue": "Tagore",
+   "start": "2026-12-12T17:30:00+05:30"
+  },
+  {
+   "id": "filipinana@1212-1800@ajantha",
+   "slug": "filipinana",
+   "venue": "Ajantha",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "union-county@1212-1800@ariesplex-audi-4",
+   "slug": "union-county",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "krux@1212-1800@ariesplex-audi-6",
+   "slug": "krux",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "home-stories@1212-1800@artech-screen-1",
+   "slug": "home-stories",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "titanic-ocean@1212-1800@artech-screen-3",
+   "slug": "titanic-ocean",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "son-mother@1212-1800@artech-screen-4",
+   "slug": "son-mother",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "the-education-of-jane-cumming@1212-1800@devipriya",
+   "slug": "the-education-of-jane-cumming",
+   "venue": "Devipriya",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "soumsoum-the-night-of-the-stars@1212-1800@kalabhavan",
+   "slug": "soumsoum-the-night-of-the-stars",
+   "venue": "Kalabhavan",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "once-upon-a-time-cinema@1212-1800@kripa-screen-1",
+   "slug": "once-upon-a-time-cinema",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "marghe-and-her-mother@1212-1800@kripa-screen-2",
+   "slug": "marghe-and-her-mother",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "fruit-gathering@1212-1800@new-theatre-screen-1",
+   "slug": "fruit-gathering",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "falling-house@1212-1800@new-theatre-screen-2",
+   "slug": "falling-house",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "double-freedom@1212-1800@new-theatre-screen-3",
+   "slug": "double-freedom",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "little-mum@1212-1800@nishagandhi",
+   "slug": "little-mum",
+   "venue": "Nishagandhi",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "woman-sesame-oil-maker@1212-1800@sree",
+   "slug": "woman-sesame-oil-maker",
+   "venue": "Sree",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "master-bantoo@1212-1800@sree-padmanabha",
+   "slug": "master-bantoo",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "id": "eko@1212-1805@kairali",
+   "slug": "eko",
+   "venue": "Kairali",
+   "start": "2026-12-12T18:05:00+05:30"
+  },
+  {
+   "id": "metro-paramo@1212-2000@tagore",
+   "slug": "metro-paramo",
+   "venue": "Tagore",
+   "start": "2026-12-12T20:00:00+05:30"
+  },
+  {
+   "id": "shame-and-money@1212-2030@ajantha",
+   "slug": "shame-and-money",
+   "venue": "Ajantha",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "a-good-little-soldier@1212-2030@ariesplex-audi-1",
+   "slug": "a-good-little-soldier",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "in-a-whisper@1212-2030@ariesplex-audi-4",
+   "slug": "in-a-whisper",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "nowhere-to-lay-my-eyes@1212-2030@ariesplex-audi-6",
+   "slug": "nowhere-to-lay-my-eyes",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "a-man-of-his-time@1212-2030@artech-screen-4",
+   "slug": "a-man-of-his-time",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "i-plant-my-hand-in-the-garden@1212-2030@devipriya",
+   "slug": "i-plant-my-hand-in-the-garden",
+   "venue": "Devipriya",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "the-friend-s-house-is-here@1212-2030@kripa-screen-1",
+   "slug": "the-friend-s-house-is-here",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "buddha-collapsed-out-of-shame@1212-2030@kripa-screen-2",
+   "slug": "buddha-collapsed-out-of-shame",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "fatherland@1212-2030@new-theatre-screen-1",
+   "slug": "fatherland",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "c-i-d@1212-2030@new-theatre-screen-3",
+   "slug": "c-i-d",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "the-garden-we-dreamed@1212-2030@sree",
+   "slug": "the-garden-we-dreamed",
+   "venue": "Sree",
+   "start": "2026-12-12T20:30:00+05:30"
+  },
+  {
+   "id": "salvation@1212-2035@artech-screen-1",
+   "slug": "salvation",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-12T20:35:00+05:30"
+  },
+  {
+   "id": "le-faux-soir@1212-2040@new-theatre-screen-2",
+   "slug": "le-faux-soir",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-12T20:40:00+05:30"
+  },
+  {
+   "id": "how-to-divorce-during-the-war@1212-2045@artech-screen-3",
+   "slug": "how-to-divorce-during-the-war",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-12T20:45:00+05:30"
+  },
+  {
+   "id": "zogsool@1212-2045@sree-padmanabha",
+   "slug": "zogsool",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-12T20:45:00+05:30"
+  },
+  {
+   "id": "the-idiot-s@1212-2050@kairali",
+   "slug": "the-idiot-s",
+   "venue": "Kairali",
+   "start": "2026-12-12T20:50:00+05:30"
+  },
+  {
+   "id": "salaam-bombay@1212-2100@nishagandhi",
+   "slug": "salaam-bombay",
+   "venue": "Nishagandhi",
+   "start": "2026-12-12T21:00:00+05:30"
+  },
+  {
+   "id": "a-fading-man@1212-2300@kalabhavan",
+   "slug": "a-fading-man",
+   "venue": "Kalabhavan",
+   "start": "2026-12-12T23:00:00+05:30"
+  },
+  {
+   "id": "zi@1212-2325@kairali",
+   "slug": "zi",
+   "venue": "Kairali",
+   "start": "2026-12-12T23:25:00+05:30"
+  },
+  {
+   "id": "missing@1212-2330@nishagandhi",
+   "slug": "missing",
+   "venue": "Nishagandhi",
+   "start": "2026-12-12T23:30:00+05:30"
+  },
+  {
+   "id": "the-boy-who-counted-cars@1213-0100@tagore",
+   "slug": "the-boy-who-counted-cars",
+   "venue": "Tagore",
+   "start": "2026-12-13T01:00:00+05:30"
+  },
+  {
+   "id": "3-weeks-after@1213-0200@nila",
+   "slug": "3-weeks-after",
+   "venue": "Nila",
+   "start": "2026-12-13T02:00:00+05:30"
+  },
+  {
+   "id": "teenage-sex-and-death-at-camp-miasma@1213-0200@nishagandhi",
+   "slug": "teenage-sex-and-death-at-camp-miasma",
+   "venue": "Nishagandhi",
+   "start": "2026-12-13T02:00:00+05:30"
+  },
+  {
+   "id": "ah-girl@1213-0700@kairali",
+   "slug": "ah-girl",
+   "venue": "Kairali",
+   "start": "2026-12-13T07:00:00+05:30"
+  },
+  {
+   "id": "the-name-of-the-song@1213-0700@kalabhavan",
+   "slug": "the-name-of-the-song",
+   "venue": "Kalabhavan",
+   "start": "2026-12-13T07:00:00+05:30"
+  },
+  {
+   "id": "gems@1213-0900@ajantha",
+   "slug": "gems",
+   "venue": "Ajantha",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "the-days-off@1213-0900@ariesplex-audi-1",
+   "slug": "the-days-off",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "i-rarely-wake-up-dreaming@1213-0900@ariesplex-audi-4",
+   "slug": "i-rarely-wake-up-dreaming",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "atlas-of-the-universe@1213-0900@ariesplex-audi-6",
+   "slug": "atlas-of-the-universe",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "sudeeptham@1213-0900@artech-screen-1",
+   "slug": "sudeeptham",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "chica-checa@1213-0900@artech-screen-3",
+   "slug": "chica-checa",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "language-of-the-wind@1213-0900@artech-screen-4",
+   "slug": "language-of-the-wind",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "variations-on-a-theme@1213-0900@devipriya",
+   "slug": "variations-on-a-theme",
+   "venue": "Devipriya",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "lady@1213-0900@kalabhavan",
+   "slug": "lady",
+   "venue": "Kalabhavan",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "the-river-train@1213-0900@kripa-screen-1",
+   "slug": "the-river-train",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "a-man-of-his-time@1213-0900@kripa-screen-2",
+   "slug": "a-man-of-his-time",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "chicas-tristes@1213-0900@new-theatre-screen-1",
+   "slug": "chicas-tristes",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "ivan-hadoum@1213-0900@new-theatre-screen-2",
+   "slug": "ivan-hadoum",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "like-mother-like-daughter@1213-0900@new-theatre-screen-3",
+   "slug": "like-mother-like-daughter",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "beetlejuice@1213-0900@sree",
+   "slug": "beetlejuice",
+   "venue": "Sree",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "a-fading-man@1213-0900@sree-padmanabha",
+   "slug": "a-fading-man",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-13T09:00:00+05:30"
+  },
+  {
+   "id": "once-upon-a-time-cinema@1213-0915@kairali",
+   "slug": "once-upon-a-time-cinema",
+   "venue": "Kairali",
+   "start": "2026-12-13T09:15:00+05:30"
+  },
+  {
+   "id": "the-soul-whisperer@1213-1000@tagore",
+   "slug": "the-soul-whisperer",
+   "venue": "Tagore",
+   "start": "2026-12-13T10:00:00+05:30"
+  },
+  {
+   "id": "everytime@1213-1100@ariesplex-audi-1",
+   "slug": "everytime",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-13T11:00:00+05:30"
+  },
+  {
+   "id": "the-world-before@1213-1100@ariesplex-audi-6",
+   "slug": "the-world-before",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-13T11:00:00+05:30"
+  },
+  {
+   "id": "letters-from-an-inner-exile@1213-1100@artech-screen-1",
+   "slug": "letters-from-an-inner-exile",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-13T11:00:00+05:30"
+  },
+  {
+   "id": "vida-parayum-munpe@1213-1100@artech-screen-4",
+   "slug": "vida-parayum-munpe",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-13T11:00:00+05:30"
+  },
+  {
+   "id": "murders-too-close-love-too-far@1213-1100@devipriya",
+   "slug": "murders-too-close-love-too-far",
+   "venue": "Devipriya",
+   "start": "2026-12-13T11:00:00+05:30"
+  },
+  {
+   "id": "salvation@1213-1100@kripa-screen-1",
+   "slug": "salvation",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-13T11:00:00+05:30"
+  },
+  {
+   "id": "josephine@1213-1105@new-theatre-screen-1",
+   "slug": "josephine",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-13T11:05:00+05:30"
+  },
+  {
+   "id": "nebula@1213-1110@ajantha",
+   "slug": "nebula",
+   "venue": "Ajantha",
+   "start": "2026-12-13T11:10:00+05:30"
+  },
+  {
+   "id": "the-incomplete-house@1213-1110@kalabhavan",
+   "slug": "the-incomplete-house",
+   "venue": "Kalabhavan",
+   "start": "2026-12-13T11:10:00+05:30"
+  },
+  {
+   "id": "not-gold@1213-1110@sree",
+   "slug": "not-gold",
+   "venue": "Sree",
+   "start": "2026-12-13T11:10:00+05:30"
+  },
+  {
+   "id": "a-real-man@1213-1115@ariesplex-audi-4",
+   "slug": "a-real-man",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-13T11:15:00+05:30"
+  },
+  {
+   "id": "children-of-the-monkey@1213-1115@artech-screen-3",
+   "slug": "children-of-the-monkey",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-13T11:15:00+05:30"
+  },
+  {
+   "id": "padatha-painkili@1213-1115@new-theatre-screen-2",
+   "slug": "padatha-painkili",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-13T11:15:00+05:30"
+  },
+  {
+   "id": "oca@1213-1115@new-theatre-screen-3",
+   "slug": "oca",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-13T11:15:00+05:30"
+  },
+  {
+   "id": "the-chosen-day@1213-1115@sree-padmanabha",
+   "slug": "the-chosen-day",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-13T11:15:00+05:30"
+  },
+  {
+   "id": "the-uncertainty-principle@1213-1125@kairali",
+   "slug": "the-uncertainty-principle",
+   "venue": "Kairali",
+   "start": "2026-12-13T11:25:00+05:30"
+  },
+  {
+   "id": "slumber@1213-1230@tagore",
+   "slug": "slumber",
+   "venue": "Tagore",
+   "start": "2026-12-13T12:30:00+05:30"
+  },
+  {
+   "id": "9-temples-to-heaven@1213-1400@ajantha",
+   "slug": "9-temples-to-heaven",
+   "venue": "Ajantha",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "prem-xl@1213-1400@ariesplex-audi-1",
+   "slug": "prem-xl",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "the-huntress@1213-1400@ariesplex-audi-4",
+   "slug": "the-huntress",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "in-which-annie-gives-it-those-ones@1213-1400@ariesplex-audi-6",
+   "slug": "in-which-annie-gives-it-those-ones",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "nina-roza@1213-1400@artech-screen-1",
+   "slug": "nina-roza",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "in-the-swirls@1213-1400@artech-screen-3",
+   "slug": "in-the-swirls",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "le-faux-soir@1213-1400@artech-screen-4",
+   "slug": "le-faux-soir",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "tied-hands@1213-1400@devipriya",
+   "slug": "tied-hands",
+   "venue": "Devipriya",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "supporting-role@1213-1400@kalabhavan",
+   "slug": "supporting-role",
+   "venue": "Kalabhavan",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "dorothy@1213-1400@kripa-screen-1",
+   "slug": "dorothy",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "at-night@1213-1400@kripa-screen-2",
+   "slug": "at-night",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "congo-boy@1213-1400@new-theatre-screen-1",
+   "slug": "congo-boy",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "the-grey-mare@1213-1400@new-theatre-screen-2",
+   "slug": "the-grey-mare",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "jailppulli@1213-1400@new-theatre-screen-3",
+   "slug": "jailppulli",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "neelakuyil@1213-1400@sree",
+   "slug": "neelakuyil",
+   "venue": "Sree",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "in-my-father-s-room@1213-1400@sree-padmanabha",
+   "slug": "in-my-father-s-room",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-13T14:00:00+05:30"
+  },
+  {
+   "id": "the-seen-and-unseen@1213-1405@kairali",
+   "slug": "the-seen-and-unseen",
+   "venue": "Kairali",
+   "start": "2026-12-13T14:05:00+05:30"
+  },
+  {
+   "id": "people-s-child@1213-1500@tagore",
+   "slug": "people-s-child",
+   "venue": "Tagore",
+   "start": "2026-12-13T15:00:00+05:30"
+  },
+  {
+   "id": "members-of-the-problematic-family@1213-1735@tagore",
+   "slug": "members-of-the-problematic-family",
+   "venue": "Tagore",
+   "start": "2026-12-13T17:35:00+05:30"
+  },
+  {
+   "id": "elephants-in-the-fog@1213-1800@ajantha",
+   "slug": "elephants-in-the-fog",
+   "venue": "Ajantha",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "whispers-of-shadows@1213-1800@ariesplex-audi-1",
+   "slug": "whispers-of-shadows",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "i-matter@1213-1800@ariesplex-audi-4",
+   "slug": "i-matter",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "how-to-divorce-during-the-war@1213-1800@ariesplex-audi-6",
+   "slug": "how-to-divorce-during-the-war",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "hearing@1213-1800@artech-screen-1",
+   "slug": "hearing",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "prosecution@1213-1800@artech-screen-3",
+   "slug": "prosecution",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "be-gone@1213-1800@artech-screen-4",
+   "slug": "be-gone",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "the-miserable-mother@1213-1800@devipriya",
+   "slug": "the-miserable-mother",
+   "venue": "Devipriya",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "leftover@1213-1800@kairali",
+   "slug": "leftover",
+   "venue": "Kairali",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "trace-of-wind@1213-1800@kalabhavan",
+   "slug": "trace-of-wind",
+   "venue": "Kalabhavan",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "an-evening-ballad@1213-1800@kripa-screen-1",
+   "slug": "an-evening-ballad",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "let-us-through-dear-ancestors@1213-1800@kripa-screen-2",
+   "slug": "let-us-through-dear-ancestors",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "a-lone-jamun-tree@1213-1800@new-theatre-screen-1",
+   "slug": "a-lone-jamun-tree",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "heysel-85@1213-1800@new-theatre-screen-2",
+   "slug": "heysel-85",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "halima@1213-1800@new-theatre-screen-3",
+   "slug": "halima",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "hope@1213-1800@nishagandhi",
+   "slug": "hope",
+   "venue": "Nishagandhi",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "staubwelt@1213-1800@sree",
+   "slug": "staubwelt",
+   "venue": "Sree",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "wild-wild-east@1213-1800@sree-padmanabha",
+   "slug": "wild-wild-east",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "id": "urmi@1213-2000@tagore",
+   "slug": "urmi",
+   "venue": "Tagore",
+   "start": "2026-12-13T20:00:00+05:30"
+  },
+  {
+   "id": "a-place-to-heal@1213-2030@ajantha",
+   "slug": "a-place-to-heal",
+   "venue": "Ajantha",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "complaint-no-713317@1213-2030@ariesplex-audi-1",
+   "slug": "complaint-no-713317",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "moonfish@1213-2030@ariesplex-audi-4",
+   "slug": "moonfish",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "ashes@1213-2030@ariesplex-audi-6",
+   "slug": "ashes",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "birds-in-the-dark@1213-2030@artech-screen-3",
+   "slug": "birds-in-the-dark",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "low-expectations@1213-2030@artech-screen-4",
+   "slug": "low-expectations",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "if-i-go-will-they-miss-me@1213-2030@devipriya",
+   "slug": "if-i-go-will-they-miss-me",
+   "venue": "Devipriya",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "you-don-t-belong-here@1213-2030@kripa-screen-1",
+   "slug": "you-don-t-belong-here",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "the-guest@1213-2030@new-theatre-screen-1",
+   "slug": "the-guest",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "four-seasons-in-java@1213-2030@new-theatre-screen-2",
+   "slug": "four-seasons-in-java",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "head-to-head@1213-2030@new-theatre-screen-3",
+   "slug": "head-to-head",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "ria@1213-2030@sree",
+   "slug": "ria",
+   "venue": "Sree",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "the-bad-son@1213-2030@sree-padmanabha",
+   "slug": "the-bad-son",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-13T20:30:00+05:30"
+  },
+  {
+   "id": "rose@1213-2040@kairali",
+   "slug": "rose",
+   "venue": "Kairali",
+   "start": "2026-12-13T20:40:00+05:30"
+  },
+  {
+   "id": "rehmat@1213-2045@artech-screen-1",
+   "slug": "rehmat",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-13T20:45:00+05:30"
+  },
+  {
+   "id": "coward@1213-2100@nila",
+   "slug": "coward",
+   "venue": "Nila",
+   "start": "2026-12-13T21:00:00+05:30"
+  },
+  {
+   "id": "la-la-falls@1213-2115@nishagandhi",
+   "slug": "la-la-falls",
+   "venue": "Nishagandhi",
+   "start": "2026-12-13T21:15:00+05:30"
+  },
+  {
+   "id": "the-bovine-with-the-curved-horns@1213-2300@kalabhavan",
+   "slug": "the-bovine-with-the-curved-horns",
+   "venue": "Kalabhavan",
+   "start": "2026-12-13T23:00:00+05:30"
+  },
+  {
+   "id": "the-holy-boy@1213-2300@sree",
+   "slug": "the-holy-boy",
+   "venue": "Sree",
+   "start": "2026-12-13T23:00:00+05:30"
+  },
+  {
+   "id": "the-boy-who-counted-cars@1213-2330@nishagandhi",
+   "slug": "the-boy-who-counted-cars",
+   "venue": "Nishagandhi",
+   "start": "2026-12-13T23:30:00+05:30"
+  },
+  {
+   "id": "zi@1214-0100@tagore",
+   "slug": "zi",
+   "venue": "Tagore",
+   "start": "2026-12-14T01:00:00+05:30"
+  },
+  {
+   "id": "seven-coloured-dream@1214-0200@nila",
+   "slug": "seven-coloured-dream",
+   "venue": "Nila",
+   "start": "2026-12-14T02:00:00+05:30"
+  },
+  {
+   "id": "the-chosen-day@1214-0700@kairali",
+   "slug": "the-chosen-day",
+   "venue": "Kairali",
+   "start": "2026-12-14T07:00:00+05:30"
+  },
+  {
+   "id": "a-real-man@1214-0700@kalabhavan",
+   "slug": "a-real-man",
+   "venue": "Kalabhavan",
+   "start": "2026-12-14T07:00:00+05:30"
+  },
+  {
+   "id": "head-to-head@1214-0900@ajantha",
+   "slug": "head-to-head",
+   "venue": "Ajantha",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "people-from-the-road@1214-0900@ariesplex-audi-1",
+   "slug": "people-from-the-road",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "the-bovine-with-the-curved-horns@1214-0900@ariesplex-audi-4",
+   "slug": "the-bovine-with-the-curved-horns",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "the-name-of-the-song@1214-0900@ariesplex-audi-6",
+   "slug": "the-name-of-the-song",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "body-of-glass@1214-0900@artech-screen-1",
+   "slug": "body-of-glass",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "moscas@1214-0900@artech-screen-3",
+   "slug": "moscas",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "murders-too-close-love-too-far@1214-0900@artech-screen-4",
+   "slug": "murders-too-close-love-too-far",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "diane-in-the-loop@1214-0900@devipriya",
+   "slug": "diane-in-the-loop",
+   "venue": "Devipriya",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "heysel-85@1214-0900@kairali",
+   "slug": "heysel-85",
+   "venue": "Kairali",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "special-friend@1214-0900@kalabhavan",
+   "slug": "special-friend",
+   "venue": "Kalabhavan",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "trace-of-wind@1214-0900@kripa-screen-1",
+   "slug": "trace-of-wind",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "children-of-the-monkey@1214-0900@kripa-screen-2",
+   "slug": "children-of-the-monkey",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "an-evening-ballad@1214-0900@new-theatre-screen-1",
+   "slug": "an-evening-ballad",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "jim-queen@1214-0900@new-theatre-screen-2",
+   "slug": "jim-queen",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "la-la-falls@1214-0900@new-theatre-screen-3",
+   "slug": "la-la-falls",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "ria@1214-0900@sree",
+   "slug": "ria",
+   "venue": "Sree",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "rose@1214-0900@sree-padmanabha",
+   "slug": "rose",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-14T09:00:00+05:30"
+  },
+  {
+   "id": "selvi@1214-1000@tagore",
+   "slug": "selvi",
+   "venue": "Tagore",
+   "start": "2026-12-14T10:00:00+05:30"
+  },
+  {
+   "id": "the-idiot-s@1214-1100@ajantha",
+   "slug": "the-idiot-s",
+   "venue": "Ajantha",
+   "start": "2026-12-14T11:00:00+05:30"
+  },
+  {
+   "id": "the-guest@1214-1100@ariesplex-audi-1",
+   "slug": "the-guest",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-14T11:00:00+05:30"
+  },
+  {
+   "id": "chaogtu-with-sarula@1214-1100@ariesplex-audi-4",
+   "slug": "chaogtu-with-sarula",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-14T11:00:00+05:30"
+  },
+  {
+   "id": "the-huntress@1214-1100@ariesplex-audi-6",
+   "slug": "the-huntress",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-14T11:00:00+05:30"
+  },
+  {
+   "id": "a-man-of-his-time@1214-1100@kripa-screen-1",
+   "slug": "a-man-of-his-time",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-14T11:00:00+05:30"
+  },
+  {
+   "id": "the-beloved@1214-1100@new-theatre-screen-2",
+   "slug": "the-beloved",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-14T11:00:00+05:30"
+  },
+  {
+   "id": "shame-and-money@1214-1105@artech-screen-1",
+   "slug": "shame-and-money",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-14T11:05:00+05:30"
+  },
+  {
+   "id": "like-mother-like-daughter@1214-1105@artech-screen-4",
+   "slug": "like-mother-like-daughter",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-14T11:05:00+05:30"
+  },
+  {
+   "id": "9-temples-to-heaven@1214-1105@new-theatre-screen-3",
+   "slug": "9-temples-to-heaven",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-14T11:05:00+05:30"
+  },
+  {
+   "id": "let-us-through-dear-ancestors@1214-1110@devipriya",
+   "slug": "let-us-through-dear-ancestors",
+   "venue": "Devipriya",
+   "start": "2026-12-14T11:10:00+05:30"
+  },
+  {
+   "id": "fatherland@1214-1110@kairali",
+   "slug": "fatherland",
+   "venue": "Kairali",
+   "start": "2026-12-14T11:10:00+05:30"
+  },
+  {
+   "id": "zogsool@1214-1110@new-theatre-screen-1",
+   "slug": "zogsool",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-14T11:10:00+05:30"
+  },
+  {
+   "id": "fruit-gathering@1214-1110@sree",
+   "slug": "fruit-gathering",
+   "venue": "Sree",
+   "start": "2026-12-14T11:10:00+05:30"
+  },
+  {
+   "id": "hunter-s-moon@1214-1110@sree-padmanabha",
+   "slug": "hunter-s-moon",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-14T11:10:00+05:30"
+  },
+  {
+   "id": "i-matter@1214-1115@artech-screen-3",
+   "slug": "i-matter",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-14T11:15:00+05:30"
+  },
+  {
+   "id": "josephine@1214-1115@kalabhavan",
+   "slug": "josephine",
+   "venue": "Kalabhavan",
+   "start": "2026-12-14T11:15:00+05:30"
+  },
+  {
+   "id": "i-am-mario@1214-1230@tagore",
+   "slug": "i-am-mario",
+   "venue": "Tagore",
+   "start": "2026-12-14T12:30:00+05:30"
+  },
+  {
+   "id": "take-me-home@1214-1400@ajantha",
+   "slug": "take-me-home",
+   "venue": "Ajantha",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "the-ink-stained-hand-and-the-missing-thumb@1214-1400@ariesplex-audi-1",
+   "slug": "the-ink-stained-hand-and-the-missing-thumb",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "wild-wild-east@1214-1400@ariesplex-audi-4",
+   "slug": "wild-wild-east",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "letters-from-an-inner-exile@1214-1400@ariesplex-audi-6",
+   "slug": "letters-from-an-inner-exile",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "forever-your-maternal-animal@1214-1400@artech-screen-1",
+   "slug": "forever-your-maternal-animal",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "a-day-in-the-life-of-jo-chapter-phaedra@1214-1400@artech-screen-3",
+   "slug": "a-day-in-the-life-of-jo-chapter-phaedra",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "ivan-hadoum@1214-1400@artech-screen-4",
+   "slug": "ivan-hadoum",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "little-mum@1214-1400@kairali",
+   "slug": "little-mum",
+   "venue": "Kairali",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "nowhere-to-lay-my-eyes@1214-1400@kalabhavan",
+   "slug": "nowhere-to-lay-my-eyes",
+   "venue": "Kalabhavan",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "dorothy@1214-1400@kripa-screen-2",
+   "slug": "dorothy",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "elephants-in-the-fog@1214-1400@new-theatre-screen-1",
+   "slug": "elephants-in-the-fog",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "off-the-stage@1214-1400@new-theatre-screen-2",
+   "slug": "off-the-stage",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "if-i-go-will-they-miss-me@1214-1400@new-theatre-screen-3",
+   "slug": "if-i-go-will-they-miss-me",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "i-plant-my-hand-in-the-garden@1214-1400@sree",
+   "slug": "i-plant-my-hand-in-the-garden",
+   "venue": "Sree",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "son-mother@1214-1400@sree-padmanabha",
+   "slug": "son-mother",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-14T14:00:00+05:30"
+  },
+  {
+   "id": "urmi@1214-1410@kripa-screen-1",
+   "slug": "urmi",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-14T14:10:00+05:30"
+  },
+  {
+   "id": "four-seasons-in-java@1214-1420@devipriya",
+   "slug": "four-seasons-in-java",
+   "venue": "Devipriya",
+   "start": "2026-12-14T14:20:00+05:30"
+  },
+  {
+   "id": "not-a-cinema@1214-1500@tagore",
+   "slug": "not-a-cinema",
+   "venue": "Tagore",
+   "start": "2026-12-14T15:00:00+05:30"
+  },
+  {
+   "id": "gugu-s-world@1214-1730@tagore",
+   "slug": "gugu-s-world",
+   "venue": "Tagore",
+   "start": "2026-12-14T17:30:00+05:30"
+  },
+  {
+   "id": "soumsoum-the-night-of-the-stars@1214-1800@ajantha",
+   "slug": "soumsoum-the-night-of-the-stars",
+   "venue": "Ajantha",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "lovers-in-the-blue-night@1214-1800@ariesplex-audi-1",
+   "slug": "lovers-in-the-blue-night",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "the-friend-s-house-is-here@1214-1800@ariesplex-audi-4",
+   "slug": "the-friend-s-house-is-here",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "and-something-else@1214-1800@ariesplex-audi-6",
+   "slug": "and-something-else",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "a-long-winter@1214-1800@artech-screen-1",
+   "slug": "a-long-winter",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "prosecution@1214-1800@artech-screen-3",
+   "slug": "prosecution",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "a-good-little-soldier@1214-1800@artech-screen-4",
+   "slug": "a-good-little-soldier",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "at-night@1214-1800@devipriya",
+   "slug": "at-night",
+   "venue": "Devipriya",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "tharkkam@1214-1800@kairali",
+   "slug": "tharkkam",
+   "venue": "Kairali",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "ashes-and-diamonds@1214-1800@kalabhavan",
+   "slug": "ashes-and-diamonds",
+   "venue": "Kalabhavan",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "queen-at-sea@1214-1800@kripa-screen-1",
+   "slug": "queen-at-sea",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "a-duck-tale@1214-1800@kripa-screen-2",
+   "slug": "a-duck-tale",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "chica-checa@1214-1800@new-theatre-screen-1",
+   "slug": "chica-checa",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "in-a-whisper@1214-1800@new-theatre-screen-2",
+   "slug": "in-a-whisper",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "the-garden-we-dreamed@1214-1800@new-theatre-screen-3",
+   "slug": "the-garden-we-dreamed",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "rehmat@1214-1800@nishagandhi",
+   "slug": "rehmat",
+   "venue": "Nishagandhi",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "master-bantoo@1214-1800@sree",
+   "slug": "master-bantoo",
+   "venue": "Sree",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "the-uncertainty-principle@1214-1800@sree-padmanabha",
+   "slug": "the-uncertainty-principle",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "id": "embers@1214-2000@tagore",
+   "slug": "embers",
+   "venue": "Tagore",
+   "start": "2026-12-14T20:00:00+05:30"
+  },
+  {
+   "id": "krux@1214-2030@ajantha",
+   "slug": "krux",
+   "venue": "Ajantha",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "filipinana@1214-2030@ariesplex-audi-1",
+   "slug": "filipinana",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "supporting-role@1214-2030@ariesplex-audi-4",
+   "slug": "supporting-role",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "about-an-intimate-matter@1214-2030@ariesplex-audi-6",
+   "slug": "about-an-intimate-matter",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "gems@1214-2030@artech-screen-3",
+   "slug": "gems",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "bitter-christmas@1214-2030@artech-screen-4",
+   "slug": "bitter-christmas",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "language-of-the-wind@1214-2030@devipriya",
+   "slug": "language-of-the-wind",
+   "venue": "Devipriya",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "the-dreamed-adventure@1214-2030@kairali",
+   "slug": "the-dreamed-adventure",
+   "venue": "Kairali",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "the-soul-whisperer@1214-2030@kripa-screen-2",
+   "slug": "the-soul-whisperer",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "metro-paramo@1214-2030@new-theatre-screen-1",
+   "slug": "metro-paramo",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "union-county@1214-2030@new-theatre-screen-2",
+   "slug": "union-county",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "home-stories@1214-2030@new-theatre-screen-3",
+   "slug": "home-stories",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-14T20:30:00+05:30"
+  },
+  {
+   "id": "the-education-of-jane-cumming@1214-2035@artech-screen-1",
+   "slug": "the-education-of-jane-cumming",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-14T20:35:00+05:30"
+  },
+  {
+   "id": "falling-house@1214-2040@kripa-screen-1",
+   "slug": "falling-house",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-14T20:40:00+05:30"
+  },
+  {
+   "id": "eko@1214-2040@sree-padmanabha",
+   "slug": "eko",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-14T20:40:00+05:30"
+  },
+  {
+   "id": "the-miserable-mother@1214-2045@sree",
+   "slug": "the-miserable-mother",
+   "venue": "Sree",
+   "start": "2026-12-14T20:45:00+05:30"
+  },
+  {
+   "id": "not-gold@1214-2115@nishagandhi",
+   "slug": "not-gold",
+   "venue": "Nishagandhi",
+   "start": "2026-12-14T21:15:00+05:30"
+  },
+  {
+   "id": "titanic-ocean@1214-2300@kalabhavan",
+   "slug": "titanic-ocean",
+   "venue": "Kalabhavan",
+   "start": "2026-12-14T23:00:00+05:30"
+  },
+  {
+   "id": "jeanne-dielman-23-commerce-quay-1080-brussels@1214-2300@sree",
+   "slug": "jeanne-dielman-23-commerce-quay-1080-brussels",
+   "venue": "Sree",
+   "start": "2026-12-14T23:00:00+05:30"
+  },
+  {
+   "id": "3-weeks-after@1214-2330@nishagandhi",
+   "slug": "3-weeks-after",
+   "venue": "Nishagandhi",
+   "start": "2026-12-14T23:30:00+05:30"
+  },
+  {
+   "id": "missing@1215-0100@tagore",
+   "slug": "missing",
+   "venue": "Tagore",
+   "start": "2026-12-15T01:00:00+05:30"
+  },
+  {
+   "id": "hearing@1215-0200@nila",
+   "slug": "hearing",
+   "venue": "Nila",
+   "start": "2026-12-15T02:00:00+05:30"
+  },
+  {
+   "id": "beyond-the-clouds@1215-0200@nishagandhi",
+   "slug": "beyond-the-clouds",
+   "venue": "Nishagandhi",
+   "start": "2026-12-15T02:00:00+05:30"
+  },
+  {
+   "id": "miss-mermaid@1215-0700@nila",
+   "slug": "miss-mermaid",
+   "venue": "Nila",
+   "start": "2026-12-15T07:00:00+05:30"
+  },
+  {
+   "id": "tied-hands@1215-0900@ajantha",
+   "slug": "tied-hands",
+   "venue": "Ajantha",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "i-rarely-wake-up-dreaming@1215-0900@ariesplex-audi-1",
+   "slug": "i-rarely-wake-up-dreaming",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "the-mainland@1215-0900@ariesplex-audi-4",
+   "slug": "the-mainland",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "the-idiot-s@1215-0900@ariesplex-audi-6",
+   "slug": "the-idiot-s",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "double-freedom@1215-0900@artech-screen-1",
+   "slug": "double-freedom",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "judas@1215-0900@artech-screen-3",
+   "slug": "judas",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "the-black-ball@1215-0900@artech-screen-4",
+   "slug": "the-black-ball",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "parallel-tales@1215-0900@devipriya",
+   "slug": "parallel-tales",
+   "venue": "Devipriya",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "the-diary-of-a-chambermaid@1215-0900@kairali",
+   "slug": "the-diary-of-a-chambermaid",
+   "venue": "Kairali",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "balcanica@1215-0900@kalabhavan",
+   "slug": "balcanica",
+   "venue": "Kalabhavan",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "the-man-who-came-with-the-snow@1215-0900@kripa-screen-2",
+   "slug": "the-man-who-came-with-the-snow",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "a-new-dawn@1215-0900@new-theatre-screen-1",
+   "slug": "a-new-dawn",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "iron-boy@1215-0900@new-theatre-screen-2",
+   "slug": "iron-boy",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "moths@1215-0900@new-theatre-screen-3",
+   "slug": "moths",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "a-duck-tale@1215-0900@sree",
+   "slug": "a-duck-tale",
+   "venue": "Sree",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "the-general@1215-0900@sree-padmanabha",
+   "slug": "the-general",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-15T09:00:00+05:30"
+  },
+  {
+   "id": "a-million-yard-stare@1215-1000@kripa-screen-1",
+   "slug": "a-million-yard-stare",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-15T10:00:00+05:30"
+  },
+  {
+   "id": "ouroboros@1215-1000@tagore",
+   "slug": "ouroboros",
+   "venue": "Tagore",
+   "start": "2026-12-15T10:00:00+05:30"
+  },
+  {
+   "id": "growth-of-the-soil@1215-1100@artech-screen-3",
+   "slug": "growth-of-the-soil",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-15T11:00:00+05:30"
+  },
+  {
+   "id": "the-birthday-party@1215-1100@kalabhavan",
+   "slug": "the-birthday-party",
+   "venue": "Kalabhavan",
+   "start": "2026-12-15T11:00:00+05:30"
+  },
+  {
+   "id": "black-money-for-white-nights@1215-1100@kripa-screen-2",
+   "slug": "black-money-for-white-nights",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-15T11:00:00+05:30"
+  },
+  {
+   "id": "tomboy@1215-1100@new-theatre-screen-1",
+   "slug": "tomboy",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-15T11:00:00+05:30"
+  },
+  {
+   "id": "how-to-divorce-during-the-war@1215-1100@new-theatre-screen-3",
+   "slug": "how-to-divorce-during-the-war",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-15T11:00:00+05:30"
+  },
+  {
+   "id": "falling-house@1215-1100@sree-padmanabha",
+   "slug": "falling-house",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-15T11:00:00+05:30"
+  },
+  {
+   "id": "on-edge@1215-1115@ajantha",
+   "slug": "on-edge",
+   "venue": "Ajantha",
+   "start": "2026-12-15T11:15:00+05:30"
+  },
+  {
+   "id": "slumber@1215-1115@ariesplex-audi-1",
+   "slug": "slumber",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-15T11:15:00+05:30"
+  },
+  {
+   "id": "a-place-to-heal@1215-1115@ariesplex-audi-4",
+   "slug": "a-place-to-heal",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-15T11:15:00+05:30"
+  },
+  {
+   "id": "the-days-off@1215-1115@artech-screen-1",
+   "slug": "the-days-off",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-15T11:15:00+05:30"
+  },
+  {
+   "id": "not-a-cinema@1215-1115@kairali",
+   "slug": "not-a-cinema",
+   "venue": "Kairali",
+   "start": "2026-12-15T11:15:00+05:30"
+  },
+  {
+   "id": "they-come-out-of-margo@1215-1115@new-theatre-screen-2",
+   "slug": "they-come-out-of-margo",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-15T11:15:00+05:30"
+  },
+  {
+   "id": "wolf-and-sheep@1215-1230@sree",
+   "slug": "wolf-and-sheep",
+   "venue": "Sree",
+   "start": "2026-12-15T12:30:00+05:30"
+  },
+  {
+   "id": "silenced-nights@1215-1230@tagore",
+   "slug": "silenced-nights",
+   "venue": "Tagore",
+   "start": "2026-12-15T12:30:00+05:30"
+  },
+  {
+   "id": "low-expectations@1215-1400@ajantha",
+   "slug": "low-expectations",
+   "venue": "Ajantha",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "leftover@1215-1400@ariesplex-audi-1",
+   "slug": "leftover",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "the-world-before@1215-1400@ariesplex-audi-4",
+   "slug": "the-world-before",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "thirteen-in-gaza@1215-1400@ariesplex-audi-6",
+   "slug": "thirteen-in-gaza",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "house-of-the-wind@1215-1400@artech-screen-1",
+   "slug": "house-of-the-wind",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "whispers-of-shadows@1215-1400@artech-screen-4",
+   "slug": "whispers-of-shadows",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "gabbeh@1215-1400@devipriya",
+   "slug": "gabbeh",
+   "venue": "Devipriya",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "aqui@1215-1400@kalabhavan",
+   "slug": "aqui",
+   "venue": "Kalabhavan",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "all-of-a-sudden@1215-1400@kripa-screen-1",
+   "slug": "all-of-a-sudden",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "a-bit-of-light@1215-1400@kripa-screen-2",
+   "slug": "a-bit-of-light",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "you-don-t-belong-here@1215-1400@new-theatre-screen-1",
+   "slug": "you-don-t-belong-here",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "le-faux-soir@1215-1400@new-theatre-screen-2",
+   "slug": "le-faux-soir",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "murappennu@1215-1400@new-theatre-screen-3",
+   "slug": "murappennu",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "minotaur@1215-1400@sree-padmanabha",
+   "slug": "minotaur",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-15T14:00:00+05:30"
+  },
+  {
+   "id": "children-of-the-monkey@1215-1415@artech-screen-3",
+   "slug": "children-of-the-monkey",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-15T14:15:00+05:30"
+  },
+  {
+   "id": "spring@1215-1500@kairali",
+   "slug": "spring",
+   "venue": "Kairali",
+   "start": "2026-12-15T15:00:00+05:30"
+  },
+  {
+   "id": "no-good-men@1215-1500@sree",
+   "slug": "no-good-men",
+   "venue": "Sree",
+   "start": "2026-12-15T15:00:00+05:30"
+  },
+  {
+   "id": "the-silent-virgin@1215-1500@tagore",
+   "slug": "the-silent-virgin",
+   "venue": "Tagore",
+   "start": "2026-12-15T15:00:00+05:30"
+  },
+  {
+   "id": "time-of-love@1215-1730@new-theatre-screen-1",
+   "slug": "time-of-love",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-15T17:30:00+05:30"
+  },
+  {
+   "id": "the-president@1215-1730@new-theatre-screen-3",
+   "slug": "the-president",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-15T17:30:00+05:30"
+  },
+  {
+   "id": "salvation@1215-1745@ariesplex-audi-1",
+   "slug": "salvation",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-15T17:45:00+05:30"
+  },
+  {
+   "id": "sweet-violence@1215-1745@tagore",
+   "slug": "sweet-violence",
+   "venue": "Tagore",
+   "start": "2026-12-15T17:45:00+05:30"
+  },
+  {
+   "id": "the-dog@1215-1800@ajantha",
+   "slug": "the-dog",
+   "venue": "Ajantha",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "the-river-train@1215-1800@ariesplex-audi-4",
+   "slug": "the-river-train",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "the-bad-son@1215-1800@ariesplex-audi-6",
+   "slug": "the-bad-son",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "ashes@1215-1800@artech-screen-1",
+   "slug": "ashes",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "fjord@1215-1800@artech-screen-3",
+   "slug": "fjord",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "the-meltdown@1215-1800@artech-screen-4",
+   "slug": "the-meltdown",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "dune@1215-1800@devipriya",
+   "slug": "dune",
+   "venue": "Devipriya",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "congo-boy@1215-1800@kairali",
+   "slug": "congo-boy",
+   "venue": "Kairali",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "yesterday-the-eye-didn-t-sleep@1215-1800@kalabhavan",
+   "slug": "yesterday-the-eye-didn-t-sleep",
+   "venue": "Kalabhavan",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "djam@1215-1800@kripa-screen-1",
+   "slug": "djam",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "visitation@1215-1800@kripa-screen-2",
+   "slug": "visitation",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "in-my-father-s-room@1215-1800@new-theatre-screen-2",
+   "slug": "in-my-father-s-room",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "not-at-home@1215-1800@nila",
+   "slug": "not-at-home",
+   "venue": "Nila",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "people-s-child@1215-1800@nishagandhi",
+   "slug": "people-s-child",
+   "venue": "Nishagandhi",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "members-of-the-problematic-family@1215-1800@sree",
+   "slug": "members-of-the-problematic-family",
+   "venue": "Sree",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "ghost-song@1215-1800@sree-padmanabha",
+   "slug": "ghost-song",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "id": "kallalan@1215-2015@tagore",
+   "slug": "kallalan",
+   "venue": "Tagore",
+   "start": "2026-12-15T20:15:00+05:30"
+  },
+  {
+   "id": "coward@1215-2030@ajantha",
+   "slug": "coward",
+   "venue": "Ajantha",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "nina-roza@1215-2030@ariesplex-audi-1",
+   "slug": "nina-roza",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "everytime@1215-2030@ariesplex-audi-4",
+   "slug": "everytime",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "oca@1215-2030@ariesplex-audi-6",
+   "slug": "oca",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "dorothy@1215-2030@artech-screen-1",
+   "slug": "dorothy",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "safe-exit@1215-2030@artech-screen-4",
+   "slug": "safe-exit",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "lovers-in-the-blue-night@1215-2030@kairali",
+   "slug": "lovers-in-the-blue-night",
+   "venue": "Kairali",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "chronicles-from-the-siege@1215-2030@kalabhavan",
+   "slug": "chronicles-from-the-siege",
+   "venue": "Kalabhavan",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "roya@1215-2030@kripa-screen-1",
+   "slug": "roya",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "the-soul-whisperer@1215-2030@new-theatre-screen-1",
+   "slug": "the-soul-whisperer",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "sheep-in-the-box@1215-2030@new-theatre-screen-2",
+   "slug": "sheep-in-the-box",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "the-silence@1215-2030@new-theatre-screen-3",
+   "slug": "the-silence",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "master@1215-2030@nila",
+   "slug": "master",
+   "venue": "Nila",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "talk-to-her@1215-2030@sree",
+   "slug": "talk-to-her",
+   "venue": "Sree",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "bucking-fastard@1215-2030@sree-padmanabha",
+   "slug": "bucking-fastard",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-15T20:30:00+05:30"
+  },
+  {
+   "id": "the-age-of-goodbyes@1215-2045@kripa-screen-2",
+   "slug": "the-age-of-goodbyes",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-15T20:45:00+05:30"
+  },
+  {
+   "id": "no-paradise-if-you-are-killed-by-a-woman@1215-2100@devipriya",
+   "slug": "no-paradise-if-you-are-killed-by-a-woman",
+   "venue": "Devipriya",
+   "start": "2026-12-15T21:00:00+05:30"
+  },
+  {
+   "id": "my-north@1215-2100@nishagandhi",
+   "slug": "my-north",
+   "venue": "Nishagandhi",
+   "start": "2026-12-15T21:00:00+05:30"
+  },
+  {
+   "id": "demons@1215-2300@ariesplex-audi-1",
+   "slug": "demons",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-15T23:00:00+05:30"
+  },
+  {
+   "id": "the-headless-woman@1215-2300@ariesplex-audi-6",
+   "slug": "the-headless-woman",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-15T23:00:00+05:30"
+  },
+  {
+   "id": "the-samurai-and-the-prisoner@1215-2300@artech-screen-3",
+   "slug": "the-samurai-and-the-prisoner",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-15T23:00:00+05:30"
+  },
+  {
+   "id": "children-untold@1215-2300@kairali",
+   "slug": "children-untold",
+   "venue": "Kairali",
+   "start": "2026-12-15T23:00:00+05:30"
+  },
+  {
+   "id": "a-lone-jamun-tree@1215-2300@kalabhavan",
+   "slug": "a-lone-jamun-tree",
+   "venue": "Kalabhavan",
+   "start": "2026-12-15T23:00:00+05:30"
+  },
+  {
+   "id": "my-son-my-precious@1215-2300@kripa-screen-1",
+   "slug": "my-son-my-precious",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-15T23:00:00+05:30"
+  },
+  {
+   "id": "love-is-the-monster@1215-2300@sree",
+   "slug": "love-is-the-monster",
+   "venue": "Sree",
+   "start": "2026-12-15T23:00:00+05:30"
+  },
+  {
+   "id": "sidney-lumet-s-birthday@1215-2300@tagore",
+   "slug": "sidney-lumet-s-birthday",
+   "venue": "Tagore",
+   "start": "2026-12-15T23:00:00+05:30"
+  },
+  {
+   "id": "bedford-park@1215-2315@ajantha",
+   "slug": "bedford-park",
+   "venue": "Ajantha",
+   "start": "2026-12-15T23:15:00+05:30"
+  },
+  {
+   "id": "my-wife-cries@1215-2315@nila",
+   "slug": "my-wife-cries",
+   "venue": "Nila",
+   "start": "2026-12-15T23:15:00+05:30"
+  },
+  {
+   "id": "the-fox-king@1215-2330@ariesplex-audi-4",
+   "slug": "the-fox-king",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-15T23:30:00+05:30"
+  },
+  {
+   "id": "girlsblade@1215-2330@devipriya",
+   "slug": "girlsblade",
+   "venue": "Devipriya",
+   "start": "2026-12-15T23:30:00+05:30"
+  },
+  {
+   "id": "girlhood@1215-2330@nishagandhi",
+   "slug": "girlhood",
+   "venue": "Nishagandhi",
+   "start": "2026-12-15T23:30:00+05:30"
+  },
+  {
+   "id": "the-violinist@1216-0200@nila",
+   "slug": "the-violinist",
+   "venue": "Nila",
+   "start": "2026-12-16T02:00:00+05:30"
+  },
+  {
+   "id": "sukho-island@1216-0200@nishagandhi",
+   "slug": "sukho-island",
+   "venue": "Nishagandhi",
+   "start": "2026-12-16T02:00:00+05:30"
+  },
+  {
+   "id": "you-don-t-belong-here@1216-0700@kairali",
+   "slug": "you-don-t-belong-here",
+   "venue": "Kairali",
+   "start": "2026-12-16T07:00:00+05:30"
+  },
+  {
+   "id": "i-plant-my-hand-in-the-garden@1216-0700@nila",
+   "slug": "i-plant-my-hand-in-the-garden",
+   "venue": "Nila",
+   "start": "2026-12-16T07:00:00+05:30"
+  },
+  {
+   "id": "i-am-mario@1216-0845@sree",
+   "slug": "i-am-mario",
+   "venue": "Sree",
+   "start": "2026-12-16T08:45:00+05:30"
+  },
+  {
+   "id": "moths@1216-0900@ajantha",
+   "slug": "moths",
+   "venue": "Ajantha",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "urmi@1216-0900@ariesplex-audi-1",
+   "slug": "urmi",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "the-miserable-mother@1216-0900@ariesplex-audi-4",
+   "slug": "the-miserable-mother",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "krux@1216-0900@ariesplex-audi-6",
+   "slug": "krux",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "the-mainland@1216-0900@artech-screen-1",
+   "slug": "the-mainland",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "moonfish@1216-0900@artech-screen-3",
+   "slug": "moonfish",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "aqui@1216-0900@artech-screen-4",
+   "slug": "aqui",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "they-come-out-of-margo@1216-0900@devipriya",
+   "slug": "they-come-out-of-margo",
+   "venue": "Devipriya",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "the-diary-of-a-chambermaid@1216-0900@kalabhavan",
+   "slug": "the-diary-of-a-chambermaid",
+   "venue": "Kalabhavan",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "gabbeh@1216-0900@kripa-screen-1",
+   "slug": "gabbeh",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "black-money-for-white-nights@1216-0900@kripa-screen-2",
+   "slug": "black-money-for-white-nights",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "sidney-lumet-s-birthday@1216-0900@new-theatre-screen-1",
+   "slug": "sidney-lumet-s-birthday",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "stray-dogs@1216-0900@new-theatre-screen-2",
+   "slug": "stray-dogs",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "metro-paramo@1216-0900@new-theatre-screen-3",
+   "slug": "metro-paramo",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "iron-boy@1216-0900@sree-padmanabha",
+   "slug": "iron-boy",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-16T09:00:00+05:30"
+  },
+  {
+   "id": "mosco@1216-1000@tagore",
+   "slug": "mosco",
+   "venue": "Tagore",
+   "start": "2026-12-16T10:00:00+05:30"
+  },
+  {
+   "id": "the-black-ball@1216-1100@ajantha",
+   "slug": "the-black-ball",
+   "venue": "Ajantha",
+   "start": "2026-12-16T11:00:00+05:30"
+  },
+  {
+   "id": "fjord@1216-1100@ariesplex-audi-1",
+   "slug": "fjord",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-16T11:00:00+05:30"
+  },
+  {
+   "id": "heysel-85@1216-1100@ariesplex-audi-4",
+   "slug": "heysel-85",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-16T11:00:00+05:30"
+  },
+  {
+   "id": "a-good-little-soldier@1216-1100@kairali",
+   "slug": "a-good-little-soldier",
+   "venue": "Kairali",
+   "start": "2026-12-16T11:00:00+05:30"
+  },
+  {
+   "id": "our-share-of-sand@1216-1100@kripa-screen-1",
+   "slug": "our-share-of-sand",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-16T11:00:00+05:30"
+  },
+  {
+   "id": "demons@1216-1100@new-theatre-screen-2",
+   "slug": "demons",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-16T11:00:00+05:30"
+  },
+  {
+   "id": "a-new-dawn@1216-1100@new-theatre-screen-3",
+   "slug": "a-new-dawn",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-16T11:00:00+05:30"
+  },
+  {
+   "id": "children-untold@1216-1100@sree",
+   "slug": "children-untold",
+   "venue": "Sree",
+   "start": "2026-12-16T11:00:00+05:30"
+  },
+  {
+   "id": "silenced-nights@1216-1115@ariesplex-audi-6",
+   "slug": "silenced-nights",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-16T11:15:00+05:30"
+  },
+  {
+   "id": "soumsoum-the-night-of-the-stars@1216-1115@artech-screen-1",
+   "slug": "soumsoum-the-night-of-the-stars",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-16T11:15:00+05:30"
+  },
+  {
+   "id": "sheep-in-the-box@1216-1115@artech-screen-3",
+   "slug": "sheep-in-the-box",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-16T11:15:00+05:30"
+  },
+  {
+   "id": "two-legged-horse@1216-1115@devipriya",
+   "slug": "two-legged-horse",
+   "venue": "Devipriya",
+   "start": "2026-12-16T11:15:00+05:30"
+  },
+  {
+   "id": "eko@1216-1115@kalabhavan",
+   "slug": "eko",
+   "venue": "Kalabhavan",
+   "start": "2026-12-16T11:15:00+05:30"
+  },
+  {
+   "id": "my-north@1216-1115@kripa-screen-2",
+   "slug": "my-north",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-16T11:15:00+05:30"
+  },
+  {
+   "id": "bucking-fastard@1216-1115@new-theatre-screen-1",
+   "slug": "bucking-fastard",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-16T11:15:00+05:30"
+  },
+  {
+   "id": "a-journey-on-foot@1216-1115@sree-padmanabha",
+   "slug": "a-journey-on-foot",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-16T11:15:00+05:30"
+  },
+  {
+   "id": "rivo-rukiyah@1216-1230@tagore",
+   "slug": "rivo-rukiyah",
+   "venue": "Tagore",
+   "start": "2026-12-16T12:30:00+05:30"
+  },
+  {
+   "id": "ghost-song@1216-1400@ariesplex-audi-4",
+   "slug": "ghost-song",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "prosecution@1216-1400@ariesplex-audi-6",
+   "slug": "prosecution",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "coward@1216-1400@artech-screen-1",
+   "slug": "coward",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "petty-thieves@1216-1400@artech-screen-3",
+   "slug": "petty-thieves",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "hope@1216-1400@artech-screen-4",
+   "slug": "hope",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "fragility-little-taleteller@1216-1400@devipriya",
+   "slug": "fragility-little-taleteller",
+   "venue": "Devipriya",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "birds-in-the-dark@1216-1400@kairali",
+   "slug": "birds-in-the-dark",
+   "venue": "Kairali",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "no-paradise-if-you-are-killed-by-a-woman@1216-1400@kalabhavan",
+   "slug": "no-paradise-if-you-are-killed-by-a-woman",
+   "venue": "Kalabhavan",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "balcanica@1216-1400@kripa-screen-1",
+   "slug": "balcanica",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "minotaur@1216-1400@kripa-screen-2",
+   "slug": "minotaur",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "parallel-tales@1216-1400@new-theatre-screen-1",
+   "slug": "parallel-tales",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "girlsblade@1216-1400@new-theatre-screen-2",
+   "slug": "girlsblade",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "strawberries@1216-1400@new-theatre-screen-3",
+   "slug": "strawberries",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "the-president@1216-1400@sree-padmanabha",
+   "slug": "the-president",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-16T14:00:00+05:30"
+  },
+  {
+   "id": "and-something-else@1216-1415@ajantha",
+   "slug": "and-something-else",
+   "venue": "Ajantha",
+   "start": "2026-12-16T14:15:00+05:30"
+  },
+  {
+   "id": "people-from-the-road@1216-1415@ariesplex-audi-1",
+   "slug": "people-from-the-road",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-16T14:15:00+05:30"
+  },
+  {
+   "id": "forever-your-maternal-animal@1216-1415@sree",
+   "slug": "forever-your-maternal-animal",
+   "venue": "Sree",
+   "start": "2026-12-16T14:15:00+05:30"
+  },
+  {
+   "id": "domestic-circus@1216-1500@tagore",
+   "slug": "domestic-circus",
+   "venue": "Tagore",
+   "start": "2026-12-16T15:00:00+05:30"
+  },
+  {
+   "id": "titanic-ocean@1216-1730@ajantha",
+   "slug": "titanic-ocean",
+   "venue": "Ajantha",
+   "start": "2026-12-16T17:30:00+05:30"
+  },
+  {
+   "id": "a-long-winter@1216-1730@ariesplex-audi-1",
+   "slug": "a-long-winter",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-16T17:30:00+05:30"
+  },
+  {
+   "id": "i-rarely-wake-up-dreaming@1216-1730@ariesplex-audi-6",
+   "slug": "i-rarely-wake-up-dreaming",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-16T17:30:00+05:30"
+  },
+  {
+   "id": "the-silence@1216-1730@kripa-screen-1",
+   "slug": "the-silence",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-16T17:30:00+05:30"
+  },
+  {
+   "id": "a-million-yard-stare@1216-1730@new-theatre-screen-2",
+   "slug": "a-million-yard-stare",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-16T17:30:00+05:30"
+  },
+  {
+   "id": "master@1216-1730@sree-padmanabha",
+   "slug": "master",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-16T17:30:00+05:30"
+  },
+  {
+   "id": "talk-to-her@1216-1730@tagore",
+   "slug": "talk-to-her",
+   "venue": "Tagore",
+   "start": "2026-12-16T17:30:00+05:30"
+  },
+  {
+   "id": "people-s-child@1216-1745@artech-screen-1",
+   "slug": "people-s-child",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-16T17:45:00+05:30"
+  },
+  {
+   "id": "about-an-intimate-matter@1216-1800@ariesplex-audi-4",
+   "slug": "about-an-intimate-matter",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "chicas-tristes@1216-1800@artech-screen-3",
+   "slug": "chicas-tristes",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "body-of-glass@1216-1800@artech-screen-4",
+   "slug": "body-of-glass",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "gems@1216-1800@devipriya",
+   "slug": "gems",
+   "venue": "Devipriya",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "kallalan@1216-1800@kairali",
+   "slug": "kallalan",
+   "venue": "Kairali",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "gugu-s-world@1216-1800@kalabhavan",
+   "slug": "gugu-s-world",
+   "venue": "Kalabhavan",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "a-bit-of-light@1216-1800@kripa-screen-2",
+   "slug": "a-bit-of-light",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "embers@1216-1800@new-theatre-screen-1",
+   "slug": "embers",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "the-ink-stained-hand-and-the-missing-thumb@1216-1800@new-theatre-screen-3",
+   "slug": "the-ink-stained-hand-and-the-missing-thumb",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "the-dog@1216-1800@nila",
+   "slug": "the-dog",
+   "venue": "Nila",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "complaint-no-713317@1216-1800@nishagandhi",
+   "slug": "complaint-no-713317",
+   "venue": "Nishagandhi",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "the-guest@1216-1800@sree",
+   "slug": "the-guest",
+   "venue": "Sree",
+   "start": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "id": "bonolata-sen@1216-2000@tagore",
+   "slug": "bonolata-sen",
+   "venue": "Tagore",
+   "start": "2026-12-16T20:00:00+05:30"
+  },
+  {
+   "id": "hearing@1216-2015@ajantha",
+   "slug": "hearing",
+   "venue": "Ajantha",
+   "start": "2026-12-16T20:15:00+05:30"
+  },
+  {
+   "id": "moscas@1216-2030@ariesplex-audi-1",
+   "slug": "moscas",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "staubwelt@1216-2030@ariesplex-audi-4",
+   "slug": "staubwelt",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "off-the-stage@1216-2030@ariesplex-audi-6",
+   "slug": "off-the-stage",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "elephants-in-the-fog@1216-2030@artech-screen-1",
+   "slug": "elephants-in-the-fog",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "diane-in-the-loop@1216-2030@artech-screen-3",
+   "slug": "diane-in-the-loop",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "growth-of-the-soil@1216-2030@artech-screen-4",
+   "slug": "growth-of-the-soil",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "a-day-in-the-life-of-jo-chapter-phaedra@1216-2030@devipriya",
+   "slug": "a-day-in-the-life-of-jo-chapter-phaedra",
+   "venue": "Devipriya",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "spring@1216-2030@kalabhavan",
+   "slug": "spring",
+   "venue": "Kalabhavan",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "nina-roza@1216-2030@kripa-screen-1",
+   "slug": "nina-roza",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "yesterday-the-eye-didn-t-sleep@1216-2030@kripa-screen-2",
+   "slug": "yesterday-the-eye-didn-t-sleep",
+   "venue": "Kripa Screen 2",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "selvi@1216-2030@new-theatre-screen-1",
+   "slug": "selvi",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "hold-onto-me@1216-2030@new-theatre-screen-2",
+   "slug": "hold-onto-me",
+   "venue": "New Theatre Screen 2",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "time-of-love@1216-2030@sree",
+   "slug": "time-of-love",
+   "venue": "Sree",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "the-orphanage@1216-2030@sree-padmanabha",
+   "slug": "the-orphanage",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-16T20:30:00+05:30"
+  },
+  {
+   "id": "the-meltdown@1216-2045@new-theatre-screen-3",
+   "slug": "the-meltdown",
+   "venue": "New Theatre Screen 3",
+   "start": "2026-12-16T20:45:00+05:30"
+  },
+  {
+   "id": "chronicles-from-the-siege@1216-2100@kairali",
+   "slug": "chronicles-from-the-siege",
+   "venue": "Kairali",
+   "start": "2026-12-16T21:00:00+05:30"
+  },
+  {
+   "id": "the-dreamed-adventure@1216-2100@nila",
+   "slug": "the-dreamed-adventure",
+   "venue": "Nila",
+   "start": "2026-12-16T21:00:00+05:30"
+  },
+  {
+   "id": "nebula@1216-2100@nishagandhi",
+   "slug": "nebula",
+   "venue": "Nishagandhi",
+   "start": "2026-12-16T21:00:00+05:30"
+  },
+  {
+   "id": "all-of-a-sudden@1216-2300@ajantha",
+   "slug": "all-of-a-sudden",
+   "venue": "Ajantha",
+   "start": "2026-12-16T23:00:00+05:30"
+  },
+  {
+   "id": "love-is-the-monster@1216-2300@ariesplex-audi-1",
+   "slug": "love-is-the-monster",
+   "venue": "Ariesplex Audi 1",
+   "start": "2026-12-16T23:00:00+05:30"
+  },
+  {
+   "id": "thirteen-in-gaza@1216-2300@ariesplex-audi-4",
+   "slug": "thirteen-in-gaza",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-16T23:00:00+05:30"
+  },
+  {
+   "id": "sukho-island@1216-2300@artech-screen-1",
+   "slug": "sukho-island",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-16T23:00:00+05:30"
+  },
+  {
+   "id": "bonolata-sen@1216-2300@artech-screen-3",
+   "slug": "bonolata-sen",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-16T23:00:00+05:30"
+  },
+  {
+   "id": "master-bantoo@1216-2300@kalabhavan",
+   "slug": "master-bantoo",
+   "venue": "Kalabhavan",
+   "start": "2026-12-16T23:00:00+05:30"
+  },
+  {
+   "id": "girlhood@1216-2300@sree",
+   "slug": "girlhood",
+   "venue": "Sree",
+   "start": "2026-12-16T23:00:00+05:30"
+  },
+  {
+   "id": "tomboy@1216-2300@sree-padmanabha",
+   "slug": "tomboy",
+   "venue": "Sree Padmanabha",
+   "start": "2026-12-16T23:00:00+05:30"
+  },
+  {
+   "id": "the-violinist@1216-2330@ariesplex-audi-6",
+   "slug": "the-violinist",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-16T23:30:00+05:30"
+  },
+  {
+   "id": "house-of-the-wind@1216-2330@nishagandhi",
+   "slug": "house-of-the-wind",
+   "venue": "Nishagandhi",
+   "start": "2026-12-16T23:30:00+05:30"
+  },
+  {
+   "id": "rivo-rukiyah@1217-0100@artech-screen-4",
+   "slug": "rivo-rukiyah",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-17T01:00:00+05:30"
+  },
+  {
+   "id": "on-edge@1217-0200@kairali",
+   "slug": "on-edge",
+   "venue": "Kairali",
+   "start": "2026-12-17T02:00:00+05:30"
+  },
+  {
+   "id": "roya@1217-0200@nila",
+   "slug": "roya",
+   "venue": "Nila",
+   "start": "2026-12-17T02:00:00+05:30"
+  },
+  {
+   "id": "furies@1217-0200@nishagandhi",
+   "slug": "furies",
+   "venue": "Nishagandhi",
+   "start": "2026-12-17T02:00:00+05:30"
+  },
+  {
+   "id": "thirteen-in-gaza@1217-0700@nila",
+   "slug": "thirteen-in-gaza",
+   "venue": "Nila",
+   "start": "2026-12-17T07:00:00+05:30"
+  },
+  {
+   "id": "mosco@1217-0900@ajantha",
+   "slug": "mosco",
+   "venue": "Ajantha",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "the-fox-king@1217-0900@ariesplex-audi-4",
+   "slug": "the-fox-king",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "miss-mermaid@1217-0900@ariesplex-audi-6",
+   "slug": "miss-mermaid",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "chronicles-from-the-siege@1217-0900@artech-screen-1",
+   "slug": "chronicles-from-the-siege",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "halima@1217-0900@artech-screen-2",
+   "slug": "halima",
+   "venue": "Artech Screen 2",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "my-wife-cries@1217-0900@artech-screen-3",
+   "slug": "my-wife-cries",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "balcanica@1217-0900@devipriya",
+   "slug": "balcanica",
+   "venue": "Devipriya",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "if-i-go-will-they-miss-me@1217-0900@kairali",
+   "slug": "if-i-go-will-they-miss-me",
+   "venue": "Kairali",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "the-mainland@1217-0900@kalabhavan",
+   "slug": "the-mainland",
+   "venue": "Kalabhavan",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "ouroboros@1217-0900@kripa-screen-1",
+   "slug": "ouroboros",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "the-headless-woman@1217-0900@sree",
+   "slug": "the-headless-woman",
+   "venue": "Sree",
+   "start": "2026-12-17T09:00:00+05:30"
+  },
+  {
+   "id": "not-a-cinema@1217-1000@tagore",
+   "slug": "not-a-cinema",
+   "venue": "Tagore",
+   "start": "2026-12-17T10:00:00+05:30"
+  },
+  {
+   "id": "parallel-tales@1217-1100@ajantha",
+   "slug": "parallel-tales",
+   "venue": "Ajantha",
+   "start": "2026-12-17T11:00:00+05:30"
+  },
+  {
+   "id": "bedford-park@1217-1100@artech-screen-2",
+   "slug": "bedford-park",
+   "venue": "Artech Screen 2",
+   "start": "2026-12-17T11:00:00+05:30"
+  },
+  {
+   "id": "lady@1217-1100@devipriya",
+   "slug": "lady",
+   "venue": "Devipriya",
+   "start": "2026-12-17T11:00:00+05:30"
+  },
+  {
+   "id": "a-fading-man@1217-1115@ariesplex-audi-4",
+   "slug": "a-fading-man",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-17T11:15:00+05:30"
+  },
+  {
+   "id": "low-expectations@1217-1115@ariesplex-audi-6",
+   "slug": "low-expectations",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-17T11:15:00+05:30"
+  },
+  {
+   "id": "on-edge@1217-1115@artech-screen-1",
+   "slug": "on-edge",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-17T11:15:00+05:30"
+  },
+  {
+   "id": "members-of-the-problematic-family@1217-1115@artech-screen-3",
+   "slug": "members-of-the-problematic-family",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-17T11:15:00+05:30"
+  },
+  {
+   "id": "the-bad-son@1217-1115@kairali",
+   "slug": "the-bad-son",
+   "venue": "Kairali",
+   "start": "2026-12-17T11:15:00+05:30"
+  },
+  {
+   "id": "domestic-circus@1217-1115@kalabhavan",
+   "slug": "domestic-circus",
+   "venue": "Kalabhavan",
+   "start": "2026-12-17T11:15:00+05:30"
+  },
+  {
+   "id": "sheep-in-the-box@1217-1115@kripa-screen-1",
+   "slug": "sheep-in-the-box",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-17T11:15:00+05:30"
+  },
+  {
+   "id": "a-lone-jamun-tree@1217-1115@sree",
+   "slug": "a-lone-jamun-tree",
+   "venue": "Sree",
+   "start": "2026-12-17T11:15:00+05:30"
+  },
+  {
+   "id": "leftover@1217-1215@tagore",
+   "slug": "leftover",
+   "venue": "Tagore",
+   "start": "2026-12-17T12:15:00+05:30"
+  },
+  {
+   "id": "lovers-in-the-blue-night@1217-1400@ajantha",
+   "slug": "lovers-in-the-blue-night",
+   "venue": "Ajantha",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "salvation@1217-1400@ariesplex-audi-4",
+   "slug": "salvation",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "angh@1217-1400@ariesplex-audi-6",
+   "slug": "angh",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "black-money-for-white-nights@1217-1400@artech-screen-1",
+   "slug": "black-money-for-white-nights",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "all-about-my-mother@1217-1400@artech-screen-2",
+   "slug": "all-about-my-mother",
+   "venue": "Artech Screen 2",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "letters-from-an-inner-exile@1217-1400@artech-screen-3",
+   "slug": "letters-from-an-inner-exile",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "the-black-ball@1217-1400@devipriya",
+   "slug": "the-black-ball",
+   "venue": "Devipriya",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "growth-of-the-soil@1217-1400@kairali",
+   "slug": "growth-of-the-soil",
+   "venue": "Kairali",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "children-untold@1217-1400@kalabhavan",
+   "slug": "children-untold",
+   "venue": "Kalabhavan",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "fragility-little-taleteller@1217-1400@kripa-screen-1",
+   "slug": "fragility-little-taleteller",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "shame-and-money@1217-1400@sree",
+   "slug": "shame-and-money",
+   "venue": "Sree",
+   "start": "2026-12-17T14:00:00+05:30"
+  },
+  {
+   "id": "everytime@1217-1500@tagore",
+   "slug": "everytime",
+   "venue": "Tagore",
+   "start": "2026-12-17T15:00:00+05:30"
+  },
+  {
+   "id": "last-dive@1217-1730@artech-screen-1",
+   "slug": "last-dive",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-17T17:30:00+05:30"
+  },
+  {
+   "id": "bonolata-sen@1217-1745@artech-screen-3",
+   "slug": "bonolata-sen",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-17T17:45:00+05:30"
+  },
+  {
+   "id": "wild-wild-east@1217-1745@tagore",
+   "slug": "wild-wild-east",
+   "venue": "Tagore",
+   "start": "2026-12-17T17:45:00+05:30"
+  },
+  {
+   "id": "angh@1217-1800@ajantha",
+   "slug": "angh",
+   "venue": "Ajantha",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "house-of-the-wind@1217-1800@ariesplex-audi-4",
+   "slug": "house-of-the-wind",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "a-place-to-heal@1217-1800@ariesplex-audi-6",
+   "slug": "a-place-to-heal",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "nowhere-to-lay-my-eyes@1217-1800@artech-screen-2",
+   "slug": "nowhere-to-lay-my-eyes",
+   "venue": "Artech Screen 2",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "shame-and-money@1217-1800@devipriya",
+   "slug": "shame-and-money",
+   "venue": "Devipriya",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "a-journey-on-foot@1217-1800@kairali",
+   "slug": "a-journey-on-foot",
+   "venue": "Kairali",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "slumber@1217-1800@kalabhavan",
+   "slug": "slumber",
+   "venue": "Kalabhavan",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "hunter-s-moon@1217-1800@kripa-screen-1",
+   "slug": "hunter-s-moon",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "a-million-yard-stare@1217-1800@nila",
+   "slug": "a-million-yard-stare",
+   "venue": "Nila",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "fatherland@1217-1800@nishagandhi",
+   "slug": "fatherland",
+   "venue": "Nishagandhi",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "our-share-of-sand@1217-1800@sree",
+   "slug": "our-share-of-sand",
+   "venue": "Sree",
+   "start": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "id": "the-age-of-goodbyes@1217-2015@kripa-screen-1",
+   "slug": "the-age-of-goodbyes",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-17T20:15:00+05:30"
+  },
+  {
+   "id": "ghost-in-the-cell@1217-2015@tagore",
+   "slug": "ghost-in-the-cell",
+   "venue": "Tagore",
+   "start": "2026-12-17T20:15:00+05:30"
+  },
+  {
+   "id": "the-ink-stained-hand-and-the-missing-thumb@1217-2030@ajantha",
+   "slug": "the-ink-stained-hand-and-the-missing-thumb",
+   "venue": "Ajantha",
+   "start": "2026-12-17T20:30:00+05:30"
+  },
+  {
+   "id": "the-beloved@1217-2030@ariesplex-audi-4",
+   "slug": "the-beloved",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-17T20:30:00+05:30"
+  },
+  {
+   "id": "the-silent-virgin@1217-2030@ariesplex-audi-6",
+   "slug": "the-silent-virgin",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-17T20:30:00+05:30"
+  },
+  {
+   "id": "visitation@1217-2030@artech-screen-1",
+   "slug": "visitation",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-17T20:30:00+05:30"
+  },
+  {
+   "id": "the-uncertainty-principle@1217-2030@artech-screen-2",
+   "slug": "the-uncertainty-principle",
+   "venue": "Artech Screen 2",
+   "start": "2026-12-17T20:30:00+05:30"
+  },
+  {
+   "id": "silenced-nights@1217-2030@artech-screen-3",
+   "slug": "silenced-nights",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-17T20:30:00+05:30"
+  },
+  {
+   "id": "no-paradise-if-you-are-killed-by-a-woman@1217-2030@kalabhavan",
+   "slug": "no-paradise-if-you-are-killed-by-a-woman",
+   "venue": "Kalabhavan",
+   "start": "2026-12-17T20:30:00+05:30"
+  },
+  {
+   "id": "they-come-out-of-margo@1217-2030@nila",
+   "slug": "they-come-out-of-margo",
+   "venue": "Nila",
+   "start": "2026-12-17T20:30:00+05:30"
+  },
+  {
+   "id": "man-of-marble@1217-2030@sree",
+   "slug": "man-of-marble",
+   "venue": "Sree",
+   "start": "2026-12-17T20:30:00+05:30"
+  },
+  {
+   "id": "special-friend@1217-2045@devipriya",
+   "slug": "special-friend",
+   "venue": "Devipriya",
+   "start": "2026-12-17T20:45:00+05:30"
+  },
+  {
+   "id": "the-promised-land@1217-2100@kairali",
+   "slug": "the-promised-land",
+   "venue": "Kairali",
+   "start": "2026-12-17T21:00:00+05:30"
+  },
+  {
+   "id": "nina-roza@1217-2100@nishagandhi",
+   "slug": "nina-roza",
+   "venue": "Nishagandhi",
+   "start": "2026-12-17T21:00:00+05:30"
+  },
+  {
+   "id": "sukho-island@1217-2300@artech-screen-3",
+   "slug": "sukho-island",
+   "venue": "Artech Screen 3",
+   "start": "2026-12-17T23:00:00+05:30"
+  },
+  {
+   "id": "sweet-violence@1217-2300@kalabhavan",
+   "slug": "sweet-violence",
+   "venue": "Kalabhavan",
+   "start": "2026-12-17T23:00:00+05:30"
+  },
+  {
+   "id": "rivo-rukiyah@1217-2300@nila",
+   "slug": "rivo-rukiyah",
+   "venue": "Nila",
+   "start": "2026-12-17T23:00:00+05:30"
+  },
+  {
+   "id": "the-dog@1217-2300@tagore",
+   "slug": "the-dog",
+   "venue": "Tagore",
+   "start": "2026-12-17T23:00:00+05:30"
+  },
+  {
+   "id": "all-of-a-sudden@1217-2315@ajantha",
+   "slug": "all-of-a-sudden",
+   "venue": "Ajantha",
+   "start": "2026-12-17T23:15:00+05:30"
+  },
+  {
+   "id": "the-meltdown@1217-2315@ariesplex-audi-6",
+   "slug": "the-meltdown",
+   "venue": "Ariesplex Audi 6",
+   "start": "2026-12-17T23:15:00+05:30"
+  },
+  {
+   "id": "minotaur@1217-2315@kripa-screen-1",
+   "slug": "minotaur",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-17T23:15:00+05:30"
+  },
+  {
+   "id": "spring@1217-2330@ariesplex-audi-4",
+   "slug": "spring",
+   "venue": "Ariesplex Audi 4",
+   "start": "2026-12-17T23:30:00+05:30"
+  },
+  {
+   "id": "the-violinist@1217-2330@artech-screen-1",
+   "slug": "the-violinist",
+   "venue": "Artech Screen 1",
+   "start": "2026-12-17T23:30:00+05:30"
+  },
+  {
+   "id": "my-north@1217-2330@artech-screen-2",
+   "slug": "my-north",
+   "venue": "Artech Screen 2",
+   "start": "2026-12-17T23:30:00+05:30"
+  },
+  {
+   "id": "the-birthday-party@1217-2330@nishagandhi",
+   "slug": "the-birthday-party",
+   "venue": "Nishagandhi",
+   "start": "2026-12-17T23:30:00+05:30"
+  },
+  {
+   "id": "demons@1218-0100@kairali",
+   "slug": "demons",
+   "venue": "Kairali",
+   "start": "2026-12-18T01:00:00+05:30"
+  },
+  {
+   "id": "bucking-fastard@1218-0100@sree",
+   "slug": "bucking-fastard",
+   "venue": "Sree",
+   "start": "2026-12-18T01:00:00+05:30"
+  },
+  {
+   "id": "the-samurai-and-the-prisoner@1218-0200@nila",
+   "slug": "the-samurai-and-the-prisoner",
+   "venue": "Nila",
+   "start": "2026-12-18T02:00:00+05:30"
+  },
+  {
+   "id": "moths@1218-0200@nishagandhi",
+   "slug": "moths",
+   "venue": "Nishagandhi",
+   "start": "2026-12-18T02:00:00+05:30"
+  },
+  {
+   "id": "furies@1218-0215@kripa-screen-1",
+   "slug": "furies",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-18T02:15:00+05:30"
+  },
+  {
+   "id": "mosco@1218-0700@kairali",
+   "slug": "mosco",
+   "venue": "Kairali",
+   "start": "2026-12-18T07:00:00+05:30"
+  },
+  {
+   "id": "the-diary-of-a-chambermaid@1218-0700@nila",
+   "slug": "the-diary-of-a-chambermaid",
+   "venue": "Nila",
+   "start": "2026-12-18T07:00:00+05:30"
+  },
+  {
+   "id": "ghost-song@1218-0900@sree",
+   "slug": "ghost-song",
+   "venue": "Sree",
+   "start": "2026-12-18T09:00:00+05:30"
+  },
+  {
+   "id": "gugu-s-world@1218-0930@kairali",
+   "slug": "gugu-s-world",
+   "venue": "Kairali",
+   "start": "2026-12-18T09:30:00+05:30"
+  },
+  {
+   "id": "sidney-lumet-s-birthday@1218-0945@kalabhavan",
+   "slug": "sidney-lumet-s-birthday",
+   "venue": "Kalabhavan",
+   "start": "2026-12-18T09:45:00+05:30"
+  },
+  {
+   "id": "selvi@1218-0945@nila",
+   "slug": "selvi",
+   "venue": "Nila",
+   "start": "2026-12-18T09:45:00+05:30"
+  },
+  {
+   "id": "kallalan@1218-0945@tagore",
+   "slug": "kallalan",
+   "venue": "Tagore",
+   "start": "2026-12-18T09:45:00+05:30"
+  },
+  {
+   "id": "girlsblade@1218-1130@sree",
+   "slug": "girlsblade",
+   "venue": "Sree",
+   "start": "2026-12-18T11:30:00+05:30"
+  },
+  {
+   "id": "our-share-of-sand@1218-1145@kairali",
+   "slug": "our-share-of-sand",
+   "venue": "Kairali",
+   "start": "2026-12-18T11:45:00+05:30"
+  },
+  {
+   "id": "i-am-mario@1218-1200@kalabhavan",
+   "slug": "i-am-mario",
+   "venue": "Kalabhavan",
+   "start": "2026-12-18T12:00:00+05:30"
+  },
+  {
+   "id": "sweet-violence@1218-1200@nila",
+   "slug": "sweet-violence",
+   "venue": "Nila",
+   "start": "2026-12-18T12:00:00+05:30"
+  },
+  {
+   "id": "angh@1218-1230@tagore",
+   "slug": "angh",
+   "venue": "Tagore",
+   "start": "2026-12-18T12:30:00+05:30"
+  },
+  {
+   "id": "embers@1218-1400@kairali",
+   "slug": "embers",
+   "venue": "Kairali",
+   "start": "2026-12-18T14:00:00+05:30"
+  },
+  {
+   "id": "fragility-little-taleteller@1218-1400@sree",
+   "slug": "fragility-little-taleteller",
+   "venue": "Sree",
+   "start": "2026-12-18T14:00:00+05:30"
+  },
+  {
+   "id": "the-silent-virgin@1218-1415@kalabhavan",
+   "slug": "the-silent-virgin",
+   "venue": "Kalabhavan",
+   "start": "2026-12-18T14:15:00+05:30"
+  },
+  {
+   "id": "ouroboros@1218-1415@nila",
+   "slug": "ouroboros",
+   "venue": "Nila",
+   "start": "2026-12-18T14:15:00+05:30"
+  },
+  {
+   "id": "domestic-circus@1218-1500@tagore",
+   "slug": "domestic-circus",
+   "venue": "Tagore",
+   "start": "2026-12-18T15:00:00+05:30"
+  }
+ ]
 }

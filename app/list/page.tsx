@@ -1,7 +1,8 @@
 "use client";
 import { fmtStars } from "@/lib/stars";
 import { useEffect, useState } from "react";
-import { FILMS, fmtRuntime, origTitle } from "@/lib/data";
+import { BY_ID, dayLabel, festDay, screeningsOf, timeLabel } from "@/lib/schedule";
+import { FILMS, SCHEDULE, fmtRuntime, origTitle } from "@/lib/data";
 import { Row, toast } from "@/components/ui";
 import { actions, useStore, orphans, type Pick } from "@/lib/store";
 import Link from "next/link";
@@ -16,6 +17,14 @@ const TABS: { key: Pick; label: string; empty: string }[] = [
 ];
 
 type View = Pick | "rated";
+
+/** Under a shortlisted film: the screening you're going to, or how many there are to choose from. */
+function PlanLine({ slug, chosen }: { slug: string; chosen?: string }) {
+  const s = chosen ? BY_ID[chosen] : undefined;
+  const n = screeningsOf(slug).length;
+  if (s) return <Link href={`/film/${slug}/`} className="planline going" prefetch={false}>Going: {dayLabel(festDay(s.start))}, {timeLabel(s.start)}, {s.venue}</Link>;
+  return <Link href={`/film/${slug}/`} className="planline" prefetch={false}>{n ? `${n} ${n === 1 ? "screening" : "screenings"}. Pick one` : "Not in the schedule"}</Link>;
+}
 const VIEWS: View[] = ["must", "maybe", "seen", "rated"];
 
 export default function MyFestival() {
@@ -79,8 +88,9 @@ export default function MyFestival() {
       )}
       <div className="rows">
         {films.map((f) => (
-          <div key={f.s} className={tab === "seen" || rated ? "seenitem" : undefined}>
+          <div key={f.s} className={tab === "seen" || rated ? "seenitem" : (tab === "must" || tab === "maybe") && SCHEDULE.published ? "planitem" : undefined}>
             <Row f={f} />
+            {(tab === "must" || tab === "maybe") && SCHEDULE.published && <PlanLine slug={f.s} chosen={list[f.s]?.screening} />}
             {(tab === "seen" || rated) && (
               <div className="seenrate">
                 <StarPicker value={list[f.s]?.stars} size={22} onChange={(n) => { actions.setStars(f.s, n); toast(rateFeedback(n, learning)); }} />

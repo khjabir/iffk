@@ -2,16 +2,25 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { SCHEDULE, BY_SLUG, FILMS, fmtRuntime, origTitle } from "@/lib/data";
+import { SCREENINGS, VENUES, clashesWith, dayLabel, festDay, isAfterMidnight, shortDate, sid, timeLabel, todayFestDay } from "@/lib/schedule";
 import { actions, useStore } from "@/lib/store";
 import { track } from "@/lib/track";
 import { Poster, toast } from "@/components/ui";
+import { I, PickIcon } from "@/components/icons";
+import { PickerSheet, type PickerGroup } from "@/components/picker";
+import { sectionCode } from "@/lib/sections";
 import type { Screening } from "@/lib/types";
 
-const sid = (s: Screening) => s.id ?? `${s.slug}@${s.start}@${s.venue}`;
-const dayKey = (iso: string) => iso.slice(0, 10);
-const time = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
-const dayLabel = (d: string) => new Date(d + "T12:00:00+05:30").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-const endOf = (s: Screening) => s.end ? new Date(s.end).getTime() : new Date(s.start).getTime() + ((BY_SLUG[s.slug]?.rt ?? 120) + 15) * 60000;
+const AREAS = [...new Set((SCHEDULE.venues ?? []).map((v) => v.area).filter(Boolean))] as string[];
+const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** Parts of the day, by start time (IST). Late shows after midnight count as "Late". */
+const WHEN = [
+  { key: "morning", label: "Morning", test: (h: number) => h >= 5 && h < 12 },
+  { key: "afternoon", label: "Afternoon", test: (h: number) => h >= 12 && h < 17 },
+  { key: "evening", label: "Evening", test: (h: number) => h >= 17 && h < 21 },
+  { key: "late", label: "Late night", test: (h: number) => h >= 21 || h < 5 },
+] as const;
+const hourIST = (iso: string) => Number(new Date(iso).toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }));
 
 function OfflineCard() {
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
@@ -70,11 +79,28 @@ function OfflineCard() {
 export default function SchedulePage() {
   const list = useStore((s) => s.list);
   const [mineOnly, setMineOnly] = useState(true);
-  const screenings = useMemo(() => [...SCHEDULE.screenings].sort((a, b) => a.start.localeCompare(b.start)), []);
-  const days = [...new Set(screenings.map((s) => dayKey(s.start)))];
-  const [day, setDay] = useState(days[0]);
+  const [place, setPlace] = useState("");
+  const [q, setQ] = useState("");
+  const [when, setWhen] = useState("");
+  const [section, setSection] = useState("");
+  const [sheet, setSheet] = useState<"" | "venue" | "section">("");
+  const [hidePast, setHidePast] = useState(true);
+  const days = useMemo(() => [...new Set(SCREENINGS.map((s) => festDay(s.start)))], []);
+  const [day, setDayState] = useState(days[0]);
+  const [now, setNow] = useState(0);
+  // open on today during the festival, and remember the day in the address so Back returns to it
+  useEffect(() => {
+    setNow(Date.now());
+    const q = new URLSearchParams(location.search).get("day");
+    const t = todayFestDay();
+    setDayState(q && days.includes(q) ? q : t ?? days[0]);
+  }, [days]);
+  const setDay = (d: string) => {
+    setDayState(d);
+    try { history.replaceState(history.state, "", `/schedule/?day=${d}`); } catch {}
+  };
 
-  if (!SCHEDULE.published || !screenings.length) {
+  if (!SCHEDULE.published || !SCREENINGS.length) {
     const must = FILMS.filter((f) => list[f.s]?.pick === "must");
     return (
       <main>
@@ -93,18 +119,47 @@ export default function SchedulePage() {
   }
 
   const chosen = new Set(Object.values(list).map((e) => e.screening).filter(Boolean));
-  const allIds = new Set(screenings.map(sid));
+  const allIds = new Set(SCREENINGS.map(sid));
   // a screening you picked that no longer exists: IFFK moved or cancelled it
   const moved = Object.entries(list).filter(([, e]) => e.screening && !allIds.has(e.screening)).map(([slug]) => slug);
-  const chosenScreenings = screenings.filter((s) => chosen.has(sid(s)));
-  const clashes = (s: Screening) => chosenScreenings.filter((c) => sid(c) !== sid(s) && new Date(c.start).getTime() < endOf(s) && endOf(c) > new Date(s.start).getTime());
-  const shown = screenings.filter((s) => dayKey(s.start) === day && (!mineOnly || (list[s.slug] && list[s.slug].pick !== "skip")));
+  const chosenScreenings = SCREENINGS.filter((s) => chosen.has(sid(s)));
+  const atPlace = (venue: string) => !place || venue === place || VENUES[venue]?.area === place;
+  const isToday = now > 0 && festDay(new Date(now).toISOString()) === day;
+  const notOver = (start: string) => !isToday || !hidePast || Date.parse(start) + 30 * 60000 > now;
+  const qn = norm(q.trim());
+  const matchesQ = (s: Screening) => {
+    if (!qn) return true;
+    const f = BY_SLUG[s.slug];
+    return !!f && norm([f.t, f.o ?? "", ...f.d, ...f.c, f.sec, s.venue].join(" ")).includes(qn);
+  };
+  const inWhen = (iso: string) => !when || WHEN.find((w) => w.key === when)!.test(hourIST(iso));
+  const dayAll = SCREENINGS.filter((s) => festDay(s.start) === day);
+  const shown = dayAll.filter((s) => atPlace(s.venue) && notOver(s.start) && inWhen(s.start) && matchesQ(s) &&
+    (!section || BY_SLUG[s.slug]?.sec === section) &&
+    (!mineOnly || chosen.has(sid(s)) || (list[s.slug] && list[s.slug].pick !== "skip" && list[s.slug].pick !== "seen")));
+  const events = mineOnly || qn || section ? [] : (SCHEDULE.events ?? []).filter((e) => festDay(e.start) === day && atPlace(e.venue) && notOver(e.start) && inWhen(e.start));
+  const filtered = !!(qn || when || section || place);
+  const clearAll = () => { setQ(""); setWhen(""); setSection(""); setPlace(""); };
+  // picker options, with how many screenings each has on this day
+  const venueGroups: PickerGroup[] = AREAS.map((a) => {
+    const vs = Object.values(VENUES).filter((v) => v.area === a);
+    const n = (name: string) => dayAll.filter((s) => s.venue === name).length;
+    return { label: a, all: { value: a, label: `All of ${a}`, count: vs.reduce((t, v) => t + n(v.name), 0) },
+      items: vs.map((v) => ({ value: v.name, label: v.name, sub: v.address, count: n(v.name) })) };
+  });
+  const secCount = new Map<string, number>();
+  for (const s of dayAll) { const sec = BY_SLUG[s.slug]?.sec; if (sec) secCount.set(sec, (secCount.get(sec) ?? 0) + 1); }
+  const sectionGroups: PickerGroup[] = [{ items: [...secCount.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([sec, n]) => ({ value: sec, label: sec, sub: sectionCode(sec) ?? undefined, count: n })) }];
+  const items = [...shown.map((s) => ({ k: "s" as const, start: s.start, s })), ...events.map((e) => ({ k: "e" as const, start: e.start, e }))]
+    .sort((a, b) => a.start.localeCompare(b.start));
+  const going = chosenScreenings.filter((s) => festDay(s.start) === day).length;
 
   return (
     <main>
       <div className="largetitle" style={{ paddingTop: "calc(var(--safe-top) + 26px)" }}>
         <h1>Schedule</h1>
-        <p>{screenings.length} screenings over {days.length} days.</p>
+        <p>{SCREENINGS.length} screenings over {days.length} days, at {Object.keys(VENUES).length} screens.</p>
       </div>
       {moved.length > 0 && (
         <div className="notice" style={{ borderLeft: "3px solid var(--kumkum)" }}>
@@ -118,34 +173,83 @@ export default function SchedulePage() {
       <div className="chips ui" style={{ marginTop: 12 }}>
         {days.map((d) => <button key={d} className={`chip press ${d === day ? "on" : ""}`} onClick={() => setDay(d)}>{dayLabel(d)}</button>)}
       </div>
-      <div className="seg ui" style={{ marginTop: 12 }}>
-        <button aria-pressed={mineOnly} onClick={() => setMineOnly(true)}>My films</button>
-        <button aria-pressed={!mineOnly} onClick={() => setMineOnly(false)}>Everything</button>
+      <div className="schedctl ui">
+        <div className="seg" style={{ margin: 0 }}>
+          <button aria-pressed={mineOnly} onClick={() => setMineOnly(true)}>My films</button>
+          <button aria-pressed={!mineOnly} onClick={() => setMineOnly(false)}>Everything</button>
+        </div>
+        <button className={`venuesel press${place ? " on" : ""}`} onClick={() => setSheet("venue")} aria-label="Choose venue">
+          <span>{place || "All venues"}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
       </div>
-      <div style={{ marginTop: 8 }}>
-        {shown.map((s) => {
+      <label className="searchbox schedsearch">
+        <I.search />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Film, director, country…" enterKeyHint="search" autoCorrect="off" autoCapitalize="off" spellCheck={false} />
+        {q && <button aria-label="Clear search" onClick={() => setQ("")} style={{ width: 20, height: 20, color: "var(--kasavu-dim)" }}><I.x /></button>}
+      </label>
+      <div className="chips ui schedfilters">
+        {WHEN.map((w) => <button key={w.key} className={`chip press ${when === w.key ? "on" : ""}`} aria-pressed={when === w.key} onClick={() => setWhen(when === w.key ? "" : w.key)}>{w.label}</button>)}
+        <button className={`chip press ${section ? "on" : ""}`} onClick={() => setSheet("section")}>{section ? (sectionCode(section) ?? section) : "Section"} ▾</button>
+      </div>
+      <PickerSheet open={sheet === "venue"} onClose={() => setSheet("")} title="Venue" placeholder="Search venues or areas" allLabel="All venues"
+        groups={venueGroups} value={place} onPick={setPlace} />
+      <PickerSheet open={sheet === "section"} onClose={() => setSheet("")} title="Section" placeholder="Search sections" allLabel="All sections"
+        groups={sectionGroups} value={section} onPick={setSection} />
+      <p className="note schedsum">
+        {mineOnly ? `${shown.length} ${shown.length === 1 ? "screening" : "screenings"} of films on your list` : `${shown.length} screenings`}
+        {going ? `, ${going} you’re going to` : ""}{place ? ` at ${place}` : ""}.
+        {filtered && <> <button className="linkbtn" onClick={clearAll}>Clear filters</button></>}
+        {isToday && <> <button className="linkbtn" onClick={() => setHidePast(!hidePast)}>{hidePast ? "Show earlier ones" : "Hide finished"}</button></>}
+      </p>
+      <div style={{ marginTop: 4 }}>
+        {items.map((it) => {
+          if (it.k === "e") {
+            const e = it.e;
+            return (
+              <div key={`${e.title}@${e.start}`} className="slot event">
+                <div><div className="time">{timeLabel(e.start)}</div></div>
+                <div><b>{e.title}</b><small style={{ display: "block", color: "var(--kasavu-dim)" }}>{e.venue}</small></div>
+              </div>
+            );
+          }
+          const s = it.s;
           const f = BY_SLUG[s.slug];
           if (!f) return null;
           const on = list[s.slug]?.screening === sid(s);
-          const cl = on ? clashes(s) : [];
+          const cl = on ? clashesWith(s, chosenScreenings) : [];
+          const v = VENUES[s.venue];
+          const pick = list[s.slug]?.pick;
+          const mine = pick === "must" || pick === "maybe" ? pick : null;
           return (
-            <div key={sid(s)} className="slot">
-              <div><div className="time">{time(s.start)}</div><small className="note">{fmtRuntime(f.rt)}</small></div>
-              <div style={{ display: "grid", gridTemplateColumns: "44px 1fr auto", gap: 10, alignItems: "center" }}>
+            <div key={sid(s)} className={`slot${on ? " going" : ""}${mine ? ` mine ${mine}` : ""}`}>
+              <div><div className="time">{timeLabel(s.start)}</div><small className="note">{isAfterMidnight(s.start) ? `(${shortDate(s.start)})` : fmtRuntime(f.rt)}</small></div>
+              <div style={{ display: "grid", gridTemplateColumns: "44px minmax(0, 1fr) auto", gap: 10, alignItems: "center" }}>
                 <Link href={`/film/${f.s}/`} prefetch={false}><Poster f={f} width={44} /></Link>
-                <Link href={`/film/${f.s}/`} prefetch={false}>
-                  <b style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 16 }}>{f.t}</b>
-                  {origTitle(f) && <small className="origline">{origTitle(f)}</small>}
-                  <small style={{ display: "block", color: "var(--kasavu-dim)" }}>{s.venue}{s.note ? `, ${s.note}` : ""}</small>
+                <div>
+                  {mine && <span className={`minetag ${mine}`}><PickIcon pick={mine} size={11} />{mine === "must" ? "Must see" : "Maybe"}{on ? ", going" : ""}</span>}
+                  <Link href={`/film/${f.s}/`} prefetch={false}>
+                    <b style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 16 }}>{f.t}</b>
+                    {origTitle(f) && <small className="origline">{origTitle(f)}</small>}
+                  </Link>
+                  <small style={{ display: "block", color: "var(--kasavu-dim)" }}>
+                    {v?.map ? <a href={v.map} target="_blank" rel="noopener" className="venuelink">{s.venue}</a> : s.venue}{v?.area ? `, ${v.area}` : ""}{s.note ? `. ${s.note}` : ""}
+                  </small>
                   {cl.length > 0 && <span className="clash">Clashes with {cl.map((c) => BY_SLUG[c.slug]?.t).join(", ")}</span>}
-                </Link>
-                <button className={`chip press ${on ? "on" : ""}`} onClick={() => actions.setScreening(s.slug, on ? undefined : sid(s))}>{on ? "Going" : "Go"}</button>
+                </div>
+                <button className={`chip press ${on ? "on" : ""}`} aria-pressed={on} onClick={() => actions.setScreening(s.slug, on ? undefined : sid(s))}>{on ? "Going" : "Go"}</button>
               </div>
             </div>
           );
         })}
-        {!shown.length && <div className="empty"><p>{mineOnly ? "None of your films screen this day." : "No screenings this day."}</p></div>}
+        {!items.length && (
+          <div className="empty">
+            <p>{filtered ? "Nothing matches these filters on this day." : mineOnly ? "None of your films screen this day." : "No screenings this day."}</p>
+            {filtered && <button className="btn quiet press" style={{ marginTop: 10 }} onClick={clearAll}>Clear filters</button>}
+            {mineOnly && !filtered && <button className="btn quiet press" style={{ marginTop: 10 }} onClick={() => setMineOnly(false)}>See everything on {dayLabel(day)}</button>}
+          </div>
+        )}
       </div>
+      {SCHEDULE.source && <p className="note" style={{ padding: "14px var(--pad) 0" }}>{SCHEDULE.source} Check the venue and screen before you travel.</p>}
       <OfflineCard />
     </main>
   );
