@@ -979,3 +979,15 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .gsignin .gspin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; animation: gspin .8s linear infinite; }
 @keyframes gspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .gsignin .gspin { animation-duration: 2.4s; } }
+/* Install app button on the home page (phone browsers only) */
+.installbar { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.installbar .installbtn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; flex: none; }
+.installbar span { font-size: 13px; color: var(--kasavu-faint); line-height: 1.35; }
+.installbar .installx { margin-left: auto; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--kasavu-faint); }
+.isteps { padding: 0 0 0 20px; display: grid; gap: 10px; font-size: 15px; line-height: 1.45; }
+.installsheet { padding: 4px var(--pad) 24px; }
+/* the larger card shown when opening the old home-screen icon */
+.movenote.big { display: block; }
+.movenote.big p { margin-top: 4px; }
+.movenote .moveacts { display: flex; gap: 10px; margin-top: 12px; }
+.movenote .moveacts .btn.quiet { background: transparent; color: var(--backwater); border-color: color-mix(in srgb, var(--backwater) 35%, transparent); }

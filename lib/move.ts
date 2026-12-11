@@ -15,6 +15,18 @@ import { SITE_URL } from "./site";
 const CARRY = ["iffk26.v1", "iffk26.device", "iffk26.noanalytics", "iffk26.noanalytics.sent", "iffk26.schedForYou", "iffk26.schedTab", "iffk26.synlang"];
 export const MOVED_KEY = "iffk26.moved"; // sessionStorage: { merge?: <old data>, account, installed }
 
+/** A link to `base` carrying this device's saved data (e.g. to open the same list in Safari). */
+export function carryHref(base: string) {
+  const d: Record<string, string | number> = { _q: 1 };
+  for (const k of CARRY) {
+    const v = localStorage.getItem(k);
+    if (v != null) d[k] = v;
+  }
+  try { const o = JSON.parse(String(d["iffk26.v1"])); if (o?.me) { delete o.me.reviews; delete o.me.account; } d["iffk26.v1"] = JSON.stringify(o); } catch {}
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `${base}#move=${b64}`;
+}
+
 /** The old address, for "bring my list over again" (null when no move is set up). */
 export const MOVE_FROM = (process.env.NEXT_PUBLIC_MOVE_FROM ?? "").split(/[\s,]+/).map((h) => h.trim().toLowerCase()).filter(Boolean)[0] ?? null;
 
@@ -38,7 +50,7 @@ if(any&&L.getItem("iffk26.v1")){try{d._i=matchMedia("(display-mode: standalone)"
 location.replace(c.to+location.pathname+location.search+(any&&d["iffk26.v1"]?"#move="+enc(JSON.stringify(d)):""));return}
 if(location.hash.indexOf("#move=")!==0)return;
 var raw=location.hash.slice(6);history.replaceState(null,"",location.pathname+location.search);var d=JSON.parse(dec(raw));
-var old=JSON.parse(d["iffk26.v1"]||"null"),acc=!!(old&&old.me&&old.me.account),note={account:acc,installed:!!d._i};
+var old=JSON.parse(d["iffk26.v1"]||"null"),acc=!!(old&&old.me&&old.me.account),note={account:acc,installed:!!d._i,quiet:!!d._q};
 if(old&&old.me)delete old.me.account;
 var fresh=!L.getItem("iffk26.v1");
 c.keys.forEach(function(k){if(k!=="iffk26.v1"&&d[k]!=null&&(L.getItem(k)==null||(fresh&&k==="iffk26.device")))L.setItem(k,d[k])});

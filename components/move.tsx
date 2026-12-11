@@ -1,33 +1,81 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { actions } from "@/lib/store";
-import { MOVED_KEY } from "@/lib/move";
+import { actions, useStore } from "@/lib/store";
+import { carryHref, MOVED_KEY } from "@/lib/move";
+import { OLD_APP_KEY, useInstall } from "@/lib/install";
+import { installAction, IosSteps, runInstall } from "./install";
+import { Sheet } from "./ui";
 
-type Note = { merge?: Parameters<typeof actions.importMoved>[0]; account?: boolean; installed?: boolean };
+type Note = { merge?: Parameters<typeof actions.importMoved>[0]; account?: boolean; installed?: boolean; quiet?: boolean };
+const SEEN_KEY = "iffk26.moveSeen"; // the "we've moved" note was shown on this device
+const OLD_LATER_KEY = "iffk26.oldIconLater"; // "Later" on the switch-icon card
+const later = (k: string, h: number) => { try { return Date.now() - Number(localStorage.getItem(k) || 0) < h * 3600e3; } catch { return false; } };
 
-/** Once, after arriving from the old web address: finish merging the lists and say what happened. */
+/**
+ * After arriving from the old web address: finish merging the lists, then
+ * - from a browser: say once that the app moved (every later visit just merges quietly);
+ * - from the old home-screen icon (it opens this address in a small browser window): offer to install the new icon,
+ *   every time until they do or tap Later.
+ */
 export function MoveNotice() {
   const [note, setNote] = useState<Note | null>(null);
+  const [steps, setSteps] = useState(false);
+  const info = useInstall();
+  const signedIn = useStore((s) => !!s.me?.account);
+  const hasList = useStore((s) => Object.keys(s.list).length > 0);
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(MOVED_KEY);
       if (!raw) return;
       const n = JSON.parse(raw) as Note;
       if (n.merge) { actions.importMoved(n.merge); delete n.merge; sessionStorage.setItem(MOVED_KEY, JSON.stringify(n)); }
+      if (n.installed) localStorage.setItem(OLD_APP_KEY, "1");
+      const show = n.quiet ? false : n.installed ? !later(OLD_LATER_KEY, 20) : localStorage.getItem(SEEN_KEY) !== "1";
+      if (!show) { sessionStorage.removeItem(MOVED_KEY); return; }
       setNote(n);
     } catch {}
   }, []);
   if (!note) return null;
-  const close = () => { try { sessionStorage.removeItem(MOVED_KEY); } catch {} setNote(null); };
+  const close = (k?: string) => {
+    try { sessionStorage.removeItem(MOVED_KEY); localStorage.setItem(SEEN_KEY, "1"); if (k) localStorage.setItem(k, String(Date.now())); } catch {}
+    setNote(null);
+  };
+
+  if (note.installed) {
+    const action = installAction(info, true) ?? (info?.platform === "ios" ? "ios" : null);
+    return (
+      <>
+      {!steps && <div className="movenote big" role="dialog" aria-label="Switch to the new app icon">
+        <b>Switch to the new app icon</b>
+        <p>The IFFK icon on your home screen points to our old address, so the app now opens in a browser window.
+          Install the new icon once for the full-screen app. Your list is already here; you can then remove the old icon.</p>
+        <div className="moveacts">
+          {action && <button className="btn primary press" onClick={() => runInstall(action, () => setSteps(true))}>{action === "chrome" ? "Install in Chrome" : "Install new app"}</button>}
+          <button className="btn quiet press" onClick={() => close(OLD_LATER_KEY)}>Later</button>
+        </div>
+      </div>}
+        <Sheet open={steps} onClose={() => setSteps(false)} title="Install the new icon">
+          <div className="installsheet">
+          {/* the old icon's window can't add to the home screen; Safari can, so open this page there with the list */}
+          <p className="note" style={{ marginBottom: 12 }}>First open this page in Safari. Your list comes along.</p>
+          <a className="btn primary press" href={carryHref(`x-safari-https://${location.host}/`)}>Open in Safari</a>
+          <p className="note" style={{ margin: "16px 0 8px" }}>Then, in Safari:</p>
+          <IosSteps />
+          {hasList && !signedIn && <p className="note" style={{ marginTop: 12 }}>Tip: on iPhone a new icon starts with its own storage. Sign in with Google in Profile first and your list appears in the new icon too.</p>}
+          </div>
+        </Sheet>
+      </>
+    );
+  }
+
   return (
     <div className="movenote" role="status">
       <b>We’ve moved to {location.host}</b>
       <p>Your lists, screenings and ratings came with you.
-        {note.account && <> Sign in again in <Link prefetch={false} href="/profile/" onClick={close}>Profile</Link> to keep them syncing.</>}
-        {note.installed && <> If you added the app to your home screen, add it again from here; the old icon still brings you to this address.</>}
+        {note.account && <> Sign in again in <Link prefetch={false} href="/profile/" onClick={() => close()}>Profile</Link> to keep them syncing.</>}
       </p>
-      <button className="linkbtn press" onClick={close}>OK</button>
+      <button className="linkbtn press" onClick={() => close()}>OK</button>
     </div>
   );
 }

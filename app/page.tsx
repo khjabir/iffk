@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { InstallButton } from "@/components/install";
 import { SITE_URL } from "@/lib/site";
 
 // schema.org description of the festival itself, so the home page matches searches for IFFK 2026 / 31st IFFK
@@ -69,6 +70,7 @@ export default function Home() {
         <h1>Plan your IFFK 2026</h1>
         <p>Every film in the programme, with trailers, ratings and festival history.{SCHEDULE.published ? "" : " Schedule coming soon."}</p>
         <p className="indie">An independent planner, not the festival’s official app.</p>
+        <InstallButton />
       </header>
 
       <div className="stats ui">

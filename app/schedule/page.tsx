@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { promptInstall, useInstall } from "@/lib/install";
 import { useEffect, useMemo, useState } from "react";
 import { SCHEDULE, BY_SLUG, FILMS, fmtRuntime, origTitle } from "@/lib/data";
 import { SCREENINGS, VENUES, clashesWith, dayLabel, festDay, isAfterMidnight, shortDate, sid, timeLabel, todayFestDay } from "@/lib/schedule";
@@ -42,14 +43,8 @@ const hourIST = (iso: string) => Number(new Date(iso).toLocaleString("en-GB", { 
 function OfflineCard() {
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [prog, setProg] = useState(0);
-  const [installable, setInstallable] = useState<null | { prompt: () => void }>(null);
-  const [standalone, setStandalone] = useState(false);
-  useEffect(() => {
-    setStandalone(window.matchMedia("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true);
-    const h = (e: Event) => { e.preventDefault(); setInstallable(e as unknown as { prompt: () => void }); };
-    window.addEventListener("beforeinstallprompt", h);
-    return () => window.removeEventListener("beforeinstallprompt", h);
-  }, []);
+  const inst = useInstall(); // Chrome's install prompt is caught when the app starts (lib/install)
+  const standalone = !!inst?.standalone;
   const saveAll = async () => {
     setState("busy");
     const urls = ["/", "/browse/", "/search/", "/list/", "/schedule/", "/films/", "/taste/", "/taste.json", "/search-extra.json", ...FILMS.map((f) => `/film/${f.s}/`)];
@@ -82,8 +77,8 @@ function OfflineCard() {
       {!standalone && (
         <div className="notice">
           <h2>Add to your home screen</h2>
-          {installable ? (
-            <><p>Install it like an app, with its own icon and full screen.</p><button className="btn quiet press" style={{ marginTop: 12 }} onClick={() => { installable.prompt(); track("install"); }}>Install app</button></>
+          {inst?.canPrompt ? (
+            <><p>Install it like an app, with its own icon and full screen.</p><button className="btn quiet press" style={{ marginTop: 12 }} onClick={() => { track("install", undefined, "prompt"); void promptInstall(); }}>Install app</button></>
           ) : (
             <p>On iPhone, tap Share in Safari, then Add to Home Screen. On Android, open the Chrome menu and tap Install app.</p>
           )}
