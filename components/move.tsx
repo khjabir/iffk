@@ -2,12 +2,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { actions, useStore } from "@/lib/store";
-import { carryHref, MOVED_KEY } from "@/lib/move";
+import { carryHref, MERGE_KEY, MOVED_KEY } from "@/lib/move";
 import { OLD_APP_KEY, useInstall } from "@/lib/install";
 import { installAction, IosSteps, runInstall } from "./install";
 import { Sheet } from "./ui";
 
-type Note = { merge?: Parameters<typeof actions.importMoved>[0]; account?: boolean; installed?: boolean; quiet?: boolean };
+type Note = { account?: boolean; installed?: boolean; quiet?: boolean; ios?: boolean };
+const IOS_HINT_KEY = "iffk26.iosEmptyHint";
 const SEEN_KEY = "iffk26.moveSeen"; // the "we've moved" note was shown on this device
 const OLD_LATER_KEY = "iffk26.oldIconLater"; // "Later" on the switch-icon card
 const later = (k: string, h: number) => { try { return Date.now() - Number(localStorage.getItem(k) || 0) < h * 3600e3; } catch { return false; } };
@@ -21,21 +22,39 @@ const later = (k: string, h: number) => { try { return Date.now() - Number(local
 export function MoveNotice() {
   const [note, setNote] = useState<Note | null>(null);
   const [steps, setSteps] = useState(false);
+  const [iosHidden, setIosHidden] = useState(false);
+  const hideIos = () => { try { localStorage.setItem(IOS_HINT_KEY, String(Date.now())); } catch {} setIosHidden(true); };
   const info = useInstall();
   const signedIn = useStore((s) => !!s.me?.account);
   const hasList = useStore((s) => Object.keys(s.list).length > 0);
   useEffect(() => {
+    // lists brought over from the old address: merged here, and only then removed (so a closed tab can't lose them)
+    try {
+      const pending = localStorage.getItem(MERGE_KEY);
+      if (pending) { actions.importMoved(JSON.parse(pending)); localStorage.removeItem(MERGE_KEY); }
+    } catch {}
     try {
       const raw = sessionStorage.getItem(MOVED_KEY);
       if (!raw) return;
       const n = JSON.parse(raw) as Note;
-      if (n.merge) { actions.importMoved(n.merge); delete n.merge; sessionStorage.setItem(MOVED_KEY, JSON.stringify(n)); }
       if (n.installed) localStorage.setItem(OLD_APP_KEY, "1");
       const show = n.quiet ? false : n.installed ? !later(OLD_LATER_KEY, 20) : localStorage.getItem(SEEN_KEY) !== "1";
       if (!show) { sessionStorage.removeItem(MOVED_KEY); return; }
       setNote(n);
     } catch {}
   }, []);
+  // a newly added iPhone icon starts with empty storage: say how to bring the list in
+  const iosEmpty = !iosHidden && info?.platform === "ios" && info.standalone && !hasList && !signedIn && !later(IOS_HINT_KEY, 24 * 365);
+  if (!note && iosEmpty) return (
+    <div className="movenote big" role="status">
+      <b>Bring your list into this icon</b>
+      <p>On iPhone, a home-screen icon keeps its own storage, so your list from Safari isn’t here yet. Sign in with Google in Safari, then here, and it syncs. Or in Safari use Profile, Back up list, then Import list here.</p>
+      <div className="moveacts">
+        <Link prefetch={false} className="btn primary press" href="/profile/" onClick={hideIos}>Open Profile</Link>
+        <button className="btn quiet press" onClick={hideIos}>I’m new here</button>
+      </div>
+    </div>
+  );
   if (!note) return null;
   const close = (k?: string) => {
     try { sessionStorage.removeItem(MOVED_KEY); localStorage.setItem(SEEN_KEY, "1"); if (k) localStorage.setItem(k, String(Date.now())); } catch {}

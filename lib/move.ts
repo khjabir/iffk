@@ -9,11 +9,15 @@
 // It runs as a tiny script in <head> so nothing flashes or loads twice. Leave NEXT_PUBLIC_MOVE_FROM unset to turn it off.
 // The old address keeps its copy, and forwards it again on every visit (merging is safe to repeat), so nothing is lost
 // if a link gets cut short. Add ?stay to the old address to stay there, e.g. to save a backup file.
+// A device that opens the new address directly (a shared link, a search result) is sent to the old address once
+// and straight back, so a list it had there comes along too. Search engines and link previews are left alone.
 import { SITE_URL } from "./site";
 
 /** Saved data that comes along: lists, device id (same person in insights and for reviews), and a few settings. */
 const CARRY = ["iffk26.v1", "iffk26.device", "iffk26.noanalytics", "iffk26.noanalytics.sent", "iffk26.schedForYou", "iffk26.schedTab", "iffk26.synlang"];
-export const MOVED_KEY = "iffk26.moved"; // sessionStorage: { merge?: <old data>, account, installed }
+export const MOVED_KEY = "iffk26.moved"; // sessionStorage: { account, installed, quiet } for the one-time note
+export const MERGE_KEY = "iffk26.moveMerge"; // localStorage: lists brought over that still need merging (kept until done)
+const CHECKED_KEY = "iffk26.oldChecked"; // localStorage: this device has looked at the old address once
 
 /** A link to `base` carrying this device's saved data (e.g. to open the same list in Safari). */
 export function carryHref(base: string) {
@@ -37,24 +41,32 @@ export function moveScript(): string | null {
   let target: string;
   try { target = new URL(SITE_URL).origin; } catch { return null; }
   if (!fromHosts.length || target.startsWith("http://localhost")) return null;
-  const cfg = JSON.stringify({ from: fromHosts, to: target, keys: CARRY, moved: MOVED_KEY });
+  const cfg = JSON.stringify({ from: fromHosts, to: target, keys: CARRY, moved: MOVED_KEY, merge: MERGE_KEY, chk: CHECKED_KEY });
   return `(function(c){try{
-var L=localStorage,h=location.hostname.toLowerCase();
+var L=localStorage,h=location.host.toLowerCase();
 function enc(s){return btoa(unescape(encodeURIComponent(s))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"")}
 function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");return decodeURIComponent(escape(atob(s)))}
 if(c.from.indexOf(h)>=0&&location.origin!==c.to){
 if(/[?&]stay(=|&|$)/.test(location.search))return;
 var d={},any=0;c.keys.forEach(function(k){var v=L.getItem(k);if(v!=null){d[k]=v;any=1}});
 try{var o=JSON.parse(d["iffk26.v1"]);if(o&&o.me&&o.me.reviews){delete o.me.reviews;d["iffk26.v1"]=JSON.stringify(o)}}catch(e){}
-if(any&&L.getItem("iffk26.v1")){try{d._i=matchMedia("(display-mode: standalone)").matches?1:0}catch(e){}}
+if(any&&L.getItem("iffk26.v1")){try{d._i=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true?1:0}catch(e){}}
 location.replace(c.to+location.pathname+location.search+(any&&d["iffk26.v1"]?"#move="+enc(JSON.stringify(d)):""));return}
-if(location.hash.indexOf("#move=")!==0)return;
+var mv=location.hash.indexOf("#move=")===0,bare=function(x){return x.replace(/^www\\./,"")};
+if(/[?&]back=1(&|$)/.test(location.search)){
+var q=location.search.replace(/([?&])back=1(&|$)/,function(m,a,b){return b?a:""}).replace(/[?&]$/,"");
+history.replaceState(null,"",location.pathname+q+location.hash);try{L.setItem(c.chk,String(Date.now()))}catch(e){}}
+if(!mv){
+var st=false;try{st=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){}
+if(!st&&!L.getItem(c.chk)&&bare(h)===bare(new URL(c.to).host)&&!/bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|whatsapp/i.test(navigator.userAgent)){
+L.setItem(c.chk,"1");if(L.getItem(c.chk))location.replace(location.protocol+"//"+c.from[0]+location.pathname+location.search+(location.search?"&":"?")+"back=1")}
+return}
 var raw=location.hash.slice(6);history.replaceState(null,"",location.pathname+location.search);var d=JSON.parse(dec(raw));
 var old=JSON.parse(d["iffk26.v1"]||"null"),acc=!!(old&&old.me&&old.me.account),note={account:acc,installed:!!d._i,quiet:!!d._q};
 if(old&&old.me)delete old.me.account;
 var fresh=!L.getItem("iffk26.v1");
 c.keys.forEach(function(k){if(k!=="iffk26.v1"&&d[k]!=null&&(L.getItem(k)==null||(fresh&&k==="iffk26.device")))L.setItem(k,d[k])});
-if(fresh){if(old)L.setItem("iffk26.v1",JSON.stringify(old))}else if(old){note.merge=old}
-sessionStorage.setItem(c.moved,JSON.stringify(note));
+if(fresh){if(old)L.setItem("iffk26.v1",JSON.stringify(old))}else if(old){L.setItem(c.merge,JSON.stringify(old))}
+L.setItem(c.chk,String(Date.now()));sessionStorage.setItem(c.moved,JSON.stringify(note));
 }catch(e){}})(${cfg});`;
 }
