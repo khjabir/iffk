@@ -1005,3 +1005,27 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .rankmeta.trendmeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .rankmeta.trendmeta > span { white-space: nowrap; }
 .rankmeta .trendrate { color: var(--kasavu-dim); }
+/* Reviewers: names link to their page; trusted reviewers' reviews come first */
+.areview header .rvname { font-weight: 700; color: var(--kasavu); text-decoration: underline; text-decoration-color: rgba(239,230,207,.3); text-underline-offset: 3px; }
+.trustedtag { margin-right: auto; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: #9fd0ab; color: #0d2a18; white-space: nowrap; }
+.rvhead { display: flex; gap: 14px; align-items: center; padding: 8px var(--pad) 4px; }
+.rvhead h1 { font-family: var(--serif); font-size: 28px; line-height: 1.15; }
+.rvhead p { font-size: 14px; color: var(--kasavu-dim); margin-top: 4px; }
+.rvavatar { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--deep-2); color: var(--ochre); font-size: 24px; font-weight: 800; }
+.rvverified { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: rgba(111,163,124,.18); color: #9fd0ab; margin-right: 6px; }
+.rvtrust { margin: 14px var(--pad) 6px; padding: 14px; border-radius: 14px; background: rgba(239,230,207,.06); display: grid; gap: 10px; }
+.rvtrust .btn { justify-self: start; }
+.rvtrust small { font-size: 12.5px; color: var(--kasavu-faint); }
+.rvagree { font-size: 15px; }
+.rvagree b { color: #9fd0ab; }
+.rvlisthead { font-family: var(--serif); font-size: 21px; padding: 18px var(--pad) 6px; }
+.rvlist { display: grid; }
+.rvitem { padding: 14px var(--pad); border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.rvfilm { display: flex; gap: 12px; align-items: center; color: inherit; }
+.rvfilm b { display: block; font-size: 15.5px; }
+.rvfilm small { font-size: 12.5px; color: var(--kasavu-faint); }
+.rvstars { display: flex; align-items: center; gap: 10px; }
+.rvstars small { font-size: 12.5px; color: var(--kasavu-dim); }
+.rvitem p { font-size: 15px; line-height: 1.5; white-space: pre-line; }
+.trustcell { display: flex; align-items: center; gap: 10px; }
+.trustcell .main { flex: 1; color: inherit; }

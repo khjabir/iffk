@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { TopBar, toast } from "@/components/ui";
 import { FILMS } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
+import { TrustedReviewers } from "@/components/trusted";
 import {
   MyReviews,
   RENAME_EVENT,
@@ -170,6 +171,8 @@ export default function Profile() {
           <MyReviews />
         </div>
       )}
+
+      <TrustedReviewers />
 
       <h2 className="group-title">Preferences</h2>
       <Link

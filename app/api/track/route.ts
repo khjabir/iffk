@@ -6,7 +6,7 @@ import { BY_SLUG } from "@/lib/server/films";
 
 export const dynamic = "force-dynamic";
 
-const TYPES = new Set(["view", "trailer", "pick", "rate", "search", "filter", "sort", "share", "offline", "install", "taste", "page", "tags", "plan", "arrive", "missed", "reserve", "optout", "optin"]);
+const TYPES = new Set(["view", "trailer", "pick", "rate", "search", "filter", "sort", "share", "offline", "install", "taste", "page", "tags", "plan", "arrive", "missed", "reserve", "optout", "optin", "trust", "untrust"]);
 const PICKS = new Set(["must", "maybe", "seen", "skip", "none"]);
 
 /** Daily limits. A real phone sends a few hundred events on a busy festival day; a whole venue shares one network. */

@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { BY_SLUG, FILMS } from "./data";
 import type { Taste } from "./taste";
-import { mergeDocs, type SyncDoc } from "./listsync";
+import { mergeDocs, RID, type SyncDoc, type TrustEntry } from "./listsync";
 import { validStars } from "./stars";
 import { analyticsOff, backendEnabled, deviceId, track } from "./track";
 
@@ -25,7 +25,7 @@ import { analyticsOff, backendEnabled, deviceId, track } from "./track";
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
 export type Entry = { pick: Pick; added: number; u?: number; stars?: number; note?: string; screening?: string; missed?: string; reserved?: string; id?: string; t?: string }; // u = last changed, for sync; missed / reserved = that screening
 export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number; status?: string; edits?: number; verified?: boolean };
-type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; me?: { name?: string; canRename?: boolean; renamesLeft?: number; share?: boolean; pub?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
+type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; trust?: Record<string, TrustEntry>; me?: { name?: string; canRename?: boolean; renamesLeft?: number; share?: boolean; pub?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
 
 const KEY = "iffk26.v1";
 const PREV = "iffk26.v1.prev";
@@ -239,11 +239,19 @@ export const actions = {
     }
     save({ ...state, list: entries, me: { ...state.me, reviews } });
   },
+  /** Trust a reviewer (their reviews show first on every film), or stop trusting them. */
+  setTrust(id: string, name: string, on: boolean) {
+    load();
+    if (!RID.test(id)) return;
+    save({ ...state, trust: { ...state.trust, [id]: { n: name.slice(0, 60), u: Date.now(), ...(on ? {} : { off: 1 as const }) } } });
+    track(on ? "trust" : "untrust");
+  },
   /** This device's lists in the form that is synced to the Google account. */
   cloudDoc(): SyncDoc {
     load();
     const d: SyncDoc = { list: state.list as SyncDoc["list"], del: state.del ?? {} };
     if (state.taste) { d.taste = state.taste; d.tasteU = state.tasteU ?? 0; }
+    if (state.trust && Object.keys(state.trust).length) d.trust = state.trust;
     return d;
   },
   /** Lists brought over from the old web address when this device already had some here: merged film by film. */
@@ -251,11 +259,12 @@ export const actions = {
     load();
     const doc: SyncDoc = { list: (old.list ?? {}) as SyncDoc["list"], del: old.del ?? {} };
     if (old.taste) { doc.taste = old.taste; doc.tasteU = old.tasteU ?? 0; }
+    if (old.trust) doc.trust = old.trust;
     const m = mergeDocs(actions.cloudDoc(), doc);
     const r = reconcile({ ...state, list: m.list as Record<string, Entry>, del: m.del }).state;
     const me = old.me || state.me ? { ...old.me, ...state.me, reviews: { ...old.me?.reviews, ...state.me?.reviews }, account: state.me?.account ?? null } : undefined;
     const recent = [...new Set([...state.recent, ...(old.recent ?? [])])].slice(0, 8);
-    save({ ...r, taste: (m.taste as Taste | undefined) ?? state.taste, tasteU: m.tasteU ?? state.tasteU, recent, ...(me ? { me } : {}) });
+    save({ ...r, taste: (m.taste as Taste | undefined) ?? state.taste, tasteU: m.tasteU ?? state.tasteU, trust: m.trust ?? state.trust, recent, ...(me ? { me } : {}) });
   },
   /** Merges the account's copy into this device (newer change wins, film by film). Returns true if anything changed here. */
   applyCloud(doc: SyncDoc) {
@@ -264,10 +273,11 @@ export const actions = {
     try { if (!localStorage.getItem(PRESYNC)) localStorage.setItem(PRESYNC, JSON.stringify({ at: Date.now(), state })); } catch {}
     const mine = actions.cloudDoc();
     const m = mergeDocs(mine, doc);
-    const same = JSON.stringify(m.list) === JSON.stringify(mine.list) && JSON.stringify(m.del) === JSON.stringify(mine.del) && JSON.stringify(m.taste ?? null) === JSON.stringify(mine.taste ?? null);
+    const same = JSON.stringify(m.list) === JSON.stringify(mine.list) && JSON.stringify(m.del) === JSON.stringify(mine.del) && JSON.stringify(m.taste ?? null) === JSON.stringify(mine.taste ?? null)
+      && JSON.stringify(m.trust ?? null) === JSON.stringify(mine.trust ?? null);
     if (same) { save({ ...state, syncedAt: Date.now() }); return false; }
     const r = reconcile({ ...state, list: m.list as Record<string, Entry>, del: m.del }).state;
-    save({ ...r, taste: (m.taste as Taste | undefined) ?? state.taste, tasteU: m.tasteU ?? state.tasteU, syncedAt: Date.now() });
+    save({ ...r, taste: (m.taste as Taste | undefined) ?? state.taste, tasteU: m.tasteU ?? state.tasteU, trust: m.trust ?? state.trust, syncedAt: Date.now() });
     return true;
   },
   /**

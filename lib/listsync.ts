@@ -11,7 +11,10 @@
 import { validStars } from "./stars";
 
 export type SyncEntry = { pick?: string; added?: number; u?: number; [k: string]: unknown };
-export type SyncDoc = { list: Record<string, SyncEntry>; del: Record<string, number>; taste?: unknown; tasteU?: number };
+/** A reviewer you trust (id = their public reviewer id), or one you stopped trusting (off), with when it changed. */
+export type TrustEntry = { n: string; u: number; off?: 1 };
+export type SyncDoc = { list: Record<string, SyncEntry>; del: Record<string, number>; taste?: unknown; tasteU?: number; trust?: Record<string, TrustEntry> };
+export const RID = /^[0-9a-f]{12}$/;
 
 export const emptyDoc = (): SyncDoc => ({ list: {}, del: {} });
 
@@ -54,6 +57,13 @@ export function mergeDocs(a: SyncDoc, b: SyncDoc): SyncDoc {
   const out: SyncDoc = { list, del };
   const t = useB ? b : a;
   if (t.taste != null) { out.taste = t.taste; out.tasteU = t.tasteU ?? 0; }
+  // trusted reviewers: person by person, the newer change wins (turning trust off is kept as a marker so it syncs)
+  const trust: Record<string, TrustEntry> = {};
+  for (const id of new Set([...Object.keys(a.trust ?? {}), ...Object.keys(b.trust ?? {})])) {
+    const x = a.trust?.[id], y = b.trust?.[id];
+    trust[id] = !x ? y! : !y ? x : y.u > x.u ? y : x;
+  }
+  if (Object.keys(trust).length) out.trust = trust;
   return out;
 }
 
@@ -88,6 +98,15 @@ export function cleanDoc(x: unknown): SyncDoc | null {
   if (d.taste && typeof d.taste === "object" && JSON.stringify(d.taste).length < 20000) {
     out.taste = d.taste;
     out.tasteU = Number.isFinite(d.tasteU) ? time(d.tasteU) : 0;
+  }
+  if (d.trust && typeof d.trust === "object" && !Array.isArray(d.trust)) {
+    const trust: Record<string, TrustEntry> = {};
+    for (const [id, raw] of Object.entries(d.trust as Record<string, unknown>).slice(0, 300)) {
+      const e = raw as Record<string, unknown>;
+      if (!RID.test(id) || !e || typeof e !== "object" || !Number.isFinite(e.u)) continue;
+      trust[id] = { n: typeof e.n === "string" ? e.n.slice(0, 60) : "", u: time(e.u), ...(e.off ? { off: 1 as const } : {}) };
+    }
+    if (Object.keys(trust).length) out.trust = trust;
   }
   return out;
 }

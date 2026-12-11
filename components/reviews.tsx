@@ -1,12 +1,13 @@
 "use client";
 import { Stars } from "./rate";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { actions, useStore } from "@/lib/store";
 import { backendEnabled, backendStatus, deviceId } from "@/lib/track";
 import { toast } from "./ui";
 import { TagText, YourTake } from "./take";
 
-type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean };
+type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean; rid?: string };
 type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[]; unverified?: number }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[]; app?: { count: number; avg: number } | null };
 
 const when = (iso: string) => {
@@ -30,6 +31,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   const mine = useStore((s) => s.me?.reviews?.[slug]);
   const myStars = useStore((s) => s.list[slug]?.stars);
   const account = useStore((s) => s.me?.account);
+  const trust = useStore((s) => s.trust);
 
   const load = useCallback(async () => {
     if (!(await backendEnabled())) return setData({ enabled: false });
@@ -48,7 +50,9 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   }
   const a = data.audience!;
   // your own review is shown in the Your take card, so it isn't repeated in the list
-  const reviews = (data.reviews ?? []).filter((r) => !(mine?.id && r.id === mine.id));
+  // reviews from reviewers you trust come first (sorted here, on the phone: no extra work for the server)
+  const isTrusted = (r: Review) => !!r.rid && !!trust?.[r.rid] && !trust[r.rid].off;
+  const reviews = (data.reviews ?? []).filter((r) => !(mine?.id && r.id === mine.id)).sort((a, b) => Number(isTrusted(b)) - Number(isTrusted(a)));
   const shown = showAll ? reviews : reviews.slice(0, 5);
   const max = Math.max(1, ...a.dist);
 
@@ -99,7 +103,8 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
       {shown.map((r) => (
         <article key={r.id} className="areview">
           <header>
-            <b>{r.name}</b>
+            {r.rid ? <Link prefetch={false} href={`/reviewer/?id=${r.rid}`} className="rvname press">{r.name}</Link> : <b>{r.name}</b>}
+            {isTrusted(r) && <span className="trustedtag">Trusted</span>}
             {r.verified === false && <span className="unverified" title="Posted without Google sign-in. Not counted in the score or the audience favourites.">Unverified</span>}
             <Stars value={r.stars} />
           </header>
@@ -110,6 +115,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
           </footer>
         </article>
       ))}
+      {shown.some((r) => r.rid) && !shown.some(isTrusted) && <p className="note" style={{ marginTop: 8 }}>Tap a verified reviewer’s name to see all their reviews. Trust the ones you agree with and their reviews show first on every film.</p>}
       {shown.some((r) => r.verified === false) && <p className="note" style={{ marginTop: 8 }}>Unverified reviews were posted without Google sign-in. They’re shown, but don’t count towards the score or the audience favourites.</p>}
       {reviews.length > shown.length && <button className="linkbtn press" onClick={() => setShowAll(true)}>All {reviews.length} reviews</button>}
       {!reviews.length && !mine && <p className="note" style={{ marginTop: 10 }}>No reviews from festival-goers yet.</p>}

@@ -102,9 +102,15 @@ const SCHEMA = [
   // when a person signed out everywhere, and when a device turned "Share usage data" off (null = on)
   `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS signed_out timestamptz`,
   `ALTER TABLE devices ADD COLUMN IF NOT EXISTS sharing_off timestamptz`,
+  // a random secret for public reviewer ids (see RID_SQL), made once; ids can't be turned back into accounts
+  `INSERT INTO settings (key, value) VALUES ('rid_salt', md5(random()::text || clock_timestamp()::text)) ON CONFLICT (key) DO NOTHING`,
 ];
+
+/** SQL for a verified reviewer's public id (12 hex characters) from reviews.author; null for unverified reviews. */
+export const RID_SQL = (col = "author") =>
+  `CASE WHEN ${col} LIKE 'g:%' THEN left(md5('rv|' || ${col} || (SELECT value FROM settings WHERE key = 'rid_salt')), 12) END`;
 /** Bump when SCHEMA changes: setup then runs once on the next cold start instead of on every one. */
-const SCHEMA_VERSION = "14";
+const SCHEMA_VERSION = "15";
 
 export async function db(): Promise<Q | null> {
   if (!dbEnabled()) return null;
