@@ -31,15 +31,17 @@ const SCREENING = new Map((SCHEDULE.screenings ?? []).map((x) => {
 /** Screenings each person picked: signed-in people from their synced list, everyone else from "plan" events. */
 async function plansByPerson(q: Q) {
   const out = new Map<string, Set<string>>();
-  const docs = await q(`SELECT 'g:' || sub AS person, data FROM lists`);
+  const [docs, ev] = await Promise.all([
+    q(`SELECT 'g:' || sub AS person, data FROM lists`),
+    q(`${PERSON} SELECT DISTINCT ON (dv.person, e.slug) dv.person, e.val FROM events e JOIN dv ON dv.device = e.device
+    WHERE e.type = 'plan' ORDER BY dv.person, e.slug, e.ts DESC`),
+  ]);
   for (const r of docs) {
     const d = (typeof r.data === "string" ? JSON.parse(r.data) : r.data) as { list?: Record<string, { screening?: unknown; pick?: unknown }> };
     const set = new Set<string>();
     for (const e of Object.values(d.list ?? {})) if (typeof e?.screening === "string" && e.pick !== "skip" && SCREENING.has(e.screening)) set.add(e.screening);
     out.set(String(r.person), set);
   }
-  const ev = await q(`${PERSON} SELECT DISTINCT ON (dv.person, e.slug) dv.person, e.val FROM events e JOIN dv ON dv.device = e.device
-    WHERE e.type = 'plan' ORDER BY dv.person, e.slug, e.ts DESC`);
   for (const r of ev) {
     const person = String(r.person);
     if (person.startsWith("g:") && out.has(person)) continue; // the synced list is the full record
@@ -67,8 +69,9 @@ export async function GET(req: Request) {
   const since = `now() - interval '${days} days'`;
   const one = url.searchParams.get("person");
   if (one) return detail(q, one);
-
-  const rows = await q(`${PERSON},
+  // Every query below is independent: start them all now so they run together, then use each where needed.
+  const Q = [
+    /* 0 */ q(`${PERSON},
     ppl AS (SELECT person, bool_or(signed) AS signed, count(*)::int AS devices, min(first_seen) AS first_seen, max(last_seen) AS last_seen,
               bool_or(standalone) AS installed,
               (array_agg(platform ORDER BY last_seen DESC) FILTER (WHERE platform IS NOT NULL))[1] AS platform,
@@ -109,15 +112,35 @@ export async function GET(req: Request) {
       tz.taste, coalesce(rv.reviews, 0) AS reviews, ppl.first_seen > ${since} AS is_new
     FROM ppl LEFT JOIN ev USING (person) LEFT JOIN pk USING (person) LEFT JOIN tz USING (person) LEFT JOIN rv USING (person)
       LEFT JOIN accounts a ON 'g:' || a.sub = ppl.person
-      LEFT JOIN reviewers rn ON rn.device = CASE WHEN ppl.person LIKE 'g:%' THEN ppl.person ELSE substr(ppl.person, 3) END`);
-  const plans = await plansByPerson(q);
-
-  const [dev] = await q(`SELECT count(*)::int AS devices, count(*) FILTER (WHERE last_seen > ${since})::int AS active_devices,
+      LEFT JOIN reviewers rn ON rn.device = CASE WHEN ppl.person LIKE 'g:%' THEN ppl.person ELSE substr(ppl.person, 3) END`),
+    /* 1 */ q(`SELECT count(*)::int AS devices, count(*) FILTER (WHERE last_seen > ${since})::int AS active_devices,
       count(*) FILTER (WHERE first_seen > ${since})::int AS new_devices,
       (SELECT count(DISTINCT device) FROM events WHERE ts > ${since})::int AS devices_with_events,
       (SELECT count(*) FROM devices d WHERE NOT EXISTS (SELECT 1 FROM events e WHERE e.device = d.id))::int AS devices_no_events
-    FROM devices`);
-  const [acc] = await q(`SELECT count(*)::int AS accounts, (SELECT count(DISTINCT device) FROM device_accounts)::int AS signed_devices FROM accounts`);
+    FROM devices`),
+    /* 2 */ q(`SELECT count(*)::int AS accounts, (SELECT count(DISTINCT device) FROM device_accounts)::int AS signed_devices FROM accounts`),
+    /* 3 */ q(`${PERSON} SELECT DISTINCT ON (dv.person) t.data FROM tastes t JOIN dv ON dv.device = t.device ORDER BY dv.person, t.updated DESC`),
+    /* 4 */ q(`${PERSON},
+    first AS (SELECT person, min(first_seen) AS f FROM dv GROUP BY person),
+    act AS (SELECT DISTINCT dv.person, date_trunc('day', e.ts AT TIME ZONE '${TZ}') AS d FROM events e JOIN dv ON dv.device = e.device)
+    SELECT to_char(date_trunc('day', first.f AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day, count(DISTINCT first.person)::int AS people,
+      count(DISTINCT act.person) FILTER (WHERE act.d > date_trunc('day', first.f AT TIME ZONE '${TZ}'))::int AS came_back,
+      count(DISTINCT act.person) FILTER (WHERE act.d >= date_trunc('day', first.f AT TIME ZONE '${TZ}') + interval '7 days')::int AS after_week
+    FROM first LEFT JOIN act USING (person) WHERE first.f > ${since} GROUP BY 1 ORDER BY 1`),
+    /* 5 */ q(`SELECT min(ts) AS page_since FROM events WHERE type = 'page'`),
+    /* 6 */ q(`SELECT min(ts) AS plan_since FROM events WHERE type IN ('plan', 'arrive')`),
+    /* 7 */ q(`SELECT min(ts) AS t FROM events WHERE type IN ('optout', 'optin')`),
+  ];
+  for (const p of Q) p.catch(() => {}); // failures surface where awaited
+  const plansP = plansByPerson(q);
+  plansP.catch(() => {});
+
+
+  const rows = await Q[0];
+  const plans = await plansP;
+
+  const [dev] = await Q[1];
+  const [acc] = await Q[2];
 
   const people = rows.map((r) => {
     let t: ReturnType<typeof tasteInfo> = null;
@@ -160,7 +183,7 @@ export async function GET(req: Request) {
   const daysDist = bucket(activeIn.map((p) => p.days), [["1 day", 0, 1], ["2 days", 2, 2], ["3–4 days", 3, 4], ["5–7 days", 5, 7], ["8+ days", 8, 1e9]]);
 
   // what taste profiles ask for, counted per person (all people, not only this period)
-  const tasteRows = await q(`${PERSON} SELECT DISTINCT ON (dv.person) t.data FROM tastes t JOIN dv ON dv.device = t.device ORDER BY dv.person, t.updated DESC`);
+  const tasteRows = await Q[3];
   const love = new Map<string, number>(), avoid = new Map<string, number>();
   let tasteDims = 0, tastePeople = 0;
   for (const r of tasteRows) {
@@ -175,13 +198,7 @@ export async function GET(req: Request) {
   const top = (m: Map<string, number>) => [...m].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => { const [dim, v] = k.split("|"); return { dim, value: v, n }; });
 
   // cohorts: people by the day they first came, and how many came back on a later day
-  const cohort = await q(`${PERSON},
-    first AS (SELECT person, min(first_seen) AS f FROM dv GROUP BY person),
-    act AS (SELECT DISTINCT dv.person, date_trunc('day', e.ts AT TIME ZONE '${TZ}') AS d FROM events e JOIN dv ON dv.device = e.device)
-    SELECT to_char(date_trunc('day', first.f AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day, count(DISTINCT first.person)::int AS people,
-      count(DISTINCT act.person) FILTER (WHERE act.d > date_trunc('day', first.f AT TIME ZONE '${TZ}'))::int AS came_back,
-      count(DISTINCT act.person) FILTER (WHERE act.d >= date_trunc('day', first.f AT TIME ZONE '${TZ}') + interval '7 days')::int AS after_week
-    FROM first LEFT JOIN act USING (person) WHERE first.f > ${since} GROUP BY 1 ORDER BY 1`);
+  const cohort = await Q[4];
 
   // where people came from, and what they use (people active in the period)
   const countBy = (vals: (string | null)[], unknown: string) => {
@@ -196,8 +213,8 @@ export async function GET(req: Request) {
     "/schedule/": "Schedule", "/taste/": "Your taste", "/profile/": "Profile", "/audience/": "Audience favourites", "/privacy/": "Privacy policy" };
   const tracked = activeIn.filter((p) => p.pages.length);
   const features = Object.entries(PAGE_LABEL).map(([path, label]) => ({ label, n: tracked.filter((p) => p.pages.includes(path)).length })).filter((x) => x.n).sort((a, b) => b.n - a.n);
-  const [since0] = await q(`SELECT min(ts) AS page_since FROM events WHERE type = 'page'`);
-  const [since1] = await q(`SELECT min(ts) AS plan_since FROM events WHERE type IN ('plan', 'arrive')`);
+  const [since0] = await Q[5];
+  const [since1] = await Q[6];
 
   // screenings people plan to attend
   const screeningCount = new Map<string, number>();
@@ -221,7 +238,7 @@ export async function GET(req: Request) {
     sharingOff: leftAll.filter((p) => p.devicesOff > 0).length,
     both: leftAll.filter((p) => p.signedOut && p.devicesOff > 0).length,
     inPeriod: leftAll.filter((p) => Math.max(at(p.signedOut), at(p.sharingOff)) > Date.now() - days * 864e5).length,
-    since: (await q(`SELECT min(ts) AS t FROM events WHERE type IN ('optout', 'optin')`))[0]?.t ?? null,
+    since: (await Q[7])[0]?.t ?? null,
   };
 
   return json({
@@ -252,16 +269,20 @@ async function detail(q: Q, id: string) {
   const person = String(devs[0].person);
   const ids = devs.map((d) => String(d.device));
   const title = (s: unknown) => (s ? BY_SLUG[String(s)]?.t ?? String(s) : null);
-  const [acc] = person.startsWith("g:") ? await q(`SELECT name, email, created, last_login, signed_out FROM accounts WHERE sub = $1`, [person.slice(2)]) : [];
-  const [rn] = await q(`SELECT name FROM reviewers WHERE device = $1`, [person.startsWith("g:") ? person : person.slice(2)]);
-  const ev = await q(`SELECT ts, type, slug, CASE WHEN type IN ('search','filter','sort','pick','plan','page','arrive','missed','reserve') THEN val END AS val, num, device FROM events
-    WHERE device = ANY($1) AND type <> 'taste' ORDER BY ts DESC LIMIT 400`, [ids]);
-  const picks = await q(`SELECT DISTINCT ON (slug) slug, pick, stars, updated FROM picks WHERE device = ANY($1) ORDER BY slug, updated DESC`, [ids]);
-  const [t] = await q(`SELECT data, updated FROM tastes WHERE device = ANY($1) ORDER BY updated DESC LIMIT 1`, [ids]);
+  const author = person.startsWith("g:") ? person : person.slice(2);
+  const [[acc], [rn], ev, picks, [t], reviewsP] = await Promise.all([
+    person.startsWith("g:") ? q(`SELECT name, email, created, last_login, signed_out FROM accounts WHERE sub = $1`, [person.slice(2)]) : Promise.resolve([]),
+    q(`SELECT name FROM reviewers WHERE device = $1`, [author]),
+    q(`SELECT ts, type, slug, CASE WHEN type IN ('search','filter','sort','pick','plan','page','arrive','missed','reserve','optout','optin') THEN val END AS val, num, device FROM events
+    WHERE device = ANY($1) AND type <> 'taste' ORDER BY ts DESC LIMIT 400`, [ids]),
+    q(`SELECT DISTINCT ON (slug) slug, pick, stars, updated FROM picks WHERE device = ANY($1) ORDER BY slug, updated DESC`, [ids]),
+    q(`SELECT data, updated FROM tastes WHERE device = ANY($1) ORDER BY updated DESC LIMIT 1`, [ids]),
+    q(`SELECT slug, stars, body, status, ts FROM reviews WHERE author = $1 AND deleted_at IS NULL ORDER BY ts DESC`, [author]),
+  ]);
   let taste: ReturnType<typeof tasteInfo> = null;
   try { taste = tasteInfo(t?.data); } catch {}
   const planned = [...((await plansByPerson(q)).get(person) ?? [])].map((x) => ({ id: x, ...SCREENING.get(x)! })).sort((a, b) => a.start.localeCompare(b.start));
-  const reviews = await q(`SELECT slug, stars, body, status, ts FROM reviews WHERE author = $1 AND deleted_at IS NULL ORDER BY ts DESC`, [person.startsWith("g:") ? person : person.slice(2)]);
+  const reviews = reviewsP;
   const devIndex = new Map(ids.map((d, i) => [d, i + 1]));
   return json({
     id, signed: devs.some((d) => d.signed),

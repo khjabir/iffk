@@ -148,14 +148,14 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
   const load = useCallback(async () => {
     setErr(null); setBusy(true);
     try {
+      // all three at once; each section fills in as soon as its data arrives
+      const rvP = fetch("/api/admin/reviews/", { headers: H }).then(async (rv) => { if (rv.ok) setReviews((await rv.json()).reviews); }).catch(() => {});
+      const frP = fetch("/api/admin/feedback/", { headers: H }).then(async (fr) => { if (fr.ok) setFb(await fr.json()); }).catch(() => {});
       const r = await fetch(`/api/admin/stats/?days=${days}`, { headers: H });
       if (r.status === 401) return onLogout();
       if (!r.ok) return setErr("Couldn’t load stats.");
       setS(await r.json());
-      const rv = await fetch("/api/admin/reviews/", { headers: H });
-      if (rv.ok) setReviews((await rv.json()).reviews);
-      const fr = await fetch("/api/admin/feedback/", { headers: H });
-      if (fr.ok) setFb(await fr.json());
+      await Promise.all([rvP, frP]);
     } finally { setBusy(false); }
   }, [days, H, onLogout]);
   useEffect(() => { load(); }, [load]);

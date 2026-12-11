@@ -11,8 +11,13 @@ export async function GET(req: Request) {
   const q = (await db())!;
   const days = Math.max(1, Math.min(400, Number(new URL(req.url).searchParams.get("days")) || 30));
   const since = `now() - interval '${days} days'`;
+  const prevSince = `now() - interval '${days * 2} days'`;
+  const inCur = `ts > ${since}`, inPrev = `ts > ${prevSince} AND ts <= ${since}`;
 
-  const [ov] = await q(`SELECT
+  // Every query below is independent, so they all start now and run at the same time (one round trip to the
+  // database instead of ~30 in a row); each is awaited where its result is used.
+  const Q = [
+    /* 0 */ q(`SELECT
       (SELECT count(*) FROM devices)::int AS devices,
       (SELECT count(*) FROM devices WHERE last_seen > ${since})::int AS active,
       (SELECT count(*) FROM devices WHERE last_seen > now() - interval '1 day')::int AS active_today,
@@ -36,23 +41,91 @@ export async function GET(req: Request) {
       (SELECT count(*) FROM tastes)::int AS tastes,
       (SELECT count(*) FROM events WHERE type = 'search' AND ts > ${since})::int AS searches,
       (SELECT count(*) FROM events WHERE type = 'share' AND ts > ${since})::int AS shares,
-      (SELECT count(*) FROM events WHERE type = 'offline')::int AS offline_saves`);
-
-  const daily = await q(`SELECT to_char(date_trunc('day', ts AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day,
+      (SELECT count(*) FROM events WHERE type = 'offline')::int AS offline_saves`),
+    /* 1 */ q(`SELECT to_char(date_trunc('day', ts AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day,
       count(*) FILTER (WHERE type = 'view')::int AS views, count(DISTINCT device)::int AS active
-    FROM events WHERE ts > ${since} GROUP BY 1 ORDER BY 1`);
-  const hourly = await q(`SELECT extract(hour FROM ts AT TIME ZONE '${TZ}')::int AS h, count(*)::int AS views
-    FROM events WHERE type = 'view' AND ts > ${since} GROUP BY 1 ORDER BY 1`);
-
-  const ev = await q(`SELECT slug, count(*) FILTER (WHERE type = 'view')::int AS views, count(DISTINCT device) FILTER (WHERE type = 'view')::int AS viewers,
+    FROM events WHERE ts > ${since} GROUP BY 1 ORDER BY 1`),
+    /* 2 */ q(`SELECT extract(hour FROM ts AT TIME ZONE '${TZ}')::int AS h, count(*)::int AS views
+    FROM events WHERE type = 'view' AND ts > ${since} GROUP BY 1 ORDER BY 1`),
+    /* 3 */ q(`SELECT slug, count(*) FILTER (WHERE type = 'view')::int AS views, count(DISTINCT device) FILTER (WHERE type = 'view')::int AS viewers,
       count(*) FILTER (WHERE type = 'trailer')::int AS trailers, count(*) FILTER (WHERE type = 'share')::int AS shares,
       count(*) FILTER (WHERE type = 'view' AND ts > now() - interval '1 day')::int AS views_24h,
       count(*) FILTER (WHERE type = 'view' AND ts <= now() - interval '1 day' AND ts > now() - interval '2 days')::int AS views_prev24h
-    FROM events WHERE slug IS NOT NULL AND ts > ${since} GROUP BY slug`);
-  const pk = await q(`SELECT slug, count(*) FILTER (WHERE pick = 'must')::int AS must, count(*) FILTER (WHERE pick = 'maybe')::int AS maybe,
+    FROM events WHERE slug IS NOT NULL AND ts > ${since} GROUP BY slug`),
+    /* 4 */ q(`SELECT slug, count(*) FILTER (WHERE pick = 'must')::int AS must, count(*) FILTER (WHERE pick = 'maybe')::int AS maybe,
       count(*) FILTER (WHERE pick = 'seen')::int AS seen, count(*) FILTER (WHERE pick = 'skip')::int AS skip,
-      count(stars)::int AS ratings, avg(stars)::float AS avg FROM picks GROUP BY slug`);
-  const rv = await q(`SELECT slug, count(*) FILTER (WHERE status = 'visible')::int AS reviews FROM reviews GROUP BY slug`);
+      count(stars)::int AS ratings, avg(stars)::float AS avg FROM picks GROUP BY slug`),
+    /* 5 */ q(`SELECT slug, count(*) FILTER (WHERE status = 'visible')::int AS reviews FROM reviews GROUP BY slug`),
+    /* 6 */ q(`SELECT lower(trim(val)) AS q, count(*)::int AS n, min(num)::int AS min_results
+    FROM events WHERE type = 'search' AND ts > ${since} AND val IS NOT NULL GROUP BY 1 ORDER BY n DESC LIMIT 200`),
+    /* 7 */ q(`SELECT val, count(*)::int AS n FROM events WHERE type = 'filter' AND ts > ${since} GROUP BY val ORDER BY n DESC LIMIT 30`),
+    /* 8 */ q(`SELECT LEAST(5, GREATEST(1, round(stars)))::int AS stars, count(*)::int AS n FROM picks WHERE stars IS NOT NULL GROUP BY 1 ORDER BY 1`),
+    /* 9 */ q(`SELECT data FROM tastes`),
+    /* 10 */ q(`SELECT r.author, left(md5(r.author), 6) AS who, md5(r.author) AS who_full, coalesce(p.name, max(r.name)) AS name, coalesce(p.renamed, 0)::int AS renamed,
+      r.author LIKE 'g:%' AS verified, max(a.email) AS email,
+      count(*)::int AS reviews, avg(r.stars)::float AS avg, max(r.updated) AS last, count(*) FILTER (WHERE r.status <> 'visible')::int AS hidden
+    FROM reviews r LEFT JOIN reviewers p ON p.device = r.author LEFT JOIN accounts a ON 'g:' || a.sub = r.author WHERE r.deleted_at IS NULL
+    GROUP BY r.author, p.name, p.renamed ORDER BY reviews DESC, last DESC LIMIT 200`),
+    /* 11 */ q(`SELECT DISTINCT author, device, ip_hash FROM reviews`),
+    /* 12 */ q(`SELECT device, 'g:' || sub AS author FROM device_accounts`),
+    /* 13 */ q(`SELECT slug, tags, stars FROM film_tags`),
+    /* 14 */ q(`SELECT
+      count(DISTINCT device) FILTER (WHERE ${inCur})::int AS active, count(DISTINCT device) FILTER (WHERE ${inPrev})::int AS active_prev,
+      count(*) FILTER (WHERE type = 'view' AND ${inCur})::int AS views, count(*) FILTER (WHERE type = 'view' AND ${inPrev})::int AS views_prev,
+      count(*) FILTER (WHERE type = 'trailer' AND ${inCur})::int AS trailers, count(*) FILTER (WHERE type = 'trailer' AND ${inPrev})::int AS trailers_prev,
+      count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe') AND ${inCur})::int AS picks, count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe') AND ${inPrev})::int AS picks_prev,
+      count(*) FILTER (WHERE type = 'rate' AND num > 0 AND ${inCur})::int AS rates, count(*) FILTER (WHERE type = 'rate' AND num > 0 AND ${inPrev})::int AS rates_prev
+    FROM events WHERE ts > ${prevSince}`),
+    /* 15 */ q(`SELECT count(*) FILTER (WHERE ${inCur})::int AS reviews, count(*) FILTER (WHERE ${inPrev})::int AS reviews_prev FROM reviews WHERE ts > ${prevSince} AND deleted_at IS NULL`),
+    /* 16 */ q(`SELECT count(*) FILTER (WHERE first_seen > ${since})::int AS new, count(*) FILTER (WHERE first_seen > ${prevSince} AND first_seen <= ${since})::int AS new_prev FROM devices`),
+    /* 17 */ q(`WITH d AS (
+      SELECT to_char(date_trunc('day', e.ts AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day, e.device, e.type, e.val, e.num,
+             date_trunc('day', dv.first_seen AT TIME ZONE '${TZ}') = date_trunc('day', e.ts AT TIME ZONE '${TZ}') AS is_new
+      FROM events e LEFT JOIN devices dv ON dv.id = e.device WHERE e.ts > ${since})
+    SELECT day, count(*) FILTER (WHERE type = 'view')::int AS views, count(*) FILTER (WHERE type = 'trailer')::int AS trailers,
+      count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe'))::int AS picks, count(*) FILTER (WHERE type = 'rate' AND num > 0)::int AS rates,
+      count(DISTINCT device)::int AS active, count(DISTINCT device) FILTER (WHERE is_new)::int AS new
+    FROM d GROUP BY day ORDER BY day`),
+    /* 18 */ q(`SELECT to_char(date_trunc('day', ts AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day, count(*)::int AS reviews, count(DISTINCT author)::int AS reviewers
+    FROM reviews WHERE ts > ${since} AND deleted_at IS NULL GROUP BY 1 ORDER BY 1`),
+    /* 19 */ q(`SELECT extract(isodow FROM ts AT TIME ZONE '${TZ}')::int AS dow, extract(hour FROM ts AT TIME ZONE '${TZ}')::int AS h, count(*)::int AS n
+    FROM events WHERE type = 'view' AND ts > ${since} GROUP BY 1, 2`),
+    /* 20 */ q(`SELECT
+      count(DISTINCT device) FILTER (WHERE type = 'view')::int AS opened,
+      count(DISTINCT device) FILTER (WHERE type = 'trailer')::int AS trailer,
+      count(DISTINCT device) FILTER (WHERE type = 'pick' AND val IN ('must','maybe'))::int AS shortlisted,
+      count(DISTINCT device) FILTER (WHERE (type = 'pick' AND val = 'seen') OR (type = 'rate' AND num > 0))::int AS seen,
+      count(DISTINCT device) FILTER (WHERE type = 'rate' AND num > 0)::int AS rated
+    FROM events WHERE ts > ${since}`),
+    /* 21 */ q(`SELECT count(DISTINCT device)::int AS reviewed FROM reviews WHERE ts > ${since} AND deleted_at IS NULL`),
+    /* 22 */ q(`WITH v AS (
+      SELECT device, slug, bool_or(type = 'trailer') AS t, bool_or(type = 'pick' AND val IN ('must','maybe')) AS s
+      FROM events WHERE ts > ${since} AND slug IS NOT NULL AND type IN ('view','trailer','pick') GROUP BY device, slug HAVING bool_or(type = 'view'))
+    SELECT count(*) FILTER (WHERE t)::int AS with_n, count(*) FILTER (WHERE t AND s)::int AS with_s,
+           count(*) FILTER (WHERE NOT t)::int AS without_n, count(*) FILTER (WHERE NOT t AND s)::int AS without_s FROM v`),
+    /* 23 */ q(`SELECT device, count(DISTINCT date_trunc('day', ts AT TIME ZONE '${TZ}'))::int AS days, count(*) FILTER (WHERE type = 'view')::int AS views
+    FROM events WHERE ts > ${since} GROUP BY device`),
+    /* 24 */ q(`SELECT slug, count(stars)::int AS n, avg(stars)::float AS avg, stddev_pop(stars)::float AS sd,
+      count(*) FILTER (WHERE stars >= 4)::int AS loved, count(*) FILTER (WHERE stars <= 2)::int AS disliked
+    FROM picks WHERE stars IS NOT NULL GROUP BY slug
+    HAVING count(stars) >= 3 AND count(*) FILTER (WHERE stars >= 4) > 0 AND count(*) FILTER (WHERE stars <= 2) > 0 ORDER BY sd DESC LIMIT 10`),
+    /* 25 */ q(`SELECT device, slug FROM picks WHERE pick IN ('must','maybe')`),
+    /* 26 */ q(`SELECT count(*)::int AS n, avg(length(body))::float AS avg_len, count(*) FILTER (WHERE body ~ '#[A-Za-z]')::int AS with_tags,
+      count(*) FILTER (WHERE edits > 0)::int AS edited FROM reviews WHERE ts > ${since} AND deleted_at IS NULL`),
+    /* 27 */ q(`SELECT count(DISTINCT device) FILTER (WHERE type = 'install')::int AS installs, count(DISTINCT device) FILTER (WHERE type = 'offline')::int AS offline,
+      count(DISTINCT device) FILTER (WHERE type = 'share')::int AS sharers, count(DISTINCT device) FILTER (WHERE type = 'search')::int AS searchers,
+      count(DISTINCT device) FILTER (WHERE type = 'taste')::int AS tasters FROM events WHERE ts > ${since}`),
+  ];
+  for (const p of Q) p.catch(() => {}); // a failure is reported where it's awaited, not as an unhandled rejection
+
+  const [ov] = await Q[0];
+
+  const daily = await Q[1];
+  const hourly = await Q[2];
+
+  const ev = await Q[3];
+  const pk = await Q[4];
+  const rv = await Q[5];
   const by = <T extends Record<string, unknown>>(rows: T[]) => new Map(rows.map((r) => [r.slug as string, r]));
   const E = by(ev), P = by(pk), R = by(rv);
 
@@ -86,12 +159,11 @@ export async function GET(req: Request) {
     return [...m.values()].filter((x) => x.views || x.shortlist).sort((a, b) => b.views - a.views).slice(0, 25);
   };
 
-  const searches = await q(`SELECT lower(trim(val)) AS q, count(*)::int AS n, min(num)::int AS min_results
-    FROM events WHERE type = 'search' AND ts > ${since} AND val IS NOT NULL GROUP BY 1 ORDER BY n DESC LIMIT 200`);
-  const filters = await q(`SELECT val, count(*)::int AS n FROM events WHERE type = 'filter' AND ts > ${since} GROUP BY val ORDER BY n DESC LIMIT 30`);
+  const searches = await Q[6];
+  const filters = await Q[7];
   // nearest whole star (3.75 counts as 4), so the chart keeps five bars with quarter-step ratings
-  const dist = await q(`SELECT LEAST(5, GREATEST(1, round(stars)))::int AS stars, count(*)::int AS n FROM picks WHERE stars IS NOT NULL GROUP BY 1 ORDER BY 1`);
-  const tastes = await q(`SELECT data FROM tastes`);
+  const dist = await Q[8];
+  const tastes = await Q[9];
   const taste: Record<string, Record<string, { love: number; avoid: number }>> = {};
   const prefs: Record<string, Record<string, number>> = { era: {}, maxRuntime: {}, ratings: {}, warnings: {} };
   for (const { data } of tastes) {
@@ -116,15 +188,11 @@ export async function GET(req: Request) {
     .sort((a, b) => b.gap - a.gap);
 
   // reviewers: one name per device, so the same person's reviews are grouped even if two people share a name
-  const reviewersRaw = await q(`SELECT r.author, left(md5(r.author), 6) AS who, md5(r.author) AS who_full, coalesce(p.name, max(r.name)) AS name, coalesce(p.renamed, 0)::int AS renamed,
-      r.author LIKE 'g:%' AS verified, max(a.email) AS email,
-      count(*)::int AS reviews, avg(r.stars)::float AS avg, max(r.updated) AS last, count(*) FILTER (WHERE r.status <> 'visible')::int AS hidden
-    FROM reviews r LEFT JOIN reviewers p ON p.device = r.author LEFT JOIN accounts a ON 'g:' || a.sub = r.author WHERE r.deleted_at IS NULL
-    GROUP BY r.author, p.name, p.renamed ORDER BY reviews DESC, last DESC LIMIT 200`);
+  const reviewersRaw = await Q[10];
   // fake-account signals: other reviewers who posted from the same phone, or from the same network,
   // or other Google accounts that signed in on the same phone. Shared Wi-Fi is normal at a festival, so these are flags, not proof.
-  const links = await q(`SELECT DISTINCT author, device, ip_hash FROM reviews`);
-  const devAcc = await q(`SELECT device, 'g:' || sub AS author FROM device_accounts`);
+  const links = await Q[11];
+  const devAcc = await Q[12];
   const byDev = new Map<string, Set<string>>(), byNet = new Map<string, Set<string>>();
   const add = (m: Map<string, Set<string>>, k: unknown, a: unknown) => { if (!k) return; const s = m.get(String(k)) ?? new Set<string>(); s.add(String(a)); m.set(String(k), s); };
   for (const l of links) { add(byDev, l.device, l.author); add(byNet, l.ip_hash, l.author); }
@@ -144,7 +212,7 @@ export async function GET(req: Request) {
   });
 
   // hashtags: one vote per person per film
-  const tagRows = await q(`SELECT slug, tags, stars FROM film_tags`);
+  const tagRows = await Q[13];
   const tagAll = new Map<string, { tag: string; tone: string; n: number; stars: number; rated: number; films: Set<string> }>();
   const tagFilm = new Map<string, Map<string, number>>();
   for (const r of tagRows) {
@@ -172,55 +240,27 @@ export async function GET(req: Request) {
   for (const f of films) (f as Record<string, unknown>).tags = filmTagCount.get(f.slug) ?? "";
 
   /* ---------- deeper insights ---------- */
-  const prevSince = `now() - interval '${days * 2} days'`;
-  const inCur = `ts > ${since}`, inPrev = `ts > ${prevSince} AND ts <= ${since}`;
   // this period vs the one before it, for the headline tiles
-  const [cmp] = await q(`SELECT
-      count(DISTINCT device) FILTER (WHERE ${inCur})::int AS active, count(DISTINCT device) FILTER (WHERE ${inPrev})::int AS active_prev,
-      count(*) FILTER (WHERE type = 'view' AND ${inCur})::int AS views, count(*) FILTER (WHERE type = 'view' AND ${inPrev})::int AS views_prev,
-      count(*) FILTER (WHERE type = 'trailer' AND ${inCur})::int AS trailers, count(*) FILTER (WHERE type = 'trailer' AND ${inPrev})::int AS trailers_prev,
-      count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe') AND ${inCur})::int AS picks, count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe') AND ${inPrev})::int AS picks_prev,
-      count(*) FILTER (WHERE type = 'rate' AND num > 0 AND ${inCur})::int AS rates, count(*) FILTER (WHERE type = 'rate' AND num > 0 AND ${inPrev})::int AS rates_prev
-    FROM events WHERE ts > ${prevSince}`);
-  const [rvCmp] = await q(`SELECT count(*) FILTER (WHERE ${inCur})::int AS reviews, count(*) FILTER (WHERE ${inPrev})::int AS reviews_prev FROM reviews WHERE ts > ${prevSince} AND deleted_at IS NULL`);
-  const [newCmp] = await q(`SELECT count(*) FILTER (WHERE first_seen > ${since})::int AS new, count(*) FILTER (WHERE first_seen > ${prevSince} AND first_seen <= ${since})::int AS new_prev FROM devices`);
+  const [cmp] = await Q[14];
+  const [rvCmp] = await Q[15];
+  const [newCmp] = await Q[16];
 
   // per day: views, trailers, shortlist picks, ratings, active people split into new and returning, reviews
-  const daily2 = await q(`WITH d AS (
-      SELECT to_char(date_trunc('day', e.ts AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day, e.device, e.type, e.val, e.num,
-             date_trunc('day', dv.first_seen AT TIME ZONE '${TZ}') = date_trunc('day', e.ts AT TIME ZONE '${TZ}') AS is_new
-      FROM events e LEFT JOIN devices dv ON dv.id = e.device WHERE e.ts > ${since})
-    SELECT day, count(*) FILTER (WHERE type = 'view')::int AS views, count(*) FILTER (WHERE type = 'trailer')::int AS trailers,
-      count(*) FILTER (WHERE type = 'pick' AND val IN ('must','maybe'))::int AS picks, count(*) FILTER (WHERE type = 'rate' AND num > 0)::int AS rates,
-      count(DISTINCT device)::int AS active, count(DISTINCT device) FILTER (WHERE is_new)::int AS new
-    FROM d GROUP BY day ORDER BY day`);
-  const reviewDaily = await q(`SELECT to_char(date_trunc('day', ts AT TIME ZONE '${TZ}'), 'YYYY-MM-DD') AS day, count(*)::int AS reviews, count(DISTINCT author)::int AS reviewers
-    FROM reviews WHERE ts > ${since} AND deleted_at IS NULL GROUP BY 1 ORDER BY 1`);
+  const daily2 = await Q[17];
+  const reviewDaily = await Q[18];
 
   // weekday (1 = Monday) × hour, India time
-  const heat = await q(`SELECT extract(isodow FROM ts AT TIME ZONE '${TZ}')::int AS dow, extract(hour FROM ts AT TIME ZONE '${TZ}')::int AS h, count(*)::int AS n
-    FROM events WHERE type = 'view' AND ts > ${since} GROUP BY 1, 2`);
+  const heat = await Q[19];
 
   // the journey from opening a film to reviewing it (people, this period)
-  const [fun] = await q(`SELECT
-      count(DISTINCT device) FILTER (WHERE type = 'view')::int AS opened,
-      count(DISTINCT device) FILTER (WHERE type = 'trailer')::int AS trailer,
-      count(DISTINCT device) FILTER (WHERE type = 'pick' AND val IN ('must','maybe'))::int AS shortlisted,
-      count(DISTINCT device) FILTER (WHERE (type = 'pick' AND val = 'seen') OR (type = 'rate' AND num > 0))::int AS seen,
-      count(DISTINCT device) FILTER (WHERE type = 'rate' AND num > 0)::int AS rated
-    FROM events WHERE ts > ${since}`);
-  const [funRv] = await q(`SELECT count(DISTINCT device)::int AS reviewed FROM reviews WHERE ts > ${since} AND deleted_at IS NULL`);
+  const [fun] = await Q[20];
+  const [funRv] = await Q[21];
 
   // does watching the trailer make people shortlist the film? (per person and film opened this period)
-  const [tr] = await q(`WITH v AS (
-      SELECT device, slug, bool_or(type = 'trailer') AS t, bool_or(type = 'pick' AND val IN ('must','maybe')) AS s
-      FROM events WHERE ts > ${since} AND slug IS NOT NULL AND type IN ('view','trailer','pick') GROUP BY device, slug HAVING bool_or(type = 'view'))
-    SELECT count(*) FILTER (WHERE t)::int AS with_n, count(*) FILTER (WHERE t AND s)::int AS with_s,
-           count(*) FILTER (WHERE NOT t)::int AS without_n, count(*) FILTER (WHERE NOT t AND s)::int AS without_s FROM v`);
+  const [tr] = await Q[22];
 
   // engagement: how many days people come back, how many films they open
-  const engage = await q(`SELECT device, count(DISTINCT date_trunc('day', ts AT TIME ZONE '${TZ}'))::int AS days, count(*) FILTER (WHERE type = 'view')::int AS views
-    FROM events WHERE ts > ${since} GROUP BY device`);
+  const engage = await Q[23];
   const buckets = [["1 film", 1, 1], ["2–5", 2, 5], ["6–15", 6, 15], ["16–40", 16, 40], ["41+", 41, 1e9]] as const;
   const engagement = {
     people: engage.length,
@@ -231,10 +271,7 @@ export async function GET(req: Request) {
   };
 
   // how divided the audience is about a film: only films that someone loved (4–5★) and someone else disliked (1–2★)
-  const spread = await q(`SELECT slug, count(stars)::int AS n, avg(stars)::float AS avg, stddev_pop(stars)::float AS sd,
-      count(*) FILTER (WHERE stars >= 4)::int AS loved, count(*) FILTER (WHERE stars <= 2)::int AS disliked
-    FROM picks WHERE stars IS NOT NULL GROUP BY slug
-    HAVING count(stars) >= 3 AND count(*) FILTER (WHERE stars >= 4) > 0 AND count(*) FILTER (WHERE stars <= 2) > 0 ORDER BY sd DESC LIMIT 10`);
+  const spread = await Q[24];
   const polarizing = spread.map((r) => ({ slug: r.slug, title: BY_SLUG[r.slug as string]?.t ?? r.slug, n: r.n, avg: r.avg, sd: r.sd, loved: r.loved, disliked: r.disliked }));
 
   // hidden gems: rated highly (by the app audience, or by critics online) but opened by few people
@@ -253,7 +290,7 @@ export async function GET(req: Request) {
 
   // films people shortlist together (lift > 1 means more often than chance)
   const lists = new Map<string, string[]>();
-  for (const r of await q(`SELECT device, slug FROM picks WHERE pick IN ('must','maybe')`)) {
+  for (const r of await Q[25]) {
     const l = lists.get(r.device as string) ?? [];
     if (l.length < 60) l.push(r.slug as string);
     lists.set(r.device as string, l);
@@ -274,13 +311,10 @@ export async function GET(req: Request) {
   const scatter = films.filter((f) => f.ratings >= 2 && f.critics != null).map((f) => ({ slug: f.slug, title: f.title, audience: Math.round((f.avg as number) * 2 * 10) / 10, critics: f.critics, ratings: f.ratings }));
 
   // reviews: length and turnaround
-  const [rvStats] = await q(`SELECT count(*)::int AS n, avg(length(body))::float AS avg_len, count(*) FILTER (WHERE body ~ '#[A-Za-z]')::int AS with_tags,
-      count(*) FILTER (WHERE edits > 0)::int AS edited FROM reviews WHERE ts > ${since} AND deleted_at IS NULL`);
+  const [rvStats] = await Q[26];
 
   // what people do in the app (installs, offline saves, sharing)
-  const [use] = await q(`SELECT count(DISTINCT device) FILTER (WHERE type = 'install')::int AS installs, count(DISTINCT device) FILTER (WHERE type = 'offline')::int AS offline,
-      count(DISTINCT device) FILTER (WHERE type = 'share')::int AS sharers, count(DISTINCT device) FILTER (WHERE type = 'search')::int AS searchers,
-      count(DISTINCT device) FILTER (WHERE type = 'taste')::int AS tasters FROM events WHERE ts > ${since}`);
+  const [use] = await Q[27];
 
   return json({
     reviewers, tags,

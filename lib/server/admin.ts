@@ -34,8 +34,10 @@ async function matches(key: string) {
 
 export async function checkAdmin(req: Request): Promise<boolean> {
   const key = req.headers.get("x-admin-key") || "";
-  if (!key || (await lockedOut(req))) return false;
-  if (await matches(key)) return true;
+  if (!key) return false;
+  const [locked, ok] = await Promise.all([lockedOut(req), matches(key)]); // both lookups at once
+  if (locked) return false;
+  if (ok) return true;
   await failed(req);
   return false;
 }
