@@ -60,7 +60,7 @@ export default function Reviewer() {
         <Avatar name={data.name} seed={id} size={56} />
         <div>
           <h1>{data.name}</h1>
-          <p><span className="rvverified">Verified with Google</span> {reviews.length} {reviews.length === 1 ? "review" : "reviews"}, average ★ {avg.toFixed(1)}</p>
+          <p><span className="rvverified">Verified with Google</span> {reviews.length} {reviews.length === 1 ? "review" : "reviews"}, average ★ {avg.toFixed(1)}/5</p>
         </div>
       </div>
 

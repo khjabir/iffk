@@ -183,7 +183,7 @@ function RowBody({ f, rt }: { f: IndexFilm; rt: string | null | undefined }) {
           <DelegateFact slug={f.s} />
           {f.ev && <span className="fact event">{EVENT_LABEL[f.ev]}</span>}
           {f.wp && <span className="fact event wp">World premiere</span>}
-          {f.sc != null && <span className="fact score">★ {f.sc.toFixed(1)}</span>}
+          {f.sc != null && <span className="fact score" title="Online audiences (IMDb, Letterboxd, MUBI), out of 10">★ {f.sc.toFixed(1)}/10</span>}
           {f.win > 0 && <span className="fact win">{f.win} award{f.win > 1 ? "s" : ""}</span>}
           {f.ott.length > 0 && <span className="fact stream withlogo" style={{ gap: 5 }}><ProviderIcon name={f.ott[0]} />{f.ott[0]}</span>}
           {f.g.slice(0, 2).map((g) => <span key={g} className="fact">{g}</span>)}

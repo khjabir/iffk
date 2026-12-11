@@ -12,7 +12,7 @@ export function DelegateHero({ slug }: { slug: string }) {
     <div className="dhero">
       {r && (
         <a href="#audience" className="dpill press" aria-label={`Delegates rate it ${r.avg.toFixed(1)} out of 5, from ${r.n} ratings`}>
-          <b>★ {r.avg.toFixed(1)}</b><span>Delegates<small>{r.n} ratings</small></span>
+          <b>★ {r.avg.toFixed(1)}<i>/5</i></b><span>Delegates<small>{r.n} ratings</small></span>
         </a>
       )}
       {p.shortlisted >= 2 && <span className="dlist">On {fmtCount(p.shortlisted)} delegates’ lists{p.today > 0 && <em> +{p.today} today</em>}</span>}
@@ -24,5 +24,5 @@ export function DelegateHero({ slug }: { slug: string }) {
 export function DelegateFact({ slug }: { slug: string }) {
   const pulse = usePulse();
   const r = delegateRating(pulse?.by.get(slug));
-  return r ? <span className="fact dele" title={`${r.n} delegate ratings`}>Delegates ★ {r.avg.toFixed(1)}</span> : null;
+  return r ? <span className="fact dele" title={`${r.n} delegate ratings`}>Delegates ★ {r.avg.toFixed(1)}/5</span> : null;
 }

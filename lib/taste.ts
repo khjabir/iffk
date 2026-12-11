@@ -126,7 +126,7 @@ export function match(f: IndexFilm, taste: Taste | null, learned: ReturnType<typ
   if (rq && f.sc != null) {
     const w = (f.sc - 6.6) * 0.45 * rq;
     s += w;
-    if (Math.abs(w) >= 0.3) reasons.push({ text: w > 0 ? `Audiences rate it ${f.sc.toFixed(1)}` : `Audiences rate it only ${f.sc.toFixed(1)}`, sign: w > 0 ? 1 : -1, weight: Math.abs(w) });
+    if (Math.abs(w) >= 0.3) reasons.push({ text: w > 0 ? `Audiences rate it ${f.sc.toFixed(1)}/10` : `Audiences rate it only ${f.sc.toFixed(1)}/10`, sign: w > 0 ? 1 : -1, weight: Math.abs(w) });
   }
 
   if (hasLearned) {

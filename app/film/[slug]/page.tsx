@@ -200,7 +200,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
             {idx.wp && <span className="evbadge wp">World premiere at IFFK 2026</span>}
             <Link prefetch={false} href={filmsHref({ section: [f.section] })} className="sec">{sectionCode(f.section) && <span className="seccode inline" aria-hidden>{sectionCode(f.section)}</span>}{f.section}</Link>
             <DelegateHero slug={f.slug} />
-            {idx.sc != null && <p style={{ marginTop: 6, fontSize: 14, color: "var(--kasavu-dim)" }}><span style={{ color: "var(--ochre)", fontWeight: 700 }}>★ {idx.sc.toFixed(1)}</span> online audiences</p>}
+            {idx.sc != null && <p style={{ marginTop: 6, fontSize: 14, color: "var(--kasavu-dim)" }}><span style={{ color: "var(--ochre)", fontWeight: 700 }}>★ {idx.sc.toFixed(1)}/10</span> online audiences</p>}
             {heroFests.length > 0 ? (
               <div className="festrow" aria-label={`Played ${heroFests.map((z) => z.event).join(", ")}`}>
                 {heroFests.map((z) => <FestLogo key={z.slug} slug={z.slug} height={24} title={z.event} />)}

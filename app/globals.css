@@ -1032,3 +1032,5 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .ravatar { flex: none; display: inline-grid; place-items: center; border-radius: 50%; background: var(--deep-2); font-weight: 800; line-height: 1; margin-right: -2px; }
 .areview header .ravatar + b, .areview header .ravatar + .rvname { margin-right: auto; }
 .areview header .ravatar + b:has(+ .unverified), .areview header .ravatar + .rvname:has(+ .trustedtag) { margin-right: 0; }
+/* "/5" and "/10" next to big scores: smaller, so the number still reads first */
+.dpill b i, .outof { font-style: normal; font-size: .55em; font-weight: 700; opacity: .7; margin-left: 1px; }

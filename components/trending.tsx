@@ -8,7 +8,7 @@ export const byShortlist = (a: Pulse, b: Pulse) => b.shortlisted - a.shortlisted
 
 const tileLine = (p: Pulse) => {
   const r = delegateRating(p);
-  return [`${fmtCount(p.shortlisted)} shortlisted`, r ? `★ ${r.avg.toFixed(1)}` : p.today ? `+${p.today} today` : ""].filter(Boolean).join("  ·  ");
+  return [`${fmtCount(p.shortlisted)} shortlisted`, r ? `★ ${r.avg.toFixed(1)}/5` : p.today ? `+${p.today} today` : ""].filter(Boolean).join("  ·  ");
 };
 
 /** Home page shelf: the films most delegates have on their lists, once a few films have real numbers. */

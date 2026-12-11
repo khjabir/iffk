@@ -135,7 +135,7 @@ export default function Home() {
       <Shelf title="Prize winners elsewhere" sub="New films that have already won at other festivals." href={filmsHref({ honours: ["Won awards elsewhere"], era: ["New (2025–26)"] }, "festivals")} films={winners} total={winnersAll.length}
         tileSub={(f) => `${f.win} award${f.win > 1 ? "s" : ""}`} />
       <Shelf title="Best reviewed new films" sub="Averaged from IMDb, Letterboxd and MUBI audiences." href={filmsHref({ era: ["New (2025–26)"] }, "rating")} films={rated} total={ratedAll.length}
-        tileSub={(f) => `★ ${f.sc!.toFixed(1)}  ${f.c[0] ?? ""}`} />
+        tileSub={(f) => `★ ${f.sc!.toFixed(1)}/10  ${f.c[0] ?? ""}`} />
       <Shelf title="Festival Winners" href={filmsHref({ section: ["Festival Winners"] })} films={bySec("Festival Winners")} total={secAll("Festival Winners").length} />
       <Shelf title="Masters and retrospectives" sub="Almodóvar, Wajda, Makhmalbaf, Sciamma, Prem Nazir and more." href={filmsHref({ group: ["Retrospectives & Classics", "Masters & Awards"] }, "year-old")} films={classics} total={classicsAll.length}
         tileSub={(f) => [f.d[0], f.y].filter(Boolean).join(", ")} />

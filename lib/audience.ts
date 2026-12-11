@@ -26,4 +26,4 @@ export function useAudienceTop() {
   return top;
 }
 
-export const audienceSub = (t: TopFilm) => `★ ${t.avg.toFixed(1)} from ${t.n} reviews`;
+export const audienceSub = (t: TopFilm) => `★ ${t.avg.toFixed(1)}/5 from ${t.n} reviews`;

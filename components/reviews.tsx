@@ -84,7 +84,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
       {a.count > 0 ? (
         <div className="aud">
           <div className="aud-score">
-            <b>{a.avg!.toFixed(1)}</b><Stars value={a.avg!} />
+            <b>{a.avg!.toFixed(1)}<i className="outof">/5</i></b><Stars value={a.avg!} />
             <small>from {a.count} verified review{a.count === 1 ? "" : "s"}</small>
           </div>
           <div className="aud-dist" role="img" aria-label={`Ratings: ${a.dist.map((n, i) => `${i + 1} star ${n}`).join(", ")}`}>
@@ -96,7 +96,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
       ) : <p style={{ color: "var(--kasavu-dim)" }}>{a.unverified ? `No verified reviews yet, so there’s no score. ${a.unverified} unverified review${a.unverified === 1 ? " is" : "s are"} listed below.` : myStars ? "No other festival-goers have reviewed it yet." : "No festival-goers have reviewed it in the app yet."}</p>}
       {data.app && (
         <p className="appscore" title="Stars people give when they mark the film as seen. Not verified, so they're kept apart from the score above.">
-          <b>★ {data.app.avg.toFixed(1)}</b> from {data.app.count} private star ratings by app users <span>(not verified)</span>
+          <b>★ {data.app.avg.toFixed(1)}/5</b> from {data.app.count} private star ratings by app users <span>(not verified)</span>
         </p>
       )}
       {a.count > 0 && !!a.unverified && <p className="note" style={{ marginTop: 6 }}>{a.unverified} unverified review{a.unverified === 1 ? " isn’t" : "s aren’t"} counted in this score.</p>}

@@ -34,7 +34,7 @@ export default function AudienceFavourites() {
               <span className="rank" aria-label={`Rank ${i + 1}`}>{i + 1}</span>
               <div className="rankrow">
                 <Row f={t.f} />
-                <p className="rankmeta"><Stars value={t.avg} /> {t.avg.toFixed(1)} from {t.n} reviews</p>
+                <p className="rankmeta"><Stars value={t.avg} /> {t.avg.toFixed(1)}/5 from {t.n} reviews</p>
               </div>
             </li>
           ))}
