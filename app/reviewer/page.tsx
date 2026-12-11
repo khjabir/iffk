@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Stars } from "@/components/rate";
+import { Avatar } from "@/components/reviews";
 import { TagText } from "@/components/take";
 import { Poster, toast, TopBar } from "@/components/ui";
 import { BY_SLUG } from "@/lib/data";
@@ -56,7 +57,7 @@ export default function Reviewer() {
     <main>
       <TopBar title={data.name} />
       <div className="rvhead">
-        <span className="rvavatar" aria-hidden>{data.name.trim().charAt(0).toUpperCase() || "?"}</span>
+        <Avatar name={data.name} seed={id} size={56} />
         <div>
           <h1>{data.name}</h1>
           <p><span className="rvverified">Verified with Google</span> {reviews.length} {reviews.length === 1 ? "review" : "reviews"}, average ★ {avg.toFixed(1)}</p>

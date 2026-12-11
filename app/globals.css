@@ -435,7 +435,7 @@ textarea.notes { width: 100%; min-height: 70px; background: rgba(239,230,207,.07
 .aud-row .bar { margin: 0; height: 6px; }
 .aud-row em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
 .areview { padding: 14px 0; border-top: 1px solid var(--line); }
-.areview header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.areview header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .areview header b { font-weight: 600; }
 .areview .you { margin-left: 8px; font-size: 11.5px; padding: 1px 7px; border-radius: 6px; background: rgba(226,164,58,.16); color: var(--ochre); font-weight: 600; }
 .areview p { margin-top: 6px; font-size: 15.5px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
@@ -1029,3 +1029,6 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .rvitem p { font-size: 15px; line-height: 1.5; white-space: pre-line; }
 .trustcell { display: flex; align-items: center; gap: 10px; }
 .trustcell .main { flex: 1; color: inherit; }
+.ravatar { flex: none; display: inline-grid; place-items: center; border-radius: 50%; background: var(--deep-2); font-weight: 800; line-height: 1; margin-right: -2px; }
+.areview header .ravatar + b, .areview header .ravatar + .rvname { margin-right: auto; }
+.areview header .ravatar + b:has(+ .unverified), .areview header .ravatar + .rvname:has(+ .trustedtag) { margin-right: 0; }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { byShortlist } from "@/components/trending";
 import { Row, TopBar } from "@/components/ui";
-import { delegateRating, fmtCount, usePulse } from "@/lib/pulse";
+import { delegateRating, fmtCount, MAX_TRENDING, usePulse } from "@/lib/pulse";
 
 const VIEWS = [["top", "Most shortlisted"], ["today", "Rising today"]] as const;
 
@@ -11,14 +11,14 @@ export default function Trending() {
   const pulse = usePulse();
   const [view, setView] = useState<"top" | "today">("top");
   const list = !pulse ? [] : view === "top"
-    ? pulse.films.filter((p) => p.shortlisted >= 2).sort(byShortlist).slice(0, 60)
-    : pulse.films.filter((p) => p.today > 0).sort((a, b) => b.today - a.today || b.shortlisted - a.shortlisted).slice(0, 40);
+    ? pulse.films.filter((p) => p.shortlisted >= 2).sort(byShortlist).slice(0, MAX_TRENDING)
+    : pulse.films.filter((p) => p.today > 0).sort((a, b) => b.today - a.today || b.shortlisted - a.shortlisted).slice(0, MAX_TRENDING);
   return (
     <main>
       <TopBar title="Trending among delegates" />
       <div className="largetitle">
         <h1>Trending among delegates</h1>
-        <p>Films ranked by how many people using this planner have them on their Must see or Maybe lists. Delegate ratings come from people who marked the film as seen and rated it.</p>
+        <p>The top {MAX_TRENDING} films by how many people using this planner have them on their Must see or Maybe lists. Delegate ratings come from people who marked the film as seen and rated it.</p>
       </div>
       <div className="seg ui" role="group" aria-label="Ranking" style={{ marginBottom: 8 }}>
         {VIEWS.map(([k, label]) => (

@@ -1,6 +1,6 @@
 "use client";
 import { isScheduled } from "@/lib/data";
-import { delegateRating, fmtCount, MIN_TRENDING, usePulse, type Pulse } from "@/lib/pulse";
+import { delegateRating, fmtCount, MAX_TRENDING, MIN_TRENDING, usePulse, type Pulse } from "@/lib/pulse";
 import { Shelf } from "./ui";
 
 /** Most shortlisted first; ties go to the one gaining more today. */
@@ -15,7 +15,7 @@ const tileLine = (p: Pulse) => {
 export function TrendingShelf() {
   const pulse = usePulse();
   if (!pulse) return null;
-  const all = pulse.films.filter((p) => p.shortlisted >= 2).sort(byShortlist);
+  const all = pulse.films.filter((p) => p.shortlisted >= 2).sort(byShortlist).slice(0, MAX_TRENDING);
   if (all.length < MIN_TRENDING) return null;
   const shown = all.filter((p) => isScheduled(p.f.s));
   const line = new Map(shown.map((p) => [p.f.s, tileLine(p)]));

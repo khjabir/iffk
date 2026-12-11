@@ -12,6 +12,8 @@ export type PulseData = { at: string; by: Map<string, Pulse>; films: Pulse[] };
 export const MIN_RATINGS = 3;
 /** The trending shelf appears once this many films have been shortlisted by at least 2 people. */
 export const MIN_TRENDING = 5;
+/** The trending ranking shows at most this many films. */
+export const MAX_TRENDING = 50;
 
 const KEY = "iffk26.pulse";
 const FRESH_MS = 5 * 60e3; // the server refreshes every 5 minutes, so there's no point asking more often
