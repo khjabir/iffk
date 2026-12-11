@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { MOVE_FROM } from "@/lib/move";
 import { useEffect, useRef, useState } from "react";
 import { TopBar, toast } from "@/components/ui";
 import { FILMS } from "@/lib/data";
@@ -245,6 +246,16 @@ export default function Profile() {
             </small>
           </div>
         </button>
+        {MOVE_FROM && (
+          <a className="cell press" href={`https://${MOVE_FROM}/profile/`}>
+            <div className="main">
+              <b>Bring my list from the old address</b>
+              <small>
+                Used the app at {MOVE_FROM} before? This picks up anything saved there and merges it here.
+              </small>
+            </div>
+          </a>
+        )}
         <input
           ref={file}
           type="file"

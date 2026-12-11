@@ -971,3 +971,11 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .movenote p { grid-column: 1; font-size: 13.5px; line-height: 1.4; color: color-mix(in srgb, var(--backwater) 82%, transparent); }
 .movenote p a { color: inherit; text-decoration: underline; }
 .movenote .linkbtn { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--backwater); font-weight: 700; padding: 6px 4px; }
+/* Sign in with Google: after choosing an account, the button turns into a clear "Signing you in…" that can't be tapped again */
+.gsignin { position: relative; }
+.gsignin.busy > div:first-child { visibility: hidden; }
+.gsignin .gbusy { position: absolute; top: 0; left: 0; height: 40px; width: min(320px, 100%); border-radius: 999px; background: #202124; color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 15px; cursor: progress; }
+.gsignin .gspin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; animation: gspin .8s linear infinite; }
+@keyframes gspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gsignin .gspin { animation-duration: 2.4s; } }

@@ -61,9 +61,10 @@ export function GoogleButton({ clientId, onDone }: { clientId: string; onDone?: 
     return () => { live = false; };
   }, [clientId]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="gsignin">
-      <div ref={box} aria-busy={busy} />
-      {busy && <p className="note">Signing in…</p>}
+    <div className={`gsignin${busy ? " busy" : ""}`}>
+      {/* Google's button stays in place (it's an iframe we can't disable), hidden under a clear "signing in" state */}
+      <div ref={box} aria-hidden={busy || undefined} inert={busy || undefined} />
+      {busy && <div className="gbusy" role="status"><span className="gspin" aria-hidden="true" />Signing you in…</div>}
       {err && <p className="formerr" role="alert">{err}</p>}
     </div>
   );

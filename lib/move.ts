@@ -7,11 +7,16 @@
 // - the new address saves it before the app starts (or merges it, if they had already started a list there),
 //   strips it from the address bar, and says once that the list came along.
 // It runs as a tiny script in <head> so nothing flashes or loads twice. Leave NEXT_PUBLIC_MOVE_FROM unset to turn it off.
+// The old address keeps its copy, and forwards it again on every visit (merging is safe to repeat), so nothing is lost
+// if a link gets cut short. Add ?stay to the old address to stay there, e.g. to save a backup file.
 import { SITE_URL } from "./site";
 
 /** Saved data that comes along: lists, device id (same person in insights and for reviews), and a few settings. */
 const CARRY = ["iffk26.v1", "iffk26.device", "iffk26.noanalytics", "iffk26.noanalytics.sent", "iffk26.schedForYou", "iffk26.schedTab", "iffk26.synlang"];
 export const MOVED_KEY = "iffk26.moved"; // sessionStorage: { merge?: <old data>, account, installed }
+
+/** The old address, for "bring my list over again" (null when no move is set up). */
+export const MOVE_FROM = (process.env.NEXT_PUBLIC_MOVE_FROM ?? "").split(/[\s,]+/).map((h) => h.trim().toLowerCase()).filter(Boolean)[0] ?? null;
 
 const fromHosts = (process.env.NEXT_PUBLIC_MOVE_FROM ?? "").split(/[\s,]+/).map((h) => h.trim().toLowerCase()).filter(Boolean);
 
@@ -26,11 +31,13 @@ var L=localStorage,h=location.hostname.toLowerCase();
 function enc(s){return btoa(unescape(encodeURIComponent(s))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"")}
 function dec(s){s=s.replace(/-/g,"+").replace(/_/g,"/");return decodeURIComponent(escape(atob(s)))}
 if(c.from.indexOf(h)>=0&&location.origin!==c.to){
+if(/[?&]stay(=|&|$)/.test(location.search))return;
 var d={},any=0;c.keys.forEach(function(k){var v=L.getItem(k);if(v!=null){d[k]=v;any=1}});
+try{var o=JSON.parse(d["iffk26.v1"]);if(o&&o.me&&o.me.reviews){delete o.me.reviews;d["iffk26.v1"]=JSON.stringify(o)}}catch(e){}
 if(any&&L.getItem("iffk26.v1")){try{d._i=matchMedia("(display-mode: standalone)").matches?1:0}catch(e){}}
 location.replace(c.to+location.pathname+location.search+(any&&d["iffk26.v1"]?"#move="+enc(JSON.stringify(d)):""));return}
 if(location.hash.indexOf("#move=")!==0)return;
-var d=JSON.parse(dec(location.hash.slice(6)));history.replaceState(null,"",location.pathname+location.search);
+var raw=location.hash.slice(6);history.replaceState(null,"",location.pathname+location.search);var d=JSON.parse(dec(raw));
 var old=JSON.parse(d["iffk26.v1"]||"null"),acc=!!(old&&old.me&&old.me.account),note={account:acc,installed:!!d._i};
 if(old&&old.me)delete old.me.account;
 var fresh=!L.getItem("iffk26.v1");
