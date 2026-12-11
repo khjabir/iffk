@@ -944,3 +944,30 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .chip.foryou svg { color: var(--ochre); }
 .chip.foryou.on svg { color: inherit; }
 .profile-hero h1 .editname { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-left: 8px; vertical-align: middle; border-radius: 50%; color: var(--kasavu-dim); background: rgba(239,230,207,.08); }
+.chip.reservebtn { display: inline-flex; align-items: center; gap: 5px; }
+.chip.reservebtn.on { background: var(--leaf); border-color: var(--leaf); color: #0d2a18; }
+.minetag.reserved { background: color-mix(in srgb, var(--leaf) 25%, transparent); color: var(--leaf); }
+.screenings .reservelink { display: block; margin-top: 4px; font-size: 13px; }
+.screenings .reservelink.on { color: var(--leaf); }
+/* list rows with quick Must see / Maybe / Seen buttons (search results) */
+.row.stretch { position: relative; }
+.row.stretch .stretchlink { color: inherit; }
+.row.stretch .stretchlink::after { content: ""; position: absolute; inset: 0; }
+.quickpicks { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.quickpicks .qp { height: 32px; padding: 0 10px; border-radius: var(--r-control); border: 1px solid var(--line); display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--kasavu); white-space: nowrap; }
+.quickpicks .qp[aria-pressed="true"] { background: var(--ochre); border-color: var(--ochre); color: var(--ochre-ink); }
+.quickpicks .qp.skip { width: 32px; padding: 0; justify-content: center; color: var(--kasavu-dim); }
+.quickpicks .qp.skip[aria-pressed="true"] { background: var(--kasavu-faint); border-color: var(--kasavu-faint); color: var(--backwater); }
+/* taste match under the time in the schedule: text only, coloured like the match chips */
+.slot .smatch { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; white-space: nowrap; color: var(--kasavu-faint); }
+.slot .smatch.m3 { color: #9fd0ab; }
+.slot .smatch.m2 { color: #cfe0b0; }
+.slot .smatch.m0 { color: #c98f86; }
+/* after moving to a new web address: one-time note above the tab bar */
+.movenote { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar) + var(--safe-bottom) + 12px); z-index: 65; width: min(560px, calc(100vw - 24px));
+  background: var(--kasavu); color: var(--backwater); border-radius: 14px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: start; }
+.movenote b { font-size: 15px; }
+.movenote p { grid-column: 1; font-size: 13.5px; line-height: 1.4; color: color-mix(in srgb, var(--backwater) 82%, transparent); }
+.movenote p a { color: inherit; text-decoration: underline; }
+.movenote .linkbtn { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--backwater); font-weight: 700; padding: 6px 4px; }

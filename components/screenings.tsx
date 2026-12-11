@@ -69,6 +69,12 @@ export function FilmScreenings({ slug }: { slug: string }) {
                 {v?.area && <small>{v.area}</small>}
                 {s.note && <small className="snote">{s.note}</small>}
                 <ClashNote with={cl} />
+                {on && !past && (
+                  <button className={`linkbtn press reservelink${list[slug]?.reserved === sid(s) ? " on" : ""}`}
+                    onClick={() => { const r = list[slug]?.reserved === sid(s); actions.setReserved(slug, !r); toast(r ? "Marked as not reserved" : "Seat reserved. See you there!"); }}>
+                    {list[slug]?.reserved === sid(s) ? "✓ Seat reserved" : "Reserved a seat? Mark it"}
+                  </button>
+                )}
               </div>
               <button className={`chip press ${on ? "on" : ""}`} disabled={past && !on} aria-pressed={on}
                 onClick={() => {

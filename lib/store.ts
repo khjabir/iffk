@@ -23,9 +23,9 @@ import { analyticsOff, backendEnabled, deviceId, track } from "./track";
  *   the whole list with the account's copy.
  */
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
-export type Entry = { pick: Pick; added: number; u?: number; stars?: number; note?: string; screening?: string; missed?: string; id?: string; t?: string }; // u = last changed, for sync; missed = the screening you didn't make it to
+export type Entry = { pick: Pick; added: number; u?: number; stars?: number; note?: string; screening?: string; missed?: string; reserved?: string; id?: string; t?: string }; // u = last changed, for sync; missed / reserved = that screening
 export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number; status?: string; edits?: number; verified?: boolean };
-type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; me?: { name?: string; canRename?: boolean; share?: boolean; pub?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
+type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; me?: { name?: string; canRename?: boolean; renamesLeft?: number; share?: boolean; pub?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
 
 const KEY = "iffk26.v1";
 const PREV = "iffk26.v1.prev";
@@ -179,8 +179,18 @@ export const actions = {
     const cur = prev && prev.pick !== "skip" ? prev : { ...(prev ?? {}), pick: "must" as Pick, added: prev?.added ?? Date.now() };
     const next: Entry = { ...cur, screening };
     delete next.missed; // a new screening starts fresh
+    delete next.reserved;
     save({ ...state, list: { ...state.list, [slug]: touch(slug, next) }, del: unremoved(state, slug) });
     track("plan", slug, screening ?? "none");
+  },
+  /** You booked a seat for the screening you're going to (in the official IFFK app), or took that back. */
+  setReserved(slug: string, reserved: boolean) {
+    const cur = state.list[slug];
+    if (!cur?.screening) return;
+    const next: Entry = { ...cur };
+    if (reserved) next.reserved = cur.screening; else delete next.reserved;
+    save({ ...state, list: { ...state.list, [slug]: touch(slug, next) } });
+    track("reserve", slug, reserved ? cur.screening : "none");
   },
   /** After a screening you were going to: you didn't make it (the film stays on your list, so you can pick another showing). */
   setMissed(slug: string, missed: boolean) {
@@ -207,9 +217,10 @@ export const actions = {
     save({ ...state, taste, tasteU: Date.now() });
     track("taste", null, JSON.stringify(taste));
   },
-  /** Your reviewer name as the server knows it (one per device; it can be changed once). */
-  setReviewer(name: string | null, canRename: boolean) {
+  /** Your reviewer name as the server knows it, and how many more changes are allowed. */
+  setReviewer(name: string | null, canRename: boolean, renamesLeft?: number) {
     const me = { ...state.me, canRename };
+    if (typeof renamesLeft === "number") me.renamesLeft = renamesLeft; else delete me.renamesLeft;
     if (name) me.name = name; else delete me.name;
     // past reviews on this device show the current name
     if (name && me.reviews) me.reviews = Object.fromEntries(Object.entries(me.reviews).map(([k, r]) => [k, { ...r, name }]));
@@ -234,6 +245,17 @@ export const actions = {
     const d: SyncDoc = { list: state.list as SyncDoc["list"], del: state.del ?? {} };
     if (state.taste) { d.taste = state.taste; d.tasteU = state.tasteU ?? 0; }
     return d;
+  },
+  /** Lists brought over from the old web address when this device already had some here: merged film by film. */
+  importMoved(old: Partial<State>) {
+    load();
+    const doc: SyncDoc = { list: (old.list ?? {}) as SyncDoc["list"], del: old.del ?? {} };
+    if (old.taste) { doc.taste = old.taste; doc.tasteU = old.tasteU ?? 0; }
+    const m = mergeDocs(actions.cloudDoc(), doc);
+    const r = reconcile({ ...state, list: m.list as Record<string, Entry>, del: m.del }).state;
+    const me = old.me || state.me ? { ...old.me, ...state.me, reviews: { ...old.me?.reviews, ...state.me?.reviews }, account: state.me?.account ?? null } : undefined;
+    const recent = [...new Set([...state.recent, ...(old.recent ?? [])])].slice(0, 8);
+    save({ ...r, taste: (m.taste as Taste | undefined) ?? state.taste, tasteU: m.tasteU ?? state.tasteU, recent, ...(me ? { me } : {}) });
   },
   /** Merges the account's copy into this device (newer change wins, film by film). Returns true if anything changed here. */
   applyCloud(doc: SyncDoc) {

@@ -10,6 +10,7 @@ type Ev = [string, string | null, string | null, number | null];
 const QKEY = "iffk26.queue";
 const DKEY = "iffk26.device";
 const OFF = "iffk26.noanalytics";
+const OFF_SENT = "iffk26.noanalytics.sent"; // the server has been told sharing is off
 let timer: ReturnType<typeof setTimeout> | null = null;
 const recentViews = new Map<string, number>();
 
@@ -25,7 +26,22 @@ export function deviceId() {
 
 export const analyticsOff = () => typeof window !== "undefined" && localStorage.getItem(OFF) === "1";
 export function setAnalyticsOff(off: boolean) {
-  try { off ? localStorage.setItem(OFF, "1") : localStorage.removeItem(OFF); if (off) localStorage.removeItem(QKEY); } catch {}
+  const was = analyticsOff();
+  try { off ? localStorage.setItem(OFF, "1") : localStorage.removeItem(OFF); if (off) localStorage.removeItem(QKEY); localStorage.removeItem(OFF_SENT); } catch {}
+  if (was !== off) sendChoice(off);
+}
+
+/**
+ * Tell the server once that this device turned usage sharing off (or back on). It's the only thing sent while
+ * sharing is off: no screens or films, just the choice, so the organisers know to leave this device out.
+ */
+async function sendChoice(off: boolean) {
+  try {
+    if (!navigator.onLine || !(await backendEnabled())) return;
+    const r = await fetch("/api/track/", { method: "POST", keepalive: true, headers: { "content-type": "text/plain" },
+      body: JSON.stringify({ d: deviceId(), s: false, e: [[off ? "optout" : "optin", null, null, null]] }) });
+    if (r.ok && off) localStorage.setItem(OFF_SENT, "1");
+  } catch {}
 }
 
 export type BackendStatus = { enabled: boolean; google: string | null; gate: boolean };
@@ -74,7 +90,11 @@ export function track(type: string, slug?: string | null, val?: string | null, n
 }
 
 export async function flush(beacon = false) {
-  if (typeof window === "undefined" || analyticsOff() || !navigator.onLine) return;
+  if (typeof window === "undefined" || !navigator.onLine) return;
+  if (analyticsOff()) { // turned off before the server was told (offline then, or an older version of the app)
+    try { if (!beacon && localStorage.getItem(OFF_SENT) !== "1") await sendChoice(true); } catch {}
+    return;
+  }
   const q = readQ();
   if (!q.length || !(await backendEnabled())) return;
   const body = JSON.stringify({ d: deviceId(), s: matchMedia("(display-mode: standalone)").matches, e: q.slice(0, 80) });

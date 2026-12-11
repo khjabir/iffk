@@ -2,7 +2,7 @@ import Link from "next/link";
 import { TopBar } from "@/components/ui";
 
 const CONTACT = "iffkplanner@gmail.com";
-const UPDATED = "10 December 2026";
+const UPDATED = "11 December 2026";
 
 export default function PrivacyPolicy() {
   return (
@@ -108,7 +108,7 @@ export default function PrivacyPolicy() {
         <section>
           <h2>Your choices and rights</h2>
           <ul>
-            <li><b>Turn off usage sharing</b> in <Link href="/profile/">Profile</Link>, under Your data. The app then stops sending usage data from that device.</li>
+            <li><b>Turn off usage sharing</b> in <Link href="/profile/">Profile</Link>, under Your data. The app then stops sending usage data from that device, apart from one note that sharing is off, so we know to leave you out.</li>
             <li><b>Sign out</b> at any time. Your lists stay on your device.</li>
             <li><b>Delete data on your device</b> by clearing this site’s data in your browser settings.</li>
             <li><b>Access, correct or erase</b> the data we hold about you, or withdraw consent, by emailing <a href={`mailto:${CONTACT}?subject=${encodeURIComponent("Privacy request")}`}>{CONTACT}</a>. We’ll reply within 30 days. Signed-in users should write from the email they sign in with.</li>

@@ -11,7 +11,7 @@ import { PickerSheet, type PickerGroup } from "@/components/picker";
 import { SeqDots } from "@/components/seqdots";
 import { ClashNote } from "@/components/screenings";
 import { sectionCode } from "@/lib/sections";
-import { useMatcher } from "@/components/match";
+import { tier, useMatcher } from "@/components/match";
 import { fmtStars } from "@/lib/stars";
 import type { Screening } from "@/lib/types";
 
@@ -275,13 +275,15 @@ export default function SchedulePage() {
           const v = VENUES[s.venue];
           const pick = list[s.slug]?.pick;
           const mine = pick === "must" || pick === "maybe" ? pick : null;
+          // taste match, quietly under the time; not for films already seen or not wanted
+          const m = matchOn && pick !== "seen" && pick !== "skip" ? score(f) : null;
           return (
             <div key={sid(s)} className={`slot${on ? " going" : ""}${mine ? ` mine ${mine}` : ""}${pick === "skip" ? " skipped" : ""}`}>
-              <div><div className="time">{timeLabel(s.start)}</div><SeqDots s={s} /><small className="note">{isAfterMidnight(s.start) ? `(${shortDate(s.start)})` : fmtRuntime(f.rt)}</small></div>
+              <div><div className="time">{timeLabel(s.start)}</div><SeqDots s={s} /><small className="note">{isAfterMidnight(s.start) ? `(${shortDate(s.start)})` : fmtRuntime(f.rt)}</small>{m && <small className={`smatch m${tier(m.pct)}`} title="How well it fits your taste">{m.pct}% match</small>}</div>
               <div style={{ display: "grid", gridTemplateColumns: "44px minmax(0, 1fr) auto", gap: 10, alignItems: "center" }}>
                 <Link href={`/film/${f.s}/`} prefetch={false}><Poster f={f} width={44} noMark /></Link>
                 <div>
-                  {mine && <span className={`minetag ${mine}`}><PickIcon pick={mine} size={11} />{mine === "must" ? "Must see" : "Maybe"}{on ? ", going" : ""}</span>}
+                  {mine && <span className={`minetag ${mine}`}><PickIcon pick={mine} size={11} />{mine === "must" ? "Must see" : "Maybe"}{on ? (list[s.slug]?.reserved === sid(s) ? ", going, reserved" : ", going") : ""}</span>}
                   {pick === "skip" && <span className="minetag skip"><PickIcon pick="skip" size={11} />Not interested</span>}
                   {pick === "seen" && <span className="minetag seen"><PickIcon pick="seen" size={11} />Already seen{list[s.slug]?.stars ? `, ★ ${fmtStars(list[s.slug]!.stars!)}` : ""}</span>}
                   <Link href={`/film/${f.s}/`} prefetch={false}>

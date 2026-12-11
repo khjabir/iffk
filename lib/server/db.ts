@@ -63,7 +63,7 @@ const SCHEMA = [
   // Google accounts that signed in, and their sessions (only the hash of the session token is stored)
   `CREATE TABLE IF NOT EXISTS accounts (sub text PRIMARY KEY, email text, name text, created timestamptz NOT NULL DEFAULT now(), last_login timestamptz NOT NULL DEFAULT now())`,
   `CREATE TABLE IF NOT EXISTS sessions (token_hash text PRIMARY KEY, sub text NOT NULL, device text, created timestamptz NOT NULL DEFAULT now(), last_used timestamptz NOT NULL DEFAULT now())`,
-  // one reviewer name per author (column "device" holds the author key: a device id, or "g:<id>" for a Google account); renamed counts how many times it was changed (allowed once)
+  // one reviewer name per author (column "device" holds the author key: a device id, or "g:<id>" for a Google account); renamed counts how many times it was changed (see MAX_RENAMES)
   `CREATE TABLE IF NOT EXISTS reviewers (device text PRIMARY KEY, name text NOT NULL, renamed smallint NOT NULL DEFAULT 0, created timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now())`,
   // current hashtags per person per film (from private notes via usage stats, and from public reviews)
   `CREATE TABLE IF NOT EXISTS film_tags (device text NOT NULL, slug text NOT NULL, tags text NOT NULL, stars smallint, updated timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (device, slug))`,
@@ -99,9 +99,12 @@ const SCHEMA = [
   `ALTER TABLE devices ADD COLUMN IF NOT EXISTS browser text`,
   `ALTER TABLE devices ADD COLUMN IF NOT EXISTS source text`,
   `CREATE INDEX IF NOT EXISTS events_device ON events (device, ts)`,
+  // when a person signed out everywhere, and when a device turned "Share usage data" off (null = on)
+  `ALTER TABLE accounts ADD COLUMN IF NOT EXISTS signed_out timestamptz`,
+  `ALTER TABLE devices ADD COLUMN IF NOT EXISTS sharing_off timestamptz`,
 ];
 /** Bump when SCHEMA changes: setup then runs once on the next cold start instead of on every one. */
-const SCHEMA_VERSION = "13";
+const SCHEMA_VERSION = "14";
 
 export async function db(): Promise<Q | null> {
   if (!dbEnabled()) return null;
@@ -173,13 +176,14 @@ export async function saveTags(q: Q, device: string, slug: string, tags: string[
 }
 
 /**
- * Whether a reviewer may change their name now. Google-signed-in people (one real account each) can change it
- * once a day; people without an account get one change, so a phone can't hop between names.
+ * Name changes allowed after the first name: twice for Google-signed-in people (one real account each),
+ * once for people without an account, so nobody can keep hopping between names.
  */
-export const RENAME_GAP_MS = 24 * 3600e3;
+export const MAX_RENAMES = { signedIn: 2, device: 1 };
+export const renamesLeft = (r: { renamed: number } | null, verified: boolean) =>
+  Math.max(0, (verified ? MAX_RENAMES.signedIn : MAX_RENAMES.device) - (r?.renamed ?? 0));
 export function canRename(r: { renamed: number; updated: number } | null, verified: boolean) {
-  if (!r || r.renamed < 1) return true;
-  return verified && Date.now() - r.updated >= RENAME_GAP_MS;
+  return !r || renamesLeft(r, verified) > 0;
 }
 
 /** "Android" / "iPhone" / "Windows"… and "Chrome" / "Safari" / "Instagram"… from a user agent, for the insights page. */

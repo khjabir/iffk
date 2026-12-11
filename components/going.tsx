@@ -37,6 +37,7 @@ export function GoingView() {
   const learning = useStore((st) => st.taste?.learn !== false);
   const [now, setNow] = useState(0);
   const [hidePast, setHidePast] = useState(false);
+  const [toReserve, setToReserve] = useState(false); // show only upcoming screenings without a seat yet
   useEffect(() => {
     setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 60_000);
@@ -53,7 +54,11 @@ export function GoingView() {
   const chosen = items.map((x) => x.s);
   const doneAt = (x: Item) => { const rt = BY_SLUG[x.slug]?.rt; return rt ? Date.parse(x.s.start) + rt * 60000 : endOf(x.s); };
   const past = now ? items.filter((x) => doneAt(x) < now) : [];
-  const shown = hidePast ? items.filter((x) => !past.includes(x)) : items;
+  const isReserved = (x: Item) => list[x.slug]?.reserved === sid(x.s);
+  const upcoming = now ? items.filter((x) => Date.parse(x.s.start) > now) : items;
+  const unreserved = upcoming.filter((x) => !isReserved(x));
+  const reservedN = items.filter(isReserved).length;
+  const shown = toReserve ? unreserved : hidePast ? items.filter((x) => !past.includes(x)) : items;
   const days = [...new Set(shown.map((x) => festDay(x.s.start)))];
   const minutes = items.reduce((n, x) => n + (BY_SLUG[x.slug]?.rt ?? 0), 0);
   const clashes = items.filter((x) => clashesWith(x.s, chosen).length).length;
@@ -63,7 +68,7 @@ export function GoingView() {
     const lines: string[] = [];
     for (const d of [...new Set(items.map((x) => festDay(x.s.start)))]) {
       lines.push(dayLabel(d));
-      for (const x of items.filter((y) => festDay(y.s.start) === d)) lines.push(`• ${timeLabel(x.s.start)}${isAfterMidnight(x.s.start) ? ` (${shortDate(x.s.start)})` : ""}  ${BY_SLUG[x.slug].t}, ${x.s.venue}\n  ${location.origin}/film/${x.slug}/`);
+      for (const x of items.filter((y) => festDay(y.s.start) === d)) lines.push(`• ${timeLabel(x.s.start)}${isAfterMidnight(x.s.start) ? ` (${shortDate(x.s.start)})` : ""}  ${BY_SLUG[x.slug].t}, ${x.s.venue}${isReserved(x) ? " ✓ reserved" : ""}\n  ${location.origin}/film/${x.slug}/`);
       lines.push("");
     }
     const text = `My IFFK 2026 schedule\n\n${lines.join("\n")}\nPlanned with ${location.origin}`;
@@ -77,12 +82,21 @@ export function GoingView() {
       <p className="note goinghead">
         {items.length} {items.length === 1 ? "screening" : "screenings"} over {new Set(items.map((x) => festDay(x.s.start))).size} {new Set(items.map((x) => festDay(x.s.start))).size === 1 ? "day" : "days"}, about {fmtRuntime(minutes) ?? "0m"} of cinema.
         {clashes > 0 && <span className="clashcount"> {clashes} overlap.</span>}
+        {reservedN > 0 && <> {reservedN} reserved.</>}
         {toCheck > 0 && <> {toCheck} to mark as seen or missed.</>}
       </p>
       <div className="goingacts">
+        {(unreserved.length > 0 || toReserve) && (
+          <button className={`chip press${toReserve ? " on" : ""}`} aria-pressed={toReserve} onClick={() => setToReserve(!toReserve)}>
+            Not reserved yet {unreserved.length}
+          </button>
+        )}
         <button className="chip press" onClick={share}>Share my schedule</button>
-        {past.length > 0 && <button className="chip press" onClick={() => setHidePast(!hidePast)}>{hidePast ? `Show ${past.length} finished` : "Hide finished"}</button>}
+        {past.length > 0 && !toReserve && <button className="chip press" onClick={() => setHidePast(!hidePast)}>{hidePast ? `Show ${past.length} finished` : "Hide finished"}</button>}
       </div>
+      {toReserve && (
+        <p className="note goinghead">{unreserved.length ? "Reserve these in the official IFFK app, then tap Reserved on each one here." : "Every upcoming screening has a seat. Nice planning!"}</p>
+      )}
       {days.map((d) => (
         <section key={d} className="goingday">
           <h3>{dayLong(d)}</h3>
@@ -105,11 +119,12 @@ function GoingSlot({ item: { slug, s }, now, chosen, learning }: { item: Item; n
   const over = !!now && end < now;
   const seen = e?.pick === "seen";
   const missed = e?.missed === sid(s);
+  const reserved = e?.reserved === sid(s);
   const later = missed ? screeningsOf(slug).filter((o) => sid(o) !== sid(s) && Date.parse(o.start) > now) : [];
   const cl = over ? [] : clashesWith(s, chosen);
 
   return (
-    <div className={`slot going${over ? " over" : ""}${missed ? " missed" : ""}`}>
+    <div className={`slot going${over ? " over" : ""}${missed ? " missed" : ""}${reserved ? " reserved" : ""}`}>
       <div>
         <div className="time">{timeLabel(s.start)}</div>
         <SeqDots s={s} />
@@ -132,6 +147,15 @@ function GoingSlot({ item: { slug, s }, now, chosen, learning }: { item: Item; n
         {over && seen && <span className="gstate seen">Seen</span>}
         {over && missed && <span className="gstate missed">Missed</span>}
       </div>
+      {!started && (
+        <div className="gask">
+          <button className={`chip press reservebtn${reserved ? " on" : ""}`} aria-pressed={reserved}
+            onClick={() => { actions.setReserved(slug, !reserved); toast(reserved ? "Marked as not reserved" : "Seat reserved. See you there!"); }}>
+            {reserved ? <><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>Reserved</> : "Mark as reserved"}
+          </button>
+        </div>
+      )}
+      {started && reserved && !over && <div className="gask"><span className="gstate seen">Seat reserved</span></div>}
       {over && !seen && !missed && (
         <div className="gask">
           <span>Did you go?</span>

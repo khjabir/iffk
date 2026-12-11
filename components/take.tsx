@@ -202,11 +202,11 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
           </div>
         )}
         {sharing && !needsSignIn && (postable || !!mine) && (me?.name
-          ? <p className="postas">Posting as <b>{me.name}</b>.{me.canRename !== false ? " You can change your name once, in your Profile." : ""}</p>
+          ? <p className="postas">Posting as <b>{me.name}</b>.{me.canRename !== false ? " You can change your name later, in your Profile." : ""}</p>
           : (
             <label>Your name <small>shown on all your reviews</small>
               <input value={name} onChange={(ev) => setName(ev.target.value)} maxLength={40} autoComplete="nickname" placeholder="e.g. Anjali from Kochi" />
-              <small>All your reviews appear under this name. You can change it once later, in your Profile.</small>
+              <small>All your reviews appear under this name. You can change it later, in your Profile.</small>
             </label>
           ))}
         {removing && <p className="formerr">Saving will remove your public review. Your rating and words stay on this device.</p>}

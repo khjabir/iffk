@@ -3,6 +3,9 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BarList, Columns, Kpi, fmt, pct } from "./charts";
 import { fmtStars } from "@/lib/stars";
+import { SITE_URL } from "@/lib/site";
+
+const SITE_HOST = SITE_URL.replace(/^https?:\/\//, "");
 
 /* ---------------- types (match /api/admin/users) ---------------- */
 type Seg = { people: number; devices: number; avgFilms: number; avgDays: number; avgShortlist: number; taste: number; shortlisted: number; rated: number; reviewed: number; planned: number; returning: number; installed: number; trailer: number };
@@ -14,7 +17,9 @@ type Person = {
   must: number; maybe: number; seen: number; skip: number; rated: number; reviews: number;
   taste: boolean; tasteLoves: number; tasteAvoids: number; tasteTop: string[];
   name: string | null; email: string | null; platform: string | null; browser: string | null; source: string | null; pages: string[]; plans: number; lastAny: string | null;
+  signedOut: string | null; sharingOff: string | null; devicesOff: number;
 };
+type Left = { signedOut: number; sharingOff: number; both: number; inPeriod: number; since: string | null };
 type UsersData = {
   days: number;
   counts: Record<"devices" | "active_devices" | "new_devices" | "devices_with_events" | "devices_no_events" | "accounts" | "signed_devices" | "people" | "peopleActive" | "peopleNew" | "signedActive" | "multiDevice", number>;
@@ -22,15 +27,15 @@ type UsersData = {
   dists: Record<"shortlist" | "films" | "days", { label: string; n: number }[]>;
   taste: { people: number; avgDims: number; love: { dim: string; value: string; n: number }[]; avoid: { dim: string; value: string; n: number }[] };
   cohorts: { day: string; people: number; came_back: number; after_week: number }[];
-  people: Person[]; peopleTotal: number;
+  people: Person[]; peopleTotal: number; left?: Left;
   sources: Count[]; platforms: Count[]; browsers: Count[]; features: Count[]; trackedPeople: number;
   trackingSince: { pages: string | null; sources: string | null };
   plans: { people: number; avg: number; top: (Screening & { n: number })[] };
   activeNow: { day: number; week: number };
 };
 type Detail = {
-  id: string; signed: boolean; name: string | null; email: string | null; reviewerName: string | null; accountSince: string | null;
-  devices: { n: number; firstSeen: string; lastSeen: string; installed: boolean; platform: string | null; browser: string | null; source: string | null }[];
+  id: string; signed: boolean; name: string | null; email: string | null; reviewerName: string | null; accountSince: string | null; signedOut: string | null;
+  devices: { n: number; firstSeen: string; lastSeen: string; installed: boolean; platform: string | null; browser: string | null; source: string | null; sharingOff: string | null }[];
   planned: Screening[];
   reviews: { slug: string; title: string; stars: number; body: string; status: string; ts: string }[];
   taste: { set: boolean; loves: { dim: string; v: string }[]; avoids: { dim: string; v: string }[]; era: string; maxRuntime: number | null; warnings: string[]; updated: string } | null;
@@ -38,9 +43,9 @@ type Detail = {
   timeline: { ts: string; type: string; slug: string | null; title: string | null; val: string | null; num: number | null; device: number; screening: Omit<Screening, "id"> | null }[];
 };
 
-function Card({ title, note, right, children }: { title: string; note?: ReactNode; right?: ReactNode; children: ReactNode }) {
+function Card({ id, title, note, right, children }: { id?: string; title: string; note?: ReactNode; right?: ReactNode; children: ReactNode }) {
   return (
-    <section className="card">
+    <section className="card" id={id}>
       <div className="card-head"><div><h2>{title}</h2>{note && <p className="note">{note}</p>}</div>{right}</div>
       {children}
     </section>
@@ -52,7 +57,7 @@ const dayOf = (d: string) => new Date(d).toLocaleDateString("en-IN", { weekday: 
 const PICK: Record<string, string> = { must: "Must see", maybe: "Maybe", seen: "Seen", skip: "Not interested", none: "Removed from list" };
 const DIM: Record<string, string> = { language: "Language", genre: "Genre", country: "Country", region: "Region", director: "Director", actor: "Actor", studio: "Studio", circuit: "Festival", section: "Section" };
 
-const FILTERS = [["all", "Everyone"], ["signed", "Signed in"], ["anon", "Not signed in"], ["taste", "Taste set"], ["notaste", "No taste"], ["listed", "Has a shortlist"], ["planned", "Picked screenings"], ["installed", "Installed the app"], ["new", "New this period"]] as const;
+const FILTERS = [["all", "Everyone"], ["signed", "Signed in"], ["anon", "Not signed in"], ["left", "Signed out or stopped sharing"], ["signedout", "Signed out"], ["sharingoff", "Stopped sharing"], ["taste", "Taste set"], ["notaste", "No taste"], ["listed", "Has a shortlist"], ["planned", "Picked screenings"], ["installed", "Installed the app"], ["new", "New this period"]] as const;
 type FilterKey = (typeof FILTERS)[number][0];
 const SORTS = [["activity", "Most active"], ["films", "Films opened"], ["shortlist", "Shortlist size"], ["plans", "Screenings picked"], ["days", "Days active"], ["recent", "Last active"], ["first", "First seen"]] as const;
 type SortKey = (typeof SORTS)[number][0];
@@ -80,7 +85,8 @@ export function PeopleTab({ days, H, periodName }: { days: number; H: Record<str
   const rows = useMemo(() => {
     if (!d) return [];
     const f = (p: Person) => filter === "all" || (filter === "signed" && p.signed) || (filter === "anon" && !p.signed) || (filter === "taste" && p.taste)
-      || (filter === "notaste" && !p.taste) || (filter === "listed" && p.must + p.maybe > 0) || (filter === "planned" && p.plans > 0) || (filter === "installed" && p.installed) || (filter === "new" && p.isNew);
+      || (filter === "notaste" && !p.taste) || (filter === "listed" && p.must + p.maybe > 0) || (filter === "planned" && p.plans > 0) || (filter === "installed" && p.installed) || (filter === "new" && p.isNew)
+      || (filter === "left" && (!!p.signedOut || p.devicesOff > 0)) || (filter === "signedout" && !!p.signedOut) || (filter === "sharingoff" && p.devicesOff > 0);
     const key = (p: Person) => sort === "films" ? p.films : sort === "shortlist" ? p.must + p.maybe : sort === "plans" ? p.plans : sort === "days" ? p.days
       : sort === "recent" ? Date.parse(p.lastActive ?? p.lastSeen) : sort === "first" ? Date.parse(p.firstSeen) : p.views + 3 * (p.must + p.maybe);
     const needle = find.trim().toLowerCase();
@@ -89,7 +95,7 @@ export function PeopleTab({ days, H, periodName }: { days: number; H: Record<str
 
   if (err) return <p className="formerr">{err}</p>;
   if (!d) return <p className="note empty-chart">Loading people…</p>;
-  const c = d.counts, S = d.segments;
+  const c = d.counts, S = d.segments, L: Left = d.left ?? { signedOut: 0, sharingOff: 0, both: 0, inPeriod: 0, since: null };
   const share = (n: number, of: number) => (of ? pct(n / of) : "–");
 
   const compare = (a: Seg, b: Seg, la: string, lb: string) => (
@@ -149,7 +155,7 @@ export function PeopleTab({ days, H, periodName }: { days: number; H: Record<str
       </div>
 
       <div className="grid3">
-        <Card title="Where people come from" note={<>First visit of people active in the {periodName}. {d.trackingSince.sources ? `Recorded since ${when(d.trackingSince.sources)}.` : "Starts recording with this update."} Tag the links you share, e.g. <code>31iffk.vercel.app/?utm_source=onmanorama</code>, to see which outlet sent people.</>}>
+        <Card title="Where people come from" note={<>First visit of people active in the {periodName}. {d.trackingSince.sources ? `Recorded since ${when(d.trackingSince.sources)}.` : "Starts recording with this update."} Tag the links you share, e.g. <code>{SITE_HOST}/?utm_source=onmanorama</code>, to see which outlet sent people.</>}>
           <BarList rows={merge(d.sources.map((x) => ({ label: SOURCE[x.label] ?? x.label, n: x.n }))).map((x) => ({ label: x.label, v: x.n }))} />
         </Card>
         <Card title="Phones and computers" note="The device people used most recently.">
@@ -201,7 +207,17 @@ export function PeopleTab({ days, H, periodName }: { days: number; H: Record<str
         </div>
       </Card>
 
-      <Card title="Everyone"
+      <Card title="Signed out or stopped sharing"
+        note={<>People who signed out of Google on every device, or turned off <i>Share usage data</i> in Profile. They stay in Everyone with what they did before; after that, signed-out people show up only by their device, and people who stopped sharing send nothing more. {L.since ? `Stopped sharing is recorded since ${when(L.since)}; anyone who turned it off earlier is recorded the next time they open the app.` : "Stopped sharing is recorded from this update on; anyone who turned it off earlier is recorded the next time they open the app."}</>}>
+        <div className="kpis">
+          <Kpi label="Signed out" value={fmt(L.signedOut)} sub="Google accounts with no device signed in" />
+          <Kpi label="Stopped sharing" value={fmt(L.sharingOff)} sub={L.both ? `${fmt(L.both)} of them also signed out` : "usage sharing off on a device"} />
+          <Kpi label={`In the ${periodName}`} value={fmt(L.inPeriod)} sub="signed out or stopped sharing" />
+        </div>
+        {L.signedOut + L.sharingOff > 0 && <button className="chip press" onClick={() => { setFilter("left"); setLimit(40); document.getElementById("everyone")?.scrollIntoView({ behavior: "smooth" }); }}>Show them in Everyone</button>}
+      </Card>
+
+      <Card id="everyone" title="Everyone"
         note={<>Each row is one person. Signed-in people show their Google name and email; others a short code. Open a row for their list, screenings, taste and full history. {d.peopleTotal > d.people.length ? `The ${fmt(d.people.length)} most active of ${fmt(d.peopleTotal)} people are listed.` : ""}</>}
         right={<div className="admin-actions" style={{ flexWrap: "wrap" }}>
           <input className="admin-input" placeholder="Name, email, code or source" value={find} onChange={(e) => setFind(e.target.value)} style={{ width: 210 }} />
@@ -226,7 +242,8 @@ export function PeopleTab({ days, H, periodName }: { days: number; H: Record<str
 }
 
 function PersonRow({ p, open, onToggle, H }: { p: Person; open: boolean; onToggle: () => void; H: Record<string, string> }) {
-  const badges = [p.signed && "Signed in", p.devices > 1 && `${p.devices} devices`, p.taste && "Taste set", p.installed && "Installed", p.isNew && "New", p.reviews > 0 && `${p.reviews} review${p.reviews === 1 ? "" : "s"}`].filter(Boolean) as string[];
+  const badges = [p.signedOut ? `Signed out ${when(p.signedOut)}` : p.signed && "Signed in",
+    p.devicesOff > 0 && `Stopped sharing ${when(p.sharingOff!)}${p.devices > 1 ? ` (${p.devicesOff} of ${p.devices} devices)` : ""}`, p.devices > 1 && `${p.devices} devices`, p.taste && "Taste set", p.installed && "Installed", p.isNew && "New", p.reviews > 0 && `${p.reviews} review${p.reviews === 1 ? "" : "s"}`].filter(Boolean) as string[];
   return (
     <>
       <tr className={open ? "open" : undefined}>
@@ -279,6 +296,9 @@ function PersonDetail({ id, H }: { id: string; H: Record<string, string> }) {
     if (e.type === "filter" || e.type === "sort") return <>{ACTION[e.type]} {e.val}</>;
     if (e.type === "page") return <>{ACTION.page} <b>{PAGE[e.val ?? ""] ?? e.val}</b></>;
     if (e.type === "arrive") { const [src, med, camp] = (e.val ?? "").split("|"); return <>{ACTION.arrive} <b>{SOURCE[src] ?? src}</b>{med ? `, ${med}` : ""}{camp ? `, ${camp}` : ""}</>; }
+    if (e.type === "optout") return <>Turned off usage sharing</>;
+    if (e.type === "optin") return <>Turned usage sharing back on</>;
+    if (e.type === "reserve") return e.screening ? <>Reserved a seat for the {e.screening.when} screening of {film}</> : <>Unmarked the reservation for {film}</>;
     if (e.type === "missed") return <>Missed the {e.screening?.when ?? ""} screening of {film}</>;
     if (e.type === "plan") return e.screening ? <>Picked the {e.screening.when} screening of {film} at {e.screening.venue}</> : <>Cleared the screening for {film}</>;
     return <>{ACTION[e.type] ?? e.type} {film}</>;
@@ -293,11 +313,11 @@ function PersonDetail({ id, H }: { id: string; H: Record<string, string> }) {
   const multi = d.devices.length > 1;
   return (
     <div className="pdetail-body">
-      {(d.name || d.email) && <p className="pwho"><b>{d.name}</b>{d.email && <> <a href={`mailto:${d.email}`}>{d.email}</a></>}{d.signed ? `, signed in with Google${d.accountSince ? ` since ${when(d.accountSince)}` : ""}` : ", reviewer name"}</p>}
+      {(d.name || d.email) && <p className="pwho"><b>{d.name}</b>{d.email && <> <a href={`mailto:${d.email}`}>{d.email}</a></>}{d.signed ? `, signed in with Google${d.accountSince ? ` since ${when(d.accountSince)}` : ""}${d.signedOut ? `, signed out ${when(d.signedOut)}` : ""}` : ", reviewer name"}</p>}
       <div className="pcols">
         <div>
           <h3>Devices</h3>
-          <ul className="plain">{d.devices.map((v) => <li key={v.n}>{multi ? `Device ${v.n}: ` : ""}{v.platform ? `${v.browser ?? ""} on ${v.platform}, ` : ""}first seen {when(v.firstSeen)}, last seen {when(v.lastSeen)}{v.installed ? ", installed" : ""}{v.source ? `, came from ${SOURCE[v.source] ?? v.source}` : ""}</li>)}</ul>
+          <ul className="plain">{d.devices.map((v) => <li key={v.n}>{multi ? `Device ${v.n}: ` : ""}{v.platform ? `${v.browser ?? ""} on ${v.platform}, ` : ""}first seen {when(v.firstSeen)}, last seen {when(v.lastSeen)}{v.installed ? ", installed" : ""}{v.source ? `, came from ${SOURCE[v.source] ?? v.source}` : ""}{v.sharingOff ? `, stopped sharing ${when(v.sharingOff)}` : ""}</li>)}</ul>
           <h3>Taste</h3>
           {d.taste?.set ? (
             <ul className="plain">

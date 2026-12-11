@@ -153,6 +153,16 @@ Must see, Maybe, Seen, star ratings, notes and chosen screenings are stored only
 
 **Don't delete `data/slug-registry.json`.**
 
+## Moving to a new web address
+
+Phones keep lists, taste and settings per address, so a new domain would start empty for anyone not signed in. The app carries them across:
+
+1. In Vercel → Settings → Domains, add the new domain (e.g. `iffk.app`). Keep the old `*.vercel.app` address working; don't set it to redirect, or people's saved data stays behind.
+2. In Google Cloud → Clients → your web client, add the new address under **Authorized JavaScript origins** (keep the old one).
+3. In Vercel → Environment Variables (Production), set `NEXT_PUBLIC_SITE_URL` to the new address (`https://iffk.app`) and `NEXT_PUBLIC_MOVE_FROM` to the old host (`31iffk.vercel.app`; several can be separated by commas). Redeploy.
+
+From then on, opening the old address sends people to the same page on the new one, with their saved data in the part of the link after `#` (browsers never send that to a server). The new address saves it before the app starts, or merges it film by film if they had already started a list there, and shows a one-time note. Signed-in people sign in once more on the new address. Home-screen icons keep pointing at the old address, which keeps forwarding. The code is in `lib/move.ts` and `components/move.tsx`.
+
 ## Adding the schedule when IFFK publishes it
 
 Edit `data/schedule.json`, set `"published": true`, add the screenings, then rebuild:

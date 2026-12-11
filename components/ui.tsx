@@ -112,14 +112,61 @@ export function Tile({ f, sub }: { f: IndexFilm; sub?: string }) {
   );
 }
 
-export function Row({ f }: { f: IndexFilm }) {
+const QUICK = [
+  { key: "must", label: "Must see", done: "Added to Must see" },
+  { key: "maybe", label: "Maybe", done: "Added to Maybe" },
+  { key: "seen", label: "Seen", done: "Marked as seen. Open the film to rate it" },
+] as const;
+
+/** Must see / Maybe / Seen / Not interested right on a list row, without opening the film. */
+function QuickPicks({ slug, title }: { slug: string; title: string }) {
+  const pick = useStore((s) => s.list[slug]?.pick);
+  const set = (key: "must" | "maybe" | "seen" | "skip", done: string) => {
+    const off = pick === key;
+    actions.setPick(slug, off ? null : key);
+    toast(off ? (key === "skip" ? "Back in your lists" : "Removed from your list") : done);
+  };
+  return (
+    <div className="quickpicks" role="group" aria-label={`Add ${title} to my festival`}>
+      {QUICK.map((p) => (
+        <button key={p.key} className="qp press" aria-pressed={pick === p.key} onClick={() => set(p.key, p.done)}>
+          {p.label}
+        </button>
+      ))}
+      <button className="qp skip press" aria-pressed={pick === "skip"} aria-label="Not interested" title="Not interested"
+        onClick={() => set("skip", "Marked not interested")}><PickIcon pick="skip" size={14} /></button>
+    </div>
+  );
+}
+
+export function Row({ f, quick }: { f: IndexFilm; /** show Must see / Maybe / Seen buttons on the row */ quick?: boolean }) {
   const rt = fmtRuntime(f.rt);
   const skip = useStore((s) => s.list[f.s]?.pick === "skip");
+  if (quick) return (
+    // the title link stretches over the whole row, so the row still opens the film and the buttons stay separate
+    <div className={`row press stretch${skip ? " skipped" : ""}`}>
+      <Poster f={f} width={64} />
+      <div>
+        <h3><Link href={`/film/${f.s}/`} className="stretchlink" prefetch={false} aria-label={skip ? `${f.t}, not interested` : undefined}>{f.t}</Link></h3>
+        <RowBody f={f} rt={rt} />
+        <QuickPicks slug={f.s} title={f.t} />
+      </div>
+    </div>
+  );
   return (
     <Link href={`/film/${f.s}/`} className={`row press${skip ? " skipped" : ""}`} prefetch={false} aria-label={skip ? `${f.t}, not interested` : undefined}>
       <Poster f={f} width={64} />
       <div>
         <h3>{f.t}</h3>
+        <RowBody f={f} rt={rt} />
+      </div>
+    </Link>
+  );
+}
+
+function RowBody({ f, rt }: { f: IndexFilm; rt: string | null | undefined }) {
+  return (
+      <>
         {origTitle(f) && <div className="orig">{origTitle(f)}</div>}
         <div className="meta">{[f.y, f.c.slice(0, 2).join(", ") + (f.c.length > 2 ? ` +${f.c.length - 2}` : ""), rt].filter(Boolean).join("  ·  ")}</div>
         {f.d.length > 0 && <div className="by">{f.d.join(", ")}</div>}
@@ -132,8 +179,7 @@ export function Row({ f }: { f: IndexFilm }) {
           {f.ott.length > 0 && <span className="fact stream withlogo" style={{ gap: 5 }}><ProviderIcon name={f.ott[0]} />{f.ott[0]}</span>}
           {f.g.slice(0, 2).map((g) => <span key={g} className="fact">{g}</span>)}
         </div>
-      </div>
-    </Link>
+      </>
   );
 }
 

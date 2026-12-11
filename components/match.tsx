@@ -29,7 +29,7 @@ export function MatchChip({ f }: { f: IndexFilm }) {
   return <span className={`fact match m${tier(m.pct)}`}>{m.pct}% match</span>;
 }
 
-const tier = (p: number) => (p >= 80 ? 3 : p >= 63 ? 2 : p >= 42 ? 1 : 0);
+export const tier = (p: number) => (p >= 80 ? 3 : p >= 63 ? 2 : p >= 42 ? 1 : 0);
 
 function Ring({ pct }: { pct: number }) {
   const r = 26, c = 2 * Math.PI * r;

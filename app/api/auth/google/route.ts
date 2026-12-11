@@ -1,4 +1,4 @@
-import { db, getReviewer, json, validDevice, canRename } from "@/lib/server/db";
+import { db, getReviewer, json, validDevice, canRename, renamesLeft } from "@/lib/server/db";
 import { clearSessionCookie, googleClientId, newSession, readCookie, sessionAccount, setSessionCookie, verifyGoogle } from "@/lib/server/auth";
 import { ipHash, sha256 } from "@/lib/server/db";
 import { BANNED_MESSAGE, banned, overQuota } from "@/lib/server/guard";
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   }
   if (device0) await q(`INSERT INTO device_accounts (device, sub) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [device0, g.sub]);
   await q(`INSERT INTO accounts (sub, email, name) VALUES ($1, $2, $3)
-           ON CONFLICT (sub) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, last_login = now()`, [g.sub, g.email, g.name]);
+           ON CONFLICT (sub) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name, last_login = now(), signed_out = NULL`, [g.sub, g.email, g.name]);
   const who = `g:${g.sub}`;
   const device = validDevice(b.d) ? b.d : null;
   if (device) {
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
   const token = await newSession(q, g.sub, device);
   await q(`DELETE FROM sessions WHERE sub = $1 AND token_hash NOT IN (SELECT token_hash FROM sessions WHERE sub = $1 ORDER BY created DESC LIMIT ${SESSIONS_PER_ACCOUNT})`, [g.sub]);
   const reviewer = await getReviewer(q, who);
-  return json({ ok: true, email: g.email, googleName: g.name, reviewer: { name: reviewer?.name ?? null, canRename: canRename(reviewer, true) } },
+  return json({ ok: true, email: g.email, googleName: g.name, reviewer: { name: reviewer?.name ?? null, canRename: canRename(reviewer, true), renamesLeft: renamesLeft(reviewer, true) } },
     { headers: { "set-cookie": setSessionCookie(token) } });
 }
 
@@ -67,6 +67,10 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   const q = await db().catch(() => null);
   const token = readCookie(req);
-  if (q && token) await q(`DELETE FROM sessions WHERE token_hash = $1`, [await sha256(token)]);
+  if (q && token) {
+    const [s] = await q(`DELETE FROM sessions WHERE token_hash = $1 RETURNING sub`, [await sha256(token)]);
+    // signed out on their last phone or computer: noted for the insights page (signing in again clears it)
+    if (s?.sub) await q(`UPDATE accounts SET signed_out = now() WHERE sub = $1 AND NOT EXISTS (SELECT 1 FROM sessions WHERE sub = $1)`, [s.sub]);
+  }
   return json({ ok: true }, { headers: { "set-cookie": clearSessionCookie() } });
 }

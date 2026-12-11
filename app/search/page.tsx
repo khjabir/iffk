@@ -46,7 +46,7 @@ export default function SearchPage() {
       {q.trim() ? (
         <>
           <p className="note" style={{ padding: "0 var(--pad)" }}>{results.length ? `${results.length} ${results.length === 1 ? "film" : "films"}` : ""}</p>
-          <div className="rows">{results.map((f) => <Row key={f.s} f={f} />)}</div>
+          <div className="rows">{results.map((f) => <Row key={f.s} f={f} quick />)}</div>
           {!results.length && (
             <div className="empty">
               <h2>Nothing for “{q}”</h2>

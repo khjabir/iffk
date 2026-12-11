@@ -18,7 +18,7 @@ type Taste = { love?: Record<string, string[]>; avoid?: Record<string, string[]>
 
 const PERSON = `WITH da AS (SELECT DISTINCT ON (device) device, sub FROM device_accounts ORDER BY device, first),
   dv AS (SELECT d.id AS device, CASE WHEN da.sub IS NOT NULL THEN 'g:' || da.sub ELSE 'd:' || d.id END AS person,
-            da.sub IS NOT NULL AS signed, d.first_seen, d.last_seen, d.standalone, d.platform, d.browser, d.source
+            da.sub IS NOT NULL AS signed, d.first_seen, d.last_seen, d.standalone, d.platform, d.browser, d.source, d.sharing_off
          FROM devices d LEFT JOIN da ON da.device = d.id)`;
 
 /** Screening id → "Film, Fri 12 Dec 6:00 PM, Tagore". */
@@ -74,7 +74,8 @@ export async function GET(req: Request) {
               (array_agg(platform ORDER BY last_seen DESC) FILTER (WHERE platform IS NOT NULL))[1] AS platform,
               (array_agg(browser ORDER BY last_seen DESC) FILTER (WHERE browser IS NOT NULL))[1] AS browser,
               (array_agg(source ORDER BY first_seen) FILTER (WHERE source IS NOT NULL))[1] AS source,
-              array_agg(DISTINCT platform) FILTER (WHERE platform IS NOT NULL) AS platforms
+              array_agg(DISTINCT platform) FILTER (WHERE platform IS NOT NULL) AS platforms,
+              max(sharing_off) AS sharing_off, count(*) FILTER (WHERE sharing_off IS NOT NULL)::int AS devices_off
            FROM dv GROUP BY person),
     ev AS (SELECT dv.person,
               count(*) FILTER (WHERE e.type = 'view' AND e.ts > ${since})::int AS views,
@@ -101,6 +102,7 @@ export async function GET(req: Request) {
            FROM reviews WHERE deleted_at IS NULL GROUP BY 1)
     SELECT ppl.person, left(md5(ppl.person), 10) AS id, ppl.signed, ppl.devices, ppl.first_seen, ppl.last_seen, ppl.installed,
       ppl.platform, ppl.browser, ppl.source, ppl.platforms, ev.pages, ev.last_any, a.name AS acc_name, a.email AS acc_email, rn.name AS reviewer_name,
+      a.signed_out, ppl.sharing_off, ppl.devices_off,
       coalesce(ev.views, 0) AS views, coalesce(ev.films, 0) AS films, coalesce(ev.films_all, 0) AS films_all, coalesce(ev.trailers, 0) AS trailers,
       coalesce(ev.searches, 0) AS searches, coalesce(ev.shares, 0) AS shares, coalesce(ev.days, 0) AS days, coalesce(ev.days_all, 0) AS days_all, ev.last_ev,
       coalesce(pk.must, 0) AS must, coalesce(pk.maybe, 0) AS maybe, coalesce(pk.seen, 0) AS seen, coalesce(pk.skip, 0) AS skip, coalesce(pk.rated, 0) AS rated,
@@ -132,6 +134,8 @@ export async function GET(req: Request) {
       must: n("must"), maybe: n("maybe"), seen: n("seen"), skip: n("skip"), rated: n("rated"), reviews: n("reviews"),
       taste: !!t?.set, tasteLoves: t?.loves.length ?? 0, tasteAvoids: t?.avoids.length ?? 0,
       tasteTop: (t?.loves ?? []).slice(0, 4).map((x) => x.v),
+      // left: signed out of their Google account everywhere, and/or turned "Share usage data" off on some of their devices
+      signedOut: (r.signed_out ?? null) as string | null, sharingOff: (r.sharing_off ?? null) as string | null, devicesOff: n("devices_off"),
     };
   });
   type Person = (typeof people)[number];
@@ -206,7 +210,19 @@ export async function GET(req: Request) {
   const activeNow = { day: people.filter((p) => ago(p, 24)).length, week: people.filter((p) => ago(p, 24 * 7)).length };
 
   // the people table: most active first, capped so the response stays small
+  // plus everyone who signed out or stopped sharing, whenever that was: they send little or nothing afterwards,
+  // so they'd soon drop out of a list of active people
+  const leftAll = people.filter((p) => p.signedOut || p.devicesOff > 0);
   const table = [...activeIn].sort((a, b) => b.views + 3 * (b.must + b.maybe) - (a.views + 3 * (a.must + a.maybe))).slice(0, 600);
+  for (const p of leftAll) if (!table.includes(p)) table.push(p);
+  const at = (s: string | null) => (s ? Date.parse(s) : 0);
+  const left = {
+    signedOut: leftAll.filter((p) => p.signedOut).length,
+    sharingOff: leftAll.filter((p) => p.devicesOff > 0).length,
+    both: leftAll.filter((p) => p.signedOut && p.devicesOff > 0).length,
+    inPeriod: leftAll.filter((p) => Math.max(at(p.signedOut), at(p.sharingOff)) > Date.now() - days * 864e5).length,
+    since: (await q(`SELECT min(ts) AS t FROM events WHERE type IN ('optout', 'optin')`))[0]?.t ?? null,
+  };
 
   return json({
     days, generated: new Date().toISOString(),
@@ -223,22 +239,22 @@ export async function GET(req: Request) {
     trackingSince: { pages: since0?.page_since ?? null, sources: since1?.plan_since ?? null },
     plans: { people: planners.length, avg: planners.length ? planners.reduce((a, p) => a + p.plans, 0) / planners.length : 0, top: topScreenings },
     activeNow,
-    people: table, peopleTotal: activeIn.length,
+    people: table, peopleTotal: activeIn.length, left,
   });
 }
 
 /** One person's history: shortlist, taste and a timeline of what they did, newest first. */
 async function detail(q: Q, id: string) {
   if (!/^[0-9a-f]{10}$/.test(id)) return json({ error: "bad id" }, { status: 400 });
-  const devs = await q(`${PERSON} SELECT person, device, signed, first_seen, last_seen, standalone, platform, browser, source FROM dv
+  const devs = await q(`${PERSON} SELECT person, device, signed, first_seen, last_seen, standalone, platform, browser, source, sharing_off FROM dv
     WHERE left(md5(person), 10) = $1 ORDER BY first_seen`, [id]);
   if (!devs.length) return json({ error: "not found" }, { status: 404 });
   const person = String(devs[0].person);
   const ids = devs.map((d) => String(d.device));
   const title = (s: unknown) => (s ? BY_SLUG[String(s)]?.t ?? String(s) : null);
-  const [acc] = person.startsWith("g:") ? await q(`SELECT name, email, created, last_login FROM accounts WHERE sub = $1`, [person.slice(2)]) : [];
+  const [acc] = person.startsWith("g:") ? await q(`SELECT name, email, created, last_login, signed_out FROM accounts WHERE sub = $1`, [person.slice(2)]) : [];
   const [rn] = await q(`SELECT name FROM reviewers WHERE device = $1`, [person.startsWith("g:") ? person : person.slice(2)]);
-  const ev = await q(`SELECT ts, type, slug, CASE WHEN type IN ('search','filter','sort','pick','plan','page','arrive','missed') THEN val END AS val, num, device FROM events
+  const ev = await q(`SELECT ts, type, slug, CASE WHEN type IN ('search','filter','sort','pick','plan','page','arrive','missed','reserve') THEN val END AS val, num, device FROM events
     WHERE device = ANY($1) AND type <> 'taste' ORDER BY ts DESC LIMIT 400`, [ids]);
   const picks = await q(`SELECT DISTINCT ON (slug) slug, pick, stars, updated FROM picks WHERE device = ANY($1) ORDER BY slug, updated DESC`, [ids]);
   const [t] = await q(`SELECT data, updated FROM tastes WHERE device = ANY($1) ORDER BY updated DESC LIMIT 1`, [ids]);
@@ -249,13 +265,13 @@ async function detail(q: Q, id: string) {
   const devIndex = new Map(ids.map((d, i) => [d, i + 1]));
   return json({
     id, signed: devs.some((d) => d.signed),
-    name: acc?.name ?? rn?.name ?? null, email: acc?.email ?? null, reviewerName: rn?.name ?? null, accountSince: acc?.created ?? null,
-    devices: devs.map((d, i) => ({ n: i + 1, firstSeen: d.first_seen, lastSeen: d.last_seen, installed: !!d.standalone, platform: d.platform ?? null, browser: d.browser ?? null, source: d.source ?? null })),
+    name: acc?.name ?? rn?.name ?? null, email: acc?.email ?? null, reviewerName: rn?.name ?? null, accountSince: acc?.created ?? null, signedOut: acc?.signed_out ?? null,
+    devices: devs.map((d, i) => ({ n: i + 1, firstSeen: d.first_seen, lastSeen: d.last_seen, installed: !!d.standalone, platform: d.platform ?? null, browser: d.browser ?? null, source: d.source ?? null, sharingOff: d.sharing_off ?? null })),
     taste: taste && { ...taste, updated: t?.updated },
     picks: picks.map((p) => ({ slug: p.slug, title: title(p.slug), pick: p.pick, stars: p.stars == null ? null : Number(p.stars), updated: p.updated })),
     planned,
     reviews: reviews.map((r) => ({ slug: r.slug, title: title(r.slug), stars: Number(r.stars), body: r.body, status: r.status, ts: r.ts })),
     timeline: ev.map((e) => ({ ts: e.ts, type: e.type, slug: e.slug, title: title(e.slug), val: e.val, num: e.num == null ? null : Number(e.num), device: devIndex.get(String(e.device)) ?? 1,
-      screening: (e.type === "plan" || e.type === "missed") && e.val ? SCREENING.get(String(e.val)) ?? null : null })),
+      screening: (e.type === "plan" || e.type === "missed" || e.type === "reserve") && e.val ? SCREENING.get(String(e.val)) ?? null : null })),
   });
 }

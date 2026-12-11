@@ -23,7 +23,7 @@ function loadGis(): Promise<GIS> {
 export async function syncReviewer() {
   const d = await (await fetch(`/api/reviewer/?d=${deviceId()}`)).json();
   if (d.signIn) { actions.setAccount(null); return; }
-  if ("canRename" in d) actions.setReviewer(d.name, d.canRename);
+  if ("canRename" in d) actions.setReviewer(d.name, d.canRename, d.renamesLeft);
   if (Array.isArray(d.reviews)) actions.hydrateReviews(d.reviews);
 }
 
@@ -49,7 +49,7 @@ export function GoogleButton({ clientId, onDone }: { clientId: string; onDone?: 
             const d = await r.json().catch(() => ({}));
             if (!r.ok || !d.ok) throw new Error(d.error || "Couldn’t sign in. Try again.");
             actions.setAccount({ email: d.email, name: d.googleName });
-            if (d.reviewer?.name) actions.setReviewer(d.reviewer.name, d.reviewer.canRename);
+            if (d.reviewer?.name) actions.setReviewer(d.reviewer.name, d.reviewer.canRename, d.reviewer.renamesLeft);
             await syncReviewer().catch(() => {});
             onDone?.();
           } catch (e) { setErr((e as Error).message); }

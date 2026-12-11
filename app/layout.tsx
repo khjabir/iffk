@@ -5,6 +5,8 @@ import "./globals.css";
 import { TabBar, Toaster, SWRegister } from "@/components/ui";
 import { CloudSync } from "@/components/cloudsync";
 import { PageTrack } from "@/components/pagetrack";
+import { MoveNotice } from "@/components/move";
+import { moveScript } from "@/lib/move";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, KEYWORDS } from "@/lib/site";
 
 const verification: Metadata["verification"] = {
@@ -47,9 +49,12 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const MOVE = moveScript();
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN">
+      {MOVE && <head><script dangerouslySetInnerHTML={{ __html: MOVE }} /></head>}
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />
         <div className="app">{children}</div>
@@ -58,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SWRegister />
         <CloudSync />
         <PageTrack />
+        <MoveNotice />
       </body>
     </html>
   );

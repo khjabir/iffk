@@ -1,4 +1,4 @@
-import { canRename, db, getReviewer, json } from "@/lib/server/db";
+import { canRename, db, getReviewer, json, renamesLeft } from "@/lib/server/db";
 import { author } from "@/lib/server/auth";
 import { BANNED_MESSAGE, banned, nameProblem } from "@/lib/server/guard";
 
@@ -15,11 +15,11 @@ export async function GET(req: Request) {
   const r = await getReviewer(q, who.who);
   // your public reviews, so a new phone (or a cleared app) shows them as yours
   const reviews = await q(`SELECT id::text AS id, slug, name, stars, body, ts, status, edits, author LIKE 'g:%' AS verified FROM reviews WHERE author = $1 AND deleted_at IS NULL ORDER BY ts DESC LIMIT 500`, [who.who]);
-  return json({ name: r?.name ?? null, canRename: canRename(r, who.verified), verified: who.verified, reviews });
+  return json({ name: r?.name ?? null, canRename: canRename(r, who.verified), renamesLeft: renamesLeft(r, who.verified), verified: who.verified, reviews });
 }
 
 /**
- * Set your reviewer name, or change it. The first name is free. After that, signed-in people can change it once a day
+ * Set your reviewer name, or change it. The first name is free. After that, signed-in people can change it twice
  * and everyone else once; the new name replaces the old one on all your past reviews.
  */
 export async function POST(req: Request) {
@@ -36,12 +36,13 @@ export async function POST(req: Request) {
   const cur = await getReviewer(q, who);
   if (!cur) {
     await q(`INSERT INTO reviewers (device, name) VALUES ($1, $2) ON CONFLICT (device) DO NOTHING`, [who, name]);
-    return json({ ok: true, name, canRename: true });
+    return json({ ok: true, name, canRename: true, renamesLeft: renamesLeft(null, w.verified) });
   }
-  if (cur.name === name) return json({ ok: true, name, canRename: canRename(cur, w.verified) });
-  if (!canRename(cur, w.verified)) return json({ error: w.verified ? "You changed your name in the last day. You can change it again tomorrow."
+  if (cur.name === name) return json({ ok: true, name, canRename: canRename(cur, w.verified), renamesLeft: renamesLeft(cur, w.verified) });
+  if (!canRename(cur, w.verified)) return json({ error: w.verified ? "You’ve already changed your name twice, which is the limit."
     : "You’ve already changed your name once. Sign in with Google to change it again." }, { status: 409 });
   await q(`UPDATE reviewers SET name = $2, renamed = renamed + 1, updated = now() WHERE device = $1`, [who, name]);
   await q(`UPDATE reviews SET name = $2 WHERE author = $1`, [who, name]);
-  return json({ ok: true, name, canRename: false }); // again tomorrow if signed in
+  const left = renamesLeft({ renamed: cur.renamed + 1 }, w.verified);
+  return json({ ok: true, name, canRename: left > 0, renamesLeft: left });
 }
