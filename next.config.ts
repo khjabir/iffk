@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
   // Let phones keep images and logos instead of asking the server again on every visit (each ask is a billed CDN request).
   // They never change at the same address; a changed image gets a new file name.
+  // The old address (NEXT_PUBLIC_MOVE_FROM) keeps the old app manifest, so its installed icon stays "IFFK 2026"
+  // and the new one is "IFFK Planner": easy to tell which icon to remove.
+  async rewrites() {
+    const old = (process.env.NEXT_PUBLIC_MOVE_FROM ?? "").split(/[\s,]+/).filter(Boolean);
+    return { beforeFiles: old.map((host) => ({ source: "/manifest.webmanifest", has: [{ type: "host" as const, value: host.split(":")[0] }], destination: "/manifest-old.webmanifest" })), afterFiles: [], fallback: [] };
+  },
   async headers() {
     const keep = (days: number) => [{ key: "Cache-Control", value: `public, max-age=${days * 86400}, stale-while-revalidate=${7 * 86400}` }];
     return [

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { actions, useStore } from "@/lib/store";
 import { carryHref, MERGE_KEY, MOVED_KEY } from "@/lib/move";
 import { OLD_APP_KEY, useInstall } from "@/lib/install";
-import { installAction, IosSteps, runInstall } from "./install";
+import { AndroidSteps, installAction, IosSteps, NEW_NAME, OLD_NAME, runInstall } from "./install";
 import { Sheet } from "./ui";
 
 type Note = { account?: boolean; installed?: boolean; quiet?: boolean; ios?: boolean };
@@ -62,26 +62,35 @@ export function MoveNotice() {
   };
 
   if (note.installed) {
+    // the new app is already on this phone: only the old icon is left to remove
+    if (info?.installed) return (
+      <div className="movenote big" role="status">
+        <b>You can remove this old icon</b>
+        <p>{NEW_NAME} is installed on this phone. The <b>{OLD_NAME}</b> icon you just opened is the old one: press and hold it, then tap {info.platform === "ios" ? "Remove App" : "Uninstall"}. Your list is in {NEW_NAME}.</p>
+        <div className="moveacts"><button className="btn primary press" onClick={() => close(OLD_LATER_KEY)}>OK</button></div>
+      </div>
+    );
     const action = installAction(info, true) ?? (info?.platform === "ios" ? "ios" : null);
     return (
       <>
-      {!steps && <div className="movenote big" role="dialog" aria-label="Switch to the new app icon">
-        <b>Switch to the new app icon</b>
-        <p>The IFFK icon on your home screen points to our old address, so the app now opens in a browser window.
-          Install the new icon once for the full-screen app. Your list is already here; you can then remove the old icon.</p>
+      {!steps && <div className="movenote big" role="dialog" aria-label={`Install ${NEW_NAME}`}>
+        <b>Get the new app: {NEW_NAME}</b>
+        <p>This <b>{OLD_NAME}</b> icon points to our old address, so the app now opens in a browser window. Install <b>{NEW_NAME}</b> once for the full-screen app, then remove this old icon. Your list is already here.</p>
         <div className="moveacts">
-          {action && <button className="btn primary press" onClick={() => runInstall(action, () => setSteps(true))}>{action === "chrome" ? "Install in Chrome" : "Install new app"}</button>}
+          {action && <button className="btn primary press" onClick={() => runInstall(action, () => setSteps(true))}>{action === "chrome" ? "Install in Chrome" : `Install ${NEW_NAME}`}</button>}
           <button className="btn quiet press" onClick={() => close(OLD_LATER_KEY)}>Later</button>
         </div>
       </div>}
-        <Sheet open={steps} onClose={() => setSteps(false)} title="Install the new icon">
+        <Sheet open={steps} onClose={() => setSteps(false)} title={`Install ${NEW_NAME}`}>
           <div className="installsheet">
+          {info?.platform !== "ios" ? <AndroidSteps removeOld /> : <>
           {/* the old icon's window can't add to the home screen; Safari can, so open this page there with the list */}
           <p className="note" style={{ marginBottom: 12 }}>First open this page in Safari. Your list comes along.</p>
           <a className="btn primary press" href={carryHref(`x-safari-https://${location.host}/`)}>Open in Safari</a>
           <p className="note" style={{ margin: "16px 0 8px" }}>Then, in Safari:</p>
-          <IosSteps />
-          {hasList && !signedIn && <p className="note" style={{ marginTop: 12 }}>Tip: on iPhone a new icon starts with its own storage. Sign in with Google in Profile first and your list appears in the new icon too.</p>}
+          <IosSteps removeOld />
+          {hasList && !signedIn && <p className="note" style={{ marginTop: 12 }}>Tip: on iPhone a new icon starts with its own storage. Sign in with Google in Profile first and your list appears in {NEW_NAME} too.</p>}
+          </>}
           </div>
         </Sheet>
       </>
