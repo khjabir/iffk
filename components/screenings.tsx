@@ -87,7 +87,7 @@ export function FilmScreenings({ slug }: { slug: string }) {
           );
         })}
       </ul>
-      <p className="note" style={{ marginTop: 8 }}>Times from the official IFFK schedule. <Link href="/schedule/">See the full schedule</Link></p>
+      <p className="note" style={{ marginTop: 8 }}>Times from the official IFFK schedule. <Link prefetch={false} href="/schedule/">See the full schedule</Link></p>
     </section>
   );
 }

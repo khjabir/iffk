@@ -24,7 +24,7 @@ export default function AudienceFavourites() {
         <div className="empty">
           <h2>No film has {top.minReviews} reviews yet</h2>
           <p>Seen something at the festival? Rate it and share a review on its page, and the list starts filling up.</p>
-          <Link href="/films/" className="btn primary press">Browse the programme</Link>
+          <Link prefetch={false} href="/films/" className="btn primary press">Browse the programme</Link>
         </div>
       )}
       {top && top.films.length > 0 && (

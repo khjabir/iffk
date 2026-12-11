@@ -24,7 +24,7 @@ export function MoveNotice() {
     <div className="movenote" role="status">
       <b>We’ve moved to {location.host}</b>
       <p>Your lists, screenings and ratings came with you.
-        {note.account && <> Sign in again in <Link href="/profile/" onClick={close}>Profile</Link> to keep them syncing.</>}
+        {note.account && <> Sign in again in <Link prefetch={false} href="/profile/" onClick={close}>Profile</Link> to keep them syncing.</>}
         {note.installed && <> If you added the app to your home screen, add it again from here; the old icon still brings you to this address.</>}
       </p>
       <button className="linkbtn press" onClick={close}>OK</button>

@@ -20,8 +20,12 @@ const TABS = [
   { href: "/schedule/", label: "Schedule", icon: I.schedule },
 ];
 
+const warmed = new Set<string>(); // tabs already fetched ahead in this visit
+
 export function TabBar() {
   const path = usePathname() || "/";
+  const router = useRouter();
+  const warm = (href: string) => { if (!warmed.has(href) && href !== path) { warmed.add(href); router.prefetch(href); } };
   const n = useStore((s) => Object.entries(s.list).filter(([slug, e]) => (e.pick === "must" || e.pick === "maybe") && BY_SLUG[slug]).length);
   const active = (h: string) => (h === "/" ? path === "/" || path.startsWith("/films") || path.startsWith("/film/") : path.startsWith(h.replace(/\/$/, "")));
   return (
@@ -31,7 +35,10 @@ export function TabBar() {
           const on = active(t.href);
           const Icon = t.icon;
           return (
-            <Link key={t.href} href={t.href} className="tab press" aria-current={on ? "page" : undefined}>
+            // not fetched ahead on every page load (2 requests per tab, 10 per visit); a tap fetches just that page,
+            // and on a computer, hovering a tab fetches it ahead once
+            <Link key={t.href} href={t.href} className="tab press" aria-current={on ? "page" : undefined} prefetch={false}
+              onPointerEnter={(e) => { if (e.pointerType === "mouse") warm(t.href); }}>
               <Icon on={on} />
               {t.label}
               {t.href === "/list/" && n > 0 && <span className="badge">{n}</span>}

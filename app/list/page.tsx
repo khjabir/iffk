@@ -112,7 +112,7 @@ export default function MyFestival() {
         <div className="empty">
           <h2>{rated ? "No ratings yet" : `${TABS.find((t) => t.key === tab)!.label} is empty`}</h2>
           <p>{rated ? "Mark a film as seen and give it stars. Your ratings also improve your match scores." : TABS.find((t) => t.key === tab)!.empty}</p>
-          <Link href="/" className="btn primary press">Explore the programme</Link>
+          <Link prefetch={false} href="/" className="btn primary press">Explore the programme</Link>
         </div>
       )}
       {notInterested.length > 0 && (

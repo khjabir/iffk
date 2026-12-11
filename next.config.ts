@@ -10,6 +10,18 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   reactStrictMode: true,
   serverExternalPackages: ["@electric-sql/pglite"],
+  // Let phones keep images and logos instead of asking the server again on every visit (each ask is a billed CDN request).
+  // They never change at the same address; a changed image gets a new file name.
+  async headers() {
+    const keep = (days: number) => [{ key: "Cache-Control", value: `public, max-age=${days * 86400}, stale-while-revalidate=${7 * 86400}` }];
+    return [
+      { source: "/img/:path*", headers: keep(30) },
+      { source: "/logos/:path*", headers: keep(30) },
+      { source: "/brand/:path*", headers: keep(30) },
+      { source: "/icons/:path*", headers: keep(7) },
+      { source: "/:file(taste.json|search-extra.json)", headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] },
+    ];
+  },
 };
 
 export default nextConfig;

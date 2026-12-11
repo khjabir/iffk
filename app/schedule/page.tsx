@@ -155,7 +155,7 @@ export default function SchedulePage() {
         <div className="notice">
           <h2>Shortlist now, slot later</h2>
           <p>When IFFK publishes the schedule, every screening of the films on your list will show here by day and venue, with clashes flagged.{must.length ? ` You have ${must.length} must-see ${must.length === 1 ? "film" : "films"} ready.` : ""}</p>
-          <Link href={must.length ? "/list/" : "/"} className="btn quiet press" style={{ marginTop: 12 }}>{must.length ? "Review my list" : "Start a shortlist"}</Link>
+          <Link prefetch={false} href={must.length ? "/list/" : "/"} className="btn quiet press" style={{ marginTop: 12 }}>{must.length ? "Review my list" : "Start a shortlist"}</Link>
         </div>
         <OfflineCard />
       </main>

@@ -197,7 +197,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
           <div style={{ paddingBottom: 4 }}>
             {idx.ev && <span className="evbadge">{EVENT_LABEL[idx.ev]} of IFFK 2026</span>}
             {idx.wp && <span className="evbadge wp">World premiere at IFFK 2026</span>}
-            <Link href={filmsHref({ section: [f.section] })} className="sec">{sectionCode(f.section) && <span className="seccode inline" aria-hidden>{sectionCode(f.section)}</span>}{f.section}</Link>
+            <Link prefetch={false} href={filmsHref({ section: [f.section] })} className="sec">{sectionCode(f.section) && <span className="seccode inline" aria-hidden>{sectionCode(f.section)}</span>}{f.section}</Link>
             {idx.sc != null && <p style={{ marginTop: 6, fontSize: 14, color: "var(--kasavu-dim)" }}><span style={{ color: "var(--ochre)", fontWeight: 700 }}>★ {idx.sc.toFixed(1)}</span> audience average</p>}
             {heroFests.length > 0 ? (
               <div className="festrow" aria-label={`Played ${heroFests.map((z) => z.event).join(", ")}`}>
@@ -230,7 +230,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
       {f.genres.length > 0 && (
         <section className="block">
           <div className="tags">
-            {f.genres.map((g) => <Link key={g} className="tag press" href={filmsHref({ genre: [g] })}>{g}</Link>)}
+            {f.genres.map((g) => <Link prefetch={false} key={g} className="tag press" href={filmsHref({ genre: [g] })}>{g}</Link>)}
           </div>
         </section>
       )}
@@ -273,7 +273,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
                   ) : initials(d.name)}
                 </div>
                 <div>
-                  <Link href={filmsHref({ director: [d.name] })}><b>{d.name}</b></Link>
+                  <Link prefetch={false} href={filmsHref({ director: [d.name] })}><b>{d.name}</b></Link>
                   {bio && <p>{bio}</p>}
                   {shown.length > 0 && (
                     <div className="dirfilms">
@@ -284,7 +284,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
                           const label = <>{x.title}{x.year ? <span className="yr"> {x.year}</span> : null}{x.short ? <span className="yr"> short</span> : null}</>;
                           return (
                             <li key={x.title + x.year}>
-                              {here ? <Link href={`/film/${here.s}/`}>{label}</Link>
+                              {here ? <Link prefetch={false} href={`/film/${here.s}/`}>{label}</Link>
                                 : x.imdb ? <a href={`https://www.imdb.com/title/${x.imdb}/`} target="_blank" rel="noopener">{label}</a>
                                 : <span>{label}</span>}
                             </li>
