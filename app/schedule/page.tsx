@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { promptInstall, useInstall } from "@/lib/install";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SCHEDULE, BY_SLUG, FILMS, fmtRuntime, origTitle } from "@/lib/data";
 import { SCREENINGS, VENUES, clashesWith, dayLabel, festDay, isAfterMidnight, shortDate, sid, timeLabel, todayFestDay } from "@/lib/schedule";
 import { actions, getState, useStore } from "@/lib/store";
@@ -134,6 +134,14 @@ export default function SchedulePage() {
     // only when the day changes: adding a film while browsing Everything mustn't switch tabs under you
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day]);
+  // keep the chosen day's chip visible in the row (later festival days start off-screen on a phone)
+  const dayRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = dayRow.current, on = row?.querySelector<HTMLElement>(".chip.on");
+    if (!row || !on) return;
+    const r = row.getBoundingClientRect(), c = on.getBoundingClientRect();
+    if (c.left < r.left || c.right > r.right) row.scrollBy({ left: c.left - r.left - (r.width - c.width) / 2 });
+  }, [day]);
   const setDay = (d: string) => {
     setDayState(d);
     try { history.replaceState(history.state, "", `/schedule/?day=${d}`); } catch {}
@@ -163,7 +171,7 @@ export default function SchedulePage() {
   const moved = Object.entries(list).filter(([, e]) => e.screening && !allIds.has(e.screening)).map(([slug]) => slug);
   const chosenScreenings = SCREENINGS.filter((s) => chosen.has(sid(s)));
   const atPlace = (venue: string) => !place || venue === place || VENUES[venue]?.area === place;
-  const isToday = now > 0 && festDay(new Date(now).toISOString()) === day;
+  const isToday = now > 0 && todayFestDay(now) === day;
   const notOver = (start: string) => !isToday || !hidePast || Date.parse(start) + 30 * 60000 > now;
   const qn = norm(q.trim());
   const matchesQ = (s: Screening) => {
@@ -215,7 +223,7 @@ export default function SchedulePage() {
           </div>
         </div>
       )}
-      <div className="chips ui" style={{ marginTop: 12 }}>
+      <div className="chips ui" style={{ marginTop: 12 }} ref={dayRow}>
         {days.map((d) => <button key={d} className={`chip press ${d === day ? "on" : ""}`} onClick={() => setDay(d)}>{dayLabel(d)}</button>)}
       </div>
       <div className="schedctl ui">

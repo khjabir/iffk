@@ -39,8 +39,13 @@ export function clashesWith(s: Screening, chosen: Screening[]) {
   return chosen.filter((c) => sid(c) !== sid(s) && Date.parse(c.start) < b && endOf(c) > a);
 }
 
-/** Today's festival day in IST, if the festival is on. */
-export function todayFestDay() {
-  const d = festDay(new Date().toISOString());
+/**
+ * Today's festival day in IST, if the festival is on. It turns over at midnight, except while the previous
+ * day's late shows (1 AM, 2 AM) are still to start or still playing: then it stays on that day until they end.
+ */
+export function todayFestDay(at = Date.now()) {
+  const calendar = new Date(at + 5.5 * 3600_000).toISOString().slice(0, 10); // today's date in IST
+  const fest = festDay(new Date(at).toISOString()); // yesterday between midnight and 5 AM
+  const d = fest !== calendar && SCREENINGS.some((s) => festDay(s.start) === fest && endOf(s) > at) ? fest : calendar;
   return SCREENINGS.some((s) => festDay(s.start) === d) ? d : null;
 }
