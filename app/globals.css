@@ -991,3 +991,17 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .movenote.big p { margin-top: 4px; }
 .movenote .moveacts { display: flex; gap: 10px; margin-top: 12px; }
 .movenote .moveacts .btn.quiet { background: transparent; color: var(--backwater); border-color: color-mix(in srgb, var(--backwater) 35%, transparent); }
+/* Delegates: rating badge in the film header, rating on list rows, trending ranking */
+.dhero { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.dpill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 10px; border-radius: 12px; background: var(--ochre); color: var(--ochre-ink); line-height: 1.1; box-shadow: 0 2px 10px rgba(226,164,58,.25); }
+.dpill b { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.dpill span { display: grid; font-size: 12.5px; font-weight: 700; }
+.dpill small { font-size: 11px; font-weight: 600; opacity: .75; }
+.dlist { font-size: 13px; color: var(--kasavu); font-weight: 600; }
+.dlist em { font-style: normal; color: #9fd0ab; }
+.fact.dele { color: var(--ochre-ink); background: var(--ochre); font-weight: 700; }
+.rankmeta .trendn { color: var(--kasavu); font-size: 15px; }
+.rankmeta .trendup { color: #9fd0ab; font-weight: 600; }
+.rankmeta.trendmeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.rankmeta.trendmeta > span { white-space: nowrap; }
+.rankmeta .trendrate { color: var(--kasavu-dim); }

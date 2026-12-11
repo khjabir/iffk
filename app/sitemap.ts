@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/schedule/", 0.9),
     page("/browse/", 0.7),
     page("/audience/", 0.7),
+    page("/trending/", 0.7),
     page("/search/", 0.4, "weekly"),
     page("/privacy/", 0.2, "weekly"),
     ...FACETS.map((f) => page(`/browse/${f.key}/`, 0.6, "weekly")),

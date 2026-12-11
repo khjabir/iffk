@@ -1,5 +1,6 @@
 "use client";
 import { EVENT_LABEL, sectionCode } from "@/lib/sections";
+import { DelegateFact } from "./delegate";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -179,6 +180,7 @@ function RowBody({ f, rt }: { f: IndexFilm; rt: string | null | undefined }) {
         {f.d.length > 0 && <div className="by">{f.d.join(", ")}</div>}
         <div className="facts">
           <MatchChip f={f} />
+          <DelegateFact slug={f.s} />
           {f.ev && <span className="fact event">{EVENT_LABEL[f.ev]}</span>}
           {f.wp && <span className="fact event wp">World premiere</span>}
           {f.sc != null && <span className="fact score">★ {f.sc.toFixed(1)}</span>}

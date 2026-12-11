@@ -25,6 +25,7 @@ import { useStore } from "@/lib/store";
 import { FacetLogo } from "@/components/facetlogo";
 import { useMatcher } from "@/components/match";
 import { AudienceShelf } from "@/components/audienceshelf";
+import { TrendingShelf } from "@/components/trending";
 import { ProfileButton } from "@/components/profile";
 
 /** Films with at least one screening in the published schedule (the programme announced more). */
@@ -101,6 +102,7 @@ export default function Home() {
       )}
 
 
+      <TrendingShelf />
       <AudienceShelf />
 
       <section className="shelf">

@@ -66,7 +66,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   };
 
   return (
-    <section className="block" aria-labelledby="aud-h">
+    <section className="block" aria-labelledby="aud-h" id="audience">
       <h2 id="aud-h">IFFK audience</h2>
       {a.count > 0 ? (
         <div className="aud">
