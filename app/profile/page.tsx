@@ -56,7 +56,7 @@ export default function Profile() {
     {
       label: "Shortlisted",
       n: must + maybe,
-      href: must || !maybe ? "/list/" : "/list/?show=maybe",
+      href: must || !maybe ? "/list/?show=must" : "/list/?show=maybe",
     },
     { label: "Seen", n: on("seen"), href: "/list/?show=seen" },
     {

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { BY_ID, VENUES, clashesWith, dayLabel, dayLong, endOf, festDay, isAfterMidnight, screeningsOf, shortDate, sid, timeLabel } from "@/lib/schedule";
+import { useEffect, useRef, useState } from "react";
+import { BY_ID, VENUES, clashesWith, dayLabel, dayLong, endOf, festDay, isAfterMidnight, screeningsOf, shortDate, sid, timeLabel, todayFestDay } from "@/lib/schedule";
 import { BY_SLUG, fmtRuntime, origTitle } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
 import { Poster, toast } from "./ui";
@@ -60,6 +60,16 @@ export function GoingView() {
   const reservedN = items.filter(isReserved).length;
   const shown = toReserve ? unreserved : hidePast ? items.filter((x) => !past.includes(x)) : items;
   const days = [...new Set(shown.map((x) => festDay(x.s.start)))];
+  // open at today: once, when the plan first shows (later days start below the fold during the festival)
+  const scrolled = useRef(false);
+  useEffect(() => {
+    if (scrolled.current || !days.length) return;
+    scrolled.current = true;
+    const today = todayFestDay();
+    // today, or the next day you have something planned
+    const target = days.find((d) => today && d >= today);
+    if (target && target !== days[0]) document.getElementById(`plan-${target}`)?.scrollIntoView({ block: "start" });
+  }, [days]);
   const minutes = items.reduce((n, x) => n + (BY_SLUG[x.slug]?.rt ?? 0), 0);
   const clashes = items.filter((x) => clashesWith(x.s, chosen).length).length;
   const toCheck = past.filter((x) => list[x.slug]?.pick !== "seen" && list[x.slug]?.missed !== sid(x.s)).length;
@@ -98,7 +108,7 @@ export function GoingView() {
         <p className="note goinghead">{unreserved.length ? "Reserve these in the official IFFK app, then tap Reserved on each one here." : "Every upcoming screening has a seat. Nice planning!"}</p>
       )}
       {days.map((d) => (
-        <section key={d} className="goingday">
+        <section key={d} className="goingday" id={`plan-${d}`}>
           <h3>{dayLong(d)}</h3>
           {shown.filter((x) => festDay(x.s.start) === d).map((x) => (
             <GoingSlot key={x.slug} item={x} now={now} chosen={chosen} learning={learning} />

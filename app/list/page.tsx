@@ -2,7 +2,7 @@
 import { fmtStars } from "@/lib/stars";
 import { useEffect, useState } from "react";
 import { BY_ID, dayLabel, festDay, screeningsOf, timeLabel } from "@/lib/schedule";
-import { FILMS, SCHEDULE, fmtRuntime, origTitle } from "@/lib/data";
+import { BY_SLUG, FILMS, SCHEDULE, fmtRuntime, origTitle } from "@/lib/data";
 import { Row, toast } from "@/components/ui";
 import { actions, useStore, orphans, type Pick } from "@/lib/store";
 import Link from "next/link";
@@ -26,21 +26,23 @@ function PlanLine({ slug, chosen }: { slug: string; chosen?: string }) {
   if (s) return <Link href={`/film/${slug}/`} className="planline going" prefetch={false}>Going: {dayLabel(festDay(s.start))}, {timeLabel(s.start)}, {s.venue}</Link>;
   return <Link href={`/film/${slug}/`} className="planline" prefetch={false}>{n ? `${n} ${n === 1 ? "screening" : "screenings"}. Pick one` : "No screenings announced yet"}</Link>;
 }
-const VIEWS: View[] = ["must", "maybe", "going", "seen", "rated"];
+const VIEWS: View[] = ["going", "must", "maybe", "seen", "rated"];
 
 export default function MyFestival() {
   const list = useStore((s) => s.list);
   const gone = orphans({ v: 1, list, recent: [] });
   const signedIn = useStore((s) => !!s.me?.account);
-  // which list is open: ?show=must|maybe|seen|rated (the profile links here), kept in the address so Back returns to it
+  // which list is open: ?show=going|must|maybe|seen|rated (the profile links here), kept in the address so Back returns to it.
+  // Without it: My plan once you've picked screenings, otherwise Must see.
   const [tab, setTabState] = useState<View>("must");
   useEffect(() => {
     const v = new URLSearchParams(location.search).get("show");
     if (v && VIEWS.includes(v as View)) setTabState(v as View);
+    else if (SCHEDULE.published && Object.entries(actions.cloudDoc().list as Record<string, { screening?: string; pick?: string }>).some(([slug, e]) => e.screening && e.pick !== "skip" && BY_ID[e.screening] && BY_SLUG[slug])) setTabState("going");
   }, []);
   const setTab = (v: View) => {
     setTabState(v);
-    try { history.replaceState(history.state, "", v === "must" ? "/list/" : `/list/?show=${v}`); } catch {}
+    try { history.replaceState(history.state, "", `/list/?show=${v}`); } catch {}
   };
   const rated = tab === "rated";
   const goingTab = tab === "going";
@@ -72,16 +74,12 @@ export default function MyFestival() {
       <div className="largetitle with-avatar" style={{ paddingTop: "calc(var(--safe-top) + 26px)" }}>
         <ProfileButton />
         <h1>My festival</h1>
-        <p>{counts.must} must see, {counts.maybe} maybe{SCHEDULE.published ? `, ${goingN} ${goingN === 1 ? "screening" : "screenings"} going` : ""}, {counts.seen} seen. {signedIn ? "Synced with your Google account." : "Saved on this device."}</p>
+        <p>{counts.must} must see, {counts.maybe} maybe{SCHEDULE.published ? `, ${goingN} ${goingN === 1 ? "screening" : "screenings"} in your plan` : ""}, {counts.seen} seen. {signedIn ? "Synced with your Google account." : "Saved on this device."}</p>
       </div>
       <div className={`seg ui${SCHEDULE.published ? " seg4" : ""}`} role="group" aria-label="List">
-        {TABS.flatMap((t) => {
-          const b = <button key={t.key} aria-pressed={tab === t.key} onClick={() => setTab(t.key)} className={`segpick ${t.key}`}><PickIcon pick={t.key} size={13} />{t.label}{counts[t.key] ? ` ${counts[t.key]}` : ""}</button>;
-          // Going (your screenings, day by day) sits between the shortlist and what you've seen
-          return t.key === "seen" && SCHEDULE.published
-            ? [<button key="going" aria-pressed={goingTab} onClick={() => setTab("going")} className="segpick going"><GoingIcon size={13} />Going{goingN ? ` ${goingN}` : ""}</button>, b]
-            : [b];
-        })}
+        {/* My plan (your screenings, day by day) comes first */}
+        {SCHEDULE.published && <button key="going" aria-pressed={goingTab} onClick={() => setTab("going")} className="segpick going"><GoingIcon size={13} />My plan{goingN ? ` ${goingN}` : ""}</button>}
+        {TABS.map((t) => <button key={t.key} aria-pressed={tab === t.key} onClick={() => setTab(t.key)} className={`segpick ${t.key}`}><PickIcon pick={t.key} size={13} />{t.label}{counts[t.key] ? ` ${counts[t.key]}` : ""}</button>)}
       </div>
       {rated && (
         <div className="ratedhead">
