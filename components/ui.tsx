@@ -3,7 +3,7 @@ import { EVENT_LABEL, sectionCode } from "@/lib/sections";
 import { DelegateFact } from "./delegate";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { I, PickIcon } from "./icons";
 import { actions, useStore } from "@/lib/store";
@@ -23,9 +23,51 @@ const TABS = [
 
 const warmed = new Set<string>(); // tabs already fetched ahead in this visit
 
+/*
+ * Back button, app-style. Tab taps don't pile up history: from Home the first tab is added on top of Home (so Back
+ * returns there), and after that tabs replace each other. Film pages and other links still add a step. The Home tab
+ * goes back down to the Home step instead of adding another, so Back from Home leaves the app.
+ * NAV keeps how many steps sit above Home in this visit (only known when this visit started at Home).
+ */
+const NAV = "iffk26.nav"; // sessionStorage: { home: true when Home is under us, depth: steps above it }
+type Nav = { home: boolean; depth: number };
+const readNav = (): Nav => { try { return { home: false, depth: 0, ...JSON.parse(sessionStorage.getItem(NAV) || "{}") }; } catch { return { home: false, depth: 0 }; } };
+const saveNav = (n: Nav) => { try { sessionStorage.setItem(NAV, JSON.stringify(n)); } catch {} };
+const how = { popping: false, replacing: false }; // what the next page change is
+
+function useNavDepth(path: string) {
+  useEffect(() => {
+    const pop = () => { how.popping = true; };
+    addEventListener("popstate", pop);
+    return () => removeEventListener("popstate", pop);
+  }, []);
+  const first = useRef(true);
+  useEffect(() => {
+    const n = readNav();
+    if (path === "/") { n.home = true; n.depth = 0; }
+    else if (first.current) { if (!sessionStorage.getItem(NAV)) { n.home = false; n.depth = 0; } } // opened straight on a page
+    else if (how.popping) n.depth = Math.max(0, n.depth - 1);
+    else if (!how.replacing) n.depth += 1;
+    first.current = false; how.popping = false; how.replacing = false;
+    saveNav(n);
+  }, [path]);
+}
+
 export function TabBar() {
   const path = usePathname() || "/";
   const router = useRouter();
+  useNavDepth(path);
+  const go = (e: MouseEvent, href: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab etc.: leave it to the browser
+    e.preventDefault();
+    if (path === href) { window.scrollTo({ top: 0, behavior: "smooth" }); return; } // tapping the open tab: back to the top
+    const n = readNav();
+    if (href === "/") {
+      if (n.home && n.depth > 0 && n.depth <= 30) history.go(-n.depth); // straight back down to Home
+      else { how.replacing = true; router.replace("/"); }
+    } else if (path === "/") router.push(href); // first step away from Home: Back returns to it
+    else { how.replacing = true; router.replace(href); }
+  };
   const warm = (href: string) => { if (!warmed.has(href) && href !== path) { warmed.add(href); router.prefetch(href); } };
   const n = useStore((s) => Object.entries(s.list).filter(([slug, e]) => (e.pick === "must" || e.pick === "maybe") && BY_SLUG[slug]).length);
   const active = (h: string) => (h === "/" ? path === "/" || path.startsWith("/films") || path.startsWith("/film/") : path.startsWith(h.replace(/\/$/, "")));
@@ -39,7 +81,7 @@ export function TabBar() {
             // not fetched ahead on every page load (2 requests per tab, 10 per visit); a tap fetches just that page,
             // and on a computer, hovering a tab fetches it ahead once
             <Link key={t.href} href={t.href} className="tab press" aria-current={on ? "page" : undefined} prefetch={false}
-              onPointerEnter={(e) => { if (e.pointerType === "mouse") warm(t.href); }}>
+              onClick={(e) => go(e, t.href)} onPointerEnter={(e) => { if (e.pointerType === "mouse") warm(t.href); }}>
               <Icon on={on} />
               {t.label}
               {t.href === "/list/" && n > 0 && <span className="badge">{n}</span>}

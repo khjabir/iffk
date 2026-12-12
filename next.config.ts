@@ -3,8 +3,11 @@ import type { NextConfig } from "next";
 // public address of the site, baked into the build for search engines and link previews
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
+// which build this is: phones that keep the app open compare it with the live one (components/updater.tsx)
+const BUILD = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || Date.now().toString(36);
+
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_SITE_URL: SITE_URL },
+  env: { NEXT_PUBLIC_SITE_URL: SITE_URL, NEXT_PUBLIC_BUILD: BUILD },
   // A normal Next.js build: pages are still pre-rendered (static), and /api routes run as Vercel Functions.
   trailingSlash: true,
   images: { unoptimized: true },
