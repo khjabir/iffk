@@ -53,13 +53,16 @@ export async function sessionAccount(q: Q, req: Request): Promise<{ sub: string;
 
 /**
  * Who is writing: with Google sign-in on, the signed-in account ("g:<id>"); otherwise the device id.
+ * `unverified`: the person chose to post without signing in, so the device id is used (the review shows as
+ * Unverified). It's only ever passed for review posts and deletes, and only when the app asked for it, so an
+ * expired sign-in still gets "please sign in" rather than quietly posting as unverified.
  * Returns an error to send back when the request isn't allowed to write reviews.
  */
-export async function author(q: Q, req: Request, device: unknown): Promise<{ who: string; verified: boolean } | { error: string; code: string; status: number }> {
+export async function author(q: Q, req: Request, device: unknown, unverified = false): Promise<{ who: string; verified: boolean } | { error: string; code: string; status: number }> {
   if (googleClientId()) {
     const a = await sessionAccount(q, req);
-    if (!a) return { error: "Sign in with Google to post reviews.", code: "signin", status: 401 };
-    return { who: `g:${a.sub}`, verified: true };
+    if (a) return { who: `g:${a.sub}`, verified: true };
+    if (!unverified) return { error: "Sign in with Google to post reviews.", code: "signin", status: 401 };
   }
   if (!validDevice(device)) return { error: "Unknown device.", code: "device", status: 400 };
   return { who: device, verified: false };

@@ -60,7 +60,7 @@ export default function Trending() {
           })}
         </ol>
       )}
-      {pulse && <p className="note" style={{ padding: "12px var(--pad) 28px" }}>Updated every few minutes. For ratings from public reviews, see <Link prefetch={false} href="/audience/">IFFK audience favourites</Link>.</p>}
+      {pulse && <p className="note" style={{ padding: "12px var(--pad) 28px" }}>Updated every few minutes. For the highest-rated films, see <Link prefetch={false} href="/audience/">IFFK audience favourites</Link>.</p>}
     </main>
   );
 }

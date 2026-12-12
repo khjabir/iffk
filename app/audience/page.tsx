@@ -11,7 +11,7 @@ export default function AudienceFavourites() {
       <TopBar title="IFFK audience favourites" />
       <div className="largetitle">
         <h1>IFFK audience favourites</h1>
-        <p>Films ranked by the reviews festival-goers post in this app. A film needs {top?.minReviews ?? 5} or more reviews to be ranked, and films with only a few reviews are weighed towards the overall average so a handful of perfect scores can’t top the list.</p>
+        <p>Films ranked by the star ratings festival-goers give in this app: public reviews and the private ratings people add when they mark a film as seen, one per phone. A film needs {top?.minReviews ?? 5} or more ratings to be ranked, and films with only a few are weighed towards the overall average so a handful of perfect scores can’t top the list.</p>
       </div>
       {top === undefined && <p className="note" style={{ padding: "16px var(--pad)" }}>Loading…</p>}
       {top === null && (
@@ -22,8 +22,8 @@ export default function AudienceFavourites() {
       )}
       {top && !top.films.length && (
         <div className="empty">
-          <h2>No film has {top.minReviews} reviews yet</h2>
-          <p>Seen something at the festival? Rate it and share a review on its page, and the list starts filling up.</p>
+          <h2>No film has {top.minReviews} ratings yet</h2>
+          <p>Seen something at the festival? Mark it as seen and rate it, and the list starts filling up.</p>
           <Link prefetch={false} href="/films/" className="btn primary press">Browse the programme</Link>
         </div>
       )}
@@ -34,7 +34,7 @@ export default function AudienceFavourites() {
               <span className="rank" aria-label={`Rank ${i + 1}`}>{i + 1}</span>
               <div className="rankrow">
                 <Row f={t.f} />
-                <p className="rankmeta"><Stars value={t.avg} /> {t.avg.toFixed(1)}/5 from {t.n} reviews</p>
+                <p className="rankmeta"><Stars value={t.avg} /> {t.avg.toFixed(1)}/5 from {t.n} ratings</p>
               </div>
             </li>
           ))}

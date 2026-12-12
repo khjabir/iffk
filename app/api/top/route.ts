@@ -10,9 +10,10 @@ const MIN_FILMS = 5;
 const BASE_MIN = 5;
 
 /**
- * IFFK audience favourites, built so a small group can't game it:
- * - only visible, verified reviews count (written while signed in with Google); unverified reviews never do;
- * - reviews written on the same phone count as one vote (their average);
+ * IFFK audience favourites, from every star rating festival-goers give in the app, public or not:
+ * - one vote per phone or computer per film: the stars of its public review if it posted one (hidden reviews
+ *   don't count), otherwise the private rating it gave when marking the film as seen;
+ * - built so a small group can't game it:
  * - the minimum number of votes rises with activity: 5, or a third of the median film's votes, up to 15;
  * - the score is a weighted average that pulls films with few votes towards the overall average,
  *   so 5 five-star votes don't outrank 40 votes averaging 4.8.
@@ -22,8 +23,11 @@ export async function GET(req: Request) {
   if (new URL(req.url).search) return json({ error: "bad request" }, { status: 400, cache: "public, s-maxage=3600" });
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { cache: "public, s-maxage=300" });
-  const rows = await q(`SELECT slug, device, avg(stars)::float AS stars FROM reviews
-    WHERE status = 'visible' AND author LIKE 'g:%' GROUP BY slug, device`);
+  const rows = await q(`SELECT DISTINCT ON (slug, device) slug, device, stars FROM (
+      SELECT slug, device, avg(stars)::float AS stars, 0 AS pri FROM reviews WHERE status = 'visible' GROUP BY slug, device
+      UNION ALL
+      SELECT slug, device, stars::float, 1 FROM picks WHERE stars IS NOT NULL
+    ) v ORDER BY slug, device, pri`);
   const films = new Map<string, number[]>();
   for (const r of rows) if (BY_SLUG[r.slug as string]) films.set(r.slug as string, [...(films.get(r.slug as string) ?? []), q4(Number(r.stars))]);
   const counts = [...films.values()].map((v) => v.length).sort((a, b) => a - b);

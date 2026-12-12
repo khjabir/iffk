@@ -757,7 +757,7 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .appscore { margin-top: 10px; font-size: 14px; color: var(--kasavu-dim); }
 .appscore b { color: var(--kasavu); font-weight: 700; margin-right: 2px; }
 .appscore span { color: var(--kasavu-faint); }
-.areview header .unverified { margin-right: auto; font-size: 11.5px; font-weight: 600; color: var(--kasavu-faint); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+.areview header .unverified { font-size: 11.5px; font-weight: 600; color: var(--kasavu-faint); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
 
 /* extra watch options: disc editions */
 .block .wsub { font-size: 14px; font-weight: 600; color: var(--kasavu-dim); margin: 18px 0 2px; }
@@ -1007,7 +1007,7 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .rankmeta .trendrate { color: var(--kasavu-dim); }
 /* Reviewers: names link to their page; trusted reviewers' reviews come first */
 .areview header .rvname { font-weight: 700; color: var(--kasavu); text-decoration: underline; text-decoration-color: rgba(239,230,207,.3); text-underline-offset: 3px; }
-.trustedtag { margin-right: auto; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: #9fd0ab; color: #0d2a18; white-space: nowrap; }
+.trustedtag { font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: #9fd0ab; color: #0d2a18; white-space: nowrap; }
 .rvhead { display: flex; gap: 14px; align-items: center; padding: 8px var(--pad) 4px; }
 .rvhead h1 { font-family: var(--serif); font-size: 28px; line-height: 1.15; }
 .rvhead p { font-size: 14px; color: var(--kasavu-dim); margin-top: 4px; }
@@ -1030,8 +1030,6 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .trustcell { display: flex; align-items: center; gap: 10px; }
 .trustcell .main { flex: 1; color: inherit; }
 .ravatar { flex: none; display: inline-grid; place-items: center; border-radius: 50%; background: var(--deep-2); font-weight: 800; line-height: 1; margin-right: -2px; }
-.areview header .ravatar + b, .areview header .ravatar + .rvname { margin-right: auto; }
-.areview header .ravatar + b:has(+ .unverified), .areview header .ravatar + .rvname:has(+ .trustedtag) { margin-right: 0; }
 /* "/5" and "/10" next to big scores: smaller, so the number still reads first */
 .dpill b i, .outof { font-style: normal; font-size: .55em; font-weight: 700; opacity: .7; margin-left: 1px; }
 /* My plan: when it opens at today, keep the day heading clear of the sticky top bar */
@@ -1041,3 +1039,8 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .movedtag b { display: inline-block; margin-right: 5px; padding: 0 6px; border-radius: 5px; background: #e8c97a; color: #2a2108; font-size: 11.5px; font-weight: 800; }
 .movenote.schedchange p { margin-top: 8px; }
 .film-aka { font-size: 13.5px; color: var(--kasavu-dim); margin-top: 2px; }
+/* reviewer name, blue tick and tags sit together on the left; the stars stay on the right */
+.areview header .rvwho { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.vtick { flex: none; vertical-align: -2px; filter: drop-shadow(0 1px 2px rgba(23,115,230,.35)); }
+.rvhead h1 .vtick { vertical-align: -1px; margin-left: 2px; }
+.rvverified { background: rgba(76,183,255,.16); color: #8fd0ff; }

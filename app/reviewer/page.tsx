@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Stars } from "@/components/rate";
 import { Avatar } from "@/components/reviews";
+import { VerifiedTick } from "@/components/verified";
 import { TagText } from "@/components/take";
 import { Poster, toast, TopBar } from "@/components/ui";
 import { BY_SLUG } from "@/lib/data";
@@ -59,8 +60,8 @@ export default function Reviewer() {
       <div className="rvhead">
         <Avatar name={data.name} seed={id} size={56} />
         <div>
-          <h1>{data.name}</h1>
-          <p><span className="rvverified">Verified with Google</span> {reviews.length} {reviews.length === 1 ? "review" : "reviews"}, average ★ {avg.toFixed(1)}/5</p>
+          <h1>{data.name} <VerifiedTick size={22} /></h1>
+          <p>{reviews.length} {reviews.length === 1 ? "review" : "reviews"}, average ★ {avg.toFixed(1)}/5</p>
         </div>
       </div>
 

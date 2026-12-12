@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { actions, useStore } from "@/lib/store";
 import { toast } from "./ui";
+import { VerifiedTick } from "./verified";
 
 /** Profile: the reviewers you trust, with a link to each and a way to stop trusting them. */
 export function TrustedReviewers() {
@@ -14,7 +15,7 @@ export function TrustedReviewers() {
       <div className="group">
         {people.map(([id, t]) => (
           <div key={id} className="cell trustcell">
-            <Link prefetch={false} href={`/reviewer/?id=${id}`} className="main press"><b>{t.n || "Reviewer"}</b><small>Their reviews show first on every film</small></Link>
+            <Link prefetch={false} href={`/reviewer/?id=${id}`} className="main press"><b>{t.n || "Reviewer"} <VerifiedTick size={14} /></b><small>Their reviews show first on every film</small></Link>
             <button className="linkbtn press" onClick={() => { actions.setTrust(id, t.n, false); toast(`${t.n || "Reviewer"} removed from your trusted reviewers`); }}>Remove</button>
           </div>
         ))}

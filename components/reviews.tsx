@@ -6,6 +6,7 @@ import { actions, useStore } from "@/lib/store";
 import { backendEnabled, backendStatus, deviceId } from "@/lib/track";
 import { toast } from "./ui";
 import { TagText, YourTake } from "./take";
+import { VerifiedTick } from "./verified";
 
 type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean; rid?: string };
 type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[]; unverified?: number }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[]; app?: { count: number; avg: number } | null };
@@ -113,9 +114,12 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
         <article key={r.id} className="areview">
           <header>
             <Avatar name={r.name} seed={r.rid ?? r.name} />
-            {r.rid ? <Link prefetch={false} href={`/reviewer/?id=${r.rid}`} className="rvname press">{r.name}</Link> : <b>{r.name}</b>}
-            {isTrusted(r) && <span className="trustedtag">Trusted</span>}
-            {r.verified === false && <span className="unverified" title="Posted without Google sign-in. Not counted in the score or the audience favourites.">Unverified</span>}
+            <span className="rvwho">
+              {r.rid ? <Link prefetch={false} href={`/reviewer/?id=${r.rid}`} className="rvname press">{r.name}</Link> : <b>{r.name}</b>}
+              {r.verified && <VerifiedTick />}
+              {isTrusted(r) && <span className="trustedtag">Trusted</span>}
+              {r.verified === false && <span className="unverified" title="Posted without Google sign-in. Not counted in the review score.">Unverified</span>}
+            </span>
             <Stars value={r.stars} />
           </header>
           <p><TagText text={r.body} /></p>
@@ -126,7 +130,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
         </article>
       ))}
       {shown.some((r) => r.rid) && !shown.some(isTrusted) && <p className="note" style={{ marginTop: 8 }}>Tap a verified reviewer’s name to see all their reviews. Trust the ones you agree with and their reviews show first on every film.</p>}
-      {shown.some((r) => r.verified === false) && <p className="note" style={{ marginTop: 8 }}>Unverified reviews were posted without Google sign-in. They’re shown, but don’t count towards the score or the audience favourites.</p>}
+      {shown.some((r) => r.verified === false) && <p className="note" style={{ marginTop: 8 }}>Reviews with a blue tick are from people signed in with Google. Unverified reviews were posted without signing in: they’re shown, but don’t count towards the review score above.</p>}
       {reviews.length > shown.length && <button className="linkbtn press" onClick={() => setShowAll(true)}>All {reviews.length} reviews</button>}
       {!reviews.length && !mine && <p className="note" style={{ marginTop: 10 }}>No reviews from festival-goers yet.</p>}
     </section>

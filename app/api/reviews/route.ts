@@ -74,7 +74,7 @@ export async function POST(req: Request) {
   const device = clean(b.d, 64), slug = clean(b.slug, 80), body = clean(b.body, 1500);
   const stars = validStars(b.stars) ?? 0; // quarter steps
   if (!/^[\w-]{8,64}$/.test(device) || !BY_SLUG[slug]) return json({ error: "Unknown film." }, { status: 400 });
-  const who = await author(q, req, device);
+  const who = await author(q, req, device, b.unverified === true); // without sign-in only when the person chose it
   if ("error" in who) return json({ error: who.error, code: who.code }, { status: who.status });
   // signed-in Google accounts can post from any device; reviews without sign-in stay phone-only
   if (!who.verified && !fromPhone(req)) return json({ error: "Public reviews can only be posted from a phone.", code: "desktop" }, { status: 403 });
@@ -143,7 +143,7 @@ export async function DELETE(req: Request) {
   if (!q) return json({ enabled: false }, { status: 503 });
   const b = await req.json().catch(() => ({}));
   const device = clean(b.d, 64), slug = clean(b.slug, 80);
-  const who = await author(q, req, device);
+  const who = await author(q, req, device, b.unverified === true);
   if ("error" in who) return json({ error: who.error, code: who.code }, { status: who.status });
   await q(`UPDATE reviews SET deleted_at = now(), deleted_by = 'author', status = CASE WHEN status = 'hidden' THEN 'hidden' ELSE 'deleted' END
            WHERE author = $1 AND slug = $2 AND deleted_at IS NULL`, [who.who, slug]);

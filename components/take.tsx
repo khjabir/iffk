@@ -11,6 +11,7 @@ import { TAGS_BY_STARS, TAG_INFO, extractTags } from "@/lib/tags";
 import { Sheet, toast } from "./ui";
 import { StarPicker, Stars, rateFeedback } from "./rate";
 import { fmtStars, starLabel } from "@/lib/stars";
+import { VerifiedTick } from "./verified";
 
 /** Review text with the suggested hashtags highlighted. */
 export function TagText({ text }: { text: string }) {
@@ -73,8 +74,11 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
 
   const sharing = canShare && share && gate?.ok === true;
   const postable = text.trim().length >= 10; // a review needs at least a sentence; a bare rating is saved privately
-  // sign-in is asked for only once there is something to post
-  const needsSignIn = sharing && !!google && !me?.account && (postable || !!mine);
+  // sign-in is asked for only once there is something to post; people can also post without it (shown as Unverified)
+  const [noSignIn, setNoSignIn] = useState(false);
+  const needsSignIn = sharing && !!google && !me?.account && !noSignIn && mine?.verified !== false && (postable || !!mine);
+  // posting (or editing, deleting) as unverified: chosen just now, or an unverified review that's already yours
+  const posterUnverified = !me?.account && (noSignIn || mine?.verified === false);
 
   // only an explicit switch-off (on a phone that can post) removes a public review; editing elsewhere never does
   const removing = canShare && gate?.ok === true && !share && !!mine;
@@ -110,7 +114,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
     if (canShare && chosen) actions.setShareDefault(false);
     if (removing) {
       setBusy(true);
-      const r = await fetch("/api/reviews/", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug }) }).catch(() => null);
+      const r = await fetch("/api/reviews/", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug, ...(posterUnverified ? { unverified: true } : {}) }) }).catch(() => null);
       setBusy(false);
       if (!r?.ok) {
         if (r?.status === 401) actions.setAccount(null);
@@ -131,7 +135,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
     if (text.trim().length < 10) return setErr("Write at least a sentence to share it as a review.");
     setBusy(true);
     try {
-      const r = await fetch("/api/reviews/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug, name: me?.name ?? name.trim(), stars, body: text.trim() }) });
+      const r = await fetch("/api/reviews/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), slug, name: me?.name ?? name.trim(), stars, body: text.trim(), ...(posterUnverified ? { unverified: true } : {}) }) });
       const d = await r.json().catch(() => ({}));
       if (r.status === 401 && d.code === "signin") { actions.setAccount(null); throw new Error("Your Google sign-in has ended. Sign in again to post."); }
       if (d.code === "closed" && d.opensAt) throw new Error(`Public reviews for this film open at ${fmtOpen(new Date(d.opensAt))}. Your words are saved on this device.`);
@@ -196,11 +200,13 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
         {needsSignIn && (
           <div className="signin-box">
             <b>Sign in once to post your review</b>
-            <small>It appears here in the app, under a name you choose. Nothing is posted to Google, and your email stays private.</small>
+            <small>Signed-in reviews get a blue verified tick <VerifiedTick size={13} /> and count towards the film’s score. Nothing is posted to Google, and your email stays private.</small>
             <GoogleButton clientId={google!} />
-            <button className="linkbtn press" style={{ marginTop: 10 }} onClick={() => savePrivately(false)}>Not now, just save it on this phone</button>
+            <button className="linkbtn press" style={{ marginTop: 12 }} onClick={() => setNoSignIn(true)}>Post without signing in (shown as Unverified)</button>
+            <button className="linkbtn press" style={{ marginTop: 8, color: "var(--kasavu-faint)" }} onClick={() => savePrivately(false)}>Not now, just save it on this phone</button>
           </div>
         )}
+        {sharing && noSignIn && !me?.account && !mine && (postable || !!mine) && <p className="note" style={{ marginBottom: 8 }}>Your review will show as <b>Unverified</b>. Sign in with Google any time in Profile to get the blue tick on future reviews.</p>}
         {sharing && !needsSignIn && (postable || !!mine) && (me?.name
           ? <p className="postas">Posting as <b>{me.name}</b>.{me.canRename !== false ? " You can change your name later, in your Profile." : ""}</p>
           : (
