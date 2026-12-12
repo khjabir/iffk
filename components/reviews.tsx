@@ -8,7 +8,31 @@ import { toast } from "./ui";
 import { TagText, YourTake } from "./take";
 import { VerifiedTick } from "./verified";
 
-type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean; rid?: string };
+type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean; rid?: string; likes?: number };
+
+/** Reviews you liked on this phone (the server keeps one like per phone or account; this just remembers which). */
+const LIKES_KEY = "iffk26.likes";
+const readLikes = (): Record<string, 1> => { try { return JSON.parse(localStorage.getItem(LIKES_KEY) || "{}"); } catch { return {}; } };
+/**
+ * Like counts this phone just changed, kept for a few minutes: the reviews list is cached (at Vercel for up to
+ * ~5 minutes, and by the browser), so a reload right after liking would otherwise show the old count.
+ */
+const COUNTS_KEY = "iffk26.likeCounts";
+const COUNTS_MS = 6 * 60e3;
+const readCounts = (): Record<string, number> => {
+  try {
+    const all = JSON.parse(sessionStorage.getItem(COUNTS_KEY) || "{}") as Record<string, [number, number]>;
+    return Object.fromEntries(Object.entries(all).filter(([, [, at]]) => Date.now() - at < COUNTS_MS).map(([id, [n]]) => [id, n]));
+  } catch { return {}; }
+};
+const saveCount = (id: string, n: number) => {
+  try { const all = JSON.parse(sessionStorage.getItem(COUNTS_KEY) || "{}"); all[id] = [n, Date.now()]; sessionStorage.setItem(COUNTS_KEY, JSON.stringify(all)); } catch {}
+};
+const Heart = ({ on }: { on: boolean }) => (
+  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+    <path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z" />
+  </svg>
+);
 type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[]; unverified?: number }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[]; app?: { count: number; avg: number } | null };
 
 /** A round avatar with the reviewer's first letter; its colour is fixed per reviewer, so the same person looks the same everywhere. */
@@ -38,6 +62,24 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   const [data, setData] = useState<Data | null | undefined>(undefined);
   const [showAll, setShowAll] = useState(false);
   const [reported, setReported] = useState<Set<string>>(new Set());
+  const [liked, setLiked] = useState<Record<string, 1>>({});
+  const [likeN, setLikeN] = useState<Record<string, number>>({}); // counts just returned by the server
+  useEffect(() => { setLiked(readLikes()); setLikeN(readCounts()); }, []);
+  const like = async (r: Review) => {
+    const on = !liked[r.id];
+    const next = { ...liked }; if (on) next[r.id] = 1; else delete next[r.id];
+    setLiked(next); try { localStorage.setItem(LIKES_KEY, JSON.stringify(next)); } catch {}
+    const before = likeN[r.id] ?? r.likes ?? 0;
+    setLikeN((m) => ({ ...m, [r.id]: Math.max(0, before + (on ? 1 : -1)) })); // shown at once; corrected by the reply
+    const res = await fetch("/api/reviews/like/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), id: r.id, like: on }) }).catch(() => null);
+    const d = res ? await res.json().catch(() => null) : null;
+    if (res?.ok && d) { setLikeN((m) => ({ ...m, [r.id]: d.likes })); saveCount(r.id, d.likes); }
+    else {
+      setLiked(liked); try { localStorage.setItem(LIKES_KEY, JSON.stringify(liked)); } catch {}
+      setLikeN((m) => ({ ...m, [r.id]: before }));
+      toast(d?.error ?? "Couldn’t save your like. Try again when you’re online.");
+    }
+  };
   const mine = useStore((s) => s.me?.reviews?.[slug]);
   const myStars = useStore((s) => s.list[slug]?.stars);
   const account = useStore((s) => s.me?.account);
@@ -62,7 +104,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   // your own review is shown in the Your take card, so it isn't repeated in the list
   // reviews from reviewers you trust come first (sorted here, on the phone: no extra work for the server)
   const isTrusted = (r: Review) => !!r.rid && !!trust?.[r.rid] && !trust[r.rid].off;
-  const reviews = (data.reviews ?? []).filter((r) => !(mine?.id && r.id === mine.id)).sort((a, b) => Number(isTrusted(b)) - Number(isTrusted(a)));
+  const reviews = (data.reviews ?? []).filter((r) => !(mine?.id && r.id === mine.id)).sort((a, b) => Number(isTrusted(b)) - Number(isTrusted(a)) || (b.likes ?? 0) - (a.likes ?? 0));
   const shown = showAll ? reviews : reviews.slice(0, 5);
   const max = Math.max(1, ...a.dist);
 
@@ -125,6 +167,9 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
           <p><TagText text={r.body} /></p>
           <footer>
             <small>{when(r.ts)}{r.edited ? ", edited" : ""}</small>
+            <button className={`likebtn press${liked[r.id] ? " on" : ""}`} aria-pressed={!!liked[r.id]} aria-label={liked[r.id] ? "Unlike this review" : "Like this review"} onClick={() => like(r)}>
+              <Heart on={!!liked[r.id]} />{(likeN[r.id] ?? r.likes ?? 0) > 0 && <span>{likeN[r.id] ?? r.likes}</span>}
+            </button>
             {reported.has(r.id) ? <small>Reported</small> : <button className="linkbtn press" style={{ fontWeight: 500, color: "var(--kasavu-faint)" }} onClick={() => report(r.id)}>Report</button>}
           </footer>
         </article>

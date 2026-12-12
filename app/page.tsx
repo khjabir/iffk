@@ -26,6 +26,7 @@ import { FacetLogo } from "@/components/facetlogo";
 import { useMatcher } from "@/components/match";
 import { AudienceShelf } from "@/components/audienceshelf";
 import { TrendingShelf } from "@/components/trending";
+import { GemsShelf } from "@/components/gems";
 import { ProfileButton } from "@/components/profile";
 
 /** Films with at least one screening in the published schedule (the programme announced more). */
@@ -104,6 +105,7 @@ export default function Home() {
 
       <TrendingShelf />
       <AudienceShelf />
+      <GemsShelf />
 
       <section className="shelf">
         <div className="shelf-head"><h2>From the festival circuit</h2><Link href="/browse/circuit/" className="press" prefetch={false}>All</Link></div>

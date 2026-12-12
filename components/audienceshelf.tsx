@@ -9,6 +9,6 @@ export function AudienceShelf() {
   if (!top || top.films.length < top.minFilms) return null;
   const films = top.films.filter((t) => isScheduled(t.f.s)); // the full ranking on /audience/ keeps every film
   const sub = new Map(films.map((t) => [t.f.s, audienceSub(t)]));
-  return <Shelf title="IFFK audience favourites" sub={`Rated highest by festival-goers in the app. Films need ${top.minReviews} or more ratings to be ranked.`}
+  return <Shelf title="Highly rated by IFFK audience" sub={`Rated highest by delegates in the app. Films need ${top.minReviews} or more ratings to be ranked.`}
     href="/audience/" films={films.map((t) => t.f)} total={top.films.length} tileSub={(f) => sub.get(f.s) ?? ""} />;
 }
