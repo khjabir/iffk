@@ -9,6 +9,7 @@ import { ClashNote } from "./screenings";
 import { SeqDots } from "./seqdots";
 import { StarPicker, rateFeedback } from "./rate";
 import type { Screening } from "@/lib/types";
+import { MovedTag } from "./moved";
 
 export const GoingIcon = ({ size = 14 }: { size?: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -150,6 +151,7 @@ function GoingSlot({ item: { slug, s }, now, chosen, learning }: { item: Item; n
           <small style={{ display: "block", color: "var(--kasavu-dim)" }}>
             {v?.map ? <a href={v.map} target="_blank" rel="noopener" className="venuelink">{s.venue}</a> : s.venue}{v?.area ? `, ${v.area}` : ""}{fmtRuntime(f.rt) ? `, ${fmtRuntime(f.rt)}` : ""}
           </small>
+          <MovedTag s={s} />
           <ClashNote with={cl} />
         </div>
         {!started && <button className="chip press on" aria-pressed onClick={() => { actions.setScreening(slug, undefined); toast(`Not going to ${f.t}. It stays on your list.`); }}>Going</button>}

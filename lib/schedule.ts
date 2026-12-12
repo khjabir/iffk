@@ -1,5 +1,5 @@
 import { BY_SLUG, SCHEDULE } from "./data";
-import type { Screening, Venue } from "./types";
+import type { Screening, ScheduleChange, Venue } from "./types";
 
 /** Helpers shared by the schedule page and film pages. All times are shown in IST. */
 
@@ -21,6 +21,10 @@ export const endOf = (s: Screening) => s.end ? Date.parse(s.end) : Date.parse(s.
 
 export const SCREENINGS: Screening[] = [...SCHEDULE.screenings].sort((a, b) => a.start.localeCompare(b.start));
 export const BY_ID: Record<string, Screening> = Object.fromEntries(SCREENINGS.map((s) => [sid(s), s]));
+/** Screenings IFFK moved after publishing the schedule, by screening id. */
+export const CHANGES: Record<string, ScheduleChange> = Object.fromEntries((SCHEDULE.changes ?? []).filter((c) => BY_ID[c.id]).map((c) => [c.id, c]));
+/** "Wed 16 Dec, 8:30 PM, Ariesplex Audi 6": where a moved screening used to be. */
+export const wasLabel = (c: ScheduleChange) => `${dayLabel(festDay(c.was.start))}, ${timeLabel(c.was.start)}${isAfterMidnight(c.was.start) ? ` (${shortDate(c.was.start)})` : ""}, ${c.was.venue}`;
 export const screeningsOf = (slug: string) => SCREENINGS.filter((s) => s.slug === slug);
 
 /** Which showing of its film a screening is, and how many there are: [2, 3] = second of three (as IFFK's ●○○ markers). */

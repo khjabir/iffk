@@ -918,12 +918,6 @@
    "start": "2026-12-13T09:00:00+05:30"
   },
   {
-   "id": "sudeeptham@1213-0900@artech-screen-1",
-   "slug": "sudeeptham",
-   "venue": "Artech Screen 1",
-   "start": "2026-12-13T09:00:00+05:30"
-  },
-  {
    "id": "chica-checa@1213-0900@artech-screen-3",
    "slug": "chica-checa",
    "venue": "Artech Screen 3",
@@ -1308,6 +1302,12 @@
    "start": "2026-12-13T18:00:00+05:30"
   },
   {
+   "id": "sudeeptham@1213-0900@artech-screen-1",
+   "slug": "sudeeptham",
+   "venue": "Nila",
+   "start": "2026-12-13T18:00:00+05:30"
+  },
+  {
    "id": "hope@1213-1800@nishagandhi",
    "slug": "hope",
    "venue": "Nishagandhi",
@@ -1458,8 +1458,8 @@
    "start": "2026-12-14T01:00:00+05:30"
   },
   {
-   "id": "seven-coloured-dream@1214-0200@nila",
-   "slug": "seven-coloured-dream",
+   "id": "off-the-stage@1216-2030@ariesplex-audi-6",
+   "slug": "off-the-stage",
    "venue": "Nila",
    "start": "2026-12-14T02:00:00+05:30"
   },
@@ -3150,8 +3150,8 @@
    "start": "2026-12-16T20:30:00+05:30"
   },
   {
-   "id": "off-the-stage@1216-2030@ariesplex-audi-6",
-   "slug": "off-the-stage",
+   "id": "seven-coloured-dream@1214-0200@nila",
+   "slug": "seven-coloured-dream",
    "venue": "Ariesplex Audi 6",
    "start": "2026-12-16T20:30:00+05:30"
   },
@@ -3916,6 +3916,35 @@
    "slug": "domestic-circus",
    "venue": "Tagore",
    "start": "2026-12-18T15:00:00+05:30"
+  }
+ ],
+ "changes": [
+  {
+   "id": "seven-coloured-dream@1214-0200@nila",
+   "was": {
+    "venue": "Nila",
+    "start": "2026-12-14T02:00:00+05:30"
+   },
+   "at": "2026-12-12T23:30:00+05:30",
+   "notice": "Septacular - Every Colour Has Its Dream will be screened at Aries Audi 6 at 08:30PM on 16-12-2026 instead of Off the Stage"
+  },
+  {
+   "id": "off-the-stage@1216-2030@ariesplex-audi-6",
+   "was": {
+    "venue": "Ariesplex Audi 6",
+    "start": "2026-12-16T20:30:00+05:30"
+   },
+   "at": "2026-12-12T23:30:00+05:30",
+   "notice": "Off the Stage will be screened at Nila at 02:00AM on 13-12-2026 instead of Septacular - Every Colour Has Its Dream"
+  },
+  {
+   "id": "sudeeptham@1213-0900@artech-screen-1",
+   "was": {
+    "venue": "Artech Screen 1",
+    "start": "2026-12-13T09:00:00+05:30"
+   },
+   "at": "2026-12-12T23:30:00+05:30",
+   "notice": "Sudeeptham to be screened at 09:00am on 13-12-2026 at Artech Mall Screen 1 is shifted to 13-12-2026 at 06:00PM at Nila"
   }
  ]
 }

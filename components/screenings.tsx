@@ -7,6 +7,7 @@ import { actions, useStore } from "@/lib/store";
 import { toast } from "./ui";
 import { SeqDots } from "./seqdots";
 import type { Screening } from "@/lib/types";
+import { MovedTag } from "./moved";
 
 /**
  * "Clashes with …": each clashing film links to its page, with its start time. Two picks clash when they overlap
@@ -68,6 +69,7 @@ export function FilmScreenings({ slug }: { slug: string }) {
                 {v?.map ? <a href={v.map} target="_blank" rel="noopener">{s.venue}</a> : <span>{s.venue}</span>}
                 {v?.area && <small>{v.area}</small>}
                 {s.note && <small className="snote">{s.note}</small>}
+                <MovedTag s={s} />
                 <ClashNote with={cl} />
                 {on && !past && (
                   <button className={`linkbtn press reservelink${list[slug]?.reserved === sid(s) ? " on" : ""}`}

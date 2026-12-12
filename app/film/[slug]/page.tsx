@@ -212,6 +212,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
 
       <h1 className="film-title">{f.title}</h1>
       {f.originalTitle && <p className="film-orig">{f.originalTitle}</p>}
+      {idx.k?.length ? <p className="film-aka">IFFK also lists it as {idx.k.join(", ")}</p> : null}
       <div className="film-meta">
         {f.year && <span>{f.year}</span>}
         {f.runtime && <span>{fmtRuntime(f.runtime)}</span>}

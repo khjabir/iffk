@@ -18,6 +18,10 @@ for (const f of films) if (posters[f.slug]) Object.assign(f, posters[f.slug]);
 
 const eventOf = (slug) => (highlights.opening ?? []).includes(slug) ? "opening" : (highlights.closing ?? []).includes(slug) ? "closing" : undefined;
 
+// other titles a film is listed under (IFFK notices sometimes use a different English title): searchable
+const akaPath = new URL("../data/aka.json", import.meta.url);
+const aka = existsSync(akaPath) ? JSON.parse(readFileSync(akaPath)) : {};
+
 const index = films.map((f) => ({
   s: f.slug,
   id: f.iffkId,
@@ -50,6 +54,7 @@ const index = films.map((f) => ({
   tr: !!f.trailer,
   ev: eventOf(f.slug),
   wp: (highlights.worldPremiere ?? []).includes(f.slug) || undefined,
+  k: aka[f.slug]?.length ? aka[f.slug] : undefined,
 }));
 
 // provider name -> JustWatch icon, for streaming chips and filters

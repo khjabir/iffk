@@ -15,6 +15,7 @@ import { sectionCode } from "@/lib/sections";
 import { tier, useMatcher } from "@/components/match";
 import { fmtStars } from "@/lib/stars";
 import type { Screening } from "@/lib/types";
+import { MovedTag } from "@/components/moved";
 
 const TAB_KEY = "iffk26.schedTab";
 /** A screening of a film on your list (or one you're going to). */
@@ -177,7 +178,7 @@ export default function SchedulePage() {
   const matchesQ = (s: Screening) => {
     if (!qn) return true;
     const f = BY_SLUG[s.slug];
-    return !!f && norm([f.t, f.o ?? "", ...f.d, ...f.c, f.sec, s.venue].join(" ")).includes(qn);
+    return !!f && norm([f.t, f.o ?? "", ...(f.k ?? []), ...f.d, ...f.c, f.sec, s.venue].join(" ")).includes(qn);
   };
   const suits = (s: Screening) => {
     const e = list[s.slug];
@@ -296,6 +297,7 @@ export default function SchedulePage() {
                   <small style={{ display: "block", color: "var(--kasavu-dim)" }}>
                     {v?.map ? <a href={v.map} target="_blank" rel="noopener" className="venuelink">{s.venue}</a> : s.venue}{v?.area ? `, ${v.area}` : ""}{s.note ? `. ${s.note}` : ""}
                   </small>
+                  <MovedTag s={s} />
                   <ClashNote with={cl} />
                 </div>
                 <button className={`chip press ${on ? "on" : ""}`} aria-pressed={on} onClick={() => actions.setScreening(s.slug, on ? undefined : sid(s))}>{on ? "Going" : "Go"}</button>

@@ -4,6 +4,8 @@ export type IndexFilm = {
   ev?: "opening" | "closing";
   /** first public screening anywhere is at IFFK 2026 */
   wp?: boolean;
+  /** other titles it's listed under, e.g. in IFFK notices (data/aka.json) */
+  k?: string[];
   id: string;
   t: string;
   o: string | null;
@@ -45,7 +47,9 @@ export type Screening = {
 
 export type ScheduleEvent = { title: string; venue: string; start: string };
 export type Venue = { name: string; area?: string; address?: string; map?: string };
-export type Schedule = { published: boolean; festival?: { start: string; end?: string }; screenings: Screening[]; events?: ScheduleEvent[]; venues?: Venue[]; source?: string };
+/** A screening IFFK moved after the schedule came out: the screening keeps its id, so plans follow it. */
+export type ScheduleChange = { id: string; was: { venue: string; start: string }; at: string; notice?: string };
+export type Schedule = { published: boolean; festival?: { start: string; end?: string }; screenings: Screening[]; events?: ScheduleEvent[]; venues?: Venue[]; source?: string; changes?: ScheduleChange[] };
 
 export type Person = { name: string; photo: string | null; bio: string | null };
 

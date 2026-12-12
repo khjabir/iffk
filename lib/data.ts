@@ -113,7 +113,7 @@ export function sortFilms(films: IndexFilm[], key: SortKey) {
 }
 
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const HAY = new Map(FILMS.map((f) => [f.s, fold([f.t, f.o, f.d.join(" "), f.c.join(" "), f.l.join(" "), f.sec, f.g.join(" "), f.y].filter(Boolean).join(" | "))]));
+const HAY = new Map(FILMS.map((f) => [f.s, fold([f.t, f.o, ...(f.k ?? []), f.d.join(" "), f.c.join(" "), f.l.join(" "), f.sec, f.g.join(" "), f.y].filter(Boolean).join(" | "))]));
 let extraLoaded: Promise<void> | null = null;
 /** Adds cast, synopsis and writers to the search haystack. Fetched once, then served from the service worker cache. */
 export function loadSearchExtra() {
