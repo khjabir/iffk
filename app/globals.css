@@ -50,6 +50,13 @@ p { margin: 0; }
 .press { transition: transform 0.12s ease, opacity 0.12s ease; }
 .press:active { transform: scale(0.97); opacity: 0.85; }
 .ui { user-select: none; -webkit-user-select: none; }
+/*
+ * App-like: taps and long-presses don't select text. On Android a tap on selectable text can open Google's
+ * "Touch to Search" panel, and in an installed app that feels broken. Typing stays selectable, and so do the
+ * admin screens (emails and ids get copied there).
+ */
+html { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+input, textarea, select, [contenteditable="true"], .admin, .admin *, .admin-gate, .admin-gate * { -webkit-user-select: text; user-select: text; }
 
 /* ---------- headers ---------- */
 .topbar {
