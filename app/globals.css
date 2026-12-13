@@ -289,7 +289,7 @@ a.tag:active { background: rgba(239,230,207,.16); }
 .hero-home p { color: var(--kasavu-dim); margin-top: 14px; font-size: 15px; max-width: 42ch; }
 .hero-home .when { margin-top: 6px; color: var(--ochre); font-weight: 600; font-size: 14.5px; }
 .hero-home .indie { margin-top: 6px; font-size: 12.5px; color: var(--kasavu-faint); }
-.festid { display: flex; align-items: center; gap: 14px; padding-right: 56px; }
+.festid { display: flex; align-items: center; gap: 14px; padding-right: 94px; /* room for the heart and profile buttons */ }
 .festid img { width: 56px; height: auto; flex: none; }
 .hero-home .festid .festname { margin: 0; font-family: var(--sans); font-size: 17px; font-weight: 600; line-height: 1.25; color: var(--kasavu); text-wrap: balance; }
 .hero-home .festid .when { margin-top: 4px; font-size: 13.5px; }
@@ -696,7 +696,58 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .hero-home { position: relative; }
 .hero-avatar { position: absolute; top: calc(var(--safe-top) + 14px); right: var(--pad); }
 .largetitle.with-avatar { position: relative; }
-.largetitle.with-avatar .avatar-btn { position: absolute; right: var(--pad); top: calc(var(--safe-top) + 26px); }
+.largetitle.with-avatar .hdr-actions { position: absolute; right: var(--pad); top: calc(var(--safe-top) + 26px); }
+.largetitle.with-avatar h1 { padding-right: 96px; }
+/* likes on your reviews: the heart beside the profile icon */
+.hdr-actions { display: flex; align-items: center; gap: 8px; }
+.likes-btn { color: var(--kasavu-dim); }
+.likes-btn.has { color: #ef7a6d; }
+.likes-badge { position: absolute; top: -5px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center; background: #e5533f; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; border: 2px solid var(--backwater); font-variant-numeric: tabular-nums; animation: badgepop .32s cubic-bezier(.3,1.6,.5,1); }
+@keyframes badgepop { from { transform: scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .likes-badge { animation: none; } }
+.likes-invite { margin: 10px var(--pad) 0; padding: 22px 18px 20px; border-radius: 18px; background: linear-gradient(160deg, rgba(239,122,109,.16), rgba(239,122,109,.03) 70%); border: 1px solid rgba(239,122,109,.28); }
+.likes-invite-mark { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: rgba(239,122,109,.16); color: #ef7a6d; margin-bottom: 14px; }
+.empty .likes-invite-mark { margin: 0 auto 14px; }
+.likes-invite h2 { font-family: var(--serif); font-size: 25px; line-height: 1.15; }
+.likes-invite > p { margin-top: 8px; color: var(--kasavu-dim); font-size: 15px; line-height: 1.5; }
+.likes-invite ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.likes-invite li { position: relative; padding-left: 22px; font-size: 14px; line-height: 1.45; color: var(--kasavu-dim); }
+.likes-invite li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 10px; height: 6px; border-left: 2px solid #9fd0ab; border-bottom: 2px solid #9fd0ab; transform: rotate(-45deg); }
+.likes-invite-btn { margin-top: 18px; }
+.likes-sum { display: flex; align-items: center; gap: 16px; padding: 8px var(--pad) 4px; }
+.likes-sum-n { display: flex; align-items: center; gap: 8px; color: #ef7a6d; }
+.likes-sum-n b { font-family: var(--serif); font-weight: 400; font-size: 46px; line-height: 1; color: var(--kasavu); font-variant-numeric: tabular-nums; }
+.likes-sum-t { font-size: 16px; font-weight: 600; }
+.likes-sum-s { font-size: 13.5px; color: var(--kasavu-dim); margin-top: 2px; }
+.likes-nudge { margin: 14px var(--pad) 0; padding: 14px; border-radius: 14px; background: rgba(239,230,207,.06); display: grid; gap: 12px; }
+.likes-nudge p { font-size: 14px; color: var(--kasavu-dim); line-height: 1.45; }
+.likes-nudge b { color: var(--kasavu); }
+.likes-list { margin: 16px var(--pad) 0; border-radius: 16px; background: rgba(239,230,207,.05); overflow: hidden; }
+.likes-item { display: grid; grid-template-columns: 46px 1fr auto; gap: 12px; align-items: start; padding: 14px; border-bottom: 1px solid var(--line); }
+.likes-item:last-child { border-bottom: 0; }
+.likes-item.new { background: linear-gradient(90deg, rgba(239,122,109,.12), transparent 75%); box-shadow: inset 3px 0 0 #ef7a6d; }
+.likes-item-main { min-width: 0; }
+.likes-item-main b { display: block; font-weight: 600; line-height: 1.25; }
+.likes-item-stars { display: block; margin-top: 3px; }
+.likes-item-main p { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--kasavu-dim); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.likes-item-main small { display: block; margin-top: 6px; font-size: 12.5px; color: var(--kasavu-faint); }
+.likes-item-n { display: grid; justify-items: end; gap: 6px; }
+.likes-item-n span { display: inline-flex; align-items: center; gap: 5px; color: #ef7a6d; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
+.likes-item-n em { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #e5533f; color: #fff; white-space: nowrap; }
+.likes-quiet { padding: 4px var(--pad) 0; margin-top: 14px; line-height: 1.5; }
+.likes-quiet a { color: var(--kasavu-dim); text-decoration: underline; text-underline-offset: 2px; }
+.likes-todo { margin: 10px var(--pad) 0; display: grid; gap: 8px; }
+.likes-todo-row { display: flex; align-items: center; gap: 12px; }
+.likes-todo-film { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.likes-todo-film b { font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.likes-todo-row .btn { height: 38px; padding: 0 16px; font-size: 14px; flex: none; }
+.likes-foot { padding: 18px var(--pad) 8px; }
+.rvlikes { display: inline-flex; align-items: center; gap: 4px; color: #ef7a6d; font-weight: 600; }
+.rvhead p .rvlikes { margin-left: 10px; }
+.myreview-likes, .take-likes { display: inline-flex; align-items: center; gap: 5px; color: #ef7a6d; font-weight: 700; font-size: 13.5px; }
+.myreview-actions .myreview-likes { order: 3; margin-left: auto; }
+.rvstars .rvlikes { color: #ef7a6d; }
+.take-likes { margin-top: 8px; font-weight: 600; }
 .profile-hero { display: flex; align-items: center; gap: 16px; padding: 8px var(--pad) 4px; }
 .avatar-lg { width: 64px; height: 64px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--ochre); color: var(--ochre-ink); font-family: var(--serif); font-size: 30px; }
 .profile-hero h1 { font-family: var(--serif); font-size: 28px; line-height: 1.1; }

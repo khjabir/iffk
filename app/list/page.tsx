@@ -8,7 +8,7 @@ import { actions, useStore, orphans, type Pick } from "@/lib/store";
 import Link from "next/link";
 import { PickIcon } from "@/components/icons";
 import { StarPicker, rateFeedback } from "@/components/rate";
-import { ProfileButton } from "@/components/profile";
+import { HeaderActions } from "@/components/likes";
 import { GoingIcon, GoingView, useGoing } from "@/components/going";
 
 const TABS: { key: Pick; label: string; empty: string }[] = [
@@ -72,7 +72,7 @@ export default function MyFestival() {
   return (
     <main>
       <div className="largetitle with-avatar" style={{ paddingTop: "calc(var(--safe-top) + 26px)" }}>
-        <ProfileButton />
+        <HeaderActions />
         <h1>My festival</h1>
         <p>{counts.must} must see, {counts.maybe} maybe{SCHEDULE.published ? `, ${goingN} ${goingN === 1 ? "screening" : "screenings"} in your plan` : ""}, {counts.seen} seen. {signedIn ? "Synced with your Google account." : "Saved on this device."}</p>
       </div>

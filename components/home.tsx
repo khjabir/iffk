@@ -27,7 +27,7 @@ import { useMatcher } from "@/components/match";
 import { AudienceShelf } from "@/components/audienceshelf";
 import { TrendingShelf } from "@/components/trending";
 import { GemsShelf } from "@/components/gems";
-import { ProfileButton } from "@/components/profile";
+import { HeaderActions } from "@/components/likes";
 
 /** Films with at least one screening in the published schedule (the programme announced more). */
 const scheduled = SCHEDULED_SLUGS.size;
@@ -60,7 +60,7 @@ export function HomePage() {
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FESTIVAL_LD) }} />
       <header className="hero-home">
-        <div className="hero-avatar"><ProfileButton /></div>
+        <div className="hero-avatar"><HeaderActions /></div>
         <div className="festid">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/iffk-emblem.webp" alt="IFFK emblem" width={151} height={168} />

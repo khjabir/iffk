@@ -15,10 +15,10 @@ export async function GET(req: Request) {
   if (!RID.test(id) || [...params.keys()].some((k) => k !== "id")) return json({ error: "bad request" }, { status: 400, cache: "public, s-maxage=3600" });
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { cache: "public, s-maxage=60" });
-  const rows = await q(`SELECT r.slug, r.stars, r.body, r.ts, r.edits, coalesce(p.name, r.name) AS name
+  const rows = await q(`SELECT r.slug, r.stars, r.body, r.ts, r.edits, r.likes, coalesce(p.name, r.name) AS name
     FROM reviews r LEFT JOIN reviewers p ON p.device = r.author
     WHERE r.status = 'visible' AND r.author LIKE 'g:%' AND ${RID_SQL("r.author")} = $1 ORDER BY r.ts DESC LIMIT 300`, [id]);
   if (!rows.length) return json({ error: "not found" }, { status: 404, cache: "public, s-maxage=120" });
-  const reviews = rows.filter((r) => BY_SLUG[String(r.slug)]).map((r) => ({ slug: r.slug, stars: Number(r.stars), body: r.body, ts: r.ts, edited: Number(r.edits) > 0 }));
+  const reviews = rows.filter((r) => BY_SLUG[String(r.slug)]).map((r) => ({ slug: r.slug, stars: Number(r.stars), body: r.body, ts: r.ts, edited: Number(r.edits) > 0, likes: Number(r.likes) || 0 }));
   return json({ enabled: true, id, name: rows[0].name, reviews }, { cache: "public, s-maxage=300, stale-while-revalidate=1800" });
 }

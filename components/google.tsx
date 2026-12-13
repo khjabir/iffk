@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { actions } from "@/lib/store";
 import { deviceId } from "@/lib/track";
+import { refreshLikes, resetLikes } from "@/lib/likes";
 
 type GIS = { accounts: { id: { initialize: (o: object) => void; renderButton: (el: HTMLElement, o: object) => void } } };
 let script: Promise<GIS> | null = null;
@@ -51,6 +52,7 @@ export function GoogleButton({ clientId, onDone }: { clientId: string; onDone?: 
             actions.setAccount({ email: d.email, name: d.googleName });
             if (d.reviewer?.name) actions.setReviewer(d.reviewer.name, d.reviewer.canRename, d.reviewer.renamesLeft);
             await syncReviewer().catch(() => {});
+            resetLikes(); refreshLikes();
             onDone?.();
           } catch (e) { setErr((e as Error).message); }
           finally { setBusy(false); }
@@ -73,4 +75,5 @@ export function GoogleButton({ clientId, onDone }: { clientId: string; onDone?: 
 export async function signOut() {
   await fetch("/api/auth/google/", { method: "DELETE" }).catch(() => {});
   actions.setAccount(null);
+  resetLikes();
 }

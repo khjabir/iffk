@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Stars } from "@/components/rate";
 import { Avatar } from "@/components/reviews";
 import { VerifiedTick } from "@/components/verified";
+import { HeartIcon } from "@/components/likes";
 import { TagText } from "@/components/take";
 import { Poster, toast, TopBar } from "@/components/ui";
 import { BY_SLUG } from "@/lib/data";
@@ -12,7 +13,7 @@ import { fmtStars } from "@/lib/stars";
 import { actions, useStore } from "@/lib/store";
 import { backendEnabled } from "@/lib/track";
 
-type R = { slug: string; stars: number; body: string; ts: string; edited: boolean };
+type R = { slug: string; stars: number; body: string; ts: string; edited: boolean; likes?: number };
 type Data = { name: string; reviews: R[] };
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -46,7 +47,7 @@ export default function Reviewer() {
   );
 
   const reviews = data.reviews;
-  const avg = reviews.reduce((a, r) => a + r.stars, 0) / reviews.length;
+  const likes = reviews.reduce((a, r) => a + (r.likes ?? 0), 0);
   const both = reviews.filter((r) => list[r.slug]?.stars);
   const agree = both.filter((r) => Math.abs(Number(list[r.slug]!.stars) - r.stars) <= AGREE).length;
   const toggle = () => {
@@ -61,7 +62,7 @@ export default function Reviewer() {
         <Avatar name={data.name} seed={id} size={56} />
         <div>
           <h1>{data.name} <VerifiedTick size={22} /></h1>
-          <p>{reviews.length} {reviews.length === 1 ? "review" : "reviews"}, average ★ {avg.toFixed(1)}/5</p>
+          <p>{reviews.length} {reviews.length === 1 ? "review" : "reviews"}{likes > 0 && <span className="rvlikes"><HeartIcon on size={14} />{likes} {likes === 1 ? "like" : "likes"}</span>}</p>
         </div>
       </div>
 
@@ -84,7 +85,7 @@ export default function Reviewer() {
                 <Poster f={f} width={44} />
                 <div><b>{f.t}</b><small>{date(r.ts)}{r.edited ? ", edited" : ""}</small></div>
               </Link>
-              <div className="rvstars"><Stars value={r.stars} />{mine ? <small>You: ★ {fmtStars(Number(mine))}</small> : null}</div>
+              <div className="rvstars"><Stars value={r.stars} />{mine ? <small>You: ★ {fmtStars(Number(mine))}</small> : null}{!!r.likes && <small className="rvlikes"><HeartIcon on size={13} />{r.likes}</small>}</div>
               <p><TagText text={r.body} /></p>
             </article>
           );

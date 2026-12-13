@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { useMyLikes } from "@/lib/likes";
 import { useEffect, useRef, useState } from "react";
 import { actions, useStore, type MyReview } from "@/lib/store";
 import { analyticsOff, backendStatus, deviceId, track } from "@/lib/track";
@@ -260,6 +262,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
 export function YourTake({ slug, title }: { slug: string; title: string }) {
   const e = useStore((s) => s.list[slug]);
   const mine = useStore((s) => s.me?.reviews?.[slug]);
+  const likes = useMyLikes().list.find((x) => mine?.id && x.id === mine.id)?.likes ?? 0;
   const [open, setOpen] = useState(false);
   const stars = e?.stars ?? 0;
   const text = e?.note || mine?.body || "";
@@ -290,6 +293,7 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
         {mine && stars > 0 && stars !== mine.stars ? `. Your public review still shows ${fmtStars(mine.stars)}★${(mine.edits ?? 0) < 1 ? "; edit it to update" : ""}` : ""}
         {mine && e?.note && e.note.trim() !== mine.body.trim() ? ". You have changes that aren’t posted yet." : ""}
       </small>
+      {likes > 0 && <Link href="/likes/" prefetch={false} className="take-likes press"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z" /></svg>{likes} {likes === 1 ? "person likes" : "people like"} your review</Link>}
       {sheet}
     </div>
   );

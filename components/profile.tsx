@@ -9,6 +9,7 @@ import { deletePublicReview } from "@/lib/myreviews";
 import { Sheet, toast } from "./ui";
 import { GoogleButton, signOut, syncReviewer } from "./google";
 import { TagText } from "./take";
+import { useMyLikes } from "@/lib/likes";
 
 /** Round avatar with the person's initial; links to the profile page. */
 export function ProfileButton({ size = 38 }: { size?: number }) {
@@ -156,6 +157,8 @@ export function MyReviews() {
   const [confirmSlug, setConfirmSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const list = Object.entries(reviews).sort((a, b) => b[1].ts - a[1].ts);
+  const likeList = useMyLikes().list;
+  const likesOn = (id?: string) => (id ? likeList.find((x) => x.id === id)?.likes ?? 0 : 0);
   const del = async () => {
     if (!confirmSlug) return;
     setBusy(true);
@@ -182,6 +185,7 @@ export function MyReviews() {
               {r.status === "hidden" && <small className="myreview-status">Hidden by the organisers</small>}
               <p><TagText text={r.body} /></p>
               <div className="myreview-actions">
+                {likesOn(r.id) > 0 && <Link href="/likes/" prefetch={false} className="myreview-likes press" aria-label={`${likesOn(r.id)} likes`}><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z" /></svg>{likesOn(r.id)}</Link>}
                 {(r.edits ?? 0) < 1 ? <Link href={`/film/${slug}/`} prefetch={false} className="linkbtn press">Edit</Link> : <span className="myreview-meta">Edited once, which is the limit</span>}
                 <button className="linkbtn press danger" onClick={() => setConfirmSlug(slug)}>Delete</button>
               </div>
