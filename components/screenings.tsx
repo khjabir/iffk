@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BY_SLUG, SCHEDULE } from "@/lib/data";
-import { BY_ID, VENUES, clashesWith, dayLabel, festDay, isAfterMidnight, screeningsOf, shortDate, sid, timeLabel } from "@/lib/schedule";
+import { BY_ID, VENUES, cancelledOf, clashesWith, dayLabel, festDay, isAfterMidnight, screeningsOf, shortDate, sid, timeLabel, wasLabel } from "@/lib/schedule";
 import { actions, useStore } from "@/lib/store";
 import { toast } from "./ui";
 import { SeqDots } from "./seqdots";
@@ -41,10 +41,14 @@ export function FilmScreenings({ slug }: { slug: string }) {
   useEffect(() => setNow(Date.now()), []);
   if (!SCHEDULE.published) return null;
   const mine = screeningsOf(slug);
+  const gone = cancelledOf(slug);
+  const goneNotes = gone.map((c) => (
+    <p key={c.id} className="note cancelnote"><b>Cancelled:</b> the {wasLabel(c)} screening.{c.instead && BY_SLUG[c.instead] ? <> IFFK is showing <Link prefetch={false} href={`/film/${c.instead}/`}>{BY_SLUG[c.instead].t}</Link> in its place.</> : null}</p>
+  ));
   if (!mine.length) return (
     <section className="block screenings">
       <h2>Screenings</h2>
-      <p className="note">No screenings announced yet. This film isn’t in IFFK’s published schedule; we’ll add its times here if it’s scheduled later.</p>
+      {gone.length ? goneNotes : <p className="note">No screenings announced yet. This film isn’t in IFFK’s published schedule; we’ll add its times here if it’s scheduled later.</p>}
     </section>
   );
   const chosenId = list[slug]?.screening;
@@ -89,6 +93,7 @@ export function FilmScreenings({ slug }: { slug: string }) {
           );
         })}
       </ul>
+      {goneNotes}
       <p className="note" style={{ marginTop: 8 }}>Times from the official IFFK schedule. <Link prefetch={false} href="/schedule/">See the full schedule</Link></p>
     </section>
   );

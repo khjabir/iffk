@@ -48,7 +48,8 @@ export type Screening = {
 export type ScheduleEvent = { title: string; venue: string; start: string };
 export type Venue = { name: string; area?: string; address?: string; map?: string };
 /** A screening IFFK moved after the schedule came out: the screening keeps its id, so plans follow it. */
-export type ScheduleChange = { id: string; was: { venue: string; start: string }; at: string; notice?: string };
+/** A screening IFFK changed after publishing: moved (same id, new venue/time), or cancelled (gone; slug = its film, instead = the film shown in its place). */
+export type ScheduleChange = { id: string; was: { venue: string; start: string }; at: string; notice?: string; cancelled?: boolean; slug?: string; instead?: string };
 export type Schedule = { published: boolean; festival?: { start: string; end?: string }; screenings: Screening[]; events?: ScheduleEvent[]; venues?: Venue[]; source?: string; changes?: ScheduleChange[] };
 
 export type Person = { name: string; photo: string | null; bio: string | null };

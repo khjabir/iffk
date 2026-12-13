@@ -22,7 +22,10 @@ export const endOf = (s: Screening) => s.end ? Date.parse(s.end) : Date.parse(s.
 export const SCREENINGS: Screening[] = [...SCHEDULE.screenings].sort((a, b) => a.start.localeCompare(b.start));
 export const BY_ID: Record<string, Screening> = Object.fromEntries(SCREENINGS.map((s) => [sid(s), s]));
 /** Screenings IFFK moved after publishing the schedule, by screening id. */
-export const CHANGES: Record<string, ScheduleChange> = Object.fromEntries((SCHEDULE.changes ?? []).filter((c) => BY_ID[c.id]).map((c) => [c.id, c]));
+export const CHANGES: Record<string, ScheduleChange> = Object.fromEntries((SCHEDULE.changes ?? []).filter((c) => !c.cancelled && BY_ID[c.id]).map((c) => [c.id, c]));
+/** Screenings IFFK cancelled, by their old id: a plan that held one is told, and the film page says so. */
+export const CANCELLED: Record<string, ScheduleChange> = Object.fromEntries((SCHEDULE.changes ?? []).filter((c) => c.cancelled && c.slug && !BY_ID[c.id]).map((c) => [c.id, c]));
+export const cancelledOf = (slug: string) => Object.values(CANCELLED).filter((c) => c.slug === slug);
 /** "Wed 16 Dec, 8:30 PM, Ariesplex Audi 6": where a moved screening used to be. */
 export const wasLabel = (c: ScheduleChange) => `${dayLabel(festDay(c.was.start))}, ${timeLabel(c.was.start)}${isAfterMidnight(c.was.start) ? ` (${shortDate(c.was.start)})` : ""}, ${c.was.venue}`;
 export const screeningsOf = (slug: string) => SCREENINGS.filter((s) => s.slug === slug);

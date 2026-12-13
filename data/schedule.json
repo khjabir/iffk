@@ -1308,8 +1308,8 @@
    "start": "2026-12-13T18:00:00+05:30"
   },
   {
-   "id": "hope@1213-1800@nishagandhi",
-   "slug": "hope",
+   "id": "complaint-no-713317@1213-1800@nishagandhi",
+   "slug": "complaint-no-713317",
    "venue": "Nishagandhi",
    "start": "2026-12-13T18:00:00+05:30"
   },
@@ -1464,8 +1464,8 @@
    "start": "2026-12-14T02:00:00+05:30"
   },
   {
-   "id": "the-chosen-day@1214-0700@kairali",
-   "slug": "the-chosen-day",
+   "id": "tomboy@1214-0700@kairali",
+   "slug": "tomboy",
    "venue": "Kairali",
    "start": "2026-12-14T07:00:00+05:30"
   },
@@ -1590,8 +1590,8 @@
    "start": "2026-12-14T11:00:00+05:30"
   },
   {
-   "id": "the-guest@1214-1100@ariesplex-audi-1",
-   "slug": "the-guest",
+   "id": "josephine@1214-1115@kalabhavan",
+   "slug": "josephine",
    "venue": "Ariesplex Audi 1",
    "start": "2026-12-14T11:00:00+05:30"
   },
@@ -1674,8 +1674,8 @@
    "start": "2026-12-14T11:15:00+05:30"
   },
   {
-   "id": "josephine@1214-1115@kalabhavan",
-   "slug": "josephine",
+   "id": "the-guest@1214-1100@ariesplex-audi-1",
+   "slug": "the-guest",
    "venue": "Kalabhavan",
    "start": "2026-12-14T11:15:00+05:30"
   },
@@ -1890,6 +1890,12 @@
    "start": "2026-12-14T18:00:00+05:30"
   },
   {
+   "id": "rivo-rukiyah@1214-1800@nila",
+   "slug": "rivo-rukiyah",
+   "venue": "Nila",
+   "start": "2026-12-14T18:00:00+05:30"
+  },
+  {
    "id": "rehmat@1214-1800@nishagandhi",
    "slug": "rehmat",
    "venue": "Nishagandhi",
@@ -1989,6 +1995,12 @@
    "id": "the-education-of-jane-cumming@1214-2035@artech-screen-1",
    "slug": "the-education-of-jane-cumming",
    "venue": "Artech Screen 1",
+   "start": "2026-12-14T20:35:00+05:30"
+  },
+  {
+   "id": "sheep-in-the-box@1214-2035@nila",
+   "slug": "sheep-in-the-box",
+   "venue": "Nila",
    "start": "2026-12-14T20:35:00+05:30"
   },
   {
@@ -3945,6 +3957,48 @@
    },
    "at": "2026-12-12T23:30:00+05:30",
    "notice": "Sudeeptham to be screened at 09:00am on 13-12-2026 at Artech Mall Screen 1 is shifted to 13-12-2026 at 06:00PM at Nila"
+  },
+  {
+   "id": "josephine@1214-1115@kalabhavan",
+   "was": {
+    "venue": "Kalabhavan",
+    "start": "2026-12-14T11:15:00+05:30"
+   },
+   "at": "2026-12-13T14:00:00+05:30",
+   "notice": "Josephine is screened at Ariesplex Audi 1 at 11:00 AM on 14-12-2026, swapping places with The Guest"
+  },
+  {
+   "id": "the-guest@1214-1100@ariesplex-audi-1",
+   "was": {
+    "venue": "Ariesplex Audi 1",
+    "start": "2026-12-14T11:00:00+05:30"
+   },
+   "at": "2026-12-13T14:00:00+05:30",
+   "notice": "The Guest is screened at Kalabhavan at 11:15 AM on 14-12-2026, swapping places with Josephine"
+  },
+  {
+   "id": "the-chosen-day@1214-0700@kairali",
+   "cancelled": true,
+   "slug": "the-chosen-day",
+   "instead": "tomboy",
+   "was": {
+    "venue": "Kairali",
+    "start": "2026-12-14T07:00:00+05:30"
+   },
+   "at": "2026-12-13T14:00:00+05:30",
+   "notice": "Tomboy is screened at Kairali at 07:00 AM on 14-12-2026 in place of The Chosen Day"
+  },
+  {
+   "id": "hope@1213-1800@nishagandhi",
+   "cancelled": true,
+   "slug": "hope",
+   "instead": "complaint-no-713317",
+   "was": {
+    "venue": "Nishagandhi",
+    "start": "2026-12-13T18:00:00+05:30"
+   },
+   "at": "2026-12-13T14:10:00+05:30",
+   "notice": "Complaint No. 713317 will be screened at Nishagandhi at 06:00PM on 13-12-2026 instead of Hope"
   }
  ]
 }
