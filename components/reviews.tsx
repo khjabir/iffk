@@ -29,7 +29,7 @@ const saveCount = (id: string, n: number) => {
   try { const all = JSON.parse(sessionStorage.getItem(COUNTS_KEY) || "{}"); all[id] = [n, Date.now()]; sessionStorage.setItem(COUNTS_KEY, JSON.stringify(all)); } catch {}
 };
 const Heart = ({ on }: { on: boolean }) => (
-  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round">
     <path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z" />
   </svg>
 );
@@ -168,7 +168,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
           <footer>
             <small>{when(r.ts)}{r.edited ? ", edited" : ""}</small>
             <button className={`likebtn press${liked[r.id] ? " on" : ""}`} aria-pressed={!!liked[r.id]} aria-label={liked[r.id] ? "Unlike this review" : "Like this review"} onClick={() => like(r)}>
-              <Heart on={!!liked[r.id]} />{(likeN[r.id] ?? r.likes ?? 0) > 0 && <span>{likeN[r.id] ?? r.likes}</span>}
+              <Heart on={!!liked[r.id]} /><span>{liked[r.id] ? "Liked" : "Like"}</span>{(likeN[r.id] ?? r.likes ?? 0) > 0 && <b>{likeN[r.id] ?? r.likes}</b>}
             </button>
             {reported.has(r.id) ? <small>Reported</small> : <button className="linkbtn press" style={{ fontWeight: 500, color: "var(--kasavu-faint)" }} onClick={() => report(r.id)}>Report</button>}
           </footer>

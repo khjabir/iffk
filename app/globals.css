@@ -1104,8 +1104,12 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .rvverified { background: rgba(76,183,255,.16); color: #8fd0ff; }
 /* like on a review: sits beside Report on the right */
 .areview footer { align-items: center; gap: 16px; }
-.likebtn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 4px; color: var(--kasavu-faint); font-size: 13.5px; font-weight: 600; }
-.likebtn.on { color: #ef7a6d; }
+/* the like button: a clear coral pill, filled once you've liked it */
+.likebtn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 11px; border-radius: 999px; border: 1.5px solid rgba(239,122,109,.6); background: rgba(239,122,109,.1); color: #ef7a6d; font-size: 14px; font-weight: 700; transition: background .15s, color .15s; }
+.likebtn b { margin-left: 2px; padding-left: 8px; border-left: 1px solid rgba(239,122,109,.45); font-variant-numeric: tabular-nums; }
+.likebtn.on { background: #ef7a6d; border-color: #ef7a6d; color: #2a0d08; }
+.likebtn.on b { border-left-color: rgba(42,13,8,.3); }
+.likebtn:active { transform: scale(.96); }
 .likebtn.on svg { animation: likepop .28s ease-out; }
 @keyframes likepop { 50% { transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .likebtn.on svg { animation: none; } }
