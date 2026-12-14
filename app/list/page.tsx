@@ -1,7 +1,7 @@
 "use client";
 import { fmtStars } from "@/lib/stars";
 import { useEffect, useState } from "react";
-import { BY_ID, dayLabel, festDay, screeningsOf, timeLabel } from "@/lib/schedule";
+import { BY_ID, cancelledOf, dayLabel, festDay, screeningsOf, timeLabel } from "@/lib/schedule";
 import { BY_SLUG, FILMS, SCHEDULE, fmtRuntime, origTitle } from "@/lib/data";
 import { Row, toast } from "@/components/ui";
 import { actions, useStore, orphans, type Pick } from "@/lib/store";
@@ -10,6 +10,7 @@ import { PickIcon } from "@/components/icons";
 import { StarPicker, rateFeedback } from "@/components/rate";
 import { HeaderActions } from "@/components/likes";
 import { GoingIcon, GoingView, useGoing } from "@/components/going";
+import type { Screening } from "@/lib/types";
 
 const TABS: { key: Pick; label: string; empty: string }[] = [
   { key: "must", label: "Must see", empty: "Films you won’t miss. Open any film and tap Must see on its ticket." },
@@ -19,12 +20,29 @@ const TABS: { key: Pick; label: string; empty: string }[] = [
 
 type View = Pick | "rated" | "going";
 
-/** Under a shortlisted film: the screening you're going to, or how many there are to choose from. */
+/**
+ * Under a shortlisted film: the screening you're going to, or what's still left to choose from.
+ * Only screenings that haven't started count, so a film whose shows are over says so instead of "pick one".
+ */
 function PlanLine({ slug, chosen }: { slug: string; chosen?: string }) {
+  const [now, setNow] = useState(0); // set after load: the page is prerendered, so "now" can't be part of the first render
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
   const s = chosen ? BY_ID[chosen] : undefined;
-  const n = screeningsOf(slug).length;
-  if (s) return <Link href={`/film/${slug}/`} className="planline going" prefetch={false}>Going: {dayLabel(festDay(s.start))}, {timeLabel(s.start)}, {s.venue}</Link>;
-  return <Link href={`/film/${slug}/`} className="planline" prefetch={false}>{n ? `${n} ${n === 1 ? "screening" : "screenings"}. Pick one` : "No screenings announced yet"}</Link>;
+  const all = screeningsOf(slug);
+  const left = now ? all.filter((o) => Date.parse(o.start) > now) : all;
+  const at = (o: Screening) => `${dayLabel(festDay(o.start))}, ${timeLabel(o.start)}, ${o.venue}`;
+  const href = `/film/${slug}/`;
+  if (s && (!now || Date.parse(s.start) > now)) return <Link href={href} className="planline going" prefetch={false}>Going: {at(s)}</Link>;
+  if (!all.length) return <Link href={href} className={`planline${cancelledOf(slug).length ? " over" : ""}`} prefetch={false}>{cancelledOf(slug).length ? "Its screening was cancelled" : "No screenings announced yet"}</Link>;
+  const passed = s ? `Your screening (${at(s)}) has passed. ` : "";
+  if (!left.length) return <Link href={href} className="planline over" prefetch={false}>{passed}{all.length === 1 ? "Its only screening is over" : `All ${all.length} screenings are over`}</Link>;
+  if (left.length === 1) return <Link href={href} className="planline last" prefetch={false}>{passed}{all.length === 1 ? "Only screening" : "Last chance"}: {at(left[0])}</Link>;
+  const gone = all.length - left.length;
+  return <Link href={href} className="planline" prefetch={false}>{passed}{gone ? `${left.length} screenings left` : `${left.length} screenings`}. Pick one</Link>;
 }
 const VIEWS: View[] = ["going", "must", "maybe", "seen", "rated"];
 

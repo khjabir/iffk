@@ -893,6 +893,8 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .planitem .row { border-bottom: 0; padding-bottom: 6px; }
 .planline { display: block; margin: 0 0 12px 78px; font-size: 13.5px; color: var(--kasavu-dim); text-decoration: none; }
 .planline.going { color: var(--ochre); font-weight: 600; }
+.planline.last { color: #ef9a6d; font-weight: 600; }
+.planline.over { color: var(--kasavu-faint); }
 
 /* schedule: search, filters and the searchable picker */
 .schedsearch { margin-top: 12px; }
