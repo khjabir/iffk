@@ -1185,3 +1185,17 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .howcalc summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
 .howcalc[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
 .howcalc p { font-size: 14.5px; line-height: 1.5; }
+
+/* admin: social media posts */
+.posts-grid { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 24px; align-items: start; margin-top: 12px; }
+@media (max-width: 760px) { .posts-grid { grid-template-columns: 1fr; } }
+.posts-controls { display: flex; flex-direction: column; gap: 8px; }
+.posts-controls > label { font-size: 13px; color: var(--kasavu-dim); margin-top: 8px; }
+.posts-controls .seg { margin: 0; }
+.posts-templates { display: flex; flex-wrap: wrap; gap: 6px; }
+.posts-templates .chip.on { background: var(--ochre); color: var(--ochre-ink); border-color: var(--ochre); }
+.posts-actions { display: flex; gap: 8px; margin-top: 14px; }
+.posts-preview { display: flex; justify-content: center; }
+.posts-preview canvas { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 30px rgba(0,0,0,.35); }
+.posts-preview.square canvas { max-width: 560px; }
+.posts-preview.story canvas { max-width: 380px; }

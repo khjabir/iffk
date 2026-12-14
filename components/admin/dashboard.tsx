@@ -3,6 +3,7 @@ import { fmtStars } from "@/lib/stars";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { PeopleTab } from "./people";
+import { PostsTab } from "./posts";
 import { BarList, Columns, Diverging, Funnel, Heatmap, Kpi, Legend, Limited, LineChart, Scatter, StackedColumns, ToneBar, fmt, pct } from "./charts";
 
 /* ---------------- types ---------------- */
@@ -111,7 +112,7 @@ const SORTS: { key: keyof FilmRow | "shortlist"; label: string }[] = [
   { key: "must", label: "Must see" }, { key: "seen", label: "Seen" }, { key: "skip", label: "Not interested" }, { key: "trailers", label: "Trailer plays" },
   { key: "avg", label: "Audience ★" }, { key: "reviews", label: "Reviews" }, { key: "shortlistRate", label: "Shortlist rate" },
 ];
-const TABS = ["Overview", "People", "Films", "Audience", "Reviews", "Feedback", "Safety & data"] as const;
+const TABS = ["Overview", "People", "Films", "Audience", "Reviews", "Feedback", "Posts", "Safety & data"] as const;
 type Tab = (typeof TABS)[number];
 const DAYNAMES = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
 const hour12 = (h: number) => `${((h + 11) % 12) + 1} ${h < 12 ? "am" : "pm"}`;
@@ -564,6 +565,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         {tab === "Audience" && audienceTab}
         {tab === "Reviews" && reviewsTab}
         {tab === "Feedback" && <FeedbackTab data={fb} H={H} onChange={load} />}
+        {tab === "Posts" && <PostsTab stats={s} />}
         {tab === "Safety & data" && dataTab}
       </div>
     </div>
