@@ -12,8 +12,9 @@ import { fmtOpen, reviewsOpenAt } from "@/lib/reviewwindow";
 import { TAGS_BY_STARS, TAG_INFO, extractTags } from "@/lib/tags";
 import { Sheet, toast } from "./ui";
 import { StarPicker, Stars, rateFeedback } from "./rate";
-import { fmtStars, starLabel } from "@/lib/stars";
+import { fmtStars } from "@/lib/stars";
 import { VerifiedTick } from "./verified";
+import { Avatar, when } from "./avatar";
 
 /** Review text with the suggested hashtags highlighted. */
 export function TagText({ text }: { text: string }) {
@@ -262,14 +263,16 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
 export function YourTake({ slug, title }: { slug: string; title: string }) {
   const e = useStore((s) => s.list[slug]);
   const mine = useStore((s) => s.me?.reviews?.[slug]);
+  const me = useStore((s) => s.me);
   const likes = useMyLikes().list.find((x) => mine?.id && x.id === mine.id)?.likes ?? 0;
   const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
   const stars = e?.stars ?? 0;
-  const text = e?.note || mine?.body || "";
   const seen = e?.pick === "seen";
   const sheet = <TakeSheet slug={slug} title={title} open={open} onClose={() => setOpen(false)} />;
 
-  if (!stars && !text && !mine) {
+  if (!stars && !e?.note && !mine) {
     return (
       <div className="take empty">
         <p>{seen ? "You’ve seen it. How was it?" : "Seen it? Rate it and share what you thought."}</p>
@@ -278,23 +281,55 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
       </div>
     );
   }
+
+  // Shown like any other review, as everyone else sees it, with "You" and your own Edit and Delete.
+  // A private rating or note (not posted) shows no verified or unverified tag: only you can see it.
+  const name = mine?.name || me?.name || me?.account?.name || "";
+  const shownStars = mine ? mine.stars : stars;
+  const text = mine ? mine.body : e?.note || "";
+  const status = mine?.status === "pending" ? "Waiting for a quick check before it appears" : mine?.status === "hidden" ? "Hidden by the organisers" : null;
+  const notes: string[] = [];
+  if (mine && stars > 0 && stars !== mine.stars) notes.push(`Your own rating is now ${fmtStars(stars)}★, but the review still shows ${fmtStars(mine.stars)}★${(mine.edits ?? 0) < 1 ? ": edit it to update" : ""}.`);
+  if (mine && e?.note && e.note.trim() !== mine.body.trim()) notes.push("You have changes that aren’t posted yet.");
+  if (mine?.verified === false && !me?.account) notes.push("Posted without signing in, so it isn’t counted in the score. Sign in with Google in your Profile and future reviews get the blue tick.");
+  const del = async () => {
+    setBusy(true);
+    const err = await deletePublicReview(slug);
+    setBusy(false); setConfirm(false);
+    toast(err ?? "Review deleted. Your rating and words are still saved privately on this device.");
+  };
   return (
-    <div className="take">
+    <article className={`areview mine${status ? " held" : ""}`} aria-label="Your review">
       <header>
-        <b>Your take</b>
-        <button className="linkbtn press" onClick={() => setOpen(true)}>Edit</button>
+        <Avatar name={name || "You"} seed={name || "you"} />
+        <span className="rvwho">
+          <b>{name || "You"}</b>
+          {mine && mine.verified !== false && <VerifiedTick />}
+          {mine?.verified === false && <span className="unverified" title="Posted without Google sign-in. Not counted in the review score.">Unverified</span>}
+          {name && <span className="you">You</span>}
+        </span>
+        {shownStars > 0 && <Stars value={shownStars} />}
       </header>
-      {stars > 0
-        ? <p className="take-stars"><Stars value={stars} /><span><b className="num">{fmtStars(stars)}</b> {starLabel(stars)}</span></p>
-        : <p className="take-stars"><button className="linkbtn press" onClick={() => setOpen(true)}>Add a rating</button></p>}
-      {text && <p className="take-text"><TagText text={text} /></p>}
-      <small className="take-vis">
-        {mine ? `Public review as ${mine.name}${mine.verified === false ? ", unverified (sign in with Google in your Profile to count it)" : ""}${mine.edits ? ", edited" : ""}${mine.status === "pending" ? ", waiting for a quick check before it appears" : mine.status === "hidden" ? ", hidden by the organisers" : ""}` : "Only you can see this"}
-        {mine && stars > 0 && stars !== mine.stars ? `. Your public review still shows ${fmtStars(mine.stars)}★${(mine.edits ?? 0) < 1 ? "; edit it to update" : ""}` : ""}
-        {mine && e?.note && e.note.trim() !== mine.body.trim() ? ". You have changes that aren’t posted yet." : ""}
-      </small>
-      {likes > 0 && <Link href="/likes/" prefetch={false} className="take-likes press"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z" /></svg>{likes} {likes === 1 ? "person likes" : "people like"} your review</Link>}
+      {text
+        ? <p><TagText text={text} /></p>
+        : <p className="mine-add"><button className="linkbtn press" onClick={() => setOpen(true)}>{shownStars ? "Add a few words" : "Add a rating"}</button></p>}
+      <footer>
+        <small className={status ? "mine-status" : undefined}>{status ?? (mine ? `${when(mine.ts)}${mine.edits ? ", edited" : ""}` : "Only you can see this")}</small>
+        {likes > 0 && <Link href="/likes/" prefetch={false} className="mine-likes press" aria-label={`${likes} ${likes === 1 ? "like" : "likes"} on your review`}><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z" /></svg>{likes}</Link>}
+        <span className="mine-acts">
+          <button className="linkbtn press" onClick={() => setOpen(true)}>Edit</button>
+          {mine && <button className="linkbtn press danger" onClick={() => setConfirm(true)}>Delete</button>}
+        </span>
+      </footer>
+      {notes.length > 0 && <p className="note mine-note">{notes.join(" ")}</p>}
       {sheet}
-    </div>
+      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Delete this review?">
+        <div style={{ padding: "0 var(--pad)" }} className="reviewform">
+          <p style={{ color: "var(--kasavu-dim)" }}>Your review of {title} will be removed for everyone. Your rating and words stay on this device as a private note. If you post it again later, that counts as your one edit.</p>
+          <button className="btn primary block press danger" disabled={busy} onClick={del}>{busy ? "Deleting…" : "Delete review"}</button>
+          <button className="btn quiet block press" style={{ marginTop: 8 }} onClick={() => setConfirm(false)}>Keep it</button>
+        </div>
+      </Sheet>
+    </article>
   );
 }

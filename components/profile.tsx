@@ -9,6 +9,7 @@ import { deletePublicReview } from "@/lib/myreviews";
 import { Sheet, toast } from "./ui";
 import { GoogleButton, signOut, syncReviewer } from "./google";
 import { TagText } from "./take";
+import { VerifiedTick } from "./verified";
 import { useMyLikes } from "@/lib/likes";
 
 /** Round avatar with the person's initial; links to the profile page. */
@@ -151,8 +152,9 @@ export function ReviewerSection({ google }: { google: string | null }) {
 const NO_REVIEWS: Record<string, MyReview> = {};
 
 /** Your public reviews, newest first, each with Edit (opens the film) and Delete. */
-export function MyReviews() {
-  const stored = useStore((s) => s.me?.reviews); // select the stored object itself (a new {} each read would re-render forever)
+export function MyReviews({ google }: { google?: string | null }) {
+  const stored = useStore((s) => s.me?.reviews);
+  const signedIn = useStore((s) => !!s.me?.account); // select the stored object itself (a new {} each read would re-render forever)
   const reviews = stored ?? NO_REVIEWS;
   const [confirmSlug, setConfirmSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -170,6 +172,16 @@ export function MyReviews() {
   return (
     <>
       <h2 className="group-title">Your reviews{list.length ? ` (${list.length})` : ""}</h2>
+      {google && !signedIn && (
+        <div className="verify-nudge">
+          <VerifiedTick size={22} label="Verified" />
+          <div>
+            <b>Get the blue tick on your reviews</b>
+            <p>Sign in with Google and your reviews show a verified tick, count towards each film’s score, and stay yours on every phone.{list.some(([, r]) => r.verified === false) ? " Reviews you’ve already posted without signing in stay unverified." : ""}</p>
+            <button className="btn quiet press" onClick={() => document.getElementById("account")?.scrollIntoView({ behavior: "smooth", block: "center" })}>Sign in with Google</button>
+          </div>
+        </div>
+      )}
       {!list.length ? (
         <p className="note" style={{ padding: "0 var(--pad)" }}>Reviews you share appear here. Open a film you’ve seen and tap Rate &amp; review.</p>
       ) : (
@@ -177,7 +189,10 @@ export function MyReviews() {
           {list.map(([slug, r]) => (
             <div key={slug} className="myreview">
               <div className="myreview-top">
-                <Link href={`/film/${slug}/`} prefetch={false}><b>{BY_SLUG[slug]?.t ?? slug}</b></Link>
+                <span className="myreview-title">
+                  <Link href={`/film/${slug}/`} prefetch={false}><b>{BY_SLUG[slug]?.t ?? slug}</b></Link>
+                  {r.verified === false ? <span className="unverified" title="Posted without Google sign-in. Not counted in the review score.">Unverified</span> : <VerifiedTick size={15} />}
+                </span>
                 <Stars value={r.stars} />
               </div>
               {!!r.edits && <small className="myreview-meta">Edited</small>}

@@ -168,7 +168,7 @@ export default function Profile() {
       {backend?.on && <ReviewerSection google={backend.google} />}
       {backend?.on && (
         <div id="reviews">
-          <MyReviews />
+          <MyReviews google={backend.google} />
         </div>
       )}
 

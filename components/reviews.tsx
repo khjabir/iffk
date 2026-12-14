@@ -6,6 +6,8 @@ import { actions, useStore } from "@/lib/store";
 import { backendEnabled, backendStatus, deviceId } from "@/lib/track";
 import { toast } from "./ui";
 import { TagText, YourTake } from "./take";
+import { Avatar, when } from "./avatar";
+export { Avatar } from "./avatar";
 import { VerifiedTick } from "./verified";
 
 type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean; rid?: string; likes?: number };
@@ -36,22 +38,6 @@ const Heart = ({ on }: { on: boolean }) => (
 type Data = { enabled: boolean; audience?: { count: number; avg: number | null; dist: number[]; unverified?: number }; reviews?: Review[]; tags?: { tag: string; n: number; tone: string }[]; app?: { count: number; avg: number } | null };
 
 /** A round avatar with the reviewer's first letter; its colour is fixed per reviewer, so the same person looks the same everywhere. */
-const TINTS = ["#e2a43a", "#9fd0ab", "#e3a197", "#9fb8e0", "#d6b3e6", "#e8c97a", "#8fd3cf"];
-export function Avatar({ name, seed, size = 30 }: { name: string; seed: string; size?: number }) {
-  let h = 0;
-  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const letter = [...name.trim()][0]?.toUpperCase() || "?";
-  return <span className="ravatar" aria-hidden style={{ width: size, height: size, fontSize: size * 0.46, color: TINTS[h % TINTS.length] }}>{letter}</span>;
-}
-
-const when = (iso: string) => {
-  const d = new Date(iso);
-  const days = Math.floor((Date.now() - d.getTime()) / 86400000);
-  if (days < 1) return "today";
-  if (days < 2) return "yesterday";
-  if (days < 7) return `${days} days ago`;
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
-};
 
 /**
  * "IFFK audience" block on the film page: the score and spread from festival-goers' public reviews, your own take,
