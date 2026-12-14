@@ -1854,8 +1854,8 @@
    "start": "2026-12-14T18:00:00+05:30"
   },
   {
-   "id": "ashes-and-diamonds@1214-1800@kalabhavan",
-   "slug": "ashes-and-diamonds",
+   "id": "special-friend@1214-1800@kalabhavan",
+   "slug": "special-friend",
    "venue": "Kalabhavan",
    "start": "2026-12-14T18:00:00+05:30"
   },
@@ -3999,6 +3999,18 @@
    },
    "at": "2026-12-13T14:10:00+05:30",
    "notice": "Complaint No. 713317 will be screened at Nishagandhi at 06:00PM on 13-12-2026 instead of Hope"
+  },
+  {
+   "id": "ashes-and-diamonds@1214-1800@kalabhavan",
+   "cancelled": true,
+   "slug": "ashes-and-diamonds",
+   "instead": "special-friend",
+   "was": {
+    "venue": "Kalabhavan",
+    "start": "2026-12-14T18:00:00+05:30"
+   },
+   "at": "2026-12-14T16:45:00+05:30",
+   "notice": "Special Friend will be screened at Kalabhavan at 06:00PM on 14-12-2026 instead of Ashes and Diamonds"
   }
  ]
 }

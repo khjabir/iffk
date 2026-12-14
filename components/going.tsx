@@ -10,6 +10,7 @@ import { SeqDots } from "./seqdots";
 import { StarPicker, rateFeedback } from "./rate";
 import type { Screening } from "@/lib/types";
 import { MovedTag } from "./moved";
+import { TakeSheet } from "./take";
 
 export const GoingIcon = ({ size = 14 }: { size?: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -133,6 +134,9 @@ function GoingSlot({ item: { slug, s }, now, chosen, learning }: { item: Item; n
   const reserved = e?.reserved === sid(s);
   const later = missed ? screeningsOf(slug).filter((o) => sid(o) !== sid(s) && Date.parse(o.start) > now) : [];
   const cl = over ? [] : clashesWith(s, chosen);
+  // rating a show you've just seen opens the review sheet (the rating is already saved; writing is optional)
+  const mine = useStore((st) => st.me?.reviews?.[slug]);
+  const [take, setTake] = useState(false);
 
   return (
     <div className={`slot going${over ? " over" : ""}${missed ? " missed" : ""}${reserved ? " reserved" : ""}`}>
@@ -177,7 +181,12 @@ function GoingSlot({ item: { slug, s }, now, chosen, learning }: { item: Item; n
       )}
       {over && seen && (
         <div className="gask">
-          <StarPicker value={e?.stars} size={22} onChange={(n) => { actions.setStars(slug, n); toast(rateFeedback(n, learning)); }} />
+          <StarPicker value={e?.stars} size={22} onChange={(n) => {
+            const first = !e?.stars && !e?.note?.trim() && !mine; // only the first rating asks for words; changing stars later doesn't
+            actions.setStars(slug, n);
+            if (first) setTake(true); else toast(rateFeedback(n, learning));
+          }} />
+          <TakeSheet slug={slug} title={f.t} open={take} onClose={() => setTake(false)} />
         </div>
       )}
       {over && missed && (
