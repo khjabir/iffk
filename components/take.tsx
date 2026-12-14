@@ -15,6 +15,7 @@ import { StarPicker, Stars, rateFeedback } from "./rate";
 import { fmtStars } from "@/lib/stars";
 import { VerifiedTick } from "./verified";
 import { Avatar, photoSrc, when } from "./avatar";
+import { ShareReviewSheet } from "./sharereview";
 
 /** Review text with the suggested hashtags highlighted. */
 export function TagText({ text }: { text: string }) {
@@ -267,6 +268,7 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
   const likes = useMyLikes().list.find((x) => mine?.id && x.id === mine.id)?.likes ?? 0;
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [busy, setBusy] = useState(false);
   const stars = e?.stars ?? 0;
   const seen = e?.pick === "seen";
@@ -317,12 +319,14 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
         <small className={status ? "mine-status" : undefined}>{status ?? (mine ? `${when(mine.ts)}${mine.edits ? ", edited" : ""}` : "Only you can see this")}</small>
         {likes > 0 && <Link href="/likes/" prefetch={false} className="mine-likes press" aria-label={`${likes} ${likes === 1 ? "like" : "likes"} on your review`}><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z" /></svg>{likes}</Link>}
         <span className="mine-acts">
+          {(shownStars > 0 || !!text) && <button className="linkbtn press" onClick={() => setSharing(true)}>Share</button>}
           <button className="linkbtn press" onClick={() => setOpen(true)}>Edit</button>
           {mine && <button className="linkbtn press danger" onClick={() => setConfirm(true)}>Delete</button>}
         </span>
       </footer>
       {notes.length > 0 && <p className="note mine-note">{notes.join(" ")}</p>}
       {sheet}
+      <ShareReviewSheet slug={slug} open={sharing} onClose={() => setSharing(false)} />
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Delete this review?">
         <div style={{ padding: "0 var(--pad)" }} className="reviewform">
           <p style={{ color: "var(--kasavu-dim)" }}>Your review of {title} will be removed for everyone. Your rating and words stay on this device as a private note. If you post it again later, that counts as your one edit.</p>

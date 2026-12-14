@@ -1199,3 +1199,23 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .posts-preview canvas { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 30px rgba(0,0,0,.35); }
 .posts-preview.square canvas { max-width: 560px; }
 .posts-preview.story canvas { max-width: 380px; }
+
+/* share your review as a picture */
+.sharecard { padding: 0 var(--pad) 8px; display: flex; flex-direction: column; gap: 12px; }
+.sharecard-preview { display: flex; justify-content: center; }
+.sharecard-preview canvas { height: auto; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.4); background: var(--deep); }
+.sharecard-preview.story canvas { width: min(100%, calc(40vh * 9 / 16)); aspect-ratio: 9 / 16; }
+.sharecard-preview.post canvas { width: min(100%, calc(40vh * 4 / 5)); aspect-ratio: 4 / 5; }
+.sharecard .seg { margin: 0 auto; }
+.sharecard .seg button { min-width: 96px; }
+.sharecard-label { font-size: 13px; color: var(--kasavu-dim); margin-bottom: -6px; }
+.sharecard-line { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(239,230,207,.07); color: var(--kasavu); font: inherit; font-size: 15px; line-height: 1.4; resize: none; }
+.sharecard-choices { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
+.sharecard-choices::-webkit-scrollbar { display: none; }
+.sharecard-choices .chip { flex: none; max-width: 75vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sharecard-choices .chip.on { background: var(--ochre); color: var(--ochre-ink); border-color: var(--ochre); }
+.sharecard-toggle { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.sharecard-toggle input { width: 18px; height: 18px; accent-color: var(--ochre); }
+.sharecard-more { display: flex; gap: 8px; }
+.sharecard-more .btn { flex: 1; height: 42px; font-size: 14px; padding: 0 12px; }
+.sharecard .note { margin: 0; }

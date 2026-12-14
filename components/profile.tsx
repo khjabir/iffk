@@ -13,6 +13,7 @@ import { VerifiedTick } from "./verified";
 import { useMyLikes } from "@/lib/likes";
 import { squarePhoto } from "@/lib/photo";
 import { photoSrc } from "./avatar";
+import { ShareReviewSheet } from "./sharereview";
 
 /** Round avatar with the person's initial; links to the profile page. */
 export function ProfileButton({ size = 38 }: { size?: number }) {
@@ -217,6 +218,8 @@ export function MyReviews({ google }: { google?: string | null }) {
   const signedIn = useStore((s) => !!s.me?.account); // select the stored object itself (a new {} each read would re-render forever)
   const reviews = stored ?? NO_REVIEWS;
   const [confirmSlug, setConfirmSlug] = useState<string | null>(null);
+  const [shareSlug, setShareSlug] = useState<string | null>(null);
+  const [shareOpen, setShareOpen] = useState(false); // kept apart from the slug so the sheet can slide away with its content
   const [busy, setBusy] = useState(false);
   const list = Object.entries(reviews).sort((a, b) => b[1].ts - a[1].ts);
   // the latest few, so the rest of Profile stays within reach; "Show all" (or arriving from the Reviews count) opens the rest
@@ -268,6 +271,7 @@ export function MyReviews({ google }: { google?: string | null }) {
               <div className="myreview-actions">
                 {likesOn(r.id) > 0 && <Link href="/likes/" prefetch={false} className="myreview-likes press" aria-label={`${likesOn(r.id)} likes`}><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden><path d="M12 20.5s-7.5-4.4-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.2-7.5 10.2z" /></svg>{likesOn(r.id)}</Link>}
                 {(r.edits ?? 0) < 1 ? <Link href={`/film/${slug}/`} prefetch={false} className="linkbtn press">Edit</Link> : <span className="myreview-meta">Edited once, which is the limit</span>}
+                <button className="linkbtn press" onClick={() => { setShareSlug(slug); setShareOpen(true); }}>Share</button>
                 <button className="linkbtn press danger" onClick={() => setConfirmSlug(slug)}>Delete</button>
               </div>
               </div>
@@ -278,6 +282,7 @@ export function MyReviews({ google }: { google?: string | null }) {
           )}
         </div>
       )}
+      {shareSlug && <ShareReviewSheet slug={shareSlug} open={shareOpen} onClose={() => setShareOpen(false)} />}
       <Sheet open={!!confirmSlug} onClose={() => setConfirmSlug(null)} title="Delete this review?">
         <div style={{ padding: "0 var(--pad)" }} className="reviewform">
           <p style={{ color: "var(--kasavu-dim)" }}>Your review of {confirmSlug ? BY_SLUG[confirmSlug]?.t ?? confirmSlug : ""} will be removed for everyone. Your rating and words stay on this device as a private note. If you post it again later, that counts as your one edit.</p>
