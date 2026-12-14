@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BY_ID, VENUES, clashesWith, dayLabel, dayLong, endOf, festDay, isAfterMidnight, screeningsOf, shortDate, sid, timeLabel, todayFestDay } from "@/lib/schedule";
+import { AROUND_MS, BY_ID, SCREENINGS, VENUES, clashesWith, dayLabel, dayLong, endOf, festDay, isAfterMidnight, screeningsIn, screeningsOf, shortDate, sid, timeLabel, todayFestDay, windowHref, type TimeWindow } from "@/lib/schedule";
 import { BY_SLUG, fmtRuntime, origTitle } from "@/lib/data";
 import { actions, useStore } from "@/lib/store";
 import { Poster, toast } from "./ui";
@@ -62,6 +62,16 @@ export function GoingView() {
   const reservedN = items.filter(isReserved).length;
   const shown = toReserve ? unreserved : hidePast ? items.filter((x) => !past.includes(x)) : items;
   const days = [...new Set(shown.map((x) => festDay(x.s.start)))];
+  // days before today start folded (tap to open); the choice is kept while you move around the app
+  const today = now ? todayFestDay(now) : null;
+  const [folded, setFolded] = useState<Record<string, boolean>>({});
+  useEffect(() => { try { setFolded(JSON.parse(sessionStorage.getItem(FOLD_KEY) || "{}")); } catch {} }, []);
+  const isFolded = (d: string) => folded[d] ?? (!!today && d < today);
+  const toggleDay = (d: string) => {
+    const next = { ...folded, [d]: !isFolded(d) };
+    setFolded(next);
+    try { sessionStorage.setItem(FOLD_KEY, JSON.stringify(next)); } catch {}
+  };
   // open at today: once, when the plan first shows (later days start below the fold during the festival)
   const scrolled = useRef(false);
   useEffect(() => {
@@ -109,15 +119,73 @@ export function GoingView() {
       {toReserve && (
         <p className="note goinghead">{unreserved.length ? "Reserve these in the official IFFK app, then tap Reserved on each one here." : "Every upcoming screening has a seat. Nice planning!"}</p>
       )}
-      {days.map((d) => (
-        <section key={d} className="goingday" id={`plan-${d}`}>
-          <h3>{dayLong(d)}</h3>
-          {shown.filter((x) => festDay(x.s.start) === d).map((x) => (
-            <GoingSlot key={x.slug} item={x} now={now} chosen={chosen} learning={learning} />
-          ))}
-        </section>
-      ))}
+      {days.map((d) => {
+        const dayItems = shown.filter((x) => festDay(x.s.start) === d);
+        const shut = isFolded(d);
+        const seenN = dayItems.filter((x) => list[x.slug]?.pick === "seen").length;
+        const gaps = toReserve ? [] : freeTime(d, items.filter((x) => festDay(x.s.start) === d), now);
+        return (
+          <section key={d} className={`goingday${shut ? " shut" : ""}`} id={`plan-${d}`}>
+            <h3>
+              <button className="dayfold press" aria-expanded={!shut} onClick={() => toggleDay(d)}>
+                <span>{dayLong(d)}</span>
+                <small>{shut ? `${dayItems.length} ${dayItems.length === 1 ? "screening" : "screenings"}${seenN ? `, ${seenN} seen` : ""}` : ""}</small>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            </h3>
+            {!shut && dayItems.map((x) => (
+              <div key={x.slug}>
+                <GapChip day={d} gap={gaps.find((g) => g.before === x.slug)} />
+                <GoingSlot item={x} now={now} chosen={chosen} learning={learning} />
+              </div>
+            ))}
+            {!shut && <GapChip day={d} gap={gaps.find((g) => g.before === null)} />}
+          </section>
+        );
+      })}
     </>
+  );
+}
+
+const FOLD_KEY = "iffk26.planFold";
+
+type Gap = { w: TimeWindow; n: number; before: string | null; kind: "first" | "between" | "last" };
+/**
+ * Free time on a day of your plan where at least one film fits: before your first show, between shows, after the last.
+ * Counts the screenings that start and finish inside it (endOf allows 15 minutes to walk over), not yet started.
+ */
+function freeTime(day: string, planned: Item[], now: number): Gap[] {
+  const dayAll = SCREENINGS.filter((s) => festDay(s.start) === day);
+  if (!dayAll.length) return [];
+  const mine = [...planned].sort((a, b) => a.s.start.localeCompare(b.s.start));
+  const skip = new Set(mine.map((x) => x.slug));
+  const dayStart = Date.parse(dayAll[0].start), dayEnd = Math.max(...dayAll.map(endOf));
+  const edges: { from: number; to: number; before: string | null; kind: Gap["kind"] }[] = [];
+  let from = dayStart;
+  for (const x of mine) {
+    edges.push({ from, to: Date.parse(x.s.start), before: x.slug, kind: edges.length ? "between" : "first" }); // a film fits if it ends (plus the walk) before this show
+    from = Math.max(from, endOf(x.s)); // endOf already allows 15 minutes to get out and over
+  }
+  edges.push({ from, to: dayEnd, before: null, kind: "last" });
+  const out: Gap[] = [];
+  for (const g of edges) {
+    const w = { from: Math.max(g.from, now || 0), to: g.to, fit: true };
+    if (w.to - w.from < 60 * 60_000) continue;
+    const n = screeningsIn(day, w, skip).length;
+    if (n) out.push({ w, n, before: g.before, kind: g.kind });
+  }
+  return out;
+}
+
+function GapChip({ day, gap }: { day: string; gap?: Gap }) {
+  if (!gap) return null;
+  const t = (ms: number) => timeLabel(new Date(ms).toISOString());
+  return (
+    <Link href={windowHref(day, gap.w)} prefetch={false} className="gapchip press">
+      <span className="gapchip-t">{gap.kind === "first" ? `Free until ${t(gap.w.to)}` : gap.kind === "last" ? `Free from ${t(gap.w.from)}` : `Free ${t(gap.w.from)} – ${t(gap.w.to)}`}</span>
+      <span className="gapchip-n">{gap.n} {gap.n === 1 ? "film fits" : "films fit"}</span>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
+    </Link>
   );
 }
 
@@ -137,6 +205,10 @@ function GoingSlot({ item: { slug, s }, now, chosen, learning }: { item: Item; n
   // rating a show you've just seen opens the review sheet (the rating is already saved; writing is optional)
   const mine = useStore((st) => st.me?.reviews?.[slug]);
   const [take, setTake] = useState(false);
+  // other films starting around the same time: a way to swap this one for something else
+  const st0 = Date.parse(s.start);
+  const around: TimeWindow = { from: Math.max(st0 - AROUND_MS, now || 0), to: st0 + AROUND_MS, fit: false };
+  const others = started ? 0 : screeningsIn(festDay(s.start), around, new Set([slug])).length;
 
   return (
     <div className={`slot going${over ? " over" : ""}${missed ? " missed" : ""}${reserved ? " reserved" : ""}`}>
@@ -169,6 +241,11 @@ function GoingSlot({ item: { slug, s }, now, chosen, learning }: { item: Item; n
             onClick={() => { actions.setReserved(slug, !reserved); toast(reserved ? "Marked as not reserved" : "Seat reserved. See you there!"); }}>
             {reserved ? <><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>Reserved</> : "Mark as reserved"}
           </button>
+          {others > 0 && (
+            <Link href={windowHref(festDay(s.start), around)} prefetch={false} className="chip press alsochip">
+              {others} other {others === 1 ? "film" : "films"} around {timeLabel(s.start)}
+            </Link>
+          )}
         </div>
       )}
       {started && reserved && !over && <div className="gask"><span className="gstate seen">Seat reserved</span></div>}

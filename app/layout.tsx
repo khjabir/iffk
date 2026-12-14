@@ -10,6 +10,7 @@ import { moveScript } from "@/lib/move";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, KEYWORDS } from "@/lib/site";
 import { ScheduleChangeNotice } from "@/components/moved";
 import { Updater } from "@/components/updater";
+import { RailMemory } from "@/components/railmemory";
 
 const verification: Metadata["verification"] = {
   ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MoveNotice />
         <ScheduleChangeNotice />
         <Updater />
+        <RailMemory />
       </body>
     </html>
   );

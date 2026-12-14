@@ -3,7 +3,7 @@ import Link from "next/link";
 import { promptInstall, useInstall } from "@/lib/install";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SCHEDULE, BY_SLUG, FILMS, fmtRuntime, origTitle } from "@/lib/data";
-import { SCREENINGS, VENUES, clashesWith, dayLabel, festDay, isAfterMidnight, shortDate, sid, timeLabel, todayFestDay } from "@/lib/schedule";
+import { SCREENINGS, VENUES, clashesWith, dayLabel, festDay, festTime, inWindow, isAfterMidnight, shortDate, sid, timeLabel, todayFestDay, type TimeWindow } from "@/lib/schedule";
 import { actions, getState, useStore } from "@/lib/store";
 import { track } from "@/lib/track";
 import { Poster, toast } from "@/components/ui";
@@ -115,15 +115,22 @@ export default function SchedulePage() {
     return Math.max(GOOD_MATCH, all[Math.floor(all.length * TOP_SHARE)] ?? GOOD_MATCH);
   }, [matchOn, score]);
   const [hidePast, setHidePast] = useState(true);
+  // a time window from My plan's chips (?from=14:00&to=17:30, &fit=1 for "films that fit this gap")
+  const [win, setWin] = useState<TimeWindow | null>(null);
+  const winRef = useRef<TimeWindow | null>(null);
   const days = useMemo(() => [...new Set(SCREENINGS.map((s) => festDay(s.start)))], []);
   const [day, setDayState] = useState(days[0]);
   const [now, setNow] = useState(0);
   // open on today during the festival, and remember the day in the address so Back returns to it
   useEffect(() => {
     setNow(Date.now());
-    const q = new URLSearchParams(location.search).get("day");
+    const sp = new URLSearchParams(location.search);
+    const q = sp.get("day");
     const t = todayFestDay();
-    setDayState(q && days.includes(q) ? q : t ?? days[0]);
+    const d = q && days.includes(q) ? q : t ?? days[0];
+    setDayState(d);
+    const from = festTime(d, sp.get("from") ?? ""), to = festTime(d, sp.get("to") ?? "");
+    if (from != null && to != null && to > from) { winRef.current = { from, to, fit: sp.get("fit") === "1" }; setWin(winRef.current); setHidePast(false); }
   }, [days]);
   // Which tab a day opens on: Everything if you prefer it, or if none of your films screen that day; otherwise My films.
   useEffect(() => {
@@ -131,7 +138,7 @@ export default function SchedulePage() {
     if (p === null) { try { const v = localStorage.getItem(TAB_KEY); p = v === "mine" || v === "all" ? v : null; } catch {} if (p) setPref(p); }
     const saved = getState().list; // read the saved list directly: on the first render the page hasn't loaded it yet
     const hasMine = SCREENINGS.some((s) => festDay(s.start) === day && isMine(saved, s));
-    setMineState(p !== "all" && hasMine);
+    setMineState(p !== "all" && hasMine && !winRef.current); // a time window looks at everything on at that time
     // only when the day changes: adding a film while browsing Everything mustn't switch tabs under you
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [day]);
@@ -145,6 +152,7 @@ export default function SchedulePage() {
   }, [day]);
   const setDay = (d: string) => {
     setDayState(d);
+    winRef.current = null; setWin(null);
     try { history.replaceState(history.state, "", `/schedule/?day=${d}`); } catch {}
   };
 
@@ -190,8 +198,8 @@ export default function SchedulePage() {
   const dayAll = SCREENINGS.filter((s) => festDay(s.start) === day);
   const shown = dayAll.filter((s) => atPlace(s.venue) && notOver(s.start) && inWhen(s.start) && matchesQ(s) &&
     (!section || BY_SLUG[s.slug]?.sec === section) && (!forYou || suits(s)) &&
-    (!mineOnly || chosen.has(sid(s)) || isMine(list, s)));
-  const events = mineOnly || qn || section ? [] : (SCHEDULE.events ?? []).filter((e) => festDay(e.start) === day && atPlace(e.venue) && notOver(e.start) && inWhen(e.start));
+    (!mineOnly || chosen.has(sid(s)) || isMine(list, s)) && (!win || inWindow(s, win)));
+  const events = mineOnly || qn || section || win ? [] : (SCHEDULE.events ?? []).filter((e) => festDay(e.start) === day && atPlace(e.venue) && notOver(e.start) && inWhen(e.start));
   const filtered = !!(qn || when || section || place || forYou);
   const clearAll = () => { setQ(""); setWhen(""); setSection(""); setPlace(""); setForYou(false); };
   // picker options, with how many screenings each has on this day
@@ -241,6 +249,12 @@ export default function SchedulePage() {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Film, director, country…" enterKeyHint="search" autoCorrect="off" autoCapitalize="off" spellCheck={false} />
         {q && <button aria-label="Clear search" onClick={() => setQ("")} style={{ width: 20, height: 20, color: "var(--kasavu-dim)" }}><I.x /></button>}
       </label>
+      {win && (
+        <div className="winbar">
+          <span>{win.fit ? "Films that fit" : "Starting"} {timeLabel(new Date(win.from).toISOString())} – {timeLabel(new Date(win.to).toISOString())}</span>
+          <button className="linkbtn press" onClick={() => { winRef.current = null; setWin(null); try { history.replaceState(history.state, "", `/schedule/?day=${day}`); } catch {} }}>Show the whole day</button>
+        </div>
+      )}
       <div className="chips ui schedfilters">
         {matchOn && (
           <button className={`chip press foryou ${forYou ? "on" : ""}`} aria-pressed={forYou} onClick={() => setForYou(!forYou)} title="Films that match your taste, plus the ones on your list">

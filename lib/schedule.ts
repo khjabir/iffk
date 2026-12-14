@@ -56,3 +56,27 @@ export function todayFestDay(at = Date.now()) {
   const d = fest !== calendar && SCREENINGS.some((s) => festDay(s.start) === fest && endOf(s) > at) ? fest : calendar;
   return SCREENINGS.some((s) => festDay(s.start) === d) ? d : null;
 }
+
+/* ---------------- time windows (My plan's "free time" and "other films at this time" chips) ---------------- */
+/** "14:05" in IST for a moment. */
+const hhmm = (ms: number) => new Date(ms + 5.5 * 3600_000).toISOString().slice(11, 16);
+/** The moment for "14:05" on a festival day: times before 5 AM belong to the night after (the late shows). */
+export function festTime(day: string, t: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(t);
+  if (!m) return null;
+  const h = Number(m[1]), min = Number(m[2]);
+  if (h > 23 || min > 59) return null;
+  return Date.parse(`${day}T${String(h).padStart(2, "0")}:${m[2]}:00+05:30`) + (h < 5 ? 86400_000 : 0);
+}
+/** A window on a festival day: `fit` = films that start and finish inside it; otherwise films that start inside it. */
+export type TimeWindow = { from: number; to: number; fit: boolean };
+export const windowHref = (day: string, w: TimeWindow) => `/schedule/?day=${day}&from=${hhmm(w.from)}&to=${hhmm(w.to)}${w.fit ? "&fit=1" : ""}`;
+export const inWindow = (s: Screening, w: TimeWindow) => {
+  const st = Date.parse(s.start);
+  return w.fit ? st >= w.from && endOf(s) <= w.to : st >= w.from && st <= w.to;
+};
+/** Screenings of a festival day inside a window (optionally leaving some films out). */
+export const screeningsIn = (day: string, w: TimeWindow, skip: Set<string> = new Set()) =>
+  SCREENINGS.filter((s) => festDay(s.start) === day && !skip.has(s.slug) && inWindow(s, w));
+/** "Other films around this one": anything starting up to 45 minutes either side. */
+export const AROUND_MS = 45 * 60_000;

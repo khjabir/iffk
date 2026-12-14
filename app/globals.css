@@ -1006,6 +1006,22 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .goinghead { padding: 12px var(--pad) 2px; }
 .goinghead .clashcount { color: #ff9e8f; }
 .goingday h3 { font-family: var(--serif); font-weight: 400; font-size: 19px; padding: 18px var(--pad) 6px; border-bottom: 1px solid var(--line); }
+/* each day folds; days before today start folded */
+.goingday h3 { padding: 0; }
+.dayfold { display: flex; align-items: center; gap: 10px; width: 100%; padding: 18px var(--pad) 8px; text-align: left; font: inherit; color: inherit; }
+.dayfold span { flex: 1; min-width: 0; }
+.dayfold small { font-family: var(--sans, inherit); font-size: 13px; color: var(--kasavu-faint); }
+.dayfold svg { flex: none; color: var(--kasavu-faint); transition: transform .2s; }
+.goingday.shut .dayfold svg { transform: rotate(-90deg); }
+.goingday.shut .dayfold { color: var(--kasavu-dim); }
+/* free time between your shows: opens the schedule at that time */
+.gapchip { display: flex; align-items: center; gap: 10px; margin: 8px var(--pad); padding: 9px 12px; border-radius: 12px; border: 1px dashed rgba(226,164,58,.5); color: var(--ochre); font-size: 14px; }
+.gapchip-t { font-weight: 600; }
+.gapchip-n { flex: 1; color: var(--kasavu-dim); font-size: 13px; }
+.alsochip { color: var(--kasavu-dim); }
+/* schedule opened from a My plan chip: the time window it's showing */
+.winbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px var(--pad) 0; padding: 10px 12px; border-radius: 12px; background: rgba(226,164,58,.1); border: 1px solid rgba(226,164,58,.35); color: var(--ochre); font-weight: 600; font-size: 14px; }
+.winbar .linkbtn { font-size: 13.5px; white-space: nowrap; }
 .slot.over:not(.missed) { background: rgba(239,230,207,.03); }
 .slot.missed > div:not(.gask) { opacity: .6; }
 .gstate { font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
