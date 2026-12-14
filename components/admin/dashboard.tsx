@@ -23,7 +23,7 @@ type Stats = {
   ratingDist: { stars: number; n: number }[];
   taste: Record<string, { value: string; love: number; avoid: number }[]>;
   prefs: Record<string, Record<string, number>>;
-  reviewers: { who: string; who_full: string; name: string; renamed: number; verified: boolean; email: string | null; reviews: number; avg: number; last: string; hidden: number; samePhone: number; sameNetwork: number }[];
+  reviewers: { who: string; who_full: string; name: string; renamed: number; verified: boolean; email: string | null; reviews: number; avg: number; last: string; hidden: number; samePhone: number; sameNetwork: number; photo?: string | null; rid?: string | null }[];
   tags: {
     top: (TagRow & { films: number; avgStars: number | null })[];
     films: { slug: string; title: string; total: number; positive: number; mixed: number; negative: number; top: TagRow[] }[];
@@ -457,12 +457,14 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
               <tbody>
                 {s.reviewers.slice(0, revLimit).map((r) => (
                   <tr key={r.who}>
-                    <td>{r.name}</td><td><code>{r.who}</code></td><td>{r.verified ? (r.email ?? "Google") : "Phone only"}</td><td>{fmt(r.reviews)}</td><td>{fmt(r.avg, 1)}</td><td>{fmt(r.hidden)}</td>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <td>{r.photo && r.rid ? <img src={`/api/avatar/?id=${r.rid}&v=${r.photo}`} alt="" width={24} height={24} style={{ borderRadius: "50%", verticalAlign: "middle", marginRight: 6 }} /> : null}{r.name}</td><td><code>{r.who}</code></td><td>{r.verified ? (r.email ?? "Google") : "Phone only"}</td><td>{fmt(r.reviews)}</td><td>{fmt(r.avg, 1)}</td><td>{fmt(r.hidden)}</td>
                     <td className={r.samePhone ? "flag" : undefined}>{r.samePhone ? `with ${r.samePhone}` : "–"}</td><td>{r.sameNetwork ? `with ${r.sameNetwork}` : "–"}</td>
                     <td>{r.renamed ? "Yes" : "No"}</td>
                     <td>{new Date(r.last).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</td>
                     <td><span className="admin-actions">
                       <button className="chip press" onClick={() => { const n = prompt(`New name for ${r.name}:`, r.name); if (n) act({ action: "rename", who: r.who_full, name: n }); }}>Rename</button>
+                      {r.photo && <button className="chip press" onClick={() => { if (confirm(`Remove ${r.name}'s profile photo?`)) act({ action: "removePhoto", who: r.who_full }); }}>Remove photo</button>}
                       <button className="chip press" onClick={() => ban("author", { who: r.who_full }, r.name)}>Ban</button>
                     </span></td>
                   </tr>

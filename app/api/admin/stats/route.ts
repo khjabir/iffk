@@ -1,5 +1,5 @@
 import { checkAdmin } from "@/lib/server/admin";
-import { db, json } from "@/lib/server/db";
+import { db, json, RID_SQL } from "@/lib/server/db";
 import { FILMS, BY_SLUG, SCHEDULE } from "@/lib/server/films";
 import { TAG_INFO } from "@/lib/tags";
 
@@ -62,7 +62,7 @@ export async function GET(req: Request) {
     /* 8 */ q(`SELECT LEAST(5, GREATEST(1, round(stars)))::int AS stars, count(*)::int AS n FROM picks WHERE stars IS NOT NULL GROUP BY 1 ORDER BY 1`),
     /* 9 */ q(`SELECT data FROM tastes`),
     /* 10 */ q(`SELECT r.author, left(md5(r.author), 6) AS who, md5(r.author) AS who_full, coalesce(p.name, max(r.name)) AS name, coalesce(p.renamed, 0)::int AS renamed,
-      r.author LIKE 'g:%' AS verified, max(a.email) AS email,
+      r.author LIKE 'g:%' AS verified, max(a.email) AS email, (SELECT v FROM avatars WHERE author = r.author) AS photo, ${RID_SQL("r.author")} AS rid,
       count(*)::int AS reviews, avg(r.stars)::float AS avg, max(r.updated) AS last, count(*) FILTER (WHERE r.status <> 'visible')::int AS hidden
     FROM reviews r LEFT JOIN reviewers p ON p.device = r.author LEFT JOIN accounts a ON 'g:' || a.sub = r.author WHERE r.deleted_at IS NULL
     GROUP BY r.author, p.name, p.renamed ORDER BY reviews DESC, last DESC LIMIT 200`),

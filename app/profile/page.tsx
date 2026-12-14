@@ -8,11 +8,13 @@ import { actions, useStore } from "@/lib/store";
 import { TrustedReviewers } from "@/components/trusted";
 import {
   MyReviews,
+  ProfilePhoto,
   RENAME_EVENT,
   ReviewerSection,
   useReviewerBackend,
 } from "@/components/profile";
 import { Feedback } from "@/components/feedback";
+import { VerifiedTick } from "@/components/verified";
 import { analyticsOff, setAnalyticsOff } from "@/lib/track";
 
 const Chev = () => (
@@ -106,34 +108,31 @@ export default function Profile() {
     <main>
       <TopBar title="Profile" />
       <section className="profile-hero">
-        <div className="avatar-lg" aria-hidden>
-          {name ? name.trim()[0]?.toUpperCase() : "★"}
-        </div>
+        <ProfilePhoto name={name} canUpload={!!me?.account && !!backend?.on} />
         <div>
-          <h1>
-            {name ?? "Your festival"}
-            {backend?.on && (
-              <button
-                className="editname press"
-                aria-label="Edit your name"
-                onClick={() => window.dispatchEvent(new Event(RENAME_EVENT))}
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden
-                >
-                  <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
-                  <path d="m13.5 6.5 4 4" />
-                </svg>
-              </button>
-            )}
+          <h1 className="profile-name">
+            {/* the last word, the tick and the pencil stay together, so the pencil never sits alone on a line */}
+            {(() => {
+              const words = (name ?? "Your festival").trim().split(/\s+/);
+              const last = words.pop();
+              return (
+                <>
+                  {words.length ? words.join(" ") + " " : ""}
+                  <span className="nowrap">
+                    {last}
+                    {me?.account && <VerifiedTick size={20} label="Verified: signed in with Google" />}
+                    {backend?.on && (
+                      <button className="editname press" aria-label="Edit your name" onClick={() => window.dispatchEvent(new Event(RENAME_EVENT))}>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+                          <path d="m13.5 6.5 4 4" />
+                        </svg>
+                      </button>
+                    )}
+                  </span>
+                </>
+              );
+            })()}
           </h1>
           <p>
             {me?.account?.email

@@ -28,6 +28,7 @@ async function target(q: Q, b: { reviewId?: unknown; who?: unknown }) {
  * { action: "ban", kind: "author" | "device" | "ip", reviewId | who, reason }: bans and hides everything they posted.
  * { action: "unban", kind, value }
  * { action: "rename", who, name }: the admin sets a reviewer's name (doesn't use up their own change).
+ * { action: "removePhoto", who }: removes a reviewer's profile photo.
  * { action: "settings", mode: "open" | "first" | "all", words: "comma or line separated" }
  */
 export async function POST(req: Request) {
@@ -44,6 +45,7 @@ export async function POST(req: Request) {
     const col = kind === "author" ? "author" : kind === "device" ? "device" : "ip_hash";
     const [r] = await q(`WITH h AS (UPDATE reviews SET status = 'hidden' WHERE ${col} = $1 AND status IN ('visible', 'pending') RETURNING 1) SELECT count(*)::int AS n FROM h`, [value]);
     if (kind === "author" && value.startsWith("g:")) await q(`DELETE FROM sessions WHERE sub = $1`, [value.slice(2)]);
+    if (kind === "author") await q(`DELETE FROM avatars WHERE author = $1`, [value]);
     return json({ ok: true, hidden: r.n });
   }
   if (b.action === "unban") {
@@ -57,6 +59,12 @@ export async function POST(req: Request) {
     await q(`INSERT INTO reviewers (device, name) VALUES ($1, $2) ON CONFLICT (device) DO UPDATE SET name = EXCLUDED.name, updated = now()`, [t.author, name]);
     await q(`UPDATE reviews SET name = $2 WHERE author = $1`, [t.author, name]);
     return json({ ok: true });
+  }
+  if (b.action === "removePhoto") {
+    const t = await target(q, b);
+    if (!t) return json({ error: "Pick a reviewer." }, { status: 400 });
+    const [r] = await q(`WITH d AS (DELETE FROM avatars WHERE author = $1 RETURNING 1) SELECT count(*)::int AS n FROM d`, [t.author]);
+    return json({ ok: true, removed: r.n });
   }
   if (b.action === "settings") {
     const mode = ["open", "first", "all"].includes(b.mode) ? b.mode : "open";

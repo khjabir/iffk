@@ -1,7 +1,7 @@
 "use client";
 import { Stars } from "./rate";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { actions, useStore, type MyReview } from "@/lib/store";
 import { backendStatus, deviceId } from "@/lib/track";
 import { BY_SLUG } from "@/lib/data";
@@ -11,16 +11,74 @@ import { GoogleButton, signOut, syncReviewer } from "./google";
 import { TagText } from "./take";
 import { VerifiedTick } from "./verified";
 import { useMyLikes } from "@/lib/likes";
+import { squarePhoto } from "@/lib/photo";
+import { photoSrc } from "./avatar";
 
 /** Round avatar with the person's initial; links to the profile page. */
 export function ProfileButton({ size = 38 }: { size?: number }) {
   const name = useStore((s) => s.me?.name ?? s.me?.account?.name ?? null);
+  const photo = useStore((s) => (s.me?.account ? s.me?.photo : null));
   const pending = useStore((s) => Object.values(s.me?.reviews ?? {}).some((r) => r.status === "pending"));
   return (
     <Link href="/profile/" className="avatar-btn press" aria-label="Profile and settings" prefetch={false} style={{ width: size, height: size }}>
-      {name ? <span>{name.trim()[0]?.toUpperCase()}</span> : <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5} fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" strokeLinecap="round" /></svg>}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {photo ? <img src={photoSrc(photo.rid, photo.v)} alt="" className="avatar-btn-photo" /> : name ? <span>{name.trim()[0]?.toUpperCase()}</span> : <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5} fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" strokeLinecap="round" /></svg>}
       {pending && <i className="avatar-dot" aria-hidden />}
     </Link>
+  );
+}
+
+/**
+ * Your picture at the top of Profile. Signed-in reviewers can add a photo: it's cropped and compressed on the phone
+ * (a few KB) and shows next to their reviews. Without a photo, the first letter of the name.
+ */
+export function ProfilePhoto({ name, canUpload }: { name: string | null; canUpload: boolean }) {
+  const photo = useStore((s) => (s.me?.account ? s.me?.photo : null));
+  const file = useRef<HTMLInputElement>(null);
+  const [menu, setMenu] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const pick = () => { setMenu(false); file.current?.click(); };
+  const upload = async (f: File) => {
+    setBusy(true);
+    try {
+      const img = await squarePhoto(f);
+      const r = await fetch("/api/avatar/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId(), img }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Couldn’t save the photo. Try again.");
+      actions.setPhoto({ rid: d.rid, v: d.v });
+      toast("Photo updated. It shows next to your reviews.");
+    } catch (e) { toast((e as Error).message); }
+    setBusy(false);
+    if (file.current) file.current.value = "";
+  };
+  const remove = async () => {
+    setMenu(false); setBusy(true);
+    const r = await fetch("/api/avatar/", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ d: deviceId() }) }).catch(() => null);
+    setBusy(false);
+    if (r?.ok) { actions.setPhoto(null); toast("Photo removed"); } else toast("Couldn’t remove the photo. Try again.");
+  };
+  const face = photo
+    // eslint-disable-next-line @next/next/no-img-element
+    ? <img src={photoSrc(photo.rid, photo.v)} alt="" />
+    : <>{name ? name.trim()[0]?.toUpperCase() : "★"}</>;
+  if (!canUpload) return <div className="avatar-lg" aria-hidden>{face}</div>;
+  return (
+    <>
+      <button className={`avatar-lg press${busy ? " busy" : ""}`} aria-label={photo ? "Change or remove your photo" : "Add a photo"} onClick={() => (photo ? setMenu(true) : pick())} disabled={busy}>
+        {face}
+        <span className="avatar-cam" aria-hidden>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.4" /></svg>
+        </span>
+      </button>
+      <input ref={file} type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+      <Sheet open={menu} onClose={() => setMenu(false)} title="Your photo">
+        <div style={{ padding: "0 var(--pad)" }} className="reviewform">
+          <p style={{ color: "var(--kasavu-dim)" }}>Your photo shows next to your reviews and on your reviewer page.</p>
+          <button className="btn primary block press" onClick={pick}>Choose a new photo</button>
+          <button className="btn quiet block press danger" style={{ marginTop: 8 }} onClick={remove}>Remove photo</button>
+        </div>
+      </Sheet>
+    </>
   );
 }
 

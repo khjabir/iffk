@@ -6,11 +6,11 @@ import { actions, useStore } from "@/lib/store";
 import { backendEnabled, backendStatus, deviceId } from "@/lib/track";
 import { toast } from "./ui";
 import { TagText, YourTake } from "./take";
-import { Avatar, when } from "./avatar";
+import { Avatar, photoSrc, when } from "./avatar";
 export { Avatar } from "./avatar";
 import { VerifiedTick } from "./verified";
 
-type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean; rid?: string; likes?: number };
+type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean; rid?: string; av?: string; likes?: number };
 
 /** Reviews you liked on this phone (the server keeps one like per phone or account; this just remembers which). */
 const LIKES_KEY = "iffk26.likes";
@@ -141,10 +141,14 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
       {shown.map((r) => (
         <article key={r.id} className="areview">
           <header>
-            <Avatar name={r.name} seed={r.rid ?? r.name} />
+            <Avatar name={r.name} seed={r.rid ?? r.name} src={photoSrc(r.rid, r.av)} />
             <span className="rvwho">
-              {r.rid ? <Link prefetch={false} href={`/reviewer/?id=${r.rid}`} className="rvname press">{r.name}</Link> : <b>{r.name}</b>}
-              {r.verified && <VerifiedTick />}
+              {(() => {
+                // the tick stays glued to the last word of the name, so it never sits alone on a line
+                const words = r.name.trim().split(/\s+/), last = words.pop();
+                const inner = <>{words.length ? words.join(" ") + " " : ""}<span className="nowrap">{last}{r.verified && <>{" "}<VerifiedTick /></>}</span></>;
+                return r.rid ? <Link prefetch={false} href={`/reviewer/?id=${r.rid}`} className="rvname press">{inner}</Link> : <b>{inner}</b>;
+              })()}
               {isTrusted(r) && <span className="trustedtag">Trusted</span>}
               {r.verified === false && <span className="unverified" title="Posted without Google sign-in. Not counted in the review score.">Unverified</span>}
             </span>

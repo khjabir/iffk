@@ -31,7 +31,7 @@ export async function GET(req: Request) {
   if ([...params.keys()].some((k) => k !== "slug")) return json({ error: "bad request" }, { status: 400, cache: "public, s-maxage=3600" });
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { cache: "public, s-maxage=60" });
-  const rows = await q(`SELECT id::text AS id, device, author, name, stars, body, ts, updated, edits, likes, ${RID_SQL()} AS rid FROM reviews
+  const rows = await q(`SELECT id::text AS id, device, author, name, stars, body, ts, updated, edits, likes, ${RID_SQL()} AS rid, (SELECT a.v FROM avatars a WHERE a.author = reviews.author) AS av FROM reviews
     WHERE slug = $1 AND status = 'visible' ORDER BY ts DESC`, [slug]);
   // one vote per phone: average the reviews written on the same phone
   const perPhone = new Map<string, number[]>();
@@ -53,7 +53,7 @@ export async function GET(req: Request) {
   return json({
     enabled: true,
     audience: { count: votes.length, avg: votes.length ? votes.reduce((a, b) => a + b, 0) / votes.length : null, dist, unverified: [...unverifiedPhones].filter((p) => !perPhone.has(p)).length },
-    reviews: rows.slice(0, 60).map((r) => ({ id: r.id, name: r.name, stars: r.stars, body: r.body, ts: r.ts, edited: Number(r.edits) > 0, verified: String(r.author).startsWith("g:"), likes: Number(r.likes) || 0, ...(r.rid ? { rid: r.rid } : {}) })),
+    reviews: rows.slice(0, 60).map((r) => ({ id: r.id, name: r.name, stars: r.stars, body: r.body, ts: r.ts, edited: Number(r.edits) > 0, verified: String(r.author).startsWith("g:"), likes: Number(r.likes) || 0, ...(r.rid ? { rid: r.rid } : {}), ...(r.rid && r.av ? { av: r.av } : {}) })),
     tags,
     app: appRatings,
   }, { cache: "public, s-maxage=30, stale-while-revalidate=300" });

@@ -14,7 +14,7 @@ import { Sheet, toast } from "./ui";
 import { StarPicker, Stars, rateFeedback } from "./rate";
 import { fmtStars } from "@/lib/stars";
 import { VerifiedTick } from "./verified";
-import { Avatar, when } from "./avatar";
+import { Avatar, photoSrc, when } from "./avatar";
 
 /** Review text with the suggested hashtags highlighted. */
 export function TagText({ text }: { text: string }) {
@@ -301,7 +301,7 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
   return (
     <article className={`areview mine${status ? " held" : ""}`} aria-label="Your review">
       <header>
-        <Avatar name={name || "You"} seed={name || "you"} />
+        <Avatar name={name || "You"} seed={me?.photo?.rid ?? (name || "you")} src={mine && mine.verified !== false ? photoSrc(me?.photo?.rid, me?.photo?.v) : undefined} />
         <span className="rvwho">
           <b>{name || "You"}</b>
           {mine && mine.verified !== false && <VerifiedTick />}

@@ -19,6 +19,7 @@ export async function GET(req: Request) {
     FROM reviews r LEFT JOIN reviewers p ON p.device = r.author
     WHERE r.status = 'visible' AND r.author LIKE 'g:%' AND ${RID_SQL("r.author")} = $1 ORDER BY r.ts DESC LIMIT 300`, [id]);
   if (!rows.length) return json({ error: "not found" }, { status: 404, cache: "public, s-maxage=120" });
+  const [ph] = await q(`SELECT v FROM avatars WHERE author LIKE 'g:%' AND ${RID_SQL("author")} = $1`, [id]);
   const reviews = rows.filter((r) => BY_SLUG[String(r.slug)]).map((r) => ({ slug: r.slug, stars: Number(r.stars), body: r.body, ts: r.ts, edited: Number(r.edits) > 0, likes: Number(r.likes) || 0 }));
-  return json({ enabled: true, id, name: rows[0].name, reviews }, { cache: "public, s-maxage=300, stale-while-revalidate=1800" });
+  return json({ enabled: true, id, name: rows[0].name, ...(ph ? { av: ph.v } : {}), reviews }, { cache: "public, s-maxage=300, stale-while-revalidate=1800" });
 }

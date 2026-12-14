@@ -26,6 +26,7 @@ export async function syncReviewer() {
   if (d.signIn) { actions.setAccount(null); return; }
   if ("canRename" in d) actions.setReviewer(d.name, d.canRename, d.renamesLeft);
   if (Array.isArray(d.reviews)) actions.hydrateReviews(d.reviews);
+  if ("photo" in d) actions.setPhoto(d.photo);
 }
 
 /**

@@ -25,7 +25,7 @@ import { analyticsOff, backendEnabled, deviceId, track } from "./track";
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
 export type Entry = { pick: Pick; added: number; u?: number; stars?: number; note?: string; screening?: string; missed?: string; reserved?: string; id?: string; t?: string }; // u = last changed, for sync; missed / reserved = that screening
 export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number; status?: string; edits?: number; verified?: boolean };
-type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; trust?: Record<string, TrustEntry>; me?: { name?: string; canRename?: boolean; renamesLeft?: number; share?: boolean; pub?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview> } };
+type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; trust?: Record<string, TrustEntry>; me?: { name?: string; canRename?: boolean; renamesLeft?: number; share?: boolean; pub?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview>; photo?: { rid: string; v: string } | null } };
 
 const KEY = "iffk26.v1";
 const PREV = "iffk26.v1.prev";
@@ -227,7 +227,9 @@ export const actions = {
     save({ ...state, me });
   },
   /** The Google account signed in on this phone (null when signed out). */
-  setAccount(account: { email: string | null; name: string | null } | null) { save({ ...state, me: { ...state.me, account } }); },
+  setAccount(account: { email: string | null; name: string | null } | null) { save({ ...state, me: { ...state.me, account, ...(account ? {} : { photo: null }) } }); },
+  /** Your profile photo (signed-in reviewers): its reviewer id and version, or null. */
+  setPhoto(photo: { rid: string; v: string } | null) { if (JSON.stringify(state.me?.photo ?? null) !== JSON.stringify(photo)) save({ ...state, me: { ...state.me, photo } }); },
   /** Your public reviews as the server has them: the source of truth for which reviews are yours. */
   hydrateReviews(list: { id: string; slug: string; name: string; stars: number; body: string; ts: string; status?: string; edits?: number; verified?: boolean }[]) {
     const reviews = Object.fromEntries(list.map((r) => [r.slug, { id: r.id, name: r.name, stars: r.stars, body: r.body, ts: Date.parse(r.ts) || Date.now(), status: r.status, edits: Number(r.edits ?? 0), verified: r.verified } as MyReview]));

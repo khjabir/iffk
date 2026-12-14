@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Stars } from "@/components/rate";
-import { Avatar } from "@/components/reviews";
+import { Avatar, photoSrc } from "@/components/avatar";
 import { VerifiedTick } from "@/components/verified";
 import { HeartIcon } from "@/components/likes";
 import { TagText } from "@/components/take";
@@ -14,7 +14,7 @@ import { actions, useStore } from "@/lib/store";
 import { backendEnabled } from "@/lib/track";
 
 type R = { slug: string; stars: number; body: string; ts: string; edited: boolean; likes?: number };
-type Data = { name: string; reviews: R[] };
+type Data = { name: string; av?: string; reviews: R[] };
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 /** Two ratings "agree" when they're within ¾ of a star of each other. */
@@ -59,7 +59,7 @@ export default function Reviewer() {
     <main>
       <TopBar title={data.name} />
       <div className="rvhead">
-        <Avatar name={data.name} seed={id} size={56} />
+        <Avatar name={data.name} seed={id} size={56} src={photoSrc(id, data.av)} />
         <div>
           <h1>{data.name} <VerifiedTick size={22} /></h1>
           <p>{reviews.length} {reviews.length === 1 ? "review" : "reviews"}{likes > 0 && <span className="rvlikes"><HeartIcon on size={14} />{likes} {likes === 1 ? "like" : "likes"}</span>}</p>

@@ -1,4 +1,4 @@
-import { canRename, db, getReviewer, json, renamesLeft } from "@/lib/server/db";
+import { canRename, db, getReviewer, json, renamesLeft, RID_SQL } from "@/lib/server/db";
 import { author } from "@/lib/server/auth";
 import { BANNED_MESSAGE, banned, nameProblem } from "@/lib/server/guard";
 
@@ -15,7 +15,9 @@ export async function GET(req: Request) {
   const r = await getReviewer(q, who.who);
   // your public reviews, so a new phone (or a cleared app) shows them as yours
   const reviews = await q(`SELECT id::text AS id, slug, name, stars, body, ts, status, edits, author LIKE 'g:%' AS verified FROM reviews WHERE author = $1 AND deleted_at IS NULL ORDER BY ts DESC LIMIT 500`, [who.who]);
-  return json({ name: r?.name ?? null, canRename: canRename(r, who.verified), renamesLeft: renamesLeft(r, who.verified), verified: who.verified, reviews });
+  // your profile photo, if you've added one (signed-in reviewers only)
+  const [ph] = who.verified ? await q(`SELECT v, ${RID_SQL("author")} AS rid FROM avatars WHERE author = $1`, [who.who]) : [];
+  return json({ name: r?.name ?? null, canRename: canRename(r, who.verified), renamesLeft: renamesLeft(r, who.verified), verified: who.verified, reviews, photo: ph ? { rid: ph.rid, v: ph.v } : null });
 }
 
 /**
