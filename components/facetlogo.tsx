@@ -1,4 +1,4 @@
-import { META } from "@/lib/data";
+import { FEST_LOGO, META } from "@/lib/data";
 import { FestLogo } from "./logos";
 
 const m = META as unknown as { circuitSlugs?: Record<string, string>; providerIcons?: Record<string, string> };
@@ -6,6 +6,7 @@ const m = META as unknown as { circuitSlugs?: Record<string, string>; providerIc
 /** Logo for a facet value where one exists: festival marks for the circuit facet, service icons for streaming. */
 export function FacetLogo({ facet, value, size = 22 }: { facet: string; value: string; size?: number }) {
   if (facet === "circuit") return <FestLogo slug={m.circuitSlugs?.[value]} height={size} title={value} />;
+  if (facet === "festival") return <FestLogo slug={FEST_LOGO[value]} height={size} title={value} />;
   if (facet === "streaming") {
     const icon = m.providerIcons?.[value];
     // eslint-disable-next-line @next/next/no-img-element

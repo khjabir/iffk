@@ -165,21 +165,11 @@ export default function Profile() {
         )}
       </div>
 
-      {backend?.on && <ReviewerSection google={backend.google} />}
-      {backend?.on && (
-        <div id="reviews">
-          <MyReviews google={backend.google} />
-        </div>
-      )}
-
-      <TrustedReviewers />
-
-      <h2 className="group-title">Preferences</h2>
       <Link
         href="/taste/"
         className="tastecard press"
         prefetch={false}
-        style={{ marginTop: 10 }}
+        style={{ marginTop: 16 }}
       >
         <b>
           <svg
@@ -208,6 +198,16 @@ export default function Profile() {
           )}
         </em>
       </Link>
+
+      {backend?.on && <ReviewerSection google={backend.google} />}
+      {backend?.on && (
+        <div id="reviews">
+          <MyReviews google={backend.google} />
+        </div>
+      )}
+
+      <TrustedReviewers />
+
 
       {backend?.on && (
         <>

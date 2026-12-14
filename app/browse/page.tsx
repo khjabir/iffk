@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 const GROUPS: { title: string; keys: string[] }[] = [
-  { title: "Programme", keys: ["section", "group", "honours", "circuit"] },
+  { title: "Programme", keys: ["section", "group", "honours", "circuit", "festival"] },
   { title: "Where it's from", keys: ["country", "region", "language"] },
   { title: "What it is", keys: ["genre", "era", "decade", "runtime", "director"] },
   { title: "Help deciding", keys: ["rating", "guidance", "streaming"] },

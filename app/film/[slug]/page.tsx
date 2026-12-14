@@ -203,9 +203,9 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
             {idx.sc != null && <p style={{ marginTop: 6, fontSize: 14, color: "var(--kasavu-dim)" }}><span style={{ color: "var(--ochre)", fontWeight: 700 }}>★ {idx.sc.toFixed(1)}/10</span> online audiences</p>}
             {heroFests.length > 0 ? (
               <div className="festrow" aria-label={`Played ${heroFests.map((z) => z.event).join(", ")}`}>
-                {heroFests.map((z) => <FestLogo key={z.slug} slug={z.slug} height={24} title={z.event} />)}
+                {heroFests.map((z) => <Link prefetch={false} key={z.slug} href={filmsHref({ festival: [z.event] })} className="press" aria-label={`Films from ${z.event}`}><FestLogo slug={z.slug} height={24} title={z.event} /></Link>)}
               </div>
-            ) : f.circuits.length > 0 && <p style={{ marginTop: 4, fontSize: 14, color: "var(--kasavu-dim)" }}>Played {f.circuits.slice(0, 3).join(", ")}</p>}
+            ) : f.circuits.length > 0 && <p className="catlinks" style={{ marginTop: 4, fontSize: 14, color: "var(--kasavu-dim)" }}>Played {f.circuits.slice(0, 3).map((c, i) => <span key={c}>{i ? ", " : ""}<Link prefetch={false} href={filmsHref({ circuit: [c] })}>{c}</Link></span>)}</p>}
           </div>
         </div>
       </div>
@@ -213,12 +213,12 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
       <h1 className="film-title">{f.title}</h1>
       {f.originalTitle && <p className="film-orig">{f.originalTitle}</p>}
       {idx.k?.length ? <p className="film-aka">IFFK also lists it as {idx.k.join(", ")}</p> : null}
-      <div className="film-meta">
-        {f.year && <span>{f.year}</span>}
-        {f.runtime && <span>{fmtRuntime(f.runtime)}</span>}
-        {f.countries.length > 0 && <span>{f.countries.join(", ")}</span>}
-        {f.languages.length > 0 && <span>{f.languages.join(", ")}</span>}
-        {cert.guidance !== "Not rated" && <span className="pg">{cert.guidance}</span>}
+      <div className="film-meta catlinks">
+        {f.year && <span>{f.decade ? <Link prefetch={false} href={filmsHref({ decade: [f.decade] })}>{f.year}</Link> : f.year}</span>}
+        {f.runtime && <span>{f.runtimeBucket ? <Link prefetch={false} href={filmsHref({ runtime: [f.runtimeBucket] })}>{fmtRuntime(f.runtime)}</Link> : fmtRuntime(f.runtime)}</span>}
+        {f.countries.length > 0 && <span>{f.countries.map((c, i) => <span key={c}>{i ? ", " : ""}<Link prefetch={false} href={filmsHref({ country: [c] })}>{c}</Link></span>)}</span>}
+        {f.languages.length > 0 && <span>{f.languages.map((l, i) => <span key={l}>{i ? ", " : ""}<Link prefetch={false} href={filmsHref({ language: [l] })}>{l}</Link></span>)}</span>}
+        {cert.guidance !== "Not rated" && <Link prefetch={false} className="pg" href={filmsHref({ guidance: [cert.guidance] })}>{cert.guidance}</Link>}
       </div>
 
       <Ticket slug={f.slug} title={f.title} trailer={f.trailer} />
@@ -331,7 +331,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
             {groupByEvent([...wins, ...noms]).slice(0, 10).map((g, i) => (
               <li key={i} className={g.won ? "won" : ""}>
                 <span className="yr">{g.year ?? ""}</span>
-                <div><b className="withlogo">{hasFest(slugByEvent.get(g.event)) ? <FestLogo slug={slugByEvent.get(g.event)} height={20} /> : <span className="fslot" />}<span>{g.event}</span></b>{g.items.slice(0, 5).map((t, j) => <small key={j}>{t}</small>)}{g.items.length > 5 && <small>and {g.items.length - 5} more</small>}</div>
+                <div><Link prefetch={false} href={filmsHref({ festival: [g.event] })} className="withlogo festlink">{hasFest(slugByEvent.get(g.event)) ? <FestLogo slug={slugByEvent.get(g.event)} height={20} /> : <span className="fslot" />}<span>{g.event}</span></Link>{g.items.slice(0, 5).map((t, j) => <small key={j}>{t}</small>)}{g.items.length > 5 && <small>and {g.items.length - 5} more</small>}</div>
               </li>
             ))}
             {extraWins.map((z, i) => (
@@ -342,7 +342,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
             <details style={{ marginTop: 8 }}>
               <summary className="linkbtn" style={{ cursor: "pointer", padding: "6px 0" }}>Official selections ({screenings.length})</summary>
               <ul className="timeline">
-                {screenings.map((z, i) => <li key={i}><span className="yr">{z.year ?? ""}</span><div><b className="withlogo">{hasFest(z.slug) ? <FestLogo slug={z.slug} height={20} /> : <span className="fslot" />}<span>{z.event}</span></b></div></li>)}
+                {screenings.map((z, i) => <li key={i}><span className="yr">{z.year ?? ""}</span><div><Link prefetch={false} href={filmsHref({ festival: [z.event] })} className="withlogo festlink">{hasFest(z.slug) ? <FestLogo slug={z.slug} height={20} /> : <span className="fslot" />}<span>{z.event}</span></Link></div></li>)}
               </ul>
             </details>
           )}

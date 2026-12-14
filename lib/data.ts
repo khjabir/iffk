@@ -1,11 +1,15 @@
 import raw from "@/data/index.json";
 import type { IndexFilm, Schedule } from "./types";
 
-const data = raw as unknown as { meta: { edition: string; sections: { name: string; count: number; group: string }[] }; films: IndexFilm[]; schedule: Schedule };
+const data = raw as unknown as { meta: { edition: string; sections: { name: string; count: number; group: string }[]; festivals?: string[]; festLogos?: string[] }; films: IndexFilm[]; schedule: Schedule };
 
 export const FILMS: IndexFilm[] = data.films;
 export const META = data.meta;
 export const SCHEDULE: Schedule = data.schedule;
+/** Every festival any film played, most films first (FILMS[].fz points into this). */
+export const FEST_NAMES: string[] = data.meta.festivals ?? [];
+/** Festival name -> logo slug (for FestLogo), where there is one. */
+export const FEST_LOGO: Record<string, string> = Object.fromEntries(FEST_NAMES.map((n, i) => [n, data.meta.festLogos?.[i] ?? ""]).filter(([, l]) => l));
 export const BY_SLUG: Record<string, IndexFilm> = Object.fromEntries(FILMS.map((f) => [f.s, f]));
 
 /** Films with at least one screening in the published schedule. */
@@ -20,7 +24,7 @@ export const onlyScheduled = <T extends { s: string }>(films: T[]) => films.filt
 
 export type FacetKey =
   | "section" | "group" | "country" | "region" | "language" | "genre" | "decade" | "era"
-  | "runtime" | "director" | "circuit" | "streaming" | "guidance" | "rating" | "honours";
+  | "runtime" | "director" | "circuit" | "festival" | "streaming" | "guidance" | "rating" | "honours";
 
 type FacetDef = {
   key: FacetKey;
@@ -52,6 +56,7 @@ export const FACETS: FacetDef[] = [
   { key: "runtime", label: "Running time", hint: "Fit films around your day", values: (f) => [f.rb], order: RUNTIME_ORDER, sort: "order" },
   { key: "director", label: "Directors", hint: "Filmmakers in the programme", values: (f) => f.d, sort: "count" },
   { key: "circuit", label: "Festival circuit", hint: "Where else these films played", values: (f) => f.circ, sort: "count" },
+  { key: "festival", label: "All festivals", hint: "Every festival these films played or won awards at", values: (f) => (f.fz ?? []).map((i) => FEST_NAMES[i]).filter(Boolean), sort: "count" },
   { key: "honours", label: "Awards", hint: "Prize winners and festival favourites", values: (f) => [f.win ? "Won awards elsewhere" : null, f.fest >= 10 ? "Played 10+ festivals" : null, f.sec === "International Competition" ? "In competition at IFFK" : null].filter(Boolean) as string[], sort: "count" },
   { key: "rating", label: "Ratings", hint: "Average of IMDb, Letterboxd and MUBI", values: (f) => [ratingBand(f)], order: RATING_ORDER, sort: "order" },
   { key: "streaming", label: "Streaming in India", hint: "Watch it later if you miss the screening", values: (f) => [...f.ott, ...(f.rent ? ["Rent or buy"] : []), ...(!f.ott.length && !f.rent ? ["Not streaming"] : [])], sort: "count" },

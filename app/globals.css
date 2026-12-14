@@ -330,6 +330,14 @@ textarea.notes { width: 100%; min-height: 70px; background: rgba(239,230,207,.07
 .timeline b.withlogo { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; }
 .timeline b.withlogo .flogo { max-width: 44px; justify-self: center; margin-top: 1px; }
 .timeline b.withlogo .fslot { width: 44px; }
+/* festival names in Festivals and awards open the films from that festival */
+.timeline .festlink { font-weight: 600; display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start; color: inherit; }
+.timeline .festlink .flogo { max-width: 44px; justify-self: center; margin-top: 1px; }
+.timeline .festlink .fslot { width: 44px; }
+.timeline .festlink > span:last-child { text-decoration: underline dotted; text-decoration-color: var(--kasavu-faint); text-underline-offset: 3px; }
+/* category values (country, language, year…) open the matching filtered list */
+.catlinks a { color: inherit; text-decoration: underline dotted; text-decoration-color: var(--kasavu-faint); text-underline-offset: 3px; }
+.catlinks a.pg { text-decoration: none; }
 .timeline small { padding-left: 54px; }
 .matched .withlogo { gap: 4px; margin: 0 2px; }
 .rating span.withlogo { display: flex; gap: 7px; align-items: center; }
@@ -759,6 +767,10 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .myreviews { padding: 0; }
 .myreview { padding: 14px 16px; border-bottom: 1px solid var(--line); }
 .myreview:last-child { border-bottom: 0; }
+.myreview.withposter { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: start; }
+.myreview-poster { display: block; border-radius: 6px; overflow: hidden; }
+.myreview-body { min-width: 0; }
+.myreviews-more { display: block; width: 100%; padding: 13px 16px; text-align: center; font-weight: 600; font-size: 14.5px; color: var(--ochre); }
 .myreview-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .myreview-top b { font-weight: 600; }
 .myreview p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: var(--kasavu-dim); white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }

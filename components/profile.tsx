@@ -6,7 +6,7 @@ import { actions, useStore, type MyReview } from "@/lib/store";
 import { backendStatus, deviceId } from "@/lib/track";
 import { BY_SLUG } from "@/lib/data";
 import { deletePublicReview } from "@/lib/myreviews";
-import { Sheet, toast } from "./ui";
+import { Poster, Sheet, toast } from "./ui";
 import { GoogleButton, signOut, syncReviewer } from "./google";
 import { TagText } from "./take";
 import { VerifiedTick } from "./verified";
@@ -152,6 +152,8 @@ export function ReviewerSection({ google }: { google: string | null }) {
 const NO_REVIEWS: Record<string, MyReview> = {};
 
 /** Your public reviews, newest first, each with Edit (opens the film) and Delete. */
+const MY_REVIEWS_SHOWN = 3;
+
 export function MyReviews({ google }: { google?: string | null }) {
   const stored = useStore((s) => s.me?.reviews);
   const signedIn = useStore((s) => !!s.me?.account); // select the stored object itself (a new {} each read would re-render forever)
@@ -159,6 +161,10 @@ export function MyReviews({ google }: { google?: string | null }) {
   const [confirmSlug, setConfirmSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const list = Object.entries(reviews).sort((a, b) => b[1].ts - a[1].ts);
+  // the latest few, so the rest of Profile stays within reach; "Show all" (or arriving from the Reviews count) opens the rest
+  const [all, setAll] = useState(false);
+  useEffect(() => { if (location.hash === "#reviews") setAll(true); }, []);
+  const shown = all ? list : list.slice(0, MY_REVIEWS_SHOWN);
   const likeList = useMyLikes().list;
   const likesOn = (id?: string) => (id ? likeList.find((x) => x.id === id)?.likes ?? 0 : 0);
   const del = async () => {
@@ -186,8 +192,10 @@ export function MyReviews({ google }: { google?: string | null }) {
         <p className="note" style={{ padding: "0 var(--pad)" }}>Reviews you share appear here. Open a film you’ve seen and tap Rate &amp; review.</p>
       ) : (
         <div className="group myreviews">
-          {list.map(([slug, r]) => (
-            <div key={slug} className="myreview">
+          {shown.map(([slug, r]) => (
+            <div key={slug} className="myreview withposter">
+              {BY_SLUG[slug] ? <Link href={`/film/${slug}/`} prefetch={false} className="myreview-poster" tabIndex={-1} aria-hidden><Poster f={BY_SLUG[slug]} width={48} noMark /></Link> : <span />}
+              <div className="myreview-body">
               <div className="myreview-top">
                 <span className="myreview-title">
                   <Link href={`/film/${slug}/`} prefetch={false}><b>{BY_SLUG[slug]?.t ?? slug}</b></Link>
@@ -204,8 +212,12 @@ export function MyReviews({ google }: { google?: string | null }) {
                 {(r.edits ?? 0) < 1 ? <Link href={`/film/${slug}/`} prefetch={false} className="linkbtn press">Edit</Link> : <span className="myreview-meta">Edited once, which is the limit</span>}
                 <button className="linkbtn press danger" onClick={() => setConfirmSlug(slug)}>Delete</button>
               </div>
+              </div>
             </div>
           ))}
+          {list.length > MY_REVIEWS_SHOWN && (
+            <button className="myreviews-more press" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${list.length} reviews`}</button>
+          )}
         </div>
       )}
       <Sheet open={!!confirmSlug} onClose={() => setConfirmSlug(null)} title="Delete this review?">

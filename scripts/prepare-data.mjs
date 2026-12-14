@@ -22,6 +22,17 @@ const eventOf = (slug) => (highlights.opening ?? []).includes(slug) ? "opening" 
 const akaPath = new URL("../data/aka.json", import.meta.url);
 const aka = existsSync(akaPath) ? JSON.parse(readFileSync(akaPath)) : {};
 
+// every festival a film played or won at, for the Festivals filter: names listed once (most films first), films keep indexes
+const festCount = new Map();
+for (const f of films) for (const ev of new Set((f.festivals ?? []).map((z) => z.event).filter(Boolean))) festCount.set(ev, (festCount.get(ev) ?? 0) + 1);
+meta.festivals = [...festCount.keys()].sort((a, b) => festCount.get(b) - festCount.get(a) || a.localeCompare(b));
+const festIdx = new Map(meta.festivals.map((n, i) => [n, i]));
+// festival name -> logo, only for festivals we have a logo for (data/logos.json)
+const festLogos = JSON.parse(readFileSync(new URL("../data/logos.json", import.meta.url))).fests ?? {};
+const logoOf = new Map();
+for (const f of films) for (const z of f.festivals ?? []) if (z.event && z.slug && z.slug in festLogos && !logoOf.has(z.event)) logoOf.set(z.event, z.slug);
+meta.festLogos = meta.festivals.map((n) => logoOf.get(n) ?? ""); // same order as meta.festivals
+
 const index = films.map((f) => ({
   s: f.slug,
   id: f.iffkId,
@@ -48,6 +59,7 @@ const index = films.map((f) => ({
   circ: f.circuits,
   win: f.wins.length,
   fest: f.festivalCount,
+  fz: [...new Set((f.festivals ?? []).map((z) => festIdx.get(z.event)).filter((i) => i !== undefined))],
   ott: [...new Set([...f.ott.IN.filter((o) => o.type !== "Buy" && o.type !== "Rent").map((o) => o.provider), ...(watchExtra[f.slug]?.free?.length ? ["YouTube"] : [])])],
   rent: f.ott.IN.some((o) => o.type === "Rent" || o.type === "Buy"),
   pg: f.certification.guidance,

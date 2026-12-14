@@ -30,6 +30,8 @@ export type IndexFilm = {
   circ: string[];
   win: number;
   fest: number;
+  /** festivals it played or won at, as indexes into META.festivals */
+  fz?: number[];
   ott: string[];
   rent: boolean;
   pg: string;
