@@ -4,7 +4,7 @@
   "start": "2026-12-11T09:00:00+05:30",
   "end": "2026-12-18T23:59:00+05:30"
  },
- "source": "Official IFFK 2026 screening schedule (PDF, released 10 December 2026). Times are local (IST). Late shows after midnight are listed under the previous festival day, as in the PDF.",
+ "source": "Official IFFK 2026 screening schedule (PDF, released 10 December 2026). Times are local (IST). Late shows after midnight are listed under the previous festival day, as in the PDF. Checked against the PDF updated 12 Dec 2026 (changes applied 15 Dec).",
  "note": "Each screening links to a film by its slug (data/films.json). festival.start is when public reviews open for films without a listed screening.",
  "venues": [
   {
@@ -2442,10 +2442,10 @@
    "start": "2026-12-15T18:00:00+05:30"
   },
   {
-   "id": "yesterday-the-eye-didn-t-sleep@1215-1800@kalabhavan",
-   "slug": "yesterday-the-eye-didn-t-sleep",
+   "id": "a-lone-jamun-tree@1215-2300@kalabhavan",
+   "slug": "a-lone-jamun-tree",
    "venue": "Kalabhavan",
-   "start": "2026-12-15T23:00:00+05:30"
+   "start": "2026-12-15T18:00:00+05:30"
   },
   {
    "id": "djam@1215-1800@kripa-screen-1",
@@ -2628,15 +2628,21 @@
    "start": "2026-12-15T23:00:00+05:30"
   },
   {
-   "id": "a-lone-jamun-tree@1215-2300@kalabhavan",
-   "slug": "a-lone-jamun-tree",
+   "id": "yesterday-the-eye-didn-t-sleep@1215-1800@kalabhavan",
+   "slug": "yesterday-the-eye-didn-t-sleep",
    "venue": "Kalabhavan",
-   "start": "2026-12-15T18:00:00+05:30"
+   "start": "2026-12-15T23:00:00+05:30"
   },
   {
    "id": "my-son-my-precious@1215-2300@kripa-screen-1",
    "slug": "my-son-my-precious",
    "venue": "Kripa Screen 1",
+   "start": "2026-12-15T23:00:00+05:30"
+  },
+  {
+   "id": "tomboy@1215-1100@new-theatre-screen-1",
+   "slug": "tomboy",
+   "venue": "New Theatre Screen 1",
    "start": "2026-12-15T23:00:00+05:30"
   },
   {
@@ -2655,6 +2661,12 @@
    "id": "bedford-park@1215-2315@ajantha",
    "slug": "bedford-park",
    "venue": "Ajantha",
+   "start": "2026-12-15T23:15:00+05:30"
+  },
+  {
+   "id": "afterimage@1215-2315@artech-screen-4",
+   "slug": "afterimage",
+   "venue": "Artech Screen 4",
    "start": "2026-12-15T23:15:00+05:30"
   },
   {
@@ -3000,8 +3012,8 @@
    "start": "2026-12-16T14:15:00+05:30"
   },
   {
-   "id": "people-from-the-road@1216-1415@ariesplex-audi-1",
-   "slug": "people-from-the-road",
+   "id": "the-chosen-day@1216-1415@ariesplex-audi-1",
+   "slug": "the-chosen-day",
    "venue": "Ariesplex Audi 1",
    "start": "2026-12-16T14:15:00+05:30"
   },
@@ -3054,8 +3066,8 @@
    "start": "2026-12-16T17:30:00+05:30"
   },
   {
-   "id": "talk-to-her@1216-1730@tagore",
-   "slug": "talk-to-her",
+   "id": "the-uncertainty-principle@1217-2030@artech-screen-2",
+   "slug": "the-uncertainty-principle",
    "venue": "Tagore",
    "start": "2026-12-16T17:30:00+05:30"
   },
@@ -3264,12 +3276,6 @@
    "start": "2026-12-16T23:00:00+05:30"
   },
   {
-   "id": "love-is-the-monster@1216-2300@ariesplex-audi-1",
-   "slug": "love-is-the-monster",
-   "venue": "Ariesplex Audi 1",
-   "start": "2026-12-16T23:00:00+05:30"
-  },
-  {
    "id": "thirteen-in-gaza@1216-2300@ariesplex-audi-4",
    "slug": "thirteen-in-gaza",
    "venue": "Ariesplex Audi 4",
@@ -3306,6 +3312,12 @@
    "start": "2026-12-16T23:00:00+05:30"
   },
   {
+   "id": "love-is-the-monster@1216-2300@ariesplex-audi-1",
+   "slug": "love-is-the-monster",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-16T23:15:00+05:30"
+  },
+  {
    "id": "the-violinist@1216-2330@ariesplex-audi-6",
    "slug": "the-violinist",
    "venue": "Ariesplex Audi 6",
@@ -3316,12 +3328,6 @@
    "slug": "house-of-the-wind",
    "venue": "Nishagandhi",
    "start": "2026-12-16T23:30:00+05:30"
-  },
-  {
-   "id": "rivo-rukiyah@1217-0100@artech-screen-4",
-   "slug": "rivo-rukiyah",
-   "venue": "Artech Screen 4",
-   "start": "2026-12-17T01:00:00+05:30"
   },
   {
    "id": "on-edge@1217-0200@kairali",
@@ -3474,8 +3480,8 @@
    "start": "2026-12-17T11:15:00+05:30"
   },
   {
-   "id": "sheep-in-the-box@1217-1115@kripa-screen-1",
-   "slug": "sheep-in-the-box",
+   "id": "furies@1218-0215@kripa-screen-1",
+   "slug": "furies",
    "venue": "Kripa Screen 1",
    "start": "2026-12-17T11:15:00+05:30"
   },
@@ -3552,8 +3558,8 @@
    "start": "2026-12-17T14:00:00+05:30"
   },
   {
-   "id": "shame-and-money@1217-1400@sree",
-   "slug": "shame-and-money",
+   "id": "bucking-fastard@1218-0100@sree",
+   "slug": "bucking-fastard",
    "venue": "Sree",
    "start": "2026-12-17T14:00:00+05:30"
   },
@@ -3684,8 +3690,8 @@
    "start": "2026-12-17T20:30:00+05:30"
   },
   {
-   "id": "the-uncertainty-principle@1217-2030@artech-screen-2",
-   "slug": "the-uncertainty-principle",
+   "id": "talk-to-her@1216-1730@tagore",
+   "slug": "talk-to-her",
    "venue": "Artech Screen 2",
    "start": "2026-12-17T20:30:00+05:30"
   },
@@ -3744,12 +3750,6 @@
    "start": "2026-12-17T23:00:00+05:30"
   },
   {
-   "id": "rivo-rukiyah@1217-2300@nila",
-   "slug": "rivo-rukiyah",
-   "venue": "Nila",
-   "start": "2026-12-17T23:00:00+05:30"
-  },
-  {
    "id": "the-dog@1217-2300@tagore",
    "slug": "the-dog",
    "venue": "Tagore",
@@ -3804,12 +3804,6 @@
    "start": "2026-12-18T01:00:00+05:30"
   },
   {
-   "id": "bucking-fastard@1218-0100@sree",
-   "slug": "bucking-fastard",
-   "venue": "Sree",
-   "start": "2026-12-18T01:00:00+05:30"
-  },
-  {
    "id": "the-samurai-and-the-prisoner@1218-0200@nila",
    "slug": "the-samurai-and-the-prisoner",
    "venue": "Nila",
@@ -3822,15 +3816,15 @@
    "start": "2026-12-18T02:00:00+05:30"
   },
   {
-   "id": "furies@1218-0215@kripa-screen-1",
-   "slug": "furies",
-   "venue": "Kripa Screen 1",
-   "start": "2026-12-18T02:15:00+05:30"
-  },
-  {
    "id": "mosco@1218-0700@kairali",
    "slug": "mosco",
    "venue": "Kairali",
+   "start": "2026-12-18T07:00:00+05:30"
+  },
+  {
+   "id": "sidney-lumet-s-birthday@1218-0945@kalabhavan",
+   "slug": "sidney-lumet-s-birthday",
+   "venue": "Kalabhavan",
    "start": "2026-12-18T07:00:00+05:30"
   },
   {
@@ -3852,8 +3846,8 @@
    "start": "2026-12-18T09:30:00+05:30"
   },
   {
-   "id": "sidney-lumet-s-birthday@1218-0945@kalabhavan",
-   "slug": "sidney-lumet-s-birthday",
+   "id": "rivo-rukiyah@1217-2300@nila",
+   "slug": "rivo-rukiyah",
    "venue": "Kalabhavan",
    "start": "2026-12-18T09:45:00+05:30"
   },
@@ -3928,18 +3922,6 @@
    "slug": "domestic-circus",
    "venue": "Tagore",
    "start": "2026-12-18T15:00:00+05:30"
-  },
-  {
-   "id": "tomboy@1215-1100@new-theatre-screen-1",
-   "slug": "tomboy",
-   "venue": "New Theatre Screen 1",
-   "start": "2026-12-15T23:00:00+05:30"
-  },
-  {
-   "id": "afterimage@1215-2315@artech-screen-4",
-   "slug": "afterimage",
-   "venue": "Artech Screen 4",
-   "start": "2026-12-15T23:15:00+05:30"
   }
  ],
  "changes": [
@@ -4050,6 +4032,116 @@
    },
    "at": "2026-12-14T17:10:00+05:30",
    "notice": "Yesterday the Eye Didn't Sleep to be screened at 06:00PM on 15-12-2026 at Kalabhavan is shifted to 15-12-2026 at 11:00PM at Kalabhavan"
+  },
+  {
+   "id": "people-from-the-road@1216-1415@ariesplex-audi-1",
+   "cancelled": true,
+   "slug": "people-from-the-road",
+   "was": {
+    "venue": "Ariesplex Audi 1",
+    "start": "2026-12-16T14:15:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "The Chosen Day is screened at Ariesplex Audi 1 at 02:15PM on 16-12-2026 in place of People from the Road, per the official schedule PDF (updated 12 Dec 2026)",
+   "instead": "the-chosen-day"
+  },
+  {
+   "id": "talk-to-her@1216-1730@tagore",
+   "was": {
+    "venue": "Tagore",
+    "start": "2026-12-16T17:30:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "Talk to Her moves from Tagore, 05:30PM on 16-12-2026, to Artech Screen 2 at 08:30PM on 17-12-2026, swapping with The Uncertainty Principle, per the official schedule PDF (updated 12 Dec 2026)"
+  },
+  {
+   "id": "the-uncertainty-principle@1217-2030@artech-screen-2",
+   "was": {
+    "venue": "Artech Screen 2",
+    "start": "2026-12-17T20:30:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "The Uncertainty Principle moves from Artech Screen 2, 08:30PM on 17-12-2026, to Tagore at 05:30PM on 16-12-2026, swapping with Talk to Her, per the official schedule PDF (updated 12 Dec 2026)"
+  },
+  {
+   "id": "love-is-the-monster@1216-2300@ariesplex-audi-1",
+   "was": {
+    "venue": "Ariesplex Audi 1",
+    "start": "2026-12-16T23:00:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "Love is the Monster moves from Ariesplex Audi 1 at 11:00PM to Kripa Screen 1 at 11:15PM on 16-12-2026, per the official schedule PDF (updated 12 Dec 2026)"
+  },
+  {
+   "id": "rivo-rukiyah@1217-0100@artech-screen-4",
+   "cancelled": true,
+   "slug": "rivo-rukiyah",
+   "was": {
+    "venue": "Artech Screen 4",
+    "start": "2026-12-17T01:00:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "Rivo Rukiyah at Artech Screen 4, 01:00AM after 16-12-2026, is no longer in the schedule, per the official schedule PDF (updated 12 Dec 2026)"
+  },
+  {
+   "id": "furies@1218-0215@kripa-screen-1",
+   "was": {
+    "venue": "Kripa Screen 1",
+    "start": "2026-12-18T02:15:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "Furies moves from 02:15AM (night of 17-12-2026) to 11:15AM on 17-12-2026 at Kripa Screen 1, per the official schedule PDF (updated 12 Dec 2026)"
+  },
+  {
+   "id": "sheep-in-the-box@1217-1115@kripa-screen-1",
+   "cancelled": true,
+   "slug": "sheep-in-the-box",
+   "was": {
+    "venue": "Kripa Screen 1",
+    "start": "2026-12-17T11:15:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "Furies is screened at Kripa Screen 1 at 11:15AM on 17-12-2026 in place of Sheep in the Box, per the official schedule PDF (updated 12 Dec 2026)",
+   "instead": "furies"
+  },
+  {
+   "id": "bucking-fastard@1218-0100@sree",
+   "was": {
+    "venue": "Sree",
+    "start": "2026-12-18T01:00:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "Bucking Fastard moves from 01:00AM (night of 17-12-2026) to 02:00PM on 17-12-2026 at Sree, per the official schedule PDF (updated 12 Dec 2026)"
+  },
+  {
+   "id": "shame-and-money@1217-1400@sree",
+   "cancelled": true,
+   "slug": "shame-and-money",
+   "was": {
+    "venue": "Sree",
+    "start": "2026-12-17T14:00:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "Bucking Fastard is screened at Sree at 02:00PM on 17-12-2026 in place of Shame and Money, per the official schedule PDF (updated 12 Dec 2026)",
+   "instead": "bucking-fastard"
+  },
+  {
+   "id": "rivo-rukiyah@1217-2300@nila",
+   "was": {
+    "venue": "Nila",
+    "start": "2026-12-17T23:00:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "Rivo Rukiyah moves from Nila, 11:00PM on 17-12-2026, to Kalabhavan at 09:45AM on 18-12-2026, per the official schedule PDF (updated 12 Dec 2026)"
+  },
+  {
+   "id": "sidney-lumet-s-birthday@1218-0945@kalabhavan",
+   "was": {
+    "venue": "Kalabhavan",
+    "start": "2026-12-18T09:45:00+05:30"
+   },
+   "at": "2026-12-15T01:40:00+05:30",
+   "notice": "Sidney Lumet's Birthday moves from 09:45AM to 07:00AM on 18-12-2026 at Kalabhavan, per the official schedule PDF (updated 12 Dec 2026)"
   }
  ]
 }
