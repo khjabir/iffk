@@ -1,0 +1,63 @@
+{
+  "_help": "Running times for films no source had, keyed by IFFK id (iffkId in data/films.json). scripts/pipeline/build.py uses these over anything else.",
+  "MTU3NTk3NS43Mg==": {
+    "title": "Embers",
+    "runtime": 114,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  },
+  "MTM4Njg1ODYzLjM2": {
+    "title": "Language of the Wind",
+    "runtime": 84,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  },
+  "MzYyNDc0NDEuNTY=": {
+    "title": "Murders Too Close, Love Too Far",
+    "runtime": 86,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  },
+  "NTIwMDcxOTguNzY=": {
+    "title": "Special Friend",
+    "runtime": 100,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  },
+  "MTk0MzcwMzMuODg=": {
+    "title": "Tharkkam",
+    "runtime": 104,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  },
+  "MTA1MDY1MDQuOA==": {
+    "title": "Urmi",
+    "runtime": 80,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  },
+  "MTE1NTcxNTUuMjg=": {
+    "title": "A Duck Tale",
+    "runtime": 99,
+    "source": "IFFK reservation schedule, 14 Dec 2026; confirmed by Jabir (1h 39m)"
+  },
+  "MTQ3MDkxMDYuNzI=": {
+    "title": "Metro Paramo",
+    "runtime": 84,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  },
+  "MTU3NTk3NTcuMg==": {
+    "title": "Not a Cinema",
+    "runtime": 97,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  },
+  "MTYyODUwODIuNDQ=": {
+    "title": "Rivo Rukiyah",
+    "runtime": 90,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  },
+  "MTczMzU3MzIuOTI=": {
+    "title": "Trace of Wind",
+    "runtime": 81,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  },
+  "MTA0NTM5NzIyLjc2": {
+    "title": "A Real Man",
+    "runtime": 83,
+    "source": "IFFK reservation schedule, 14 Dec 2026"
+  }
+}

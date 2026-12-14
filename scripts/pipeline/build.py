@@ -11,6 +11,8 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "films.json")
 raw = json.load(open(os.path.join(ROOT, "iffk_raw.json")))
 E = json.load(open(os.path.join(ROOT, "enriched.json")))
 X = json.load(open(os.path.join(ROOT, "extra.json")))
+_RT = os.path.join(ROOT, "..", "..", "data", "runtimes.json")  # running times no source had, filled in by hand (keyed by IFFK id)
+RUNTIMES = {k: v for k, v in (json.load(open(_RT)) if os.path.exists(_RT) else {}).items() if not k.startswith("_")}
 
 
 def slugify(s):
@@ -254,6 +256,8 @@ for f in films_raw:
     runtime = lb.get("runtime") or mb.get("duration") or jc.get("runtime")
     if not runtime and re.match(r"\s*\d{2,3}", f.get("durationText") or ""):  # handbook / IFFK listing, e.g. "115 min"
         runtime = int(re.match(r"\s*(\d{2,3})", f["durationText"]).group(1))
+    if RUNTIMES.get(f["id"], {}).get("runtime"):  # a hand-checked running time wins
+        runtime = int(RUNTIMES[f["id"]]["runtime"])
     genres = []
     for g in (lb.get("genres2") or []) + (lb.get("genres") or []) + (mb.get("genres") or []) + [g.get("translation") for g in jc.get("genres") or []] + (wd.get("genres") or []):
         g2 = fix_genre(g.replace("-", " ") if g else "") if g else None
