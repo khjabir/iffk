@@ -2196,8 +2196,8 @@
    "start": "2026-12-15T11:00:00+05:30"
   },
   {
-   "id": "tomboy@1215-1100@new-theatre-screen-1",
-   "slug": "tomboy",
+   "id": "people-from-the-road@1215-1100@new-theatre-screen-1",
+   "slug": "people-from-the-road",
    "venue": "New Theatre Screen 1",
    "start": "2026-12-15T11:00:00+05:30"
   },
@@ -2631,7 +2631,7 @@
    "id": "a-lone-jamun-tree@1215-2300@kalabhavan",
    "slug": "a-lone-jamun-tree",
    "venue": "Kalabhavan",
-   "start": "2026-12-15T23:00:00+05:30"
+   "start": "2026-12-15T18:00:00+05:30"
   },
   {
    "id": "my-son-my-precious@1215-2300@kripa-screen-1",
@@ -4011,6 +4011,27 @@
    },
    "at": "2026-12-14T16:45:00+05:30",
    "notice": "Special Friend will be screened at Kalabhavan at 06:00PM on 14-12-2026 instead of Ashes and Diamonds"
+  },
+  {
+   "id": "tomboy@1215-1100@new-theatre-screen-1",
+   "cancelled": true,
+   "slug": "tomboy",
+   "instead": "people-from-the-road",
+   "was": {
+    "venue": "New Theatre Screen 1",
+    "start": "2026-12-15T11:00:00+05:30"
+   },
+   "at": "2026-12-14T17:00:00+05:30",
+   "notice": "People from the Road will be screened at New Screen 1 at 11:00AM on 15-12-2026 instead of Tomboy"
+  },
+  {
+   "id": "a-lone-jamun-tree@1215-2300@kalabhavan",
+   "was": {
+    "venue": "Kalabhavan",
+    "start": "2026-12-15T23:00:00+05:30"
+   },
+   "at": "2026-12-14T17:00:00+05:30",
+   "notice": "A Lone Jamun Tree to be screened at 11:00PM on 15-12-2026 at Kalabhavan is shifted to 15-12-2026 at 06:00PM at Kalabhavan"
   }
  ]
 }

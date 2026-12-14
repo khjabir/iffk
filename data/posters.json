@@ -5,5 +5,11 @@
     "posterLarge": "/img/p-lg/padae3af8aa20ab9.webp",
     "posterColor": "#3f362b",
     "posterSource": "Official poster, Mammootty Kampany"
+  },
+  "a-duck-tale": {
+    "poster": "/img/p-sm/7f2bcf909686eeb7.webp",
+    "posterLarge": "/img/p-lg/7f2bcf909686eeb7.webp",
+    "posterColor": "#5a5a58",
+    "posterSource": "IFFK still (chosen by Jabir; the official poster reads badly as a thumbnail)"
   }
 }
