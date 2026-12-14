@@ -13,6 +13,8 @@ E = json.load(open(os.path.join(ROOT, "enriched.json")))
 X = json.load(open(os.path.join(ROOT, "extra.json")))
 _RT = os.path.join(ROOT, "..", "..", "data", "runtimes.json")  # running times no source had, filled in by hand (keyed by IFFK id)
 RUNTIMES = {k: v for k, v in (json.load(open(_RT)) if os.path.exists(_RT) else {}).items() if not k.startswith("_")}
+_OV = os.path.join(ROOT, "..", "..", "data", "overrides.json")  # hand corrections, keyed by IFFK id
+FACTS = {k: v["facts"] for k, v in (json.load(open(_OV)) if os.path.exists(_OV) else {}).items() if not k.startswith("_") and v.get("facts")}
 
 
 def slugify(s):
@@ -185,8 +187,17 @@ REGISTRY = json.load(open(REG_PATH)) if os.path.exists(REG_PATH) else {}
 if not REGISTRY and os.path.exists(OUT):  # first run: adopt the slugs already published
     REGISTRY = {x["iffkId"]: x["slug"] for x in json.load(open(OUT))["films"]}
 CIRCUIT_SLUG = {}
+EVENTS = {x["industry_event"]["slug"]: x["industry_event"] for v in E.values() for x in v.get("mubiEvents") or []}
 out, slugs = [], Counter()
 for f in films_raw:
+    fx = FACTS.get(f["id"], {})
+    if fx:
+        f = dict(f)
+        if fx.get("year"): f["year"] = str(fx["year"])
+        if fx.get("directors"): f["directors"] = [{"name": n, "photo": None, "bio": None} for n in fx["directors"]]
+        if fx.get("cast"): f["cast"] = ", ".join(fx["cast"])
+        if fx.get("synopsis"): f["synopsis"] = fx["synopsis"]
+        if fx.get("runtime"): f["durationText"] = f"{fx['runtime']} min"
     e = E.get(f["id"], {})
     mb, lb, jw = e.get("mubi") or {}, e.get("letterboxd") or {}, e.get("jw") or {}
     jc = jw.get("content") or {}
@@ -245,7 +256,7 @@ for f in films_raw:
     crew = [c for c in crew if c["role"].lower() not in ("producer", "producers", "writer", "writers")]
 
     # synopsis
-    syn, syn_src = f.get("synopsis"), "IFFK"
+    syn, syn_src = f.get("synopsis"), ("festival press" if fx.get("synopsis") else "IFFK")
     if not syn and mb.get("short_synopsis"):
         syn, syn_src = mb["short_synopsis"], "MUBI"
     if not syn and jc.get("shortDescription"):
@@ -259,7 +270,7 @@ for f in films_raw:
     if RUNTIMES.get(f["id"], {}).get("runtime"):  # a hand-checked running time wins
         runtime = int(RUNTIMES[f["id"]]["runtime"])
     genres = []
-    for g in (lb.get("genres2") or []) + (lb.get("genres") or []) + (mb.get("genres") or []) + [g.get("translation") for g in jc.get("genres") or []] + (wd.get("genres") or []):
+    for g in (fx.get("genres") or []) + (lb.get("genres2") or []) + (lb.get("genres") or []) + (mb.get("genres") or []) + [g.get("translation") for g in jc.get("genres") or []] + (wd.get("genres") or []):
         g2 = fix_genre(g.replace("-", " ") if g else "") if g else None
         if g2 and g2 not in genres:
             genres.append(g2)
@@ -334,7 +345,13 @@ for f in films_raw:
 
     # festivals & awards
     fests = []
-    for x in e.get("mubiEvents") or []:
+    # hand-checked festival entries borrow the festival's name and logo from any film already matched to it
+    extra_ev = []
+    for z in fx.get("festivals") or []:
+        ev = EVENTS.get(z["slug"])
+        if ev and not any(x["industry_event"]["slug"] == z["slug"] and x.get("year") == z.get("year") and x["status"] == z["status"] for x in e.get("mubiEvents") or []):
+            extra_ev.append({"year": z.get("year"), "status": z["status"], "display_text": z.get("award"), "industry_event": ev})
+    for x in (e.get("mubiEvents") or []) + extra_ev:
         ev = x["industry_event"]
         fests.append({"event": ev["name"], "slug": ev["slug"], "type": ev.get("type"), "year": x.get("year"), "logo": ev.get("white_logo_url"),
                       "status": x["status"], "award": x.get("display_text") if x["status"] != "screening" else None})
@@ -388,7 +405,7 @@ for f in films_raw:
         "letterboxdReviews": (lb["url"] + "reviews/by/activity/") if lb.get("url") else None,
         "mubi": mb.get("web_url"),
         "mubiAwards": (mb["web_url"] + "/awards") if mb.get("web_url") else None,
-        "wikipedia": wd.get("wikipedia"),
+        "wikipedia": wd.get("wikipedia") or fx.get("wikipedia"),
         "wikidata": wd.get("wikidata"),
         "rottenTomatoes": f"https://www.rottentomatoes.com/{wd['rt']}" if wd.get("rt") else None,
         "metacritic": f"https://www.metacritic.com/{wd['mc']}" if wd.get("mc") else None,

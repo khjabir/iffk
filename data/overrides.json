@@ -1,5 +1,5 @@
 {
-  "_help": "Manual corrections, keyed by the film's IFFK id (iffkId in data/films.json). 'imdb' forces the IMDb match; everything else (Letterboxd, MUBI, JustWatch, ratings, Wikidata) is then derived from it.",
+  "_help": "Manual corrections, keyed by the film's IFFK id (iffkId in data/films.json). 'imdb' forces the IMDb match; everything else (Letterboxd, MUBI, JustWatch, ratings, Wikidata) is then derived from it. 'imdb': \"\" means no IMDb record exists (drops a wrong title-only match). 'facts' are hand-checked details (year, directors, cast, synopsis, runtime, genres, wikipedia, festivals) that win over every source, for films whose IFFK listing is too thin to match on.",
   "MTI3MTI4NzA4LjA4": {
     "title": "C.I.D",
     "imdb": "tt0257461",
@@ -145,5 +145,50 @@
   "OTE0MDY1OTEuNzY=": {
     "title": "Thirteen in Gaza",
     "trailer": "MaJWdJRD8uo"
+  },
+  "MTM5MjExMTg4LjY=": {
+    "title": "Lady",
+    "imdb": "tt38111477",
+    "note": "Olive Nwosu's Lagos taxi-driver drama (Sundance 2026), not Samuel Abrahams' British comedy of the same name and year, which was matched by title alone. Reported by a user.",
+    "facts": {
+      "year": 2026,
+      "directors": [
+        "Olive Nwosu"
+      ],
+      "cast": [
+        "Jessica Gabriel's Ujah",
+        "Amanda Oruh",
+        "Tinuade Jemiseye"
+      ],
+      "synopsis": "Lady, one of the few women who drive a taxi in Lagos, is saving every naira to escape the city. Hired to ferry a group of sex workers through its nightlife, she finds her guard slipping as an unlikely sisterhood grows between them.",
+      "runtime": 96,
+      "genres": [
+        "Drama"
+      ],
+      "wikipedia": "https://en.wikipedia.org/wiki/Lady_(2026_film)",
+      "festivals": [
+        {
+          "slug": "sundance",
+          "year": 2026,
+          "status": "won",
+          "award": "Special Jury Award for Acting Ensemble: World Cinema Dramatic"
+        }
+      ]
+    }
+  },
+  "MTk5NjIzNTkuMTI=": {
+    "title": "Nebula",
+    "imdb": "",
+    "note": "IMDb's 'Nebula' (tt33508054) is a 2025 Korean film; Mithun Narayan's Malayalam film has no IMDb page yet."
+  },
+  "MzY3NzI3Ni42OA==": {
+    "title": "Ouroboros",
+    "imdb": "",
+    "note": "IMDb's 'Ouroboros' (tt43606849) is an unrelated English-language film; Tanya Lyutaeva's film has no IMDb page found."
+  },
+  "NzE0NDQyMzIuNjQ=": {
+    "title": "Moscas",
+    "imdb": "",
+    "note": "IMDb's 'Moscas' (tt43634525) is a different film. Fernando Eimbcke's Moscas (Flies, 2026) is on IMDb, but its id wasn't confirmed; add it here when known."
   }
 }

@@ -415,6 +415,12 @@ def enrich(f):
             h["year"] = sug["y"]
         if forced_lb and forced_lb.get("directors"):
             h["directors"] = forced_lb["directors"]
+    facts = ov.get("facts") or {}  # hand-checked details: the strongest hints there are
+    if facts.get("directors"):
+        h["directors"] = facts["directors"]
+    if facts.get("year"):
+        h["year"] = facts["year"]
+    no_imdb = ov.get("imdb") == ""  # an override of "" says IMDb has no record of this film: never take a title-only guess
     # 1. MUBI
     mb = best_mubi(h)
     if mb:
@@ -457,7 +463,7 @@ def enrich(f):
         return None
 
     chosen, lb = (forced, forced_lb) if forced else (None, None)
-    for i, (sc, c, why) in enumerate([] if forced else ranked[:4]):
+    for i, (sc, c, why) in enumerate([] if (forced or no_imdb) else ranked[:4]):
         need = 20 if (year or h.get("cast") or "castlist" in why) else 30
         if sc < need:
             break
@@ -473,7 +479,7 @@ def enrich(f):
     # 3. JustWatch
     jw = best_jw(hh, chosen[1]["id"] if chosen else None)
     if jw and not chosen:
-        jwimdb = (jw[1]["content"].get("externalIds") or {}).get("imdbId")
+        jwimdb = None if no_imdb else (jw[1]["content"].get("externalIds") or {}).get("imdbId")
         tm = (jw[1]["content"].get("externalIds") or {}).get("tmdbId")
         cand_lb = letterboxd(jwimdb, tm)
         if verify(cand_lb) is False:
