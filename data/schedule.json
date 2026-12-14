@@ -2445,7 +2445,7 @@
    "id": "yesterday-the-eye-didn-t-sleep@1215-1800@kalabhavan",
    "slug": "yesterday-the-eye-didn-t-sleep",
    "venue": "Kalabhavan",
-   "start": "2026-12-15T18:00:00+05:30"
+   "start": "2026-12-15T23:00:00+05:30"
   },
   {
    "id": "djam@1215-1800@kripa-screen-1",
@@ -3928,6 +3928,18 @@
    "slug": "domestic-circus",
    "venue": "Tagore",
    "start": "2026-12-18T15:00:00+05:30"
+  },
+  {
+   "id": "tomboy@1215-1100@new-theatre-screen-1",
+   "slug": "tomboy",
+   "venue": "New Theatre Screen 1",
+   "start": "2026-12-15T23:00:00+05:30"
+  },
+  {
+   "id": "afterimage@1215-2315@artech-screen-4",
+   "slug": "afterimage",
+   "venue": "Artech Screen 4",
+   "start": "2026-12-15T23:15:00+05:30"
   }
  ],
  "changes": [
@@ -4013,18 +4025,6 @@
    "notice": "Special Friend will be screened at Kalabhavan at 06:00PM on 14-12-2026 instead of Ashes and Diamonds"
   },
   {
-   "id": "tomboy@1215-1100@new-theatre-screen-1",
-   "cancelled": true,
-   "slug": "tomboy",
-   "instead": "people-from-the-road",
-   "was": {
-    "venue": "New Theatre Screen 1",
-    "start": "2026-12-15T11:00:00+05:30"
-   },
-   "at": "2026-12-14T17:00:00+05:30",
-   "notice": "People from the Road will be screened at New Screen 1 at 11:00AM on 15-12-2026 instead of Tomboy"
-  },
-  {
    "id": "a-lone-jamun-tree@1215-2300@kalabhavan",
    "was": {
     "venue": "Kalabhavan",
@@ -4032,6 +4032,24 @@
    },
    "at": "2026-12-14T17:00:00+05:30",
    "notice": "A Lone Jamun Tree to be screened at 11:00PM on 15-12-2026 at Kalabhavan is shifted to 15-12-2026 at 06:00PM at Kalabhavan"
+  },
+  {
+   "id": "tomboy@1215-1100@new-theatre-screen-1",
+   "was": {
+    "venue": "New Theatre Screen 1",
+    "start": "2026-12-15T11:00:00+05:30"
+   },
+   "at": "2026-12-14T17:10:00+05:30",
+   "notice": "Tomboy to be screened at 11:00AM on 15-12-2026 at New Screen 1 is shifted to 15-12-2026 at 11:00PM at New Screen 1"
+  },
+  {
+   "id": "yesterday-the-eye-didn-t-sleep@1215-1800@kalabhavan",
+   "was": {
+    "venue": "Kalabhavan",
+    "start": "2026-12-15T18:00:00+05:30"
+   },
+   "at": "2026-12-14T17:10:00+05:30",
+   "notice": "Yesterday the Eye Didn't Sleep to be screened at 06:00PM on 15-12-2026 at Kalabhavan is shifted to 15-12-2026 at 11:00PM at Kalabhavan"
   }
  ]
 }
