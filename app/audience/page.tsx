@@ -11,8 +11,12 @@ export default function AudienceFavourites() {
       <TopBar title="IFFK audience favourites" />
       <div className="largetitle">
         <h1>IFFK audience favourites</h1>
-        <p>Films ranked by the star ratings festival-goers give in this app: public reviews, and the private ratings people add when they mark a film as seen. Each person counts once per film. Ratings from people signed in with Google (verified) count fully, anonymous ones count half.</p>
-        <p>The ranking weighs how many people rated a film as well as how highly, so a film loved by 30 people ranks above one with a handful of perfect scores. A film needs {top?.minReviews ?? 5} or more ratings to be listed.</p>
+        <p>The films festival-goers rate highest in this app.</p>
+        <details className="howcalc">
+          <summary>How ratings are calculated</summary>
+          <p>Films are ranked by the star ratings festival-goers give in this app: public reviews, and the private ratings people add when they mark a film as seen. Each person counts once per film. Ratings from people signed in with Google (verified) count fully, anonymous ones count half.</p>
+          <p>The ranking weighs how many people rated a film as well as how highly, so a film loved by 30 people ranks above one with a handful of perfect scores. A film needs {top?.minReviews ?? 5} or more ratings to be listed.</p>
+        </details>
       </div>
       {top === undefined && <p className="note" style={{ padding: "16px var(--pad)" }}>Loading…</p>}
       {top === null && (

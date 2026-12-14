@@ -1178,3 +1178,10 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .verify-nudge p { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--kasavu-dim); }
 .verify-nudge .btn { margin-top: 10px; height: 36px; padding: 0 14px; font-size: 14px; }
 
+/* a short "how it works" link that opens its explanation in place */
+.howcalc { margin-top: 6px; }
+.howcalc summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; color: var(--ochre); font-weight: 600; font-size: 14.5px; padding: 4px 0; }
+.howcalc summary::-webkit-details-marker { display: none; }
+.howcalc summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+.howcalc[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+.howcalc p { font-size: 14.5px; line-height: 1.5; }
