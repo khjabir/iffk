@@ -4,7 +4,7 @@ import { BY_SLUG } from "./data";
 import { backendEnabled } from "./track";
 import type { IndexFilm } from "./types";
 
-export type TopFilm = { f: IndexFilm; n: number; avg: number };
+export type TopFilm = { f: IndexFilm; n: number; avg: number; verified: number };
 export type Top = { films: TopFilm[]; minReviews: number; minFilms: number };
 
 let cache: Promise<Top | null> | null = null;
@@ -15,7 +15,7 @@ function load(): Promise<Top | null> {
     if (!on) return null;
     const d = await (await fetch("/api/top/")).json();
     if (!d.enabled) return null;
-    return { minReviews: d.minReviews, minFilms: d.minFilms, films: (d.films as { slug: string; n: number; avg: number }[]).filter((x) => BY_SLUG[x.slug]).map((x) => ({ f: BY_SLUG[x.slug], n: x.n, avg: x.avg })) };
+    return { minReviews: d.minReviews, minFilms: d.minFilms, films: (d.films as { slug: string; n: number; avg: number; verified?: number }[]).filter((x) => BY_SLUG[x.slug]).map((x) => ({ f: BY_SLUG[x.slug], n: x.n, avg: x.avg, verified: x.verified ?? 0 })) };
   }).catch(() => { cache = null; return null; });
   return cache;
 }

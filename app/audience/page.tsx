@@ -11,7 +11,8 @@ export default function AudienceFavourites() {
       <TopBar title="IFFK audience favourites" />
       <div className="largetitle">
         <h1>IFFK audience favourites</h1>
-        <p>Films ranked by the star ratings festival-goers give in this app: public reviews and the private ratings people add when they mark a film as seen, one per phone. A film needs {top?.minReviews ?? 5} or more ratings to be ranked, and films with only a few are weighed towards the overall average so a handful of perfect scores can’t top the list.</p>
+        <p>Films ranked by the star ratings festival-goers give in this app: public reviews, and the private ratings people add when they mark a film as seen. Each person counts once per film. Ratings from people signed in with Google (verified) count fully, anonymous ones count half.</p>
+        <p>The ranking weighs how many people rated a film as well as how highly, so a film loved by 30 people ranks above one with a handful of perfect scores. A film needs {top?.minReviews ?? 5} or more ratings to be listed.</p>
       </div>
       {top === undefined && <p className="note" style={{ padding: "16px var(--pad)" }}>Loading…</p>}
       {top === null && (
@@ -34,7 +35,7 @@ export default function AudienceFavourites() {
               <span className="rank" aria-label={`Rank ${i + 1}`}>{i + 1}</span>
               <div className="rankrow">
                 <Row f={t.f} />
-                <p className="rankmeta"><Stars value={t.avg} /> {t.avg.toFixed(1)}/5 from {t.n} ratings</p>
+                <p className="rankmeta"><Stars value={t.avg} /> {t.avg.toFixed(1)}/5 from {t.n} {t.n === 1 ? "rating" : "ratings"}{t.verified ? `, ${t.verified} verified` : ""}</p>
               </div>
             </li>
           ))}
