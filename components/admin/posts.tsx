@@ -4,7 +4,9 @@ import { FILMS } from "@/lib/data";
 import { useAudienceTop } from "@/lib/audience";
 import { usePulse } from "@/lib/pulse";
 import { useGems } from "@/components/gems";
-import { SCREENINGS, dayLabel, festDay, timeLabel, todayFestDay } from "@/lib/schedule";
+import { BY_ID, SCREENINGS, dayLabel, festDay, isAfterMidnight, timeLabel, todayFestDay } from "@/lib/schedule";
+import SCHEDULE from "@/data/schedule.json";
+import type { ScheduleChange } from "@/lib/types";
 import type { IndexFilm } from "@/lib/types";
 
 /**
@@ -13,7 +15,7 @@ import type { IndexFilm } from "@/lib/types";
  */
 
 type Row = { f: IndexFilm; line: string; tag?: string };
-type Spec = { title: string; sub: string; rows?: Row[]; numbers?: { n: string; label: string }[] };
+type Spec = { title: string; sub: string; rows?: Row[]; numbers?: { n: string; label: string }[]; more?: string; unranked?: boolean };
 type Format = "square" | "story";
 const SIZE: Record<Format, [number, number]> = { square: [1080, 1080], story: [1080, 1920] };
 
@@ -22,21 +24,37 @@ const SERIF = '"Young Serif", Georgia, serif';
 const SANS = '"Familjen Grotesk Variable", "Familjen Grotesk", system-ui, sans-serif';
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
+const shortlisted = (n: number) => `${fmt(n)} delegate${n === 1 ? "" : "s"} shortlisted it`;
 const meta = (f: IndexFilm) => [f.d[0], f.c[0], f.y].filter(Boolean).join("  ·  ");
 const stamp = () => new Date().toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).replace("am", "AM").replace("pm", "PM");
 
 type Stats = { overview: Record<string, number | null>; polarizing: { slug: string; title: string; n: number; avg: number; loved: number; disliked: number }[] } | null;
 
 const TEMPLATES = [
+  { key: "changes", label: "New screenings & changes" },
   { key: "top", label: "Top rated by delegates" },
   { key: "shortlisted", label: "Most shortlisted" },
   { key: "trending", label: "Trending today" },
-  { key: "tomorrow", label: "Most anticipated next day" },
+  { key: "tomorrow", label: "Most anticipated" },
+  { key: "last", label: "Last chance" },
+  { key: "late", label: "Late-night shows" },
+  { key: "malayalam", label: "Top Malayalam films" },
   { key: "gems", label: "Hidden gems" },
   { key: "divisive", label: "Most divisive" },
   { key: "numbers", label: "Festival in numbers" },
 ] as const;
 type Key = (typeof TEMPLATES)[number]["key"];
+const DAY_TEMPLATES: Key[] = ["changes", "tomorrow", "last", "late"];
+
+const DAYS = [...new Set(SCREENINGS.map((s) => festDay(s.start)))].sort();
+const istToday = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+/** "9:00 AM" or, for a show after midnight, "1:00 AM (17 Dec)" so the night it belongs to stays clear */
+const when = (iso: string) => timeLabel(iso) + (isAfterMidnight(iso) ? ` (${new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })})` : "");
+const CHANGES = ((SCHEDULE as { changes?: ScheduleChange[] }).changes ?? []);
+/** The screening that took a cancelled one's place: same venue and time, the film named in the notice */
+const replacement = (c: ScheduleChange) => SCREENINGS.find((s) => s.slug === c.instead && s.venue === c.was.venue && s.start === c.was.start);
+/** The day an announced change lands on: where the screening is now, or where the cancelled one was */
+const changeDay = (c: ScheduleChange) => festDay(c.cancelled ? (replacement(c)?.start ?? c.was.start) : BY_ID[c.id]?.start ?? c.was.start);
 
 export function PostsTab({ stats }: { stats: Stats }) {
   const top = useAudienceTop();
@@ -45,12 +63,25 @@ export function PostsTab({ stats }: { stats: Stats }) {
   const [key, setKey] = useState<Key>("top");
   const [format, setFormat] = useState<Format>("square");
   const [count, setCount] = useState(5);
+  const [dayPick, setDayPick] = useState<string | null>(null); // null = the template's own day
   const [title, setTitle] = useState<string | null>(null); // null = the template's own title
   const [sub, setSub] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
 
   const BY = useMemo(() => new Map(FILMS.map((f) => [f.s, f])), []);
+  const today = todayFestDay() ?? istToday();
+  const changeDays = useMemo(() => [...new Set(CHANGES.map(changeDay))].sort(), []);
+  const dayFor = (k: Key) => {
+    if (k === "changes") {
+      // the day of the most recent announcement, while it is still to come
+      const latest = [...CHANGES].sort((a, b) => b.at.localeCompare(a.at)).map(changeDay).find((d) => d >= today);
+      return latest ?? changeDays.find((d) => d >= today) ?? changeDays[changeDays.length - 1];
+    }
+    if (k === "tomorrow") return DAYS.find((d) => d > today) ?? DAYS[DAYS.length - 1];
+    return DAYS.find((d) => d >= today) ?? DAYS[DAYS.length - 1];
+  };
+  const day = dayPick ?? dayFor(key);
   const spec: Spec | null = useMemo(() => {
     const p = pulse?.films ?? [];
     switch (key) {
@@ -59,16 +90,14 @@ export function PostsTab({ stats }: { stats: Stats }) {
           rows: top.films.slice(0, count).map((t) => ({ f: t.f, line: `★ ${t.avg.toFixed(1)}/5  from ${t.n} ratings` })) } : null;
       case "shortlisted":
         return p.length ? { title: "Most shortlisted films", sub: "The films most delegates have on their Must see and Maybe lists",
-          rows: [...p].sort((a, b) => b.shortlisted - a.shortlisted).slice(0, count).map((x) => ({ f: x.f, line: `${fmt(x.shortlisted)} delegates shortlisted it` })) } : null;
+          rows: [...p].sort((a, b) => b.shortlisted - a.shortlisted).slice(0, count).map((x) => ({ f: x.f, line: shortlisted(x.shortlisted) })) } : null;
       case "trending": {
         const t = [...p].filter((x) => x.today > 0).sort((a, b) => b.today - a.today || b.shortlisted - a.shortlisted).slice(0, count);
         return t.length ? { title: "Trending today", sub: "The films delegates added to their lists most in the last 24 hours",
           rows: t.map((x) => ({ f: x.f, line: `+${fmt(x.today)} shortlists today` })) } : null;
       }
       case "tomorrow": {
-        const days = [...new Set(SCREENINGS.map((s) => festDay(s.start)))];
-        const today = todayFestDay() ?? new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
-        const next = days.find((d) => d > today);
+        const next = day;
         if (!next) return null;
         const by = new Map(p.map((x) => [x.f.s, x.shortlisted]));
         const seen = new Set<string>();
@@ -76,8 +105,53 @@ export function PostsTab({ stats }: { stats: Stats }) {
           .sort((a, b) => (by.get(b.slug) ?? 0) - (by.get(a.slug) ?? 0))
           .filter((s) => (seen.has(s.slug) ? false : (seen.add(s.slug), true)))
           .slice(0, count)
-          .map((s) => ({ f: BY.get(s.slug)!, tag: `${timeLabel(s.start)}  ·  ${s.venue}`, line: `${fmt(by.get(s.slug) ?? 0)} delegates shortlisted it` }));
+          .map((s) => ({ f: BY.get(s.slug)!, tag: `${when(s.start)}  ·  ${s.venue}`, line: shortlisted(by.get(s.slug) ?? 0) }));
         return rows.length ? { title: `Most anticipated on ${dayLabel(next)}`, sub: "The screenings delegates are most looking forward to", rows } : null;
+      }
+      case "changes": {
+        // everything IFFK announced for the day: new films in a slot, moved screenings, dropped ones
+        const by = new Map(p.map((x) => [x.f.s, x.shortlisted]));
+        const all = CHANGES.filter((c) => changeDay(c) === day).flatMap((c) => {
+          if (c.cancelled) {
+            const r = replacement(c), was = BY.get(c.slug!);
+            if (r && BY.get(r.slug)) return [{ at: r.start, row: { f: BY.get(r.slug)!, tag: `${when(r.start)}  ·  ${r.venue}`, line: was ? `Replaces ${was.t}` : "New screening" } }];
+            return was ? [{ at: c.was.start, row: { f: was, tag: `${when(c.was.start)}  ·  ${c.was.venue}`, line: "Cancelled" } }] : [];
+          }
+          const s = BY_ID[c.id], f = s && BY.get(s.slug);
+          if (!f) return [];
+          const from = festDay(c.was.start) !== festDay(s.start) ? `${dayLabel(festDay(c.was.start))}, ${when(c.was.start)}` : c.was.venue !== s.venue ? `${c.was.venue}, ${when(c.was.start)}` : when(c.was.start);
+          return [{ at: s.start, row: { f, tag: `${when(s.start)}  ·  ${s.venue}`, line: `Moved from ${from}` } }];
+        });
+        // one entry per screening: a later notice about the same slot wins
+        const seen = new Set<string>();
+        const rows = all.reverse().filter((x) => { const k = x.row.tag + x.row.f.s; return seen.has(k) ? false : (seen.add(k), true); }).reverse()
+          .sort((a, b) => a.at.localeCompare(b.at) || (by.get(b.row.f.s) ?? 0) - (by.get(a.row.f.s) ?? 0)).map((x) => x.row);
+        if (!rows.length) return null;
+        const shown = rows.slice(0, count);
+        return { title: `Schedule update: ${dayLabel(day)}`, sub: "New screenings and changes announced by IFFK", rows: shown, unranked: true,
+          more: rows.length > shown.length ? `+${rows.length - shown.length} more changes. See them all at iffk.app` : undefined };
+      }
+      case "last": {
+        // films whose final festival screening falls on the day
+        const lastOf = new Map<string, (typeof SCREENINGS)[number]>();
+        for (const s of SCREENINGS) lastOf.set(s.slug, s); // sorted by start, so the last one wins
+        const by = new Map(p.map((x) => [x.f.s, x.shortlisted]));
+        const rows = [...lastOf.values()].filter((s) => festDay(s.start) === day && BY.get(s.slug) && day !== DAYS[DAYS.length - 1])
+          .sort((a, b) => (by.get(b.slug) ?? 0) - (by.get(a.slug) ?? 0)).slice(0, count)
+          .map((s) => ({ f: BY.get(s.slug)!, tag: `${when(s.start)}  ·  ${s.venue}`, line: `Final screening  ·  ${fmt(by.get(s.slug) ?? 0)} shortlisted it` }));
+        return rows.length ? { title: `Last chance: ${dayLabel(day)}`, sub: "The final IFFK 2026 screening of each of these films", rows } : null;
+      }
+      case "late": {
+        const by = new Map(p.map((x) => [x.f.s, x.shortlisted]));
+        const rows = SCREENINGS.filter((s) => festDay(s.start) === day && BY.get(s.slug) && (isAfterMidnight(s.start) || s.start.slice(11, 16) >= "22:30"))
+          .sort((a, b) => (by.get(b.slug) ?? 0) - (by.get(a.slug) ?? 0)).slice(0, count)
+          .sort((a, b) => a.start.localeCompare(b.start))
+          .map((s) => ({ f: BY.get(s.slug)!, tag: `${when(s.start)}  ·  ${s.venue}`, line: shortlisted(by.get(s.slug) ?? 0) }));
+        return rows.length ? { title: `Late-night shows: ${dayLabel(day)}`, sub: "For the night owls: the late screenings delegates are keenest on", rows, unranked: true } : null;
+      }
+      case "malayalam": {
+        const ml = (top?.films ?? []).filter((x) => x.f.l?.includes("Malayalam")).slice(0, count);
+        return ml.length ? { title: "Top rated Malayalam films", sub: "Delegates' favourite Malayalam films at IFFK 2026 so far", rows: ml.map((x) => ({ f: x.f, line: `★ ${x.avg.toFixed(1)}/5  from ${x.n} ratings` })) } : null;
       }
       case "gems":
         return gems?.length ? { title: "Hidden gems", sub: "Loved around the world, still waiting to be discovered at IFFK",
@@ -101,7 +175,7 @@ export function PostsTab({ stats }: { stats: Stats }) {
         return stats ? { title: "IFFK 2026 in numbers", sub: "The festival so far, in the IFFK Planner app", numbers: nums } : null;
       }
     }
-  }, [key, top, pulse, gems, stats, count, BY]);
+  }, [key, top, pulse, gems, stats, count, BY, day]);
 
   const site = "iffk.app";
 
@@ -134,7 +208,7 @@ export function PostsTab({ stats }: { stats: Stats }) {
     if (f && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch {} } else download();
   };
 
-  const pick = (k: Key) => { setKey(k); setTitle(null); setSub(null); };
+  const pick = (k: Key) => { setKey(k); setTitle(null); setSub(null); setDayPick(null); if (k === "changes") setCount(8); };
   const loading = (key === "top" && top === undefined) || (key !== "numbers" && key !== "divisive" && pulse === undefined);
 
   return (
@@ -147,6 +221,14 @@ export function PostsTab({ stats }: { stats: Stats }) {
           <div className="posts-templates">
             {TEMPLATES.map((t) => <button key={t.key} className={`chip press${key === t.key ? " on" : ""}`} aria-pressed={key === t.key} onClick={() => pick(t.key)}>{t.label}</button>)}
           </div>
+          {DAY_TEMPLATES.includes(key) && (
+            <>
+              <label>Day</label>
+              <div className="posts-templates" role="group" aria-label="Day">
+                {(key === "changes" ? changeDays : DAYS).map((d) => <button key={d} className={`chip press${d === day ? " on" : ""}`} aria-pressed={d === day} onClick={() => setDayPick(d)}>{dayLabel(d)}</button>)}
+              </div>
+            </>
+          )}
           <label>Format</label>
           <div className="seg" role="group" aria-label="Format">
             <button aria-pressed={format === "square"} onClick={() => setFormat("square")}>Square 1080 × 1080</button>
@@ -156,7 +238,7 @@ export function PostsTab({ stats }: { stats: Stats }) {
             <>
               <label>Films</label>
               <div className="seg" role="group" aria-label="How many films">
-                {[3, 5].map((n) => <button key={n} aria-pressed={count === n} onClick={() => setCount(n)}>Top {n}</button>)}
+                {[3, 5, 8].map((n) => <button key={n} aria-pressed={count === n} onClick={() => setCount(n)}>{key === "changes" || key === "late" ? n : `Top ${n}`}</button>)}
               </div>
             </>
           )}
@@ -253,16 +335,29 @@ async function draw(cv: HTMLCanvasElement, spec: Spec, format: Format, site: str
 
   if (spec.rows?.length) {
     const n = spec.rows.length;
-    const rowH = Math.min(story ? 250 : 170, (footTop - y - 20) / n);
+    const moreH = spec.more ? (story ? 70 : 52) : 0;
+    // a square post with a long list goes into two columns, so nothing has to shrink past reading size
+    const cols = !story && n > 5 ? 2 : 1, perCol = Math.ceil(n / cols), colGap = 44;
+    const colW = (W - 2 * M - colGap * (cols - 1)) / cols;
+    const rowH = Math.min(story ? 250 : 170, (footTop - y - 20 - moreH) / perCol);
     const ph = rowH - (story ? 30 : 22), pw = Math.round(ph * 2 / 3);
+    // type is sized to what has to fit beside the poster: the full block (time line, two title lines, director, note),
+    // or, when that would go below 85%, a tighter one where the time and venue take the director's place
+    const full = story ? 218 : 135, tight = story ? 128 : 97;
+    const dense = ph / full < 0.85;
+    const k = Math.max(0.6, Math.min(1, ph / (dense ? tight : full)));
     const imgs = await Promise.all(spec.rows.map((r) => loadImg(r.f.p2 ?? r.f.p)));
     spec.rows.forEach((r, i) => {
-      const top = y + i * rowH;
-      // rank
-      ctx.fillStyle = C.gold; ctx.font = `${story ? 64 : 52}px ${SERIF}`; ctx.textAlign = "left";
-      ctx.fillText(String(i + 1), M, top + ph / 2 + (story ? 22 : 18));
+      const col = Math.floor(i / perCol), x0 = M + col * (colW + colGap), right = x0 + colW;
+      const top = y + (i % perCol) * rowH;
+      // rank, for lists that are a ranking
+      ctx.textAlign = "left";
+      if (!spec.unranked) {
+        ctx.fillStyle = C.gold; ctx.font = `${Math.round((story ? 64 : 52) * k)}px ${SERIF}`;
+        ctx.fillText(String(i + 1), x0, top + ph / 2 + (story ? 22 : 18) * k);
+      }
       // poster
-      const px = M + (story ? 74 : 62);
+      const px = spec.unranked ? x0 : x0 + (story ? 74 : 62) * Math.max(k, 0.8);
       ctx.save(); roundRect(ctx, px, top, pw, ph, 8); ctx.clip();
       const im = imgs[i];
       if (im) {
@@ -271,14 +366,15 @@ async function draw(cv: HTMLCanvasElement, spec: Spec, format: Format, site: str
       } else { ctx.fillStyle = r.f.pc || C.deep; ctx.fillRect(px, top, pw, ph); }
       ctx.restore();
       // text, centred against the poster
-      const tx = px + pw + (story ? 34 : 28), tw = W - M - tx;
-      const fTag = `600 ${story ? 26 : 21}px ${SANS}`, fTitle = `${story ? 42 : 34}px ${SERIF}`, fMeta = `400 ${story ? 27 : 22}px ${SANS}`, fLine = `600 ${story ? 28 : 23}px ${SANS}`;
-      const lhTag = story ? 40 : 31, lhTitle = story ? 50 : 38, lhMeta = story ? 38 : 29, lhLine = story ? 40 : 30;
-      // a square post has no room for a separate time-and-venue line: it takes the director's place
-      const tagLine = !!r.tag && story;
+      const tx = px + pw + (story ? 34 : 28), tw = right - tx;
+      const z = (v: number) => Math.round(v * k);
+      const fTag = `600 ${z(story ? 26 : 21)}px ${SANS}`, fTitle = `${z(story ? 42 : 34)}px ${SERIF}`, fMeta = `400 ${z(story ? 27 : 22)}px ${SANS}`, fLine = `600 ${z(story ? 28 : 23)}px ${SANS}`;
+      const lhTag = z(story ? 40 : 31), lhTitle = z(story ? 50 : 38), lhMeta = z(story ? 38 : 29), lhLine = z(story ? 40 : 30);
+      // a square post, or a crowded one, has no room for a separate time-and-venue line: it takes the director's place
+      const tagLine = !!r.tag && story && !dense;
       ctx.font = fTitle;
       const room = Math.floor((ph - (tagLine ? lhTag : 0) - lhMeta - lhLine) / lhTitle);
-      const lines = wrap(ctx, r.f.t, tw, Math.max(1, Math.min(2, room)));
+      const lines = wrap(ctx, r.f.t, tw, dense ? 1 : Math.max(1, Math.min(2, room)));
       const block = (tagLine ? lhTag : 0) + lines.length * lhTitle + lhMeta + lhLine;
       let ty = top + Math.max(0, (ph - block) / 2);
       const put = (font: string, color: string, text: string, lh: number) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(text, tx, ty + lh * 0.78); ty += lh; };
@@ -287,8 +383,12 @@ async function draw(cv: HTMLCanvasElement, spec: Spec, format: Format, site: str
       ctx.font = fMeta; put(fMeta, C.dim, wrap(ctx, r.tag && !tagLine ? r.tag : meta(r.f), tw, 1)[0] ?? "", lhMeta);
       ctx.font = fLine; put(fLine, C.gold, wrap(ctx, r.line, tw, 1)[0] ?? "", lhLine);
       // hairline between rows
-      if (i < n - 1) { ctx.strokeStyle = "rgba(239,230,207,0.10)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, top + rowH - (story ? 14 : 10)); ctx.lineTo(W - M, top + rowH - (story ? 14 : 10)); ctx.stroke(); }
+      if (i % perCol < perCol - 1 && i < n - 1) { ctx.strokeStyle = "rgba(239,230,207,0.10)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, top + rowH - (story ? 14 : 10)); ctx.lineTo(right, top + rowH - (story ? 14 : 10)); ctx.stroke(); }
     });
+    if (spec.more) {
+      ctx.fillStyle = C.dim; ctx.font = `400 ${story ? 28 : 22}px ${SANS}`;
+      ctx.fillText(spec.more, M, y + perCol * rowH + (story ? 36 : 26));
+    }
   } else if (spec.numbers?.length) {
     const cols = 2, rows = Math.ceil(spec.numbers.length / cols);
     const gap = story ? 28 : 22, cw = (W - 2 * M - gap) / cols;
