@@ -12,6 +12,7 @@ import { ScheduleChangeNotice } from "@/components/moved";
 import { Updater } from "@/components/updater";
 import { RailMemory } from "@/components/railmemory";
 import { NetStatus } from "@/components/netstatus";
+import { Invite } from "@/components/invite";
 
 const verification: Metadata["verification"] = {
   ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TabBar />
         <Toaster />
         <NetStatus />
+        <Invite />
         <SWRegister />
         <CloudSync />
         <PageTrack />

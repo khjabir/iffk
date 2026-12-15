@@ -57,7 +57,7 @@ type Stats = {
     trust: { added: number; removed: number; people: number };
     plans: { reservers?: number; reserved?: number; missers?: number; missed?: number; planners?: number };
     likes: { likes?: number; likers?: number; top: { id: string; slug: string; name: string; stars: number; body: string; likes: number }[] };
-    homecards?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null };
+    homecards?: CountP[]; invite?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null };
   };
 };
 type Count = { label: string; n: number };
@@ -462,6 +462,14 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
                   { label: "Trusted a reviewer", v: x.trust.people, extra: `${fmt(x.trust.added)} trusts, ${fmt(x.trust.removed)} removed` },
                   { label: "Opened their festival recap", v: x.recap?.openers ?? 0, extra: "people" },
                   { label: "Shared or saved their recap", v: x.recap?.sharers ?? 0, extra: `${n1(x.recap?.shares ?? 0, "picture", "pictures")}${x.recap?.films ? `, ${fmt(x.recap.films, 1)} films each on average` : ""}` },
+                  ...(() => {
+                    const iv = x.invite ?? [], ppl = (k: string) => iv.filter((r) => r.label.startsWith(k)).reduce((a, r) => a + r.people, 0);
+                    const shown = ppl("shown"), start = ppl("start");
+                    return shown ? [
+                      { label: "Newcomers shown “Plan your IFFK with this app”", v: shown, extra: `${fmt(ppl("shown:review"))} from a shared review, ${fmt(ppl("shown:film"))} from a film link` },
+                      { label: "Tapped Start on it", v: start, extra: `${pct(start / shown)} of those shown; ${fmt(ppl("close"))} closed it` },
+                    ] : [];
+                  })(),
                   ...(x.homecards ?? []).map((r) => ({ label: HOMECARD[r.label] ?? `Home card: ${r.label}`, v: r.people, extra: n1(r.n, "tap", "taps") })),
                 ]} value={(v) => n1(v, "person", "people")} />
               </Panel>

@@ -51,7 +51,8 @@ if(/[?&]stay(=|&|$)/.test(location.search))return;
 var d={},any=0;c.keys.forEach(function(k){var v=L.getItem(k);if(v!=null){d[k]=v;any=1}});
 try{var o=JSON.parse(d["iffk26.v1"]);if(o&&o.me&&o.me.reviews){delete o.me.reviews;d["iffk26.v1"]=JSON.stringify(o)}}catch(e){}
 if(any&&L.getItem("iffk26.v1")){try{d._i=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true?1:0}catch(e){}}
-location.replace(c.to+location.pathname+location.search+(any&&d["iffk26.v1"]?"#move="+enc(JSON.stringify(d)):""));return}
+var hs=location.hash.indexOf("#move=")===0?"":location.hash;if(hs)d._h=hs;
+location.replace(c.to+location.pathname+location.search+(any&&d["iffk26.v1"]?"#move="+enc(JSON.stringify(d)):hs));return}
 var mv=location.hash.indexOf("#move=")===0,bare=function(x){return x.replace(/^www\\./,"")};
 if(/[?&]back=1(&|$)/.test(location.search)){
 var q=location.search.replace(/([?&])back=1(&|$)/,function(m,a,b){return b?a:""}).replace(/[?&]$/,"");
@@ -59,9 +60,9 @@ history.replaceState(null,"",location.pathname+q+location.hash);try{L.setItem(c.
 if(!mv){
 var st=false;try{st=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){}
 if(!st&&!L.getItem(c.chk)&&bare(h)===bare(new URL(c.to).host)&&!/bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|whatsapp/i.test(navigator.userAgent)){
-L.setItem(c.chk,"1");if(L.getItem(c.chk))location.replace(location.protocol+"//"+c.from[0]+location.pathname+location.search+(location.search?"&":"?")+"back=1")}
+L.setItem(c.chk,"1");if(L.getItem(c.chk))location.replace(location.protocol+"//"+c.from[0]+location.pathname+location.search+(location.search?"&":"?")+"back=1"+location.hash)}
 return}
-var raw=location.hash.slice(6);history.replaceState(null,"",location.pathname+location.search);var d=JSON.parse(dec(raw));
+var raw=location.hash.slice(6),d=JSON.parse(dec(raw));history.replaceState(null,"",location.pathname+location.search+(typeof d._h==="string"&&/^#[\\w-]{1,80}$/.test(d._h)?d._h:""));
 var old=JSON.parse(d["iffk26.v1"]||"null"),acc=!!(old&&old.me&&old.me.account),note={account:acc,installed:!!d._i,quiet:!!d._q};
 if(old&&old.me)delete old.me.account;
 var fresh=!L.getItem("iffk26.v1");

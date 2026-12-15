@@ -308,6 +308,7 @@ function PersonDetail({ id, H }: { id: string; H: Record<string, string> }) {
     }
     if (e.type === "recap") { const [action, shape, style] = (e.val ?? "").split(":"); return <>{action === "open" ? "Opened their festival recap" : action === "cancel" ? "Cancelled sharing their recap" : `${action === "share" ? "Shared" : "Saved"} their festival recap (${shape}, ${style}${e.num ? `, ${e.num} films` : ""})`}</>; }
     if (e.type === "homecard") return <>{{ rate: "Rated", missed: "Marked missed", later: "Put off rating", next: "Opened their next screening", map: "Got directions to", soon: "Opened films starting soon", recap: "Opened their recap" }[e.val ?? ""] ?? e.val} {film} from Home{e.val === "rate" && e.num ? ` (★ ${fmtStars(e.num)})` : ""}</>;
+    if (e.type === "invite") return <>{(e.val ?? "").startsWith("shown") ? `Saw the “Plan your IFFK with this app” bar (first visit, ${e.val === "shown:review" ? "from a shared review" : "from a film link"}) on` : e.val === "start" ? "Tapped Start on the welcome bar on" : "Closed the welcome bar on"} {film}</>;
     if (e.type === "shareopen") return <>Opened a shared review link for {film}</>;
     if (e.type === "net") return <>{e.val === "offline" ? "Tapped a link while offline" : e.val === "stuck" ? "Waited over 12 s for a page" : e.val === "retry" ? "Tapped “Try again” on a slow page" : `A page took ${e.num ?? "?"} s to open`}{film ? <> ({film})</> : null}</>;
     if (e.type === "trust" || e.type === "untrust") return <>{e.type === "trust" ? "Trusted a reviewer" : "Stopped trusting a reviewer"}</>;
