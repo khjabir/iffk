@@ -2754,8 +2754,8 @@
    "start": "2026-12-16T09:00:00+05:30"
   },
   {
-   "id": "the-mainland@1216-0900@artech-screen-1",
-   "slug": "the-mainland",
+   "id": "wolf-and-sheep@1216-0900@artech-screen-1",
+   "slug": "wolf-and-sheep",
    "venue": "Artech Screen 1",
    "start": "2026-12-16T09:00:00+05:30"
   },
@@ -2796,14 +2796,14 @@
    "start": "2026-12-16T09:00:00+05:30"
   },
   {
-   "id": "sidney-lumet-s-birthday@1216-0900@new-theatre-screen-1",
-   "slug": "sidney-lumet-s-birthday",
+   "id": "in-the-swirls@1216-0900@new-theatre-screen-1",
+   "slug": "in-the-swirls",
    "venue": "New Theatre Screen 1",
    "start": "2026-12-16T09:00:00+05:30"
   },
   {
-   "id": "stray-dogs@1216-0900@new-theatre-screen-2",
-   "slug": "stray-dogs",
+   "id": "whispers-of-shadows@1216-0900@new-theatre-screen-2",
+   "slug": "whispers-of-shadows",
    "venue": "New Theatre Screen 2",
    "start": "2026-12-16T09:00:00+05:30"
   },
@@ -2814,8 +2814,8 @@
    "start": "2026-12-16T09:00:00+05:30"
   },
   {
-   "id": "iron-boy@1216-0900@sree-padmanabha",
-   "slug": "iron-boy",
+   "id": "the-day-i-became-a-woman@1216-0900@sree-padmanabha",
+   "slug": "the-day-i-became-a-woman",
    "venue": "Sree Padmanabha",
    "start": "2026-12-16T09:00:00+05:30"
   },
@@ -2892,8 +2892,8 @@
    "start": "2026-12-16T11:15:00+05:30"
   },
   {
-   "id": "two-legged-horse@1216-1115@devipriya",
-   "slug": "two-legged-horse",
+   "id": "chaogtu-with-sarula@1216-1115@devipriya",
+   "slug": "chaogtu-with-sarula",
    "venue": "Devipriya",
    "start": "2026-12-16T11:15:00+05:30"
   },
@@ -2958,8 +2958,8 @@
    "start": "2026-12-16T14:00:00+05:30"
   },
   {
-   "id": "fragility-little-taleteller@1216-1400@devipriya",
-   "slug": "fragility-little-taleteller",
+   "id": "tharkkam@1216-1400@devipriya",
+   "slug": "tharkkam",
    "venue": "Devipriya",
    "start": "2026-12-16T14:00:00+05:30"
   },
@@ -2994,8 +2994,8 @@
    "start": "2026-12-16T14:00:00+05:30"
   },
   {
-   "id": "girlsblade@1216-1400@new-theatre-screen-2",
-   "slug": "girlsblade",
+   "id": "sudeeptham@1216-1400@new-theatre-screen-2",
+   "slug": "sudeeptham",
    "venue": "New Theatre Screen 2",
    "start": "2026-12-16T14:00:00+05:30"
   },
@@ -3060,8 +3060,8 @@
    "start": "2026-12-16T17:30:00+05:30"
   },
   {
-   "id": "a-million-yard-stare@1216-1730@new-theatre-screen-2",
-   "slug": "a-million-yard-stare",
+   "id": "josephine@1216-1730@new-theatre-screen-2",
+   "slug": "josephine",
    "venue": "New Theatre Screen 2",
    "start": "2026-12-16T17:30:00+05:30"
   },
@@ -3210,8 +3210,8 @@
    "start": "2026-12-16T20:30:00+05:30"
   },
   {
-   "id": "spring@1216-2030@kalabhavan",
-   "slug": "spring",
+   "id": "prem-xl@1216-2030@kalabhavan",
+   "slug": "prem-xl",
    "venue": "Kalabhavan",
    "start": "2026-12-16T20:30:00+05:30"
   },
@@ -3258,8 +3258,8 @@
    "start": "2026-12-16T20:45:00+05:30"
   },
   {
-   "id": "chronicles-from-the-siege@1216-2100@kairali",
-   "slug": "chronicles-from-the-siege",
+   "id": "be-gone@1216-2100@kairali",
+   "slug": "be-gone",
    "venue": "Kairali",
    "start": "2026-12-16T21:00:00+05:30"
   },
@@ -4295,6 +4295,126 @@
    },
    "at": "2026-12-15T08:14:00+05:30",
    "notice": "Tomboy at Sree Padmanabha on 16-12-2026 moves from 11:00 PM to 07:00 AM, per the official IFFK reservation page (15 Dec 2026)"
+  },
+  {
+   "id": "a-million-yard-stare@1216-1730@new-theatre-screen-2",
+   "cancelled": true,
+   "slug": "a-million-yard-stare",
+   "instead": "josephine",
+   "was": {
+    "venue": "New Theatre Screen 2",
+    "start": "2026-12-16T17:30:00+05:30"
+   },
+   "at": "2026-12-15T13:45:00+05:30",
+   "notice": "Josephine will be screened at New Screen 2 at 05:30 PM on 16-12-2026 instead of A Million Yard Stare"
+  },
+  {
+   "id": "spring@1216-2030@kalabhavan",
+   "cancelled": true,
+   "slug": "spring",
+   "instead": "prem-xl",
+   "was": {
+    "venue": "Kalabhavan",
+    "start": "2026-12-16T20:30:00+05:30"
+   },
+   "at": "2026-12-15T13:45:00+05:30",
+   "notice": "Prem XL will be screened at Kalabhavan at 08:30 PM on 16-12-2026 instead of Spring (Vesna)"
+  },
+  {
+   "id": "chronicles-from-the-siege@1216-2100@kairali",
+   "cancelled": true,
+   "slug": "chronicles-from-the-siege",
+   "instead": "be-gone",
+   "was": {
+    "venue": "Kairali",
+    "start": "2026-12-16T21:00:00+05:30"
+   },
+   "at": "2026-12-15T13:45:00+05:30",
+   "notice": "Be Gone (Chhuak A) will be screened at Kairali at 09:00 PM on 16-12-2026 instead of Chronicles from the Siege"
+  },
+  {
+   "id": "iron-boy@1216-0900@sree-padmanabha",
+   "cancelled": true,
+   "slug": "iron-boy",
+   "instead": "the-day-i-became-a-woman",
+   "was": {
+    "venue": "Sree Padmanabha",
+    "start": "2026-12-16T09:00:00+05:30"
+   },
+   "at": "2026-12-15T13:45:00+05:30",
+   "notice": "The Day I Became a Woman (Roozi ke zan shodam) will be screened at Sreepadmanabha at 9:00 AM on 16-12-2026 instead of Iron Boy"
+  },
+  {
+   "id": "stray-dogs@1216-0900@new-theatre-screen-2",
+   "cancelled": true,
+   "slug": "stray-dogs",
+   "instead": "whispers-of-shadows",
+   "was": {
+    "venue": "New Theatre Screen 2",
+    "start": "2026-12-16T09:00:00+05:30"
+   },
+   "at": "2026-12-15T13:45:00+05:30",
+   "notice": "Whispers of Shadows (Nashon Pikna) will be screened at New Screen 2 at 9:00 AM on 16-12-2026 instead of Stray Dogs"
+  },
+  {
+   "id": "girlsblade@1216-1400@new-theatre-screen-2",
+   "cancelled": true,
+   "slug": "girlsblade",
+   "instead": "sudeeptham",
+   "was": {
+    "venue": "New Theatre Screen 2",
+    "start": "2026-12-16T14:00:00+05:30"
+   },
+   "at": "2026-12-15T13:45:00+05:30",
+   "notice": "Sudeeptham will be screened at New Screen 2 at 2:00 PM on 16-12-2026 instead of Girlsblade"
+  },
+  {
+   "id": "fragility-little-taleteller@1216-1400@devipriya",
+   "cancelled": true,
+   "slug": "fragility-little-taleteller",
+   "instead": "tharkkam",
+   "was": {
+    "venue": "Devipriya",
+    "start": "2026-12-16T14:00:00+05:30"
+   },
+   "at": "2026-12-15T13:45:00+05:30",
+   "notice": "Tharkam will be screened at Devipriya at 2:00 PM on 16-12-2026 instead of Fragility. Little Taleteller"
+  },
+  {
+   "id": "two-legged-horse@1216-1115@devipriya",
+   "cancelled": true,
+   "slug": "two-legged-horse",
+   "instead": "chaogtu-with-sarula",
+   "was": {
+    "venue": "Devipriya",
+    "start": "2026-12-16T11:15:00+05:30"
+   },
+   "at": "2026-12-15T13:45:00+05:30",
+   "notice": "Chaogtu with Sarula will be screened at Devipriya at 11:15 AM on 16-12-2026 instead of Two-Legged Horse"
+  },
+  {
+   "id": "the-mainland@1216-0900@artech-screen-1",
+   "cancelled": true,
+   "slug": "the-mainland",
+   "instead": "wolf-and-sheep",
+   "was": {
+    "venue": "Artech Screen 1",
+    "start": "2026-12-16T09:00:00+05:30"
+   },
+   "at": "2026-12-15T13:45:00+05:30",
+   "notice": "Wolf and Sheep will be screened at Artech Screen 1 at 9:00 AM on 16-12-2026 instead of The Mainland"
+  },
+  {
+   "id": "sidney-lumet-s-birthday@1216-0900@new-theatre-screen-1",
+   "cancelled": true,
+   "slug": "sidney-lumet-s-birthday",
+   "instead": "in-the-swirls",
+   "was": {
+    "venue": "New Theatre Screen 1",
+    "start": "2026-12-16T09:00:00+05:30"
+   },
+   "at": "2026-12-15T13:45:00+05:30",
+   "notice": "In the Swirls (Panisokori) will be screened at New Screen 1 at 9:00 AM on 16-12-2026 instead of Sidney Lumet's Birthday"
   }
  ]
 }
