@@ -35,9 +35,12 @@ function Progress() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
 
+  // one spelling for an address, so the same page always compares equal: "?from=14:05" in a link and "?from=14%3A05"
+  // as the app reads it back are the same page (comparing them as text left the loading bar waiting for ever)
   const norm = (u: URL) => {
     const p = u.pathname.endsWith("/") ? u.pathname : u.pathname + "/";
-    return p + u.search;
+    const q = new URLSearchParams(u.search).toString();
+    return p + (q ? `?${q}` : "");
   };
   const start = (to: string) => {
     if (to === norm(new URL(shown.current, location.origin))) return;
@@ -54,6 +57,7 @@ function Progress() {
   useEffect(() => {
     shown.current = here;
     if (!target.current) return;
+    // a different page than the one asked for (e.g. it changed its own address on arrival): still done, the tap was answered
     if (startedAt.current && Date.now() - startedAt.current >= SLOW_MS) track("net", target.current?.match(/^\/film\/([^/]+)\//)?.[1] ?? null, "slow", Math.round((Date.now() - startedAt.current) / 100) / 10);
     target.current = null; startedAt.current = 0; clear();
     setPhase((p) => (p === "idle" ? p : "idle"));
