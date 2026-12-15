@@ -65,23 +65,26 @@ export function GoingView() {
   // days before today start folded (tap to open); the choice is kept while you move around the app
   const today = now ? todayFestDay(now) : null;
   const [folded, setFolded] = useState<Record<string, boolean>>({});
-  useEffect(() => { try { setFolded(JSON.parse(sessionStorage.getItem(FOLD_KEY) || "{}")); } catch {} }, []);
+  const [foldsRead, setFoldsRead] = useState(false);
+  useEffect(() => { try { setFolded(JSON.parse(sessionStorage.getItem(FOLD_KEY) || "{}")); } catch {} setFoldsRead(true); }, []);
   const isFolded = (d: string) => folded[d] ?? (!!today && d < today);
   const toggleDay = (d: string) => {
     const next = { ...folded, [d]: !isFolded(d) };
     setFolded(next);
     try { sessionStorage.setItem(FOLD_KEY, JSON.stringify(next)); } catch {}
   };
-  // open at today: once, when the plan first shows (later days start below the fold during the festival)
+  // open at today: once, when the plan first shows. Only after the clock and the saved folds are in: folding the
+  // earlier days takes height away above today, and a scroll made before that would leave you far down the day.
   const scrolled = useRef(false);
   useEffect(() => {
-    if (scrolled.current || !days.length) return;
+    if (scrolled.current || !days.length || !now || !foldsRead) return;
     scrolled.current = true;
-    const today = todayFestDay();
+    const today = todayFestDay(now);
     // today, or the next day you have something planned
     const target = days.find((d) => today && d >= today);
-    if (target && target !== days[0]) document.getElementById(`plan-${target}`)?.scrollIntoView({ block: "start" });
-  }, [days]);
+    if (!target || target === days[0]) return;
+    requestAnimationFrame(() => document.getElementById(`plan-${target}`)?.scrollIntoView({ block: "start" }));
+  }, [days, now, foldsRead]);
   const minutes = items.reduce((n, x) => n + (BY_SLUG[x.slug]?.rt ?? 0), 0);
   const clashes = items.filter((x) => clashesWith(x.s, chosen).length).length;
   const toCheck = past.filter((x) => list[x.slug]?.pick !== "seen" && list[x.slug]?.missed !== sid(x.s)).length;
