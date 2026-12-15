@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { PeopleTab } from "./people";
 import { PostsTab } from "./posts";
+import { BY_SLUG } from "@/lib/data";
 import { BarList, Columns, Diverging, Funnel, Heatmap, Kpi, Legend, Limited, LineChart, Scatter, StackedColumns, ToneBar, fmt, pct } from "./charts";
 
 /* ---------------- types ---------------- */
@@ -44,11 +45,33 @@ type Stats = {
   scatter: { slug: string; title: string; audience: number; critics: number; ratings: number }[];
   reviewStats: { n: number; avg_len: number | null; with_tags: number; edited: number };
   usage: Record<"installs" | "offline" | "sharers" | "searchers" | "tasters", number>;
+  reviewShares?: {
+    opened: number; shared: number; cancelled: number; sharers: number; openers: number; own: number; other: number;
+    actions: Count[]; shapes: Count[]; styles: Count[]; photo: Count[];
+    top: { id: string; slug: string; name: string; stars: number; body: string; likes: number; shares: number; sharers: number; by_author: boolean; opens: number; openers: number }[];
+    arrivals: { opens: number; people: number; new_people: number };
+  };
+  extra?: {
+    net: { kinds: { val: string; n: number; people: number; secs: number | null }[]; hourly: { h: number; n: number }[] };
+    offlineSaves: CountP[]; installs: CountP[]; sorts: CountP[];
+    trust: { added: number; removed: number; people: number };
+    plans: { reservers?: number; reserved?: number; missers?: number; missed?: number; planners?: number };
+    likes: { likes?: number; likers?: number; top: { id: string; slug: string; name: string; stars: number; body: string; likes: number }[] };
+  };
 };
+type Count = { label: string; n: number };
+type CountP = Count & { people: number };
 type AdminReview = { id: string; ts: string; slug: string; name: string; who: string; who_full: string; verified: boolean; stars: number; body: string; status: string; reports: number;
   edits: number; edited_at: string | null; deleted_at: string | null; deleted_by: string | null; versions: { version: number; stars: number; body: string; name: string; written: string; replaced: string }[] };
 
 const KEY = "iffk26.adminkey";
+
+const SHARE_ACTION: Record<string, string> = { share: "Shared to an app", save: "Saved the image", "save-fallback": "Saved (phone can’t share images)", link: "Copied the link", text: "Copied the text" };
+const SHAPE: Record<string, string> = { story: "Story (9:16)", post: "Post (4:5)" };
+const STYLE_NAME: Record<string, string> = { classic: "Classic", glass: "Glass", paper: "Paper", noir: "Noir" };
+const NET: Record<string, string> = { slow: "Page took over 3.5 s to open", stuck: "Still loading after 12 s", offline: "Tapped while offline", retry: "Tapped “Try again”" };
+const titleOf = (slug: string) => BY_SLUG[slug]?.t ?? slug;
+const n1 = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
 
 /* ---------------- login / setup ---------------- */
 function Gate({ onKey }: { onKey: (k: string) => void }) {
@@ -370,7 +393,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         <Kpi label="Films opened per person" value={fmt(e.avgFilms, 1)} sub="on average" />
         <Kpi label="Installed as an app" value={fmt(o.installed)} sub={o.devices ? `${pct(o.installed / o.devices)} of everyone` : undefined} />
         <Kpi label="Taste profiles" value={fmt(o.tastes)} sub="people who set their taste" />
-        <Kpi label="Searches" value={fmt(o.searches)} sub={`${fmt(o.shares)} films shared`} />
+        <Kpi label="Searches" value={fmt(o.searches)} sub={`${fmt(o.shares)} shares of films and reviews`} />
       </div>
       <div className="grid2">
         <Panel title="How much people explore" note={`Number of films each person opened, ${periodName}.`}>
@@ -378,7 +401,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         </Panel>
         <Panel title="Features people use" note={`Share of active people who used each feature, ${periodName}.`}>
           <BarList max={Math.max(1, e.people)} value={(v) => pct(e.people ? v / e.people : null)}
-            rows={[["Searched", usage.searchers], ["Set their taste", usage.tasters], ["Shared a film", usage.sharers], ["Saved the programme offline", usage.offline], ["Installed the app", usage.installs]]
+            rows={[["Searched", usage.searchers], ["Set their taste", usage.tasters], ["Shared a film or review", usage.sharers], ["Saved the programme offline", usage.offline], ["Installed the app", usage.installs]]
               .map(([label, v]) => ({ label: label as string, v: v as number, extra: `${fmt(v as number)} people` }))} />
         </Panel>
       </div>
@@ -404,9 +427,43 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
           <BarList rows={s.searches.zero.slice(0, 8).map((r) => ({ label: r.q, v: r.n }))} color="var(--neg)" />
         </Panel>
       </div>
-      <Panel title="Popular filters">
-        <BarList rows={s.filters.slice(0, 15).map((r) => ({ label: r.val.replace(":", ": "), v: r.n }))} />
-      </Panel>
+      <div className="grid2">
+        <Panel title="Popular filters">
+          <BarList rows={s.filters.slice(0, 15).map((r) => ({ label: r.val.replace(":", ": "), v: r.n }))} />
+        </Panel>
+        <Panel title="Sort orders" note="How people sort the programme list.">
+          <BarList rows={(s.extra?.sorts ?? []).map((r) => ({ label: r.label, v: r.n, extra: n1(r.people, "person", "people") }))} />
+        </Panel>
+      </div>
+      {s.extra && (() => {
+        const x = s.extra, k = (v: string) => x.net.kinds.find((r) => r.val === v);
+        const slow = k("slow"), stuck = k("stuck"), off = k("offline");
+        return (
+          <>
+            <div className="grid2">
+              <Panel title="Connection trouble" note={`Taps where the next page was slow to open or the phone was offline, ${periodName}. Spikes point to venues or hours with poor network.`}>
+                <div className="kpis" style={{ marginBottom: 10 }}>
+                  <Kpi label="Slow page opens" value={fmt(slow?.n ?? 0)} sub={slow ? `${n1(slow.people, "person", "people")}, ${fmt(slow.secs ?? 0, 1)} s on average` : "none"} />
+                  <Kpi label="Gave up waiting (12 s+)" value={fmt(stuck?.n ?? 0)} sub={stuck ? n1(stuck.people, "person", "people") : "none"} />
+                  <Kpi label="Tapped while offline" value={fmt(off?.n ?? 0)} sub={off ? n1(off.people, "person", "people") : "none"} />
+                </div>
+                <Columns labels={Array.from({ length: 24 }, (_, h) => `${h}`)} values={Array.from({ length: 24 }, (_, h) => x.net.hourly.find((r) => r.h === h)?.n ?? 0)} name="Slow or offline" every={3} height={160} tipLabel={(i) => `${i}:00–${i + 1}:00`} />
+                <BarList rows={x.net.kinds.map((r) => ({ label: NET[r.val] ?? r.val, v: r.n, extra: n1(r.people, "person", "people") }))} />
+              </Panel>
+              <Panel title="Offline, install and planning" note={periodName}>
+                <BarList rows={[
+                  ...x.offlineSaves.map((r) => ({ label: `Saved for offline (${r.label === "profile" ? "Profile" : r.label === "schedule" ? "Schedule page" : "earlier version"})`, v: r.people, extra: n1(r.n, "save", "saves") })),
+                  ...x.installs.map((r) => ({ label: `Install: ${r.label}`, v: r.people, extra: n1(r.n, "time", "times") })),
+                  { label: "Picked screenings to attend", v: x.plans.planners ?? 0, extra: "people" },
+                  { label: "Marked a seat as reserved", v: x.plans.reservers ?? 0, extra: n1(x.plans.reserved ?? 0, "reservation", "reservations") },
+                  { label: "Missed a planned screening", v: x.plans.missers ?? 0, extra: n1(x.plans.missed ?? 0, "screening", "screenings") },
+                  { label: "Trusted a reviewer", v: x.trust.people, extra: `${fmt(x.trust.added)} trusts, ${fmt(x.trust.removed)} removed` },
+                ]} value={(v) => n1(v, "person", "people")} />
+              </Panel>
+            </div>
+          </>
+        );
+      })()}
     </>
   );
 
@@ -450,6 +507,57 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
           {s.tags.films.length > 0 && <Legend items={[{ label: "Positive", color: TONE.positive }, { label: "Mixed", color: TONE.mixed }, { label: "Negative", color: TONE.negative }]} />}
         </Panel>
       </div>
+      {s.reviewShares && (() => {
+        const r = s.reviewShares, x = s.extra;
+        return (
+          <>
+            <h2 style={{ fontFamily: "var(--serif)", fontSize: 21, fontWeight: 400, margin: "28px 0 10px" }}>Review sharing</h2>
+            <div className="kpis">
+              <Kpi label="Review cards shared" value={fmt(r.shared)} sub={`by ${n1(r.sharers, "person", "people")}; ${fmt(r.own)} own reviews, ${fmt(r.other)} other people’s`} />
+              <Kpi label="Share sheet opened" value={fmt(r.opened)} sub={r.opened ? `${pct(Math.min(1, r.shared / r.opened))} went on to share, save or copy; ${fmt(r.cancelled)} cancelled` : "nobody yet"} />
+              <Kpi label="Opened a shared review link" value={fmt(r.arrivals.opens)} sub={`${n1(r.arrivals.people, "person", "people")}, ${fmt(r.arrivals.new_people)} of them new to the app`} />
+              <Kpi label="Review likes" value={fmt(x?.likes.likes ?? 0)} sub={`from ${n1(x?.likes.likers ?? 0, "person", "people")}, ${periodName}`} />
+            </div>
+            <div className="grid2">
+              <Panel title="How reviews get shared" note={`Each share, save or copy of a review picture, ${periodName}.`}>
+                <BarList rows={r.actions.map((a) => ({ label: SHARE_ACTION[a.label] ?? a.label, v: a.n }))} />
+                <h3 className="subh">Shape</h3>
+                <BarList rows={r.shapes.map((a) => ({ label: SHAPE[a.label] ?? a.label, v: a.n }))} />
+              </Panel>
+              <Panel title="Looks people pick" note="Style of the shared pictures, and how many carried the reviewer’s photo.">
+                <BarList rows={r.styles.map((a) => ({ label: STYLE_NAME[a.label] ?? a.label, v: a.n }))} />
+                <h3 className="subh">Photo on the picture</h3>
+                <BarList rows={r.photo.map((a) => ({ label: a.label === "photo" ? "With the reviewer’s photo" : "Without a photo", v: a.n }))} />
+              </Panel>
+            </div>
+            <Panel title="Most shared reviews" note="Shares, saves and copies of each review’s picture, and how many people opened its link.">
+              {!r.top.length ? <p className="note empty-chart">No review has been shared yet.</p> : (
+                <div className="tablewrap">
+                  <table className="admin-table">
+                    <thead><tr><th>Review</th><th>Film</th><th>★</th><th>Shared</th><th>By</th><th>Link opened by</th><th>Likes</th></tr></thead>
+                    <tbody>
+                      {r.top.map((t) => (
+                        <tr key={t.id}>
+                          <td><b>{t.name}</b><br /><small>{t.body}{t.body.length >= 160 ? "…" : ""}</small></td>
+                          <td><a href={`/film/${t.slug}/#review-${t.id}`} target="_blank" rel="noreferrer">{titleOf(t.slug)}</a></td>
+                          <td>{fmtStars(t.stars)}</td><td>{fmt(t.shares)}</td>
+                          <td>{t.sharers ? `${fmt(t.sharers)} ${t.sharers === 1 ? "person" : "people"}${t.by_author ? ", incl. the author" : ""}` : "–"}</td>
+                          <td>{t.openers ? `${fmt(t.openers)} ${t.openers === 1 ? "person" : "people"}` : "–"}</td><td>{fmt(t.likes)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Panel>
+            {x && x.likes.top.length > 0 && (
+              <Panel title="Most liked reviews">
+                <BarList rows={x.likes.top.map((t) => ({ label: `${t.name} on ${titleOf(t.slug)}`, v: t.likes, href: `/film/${t.slug}/#review-${t.id}`, extra: t.body }))} value={(v) => `♥ ${fmt(v)}`} />
+              </Panel>
+            )}
+          </>
+        );
+      })()}
       <Panel title="Reviewers" note="One name per Google account (or per phone, if Google sign-in is off). “Shares a phone” means other reviewers posted from, or signed in on, the same phone: a strong sign of fake accounts. “Shares a network” is normal on festival Wi-Fi and only worth a look together with other signs.">
         {!s.reviewers.length ? <p className="note empty-chart">No reviewers yet.</p> : (
           <div className="tablewrap">

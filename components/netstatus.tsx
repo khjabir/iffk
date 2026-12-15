@@ -4,6 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { FILMS, SCHEDULED_SLUGS } from "@/lib/data";
 import { toast } from "./ui";
+import { track } from "@/lib/track";
 
 /**
  * Feedback while a page is on its way, so a tap never looks ignored on a weak festival-venue connection:
@@ -24,6 +25,7 @@ function Progress() {
   const here = path + (params?.toString() ? `?${params}` : "");
   const shown = useRef(here); // the page on screen
   const target = useRef<string | null>(null);
+  const startedAt = useRef(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [saved, setSaved] = useState<Saved | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -35,19 +37,21 @@ function Progress() {
   };
   const start = (to: string) => {
     if (to === norm(new URL(shown.current, location.origin))) return;
-    clear(); target.current = to;
+    clear(); target.current = to; startedAt.current = Date.now();
     setSaved(readSaved());
-    if (!navigator.onLine) { setPhase("offline"); return; }
+    const film = to.match(/^\/film\/([^/]+)\//)?.[1] ?? null;
+    if (!navigator.onLine) { setPhase("offline"); track("net", film, "offline"); return; }
     timers.current.push(setTimeout(() => setPhase("busy"), 150)); // instant pages never flash the bar
     timers.current.push(setTimeout(() => setPhase("slow"), SLOW_MS));
-    timers.current.push(setTimeout(() => setPhase("stuck"), STUCK_MS));
+    timers.current.push(setTimeout(() => { setPhase("stuck"); track("net", film, "stuck", STUCK_MS / 1000); }, STUCK_MS));
   };
 
   // the page changed: done
   useEffect(() => {
     shown.current = here;
     if (!target.current) return;
-    target.current = null; clear();
+    if (startedAt.current && Date.now() - startedAt.current >= SLOW_MS) track("net", target.current?.match(/^\/film\/([^/]+)\//)?.[1] ?? null, "slow", Math.round((Date.now() - startedAt.current) / 100) / 10);
+    target.current = null; startedAt.current = 0; clear();
     setPhase((p) => (p === "idle" ? p : "idle"));
   }, [here]);
 
@@ -71,7 +75,7 @@ function Progress() {
   }, []);
 
   const dismiss = () => { clear(); setPhase("idle"); };
-  const retry = () => { if (target.current) location.assign(target.current); };
+  const retry = () => { if (target.current) { track("net", null, "retry"); location.assign(target.current); } };
   const tip = saved
     ? <p>You saved the festival for offline, so films and the schedule open from your phone even when the network can’t.</p>
     : <p>Tip: on good Wi‑Fi, tap <Link href="/profile/#offline" onClick={dismiss}>Save for offline</Link> in Profile. The schedule, every film and its poster then open straight from your phone, with or without signal.</p>;
@@ -150,7 +154,7 @@ export function OfflineSave() {
   const go = async () => {
     if (!navigator.onLine) return toast("You’re offline. Save when you have a connection.");
     setProg([0, 1]);
-    try { setSaved(await saveAll((d, t) => setProg([d, t]))); toast("Saved. The festival now opens without internet."); }
+    try { setSaved(await saveAll((d, t) => setProg([d, t]))); track("offline", null, "profile"); toast("Saved. The festival now opens without internet."); }
     catch (e) { toast((e as Error).message || "Couldn’t save. Try again on a better connection."); }
     finally { setProg(null); }
   };

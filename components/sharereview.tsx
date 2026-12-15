@@ -6,6 +6,7 @@ import { fmtStars } from "@/lib/stars";
 import { TAG_INFO } from "@/lib/tags";
 import { track } from "@/lib/track";
 import type { IndexFilm } from "@/lib/types";
+import Link from "next/link";
 import { photoSrc } from "./avatar";
 import { Sheet, toast } from "./ui";
 
@@ -180,11 +181,12 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
   const [style, setStyle] = useState<StyleKey>("classic");
   const [line, setLine] = useState("");
   const [showName, setShowName] = useState(true);
+  const [showPhoto, setShowPhoto] = useState(true);
   const [ready, setReady] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   // a fresh pick each time it opens
-  useEffect(() => { if (open) { setLine(pickLine(text)); setShowName(true); } }, [open, text]);
+  useEffect(() => { if (open) { setLine(pickLine(text)); setShowName(true); setShowPhoto(true); } }, [open, text]);
 
   const nameShown = !own || showName;
   useEffect(() => {
@@ -194,12 +196,15 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
     const t = setTimeout(async () => {
       await Promise.all([document.fonts.load(`48px ${SERIF}`), document.fonts.load(`600 30px ${SANS}`), document.fonts.load(`400 30px ${SANS}`), document.fonts.load(`800 30px ${SANS}`)]).catch(() => {});
       if (!live || !canvas.current) return;
-      await drawCard(canvas.current, { f, stars, line: line.trim(), name: nameShown ? name : "", verified: nameShown && verified, photo: nameShown ? photo : undefined, own }, format, style);
+      await drawCard(canvas.current, { f, stars, line: line.trim(), name: nameShown ? name : "", verified: nameShown && verified, photo: nameShown && (!own || showPhoto) ? photo : undefined, own }, format, style);
       if (live) setReady(true);
     }, 120); // let typing settle before redrawing
     return () => { live = false; clearTimeout(t); };
-  }, [open, f, stars, line, nameShown, name, verified, photo, format, style, own]);
+  }, [open, f, stars, line, nameShown, name, verified, photo, showPhoto, format, style, own]);
 
+  // one "open" per time the sheet opens
+  const logRef = useRef<(a: string) => void>(() => {});
+  useEffect(() => { if (open) logRef.current("open"); }, [open]);
   if (!f) return null;
   const fileName = `iffk-review-${slug}-${format}.jpg`;
   const blob = () => new Promise<Blob | null>((ok) => canvas.current ? canvas.current.toBlob(ok, "image/jpeg", JPEG_Q) : ok(null));
@@ -211,7 +216,12 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
     ? `${own ? "My" : `${name}’s`} review of ${f.t} at IFFK 2026${rating}. Read the full review: ${link}`
     : `My take on ${f.t} at IFFK 2026${rating}. See the film: ${link}`;
 
-  const download = async () => {
+  // review sharing for the insights page: who (own / someone else's), what was done, shape, style, photo, review id
+  const log = (action: string) => track("rshare", slug, `${own ? "own" : "other"}:${action}:${format}:${style}:${photo && nameShown && (!own || showPhoto) ? "photo" : "nophoto"}`, rid && /^\d+$/.test(rid) ? Number(rid) : null);
+  logRef.current = log;
+
+  const download = async (how = "save") => {
+    log(how);
     const b = await blob();
     if (!b) return;
     const a = document.createElement("a");
@@ -226,12 +236,13 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], text: caption });
+        log("share");
         track("share", slug, own ? "review-card" : "review-card-other");
       } catch (err) {
-        if ((err as Error)?.name !== "AbortError") download();
+        if ((err as Error)?.name !== "AbortError") download("save-fallback"); else log("cancel");
       }
     } else {
-      await download();
+      await download("save-fallback");
       toast("Image saved. Post it from your gallery to Instagram, Facebook or anywhere else.");
     }
   };
@@ -275,15 +286,23 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
           </>
         ) : own ? <p className="note">Add a few words to your review to put them on the picture.</p> : null}
         {own && name && (
-          <label className="sharecard-toggle">
-            <input type="checkbox" checked={showName} onChange={(ev) => setShowName(ev.target.checked)} /> Show my name
-          </label>
+          <div className="sharecard-toggles">
+            <label className="sharecard-toggle">
+              <input type="checkbox" checked={showName} onChange={(ev) => setShowName(ev.target.checked)} /> Show my name
+            </label>
+            {photo && (
+              <label className="sharecard-toggle">
+                <input type="checkbox" checked={showName && showPhoto} disabled={!showName} onChange={(ev) => setShowPhoto(ev.target.checked)} /> Show my photo
+              </label>
+            )}
+          </div>
         )}
+        {own && name && !photo && me?.account && <p className="note">Add a profile photo in <Link href="/profile/" onClick={onClose}>Profile</Link> to show it next to your name.</p>}
         <button className="btn primary block press" onClick={share} disabled={!ready}>Share</button>
         <div className="sharecard-more">
-          <button className="btn quiet press" onClick={download} disabled={!ready}>Save image</button>
-          <button className="btn quiet press" onClick={() => copy(link, "Link copied")}>Copy link</button>
-          {own && text && <button className="btn quiet press" onClick={() => copy(text, "Review copied")}>Copy text</button>}
+          <button className="btn quiet press" onClick={() => download()} disabled={!ready}>Save image</button>
+          <button className="btn quiet press" onClick={() => { log("link"); copy(link, "Link copied"); }}>Copy link</button>
+          {own && text && <button className="btn quiet press" onClick={() => { log("text"); copy(text, "Review copied"); }}>Copy text</button>}
         </div>
       </div>
     </Sheet>
@@ -415,7 +434,7 @@ async function drawCard(cv: HTMLCanvasElement, c: Card, format: Format, style: S
 /** "Name ✓" with the photo, if any. Returns the width. */
 function byline(ctx: CanvasRenderingContext2D, L: Look, c: Card, face: HTMLImageElement | null, x: number, cy: number, size: number, measureOnly = false) {
   if (!c.name) return 0;
-  const ph = face ? size * 1.9 : 0, gap = size * 0.45;
+  const ph = face ? size * 2.5 : 0, gap = size * 0.5;
   ctx.font = `600 ${size}px ${SANS}`;
   const nameW = ctx.measureText(c.name).width;
   const tickW = c.verified ? size * 1.05 + gap * 0.7 : 0;
@@ -426,6 +445,7 @@ function byline(ctx: CanvasRenderingContext2D, L: Look, c: Card, face: HTMLImage
     ctx.save(); ctx.beginPath(); ctx.arc(cx + ph / 2, cy, ph / 2, 0, Math.PI * 2); ctx.clip();
     const s = Math.max(ph / face.width, ph / face.height);
     ctx.drawImage(face, cx + ph / 2 - face.width * s / 2, cy - face.height * s / 2, face.width * s, face.height * s); ctx.restore();
+    ctx.beginPath(); ctx.arc(cx + ph / 2, cy, ph / 2 - 1, 0, Math.PI * 2); ctx.strokeStyle = L.rule; ctx.lineWidth = 2; ctx.stroke();
     cx += ph + gap;
   }
   ctx.fillStyle = L.text; ctx.fillText(c.name, cx, cy + size * 0.36);
@@ -455,7 +475,8 @@ function story(ctx: CanvasRenderingContext2D, L: Look, c: Card, im: HTMLImageEle
   ctx.textAlign = "left";
 
   const starsR = c.line ? 30 : 40;
-  const fixed = (c.stars ? starsR * 2 + 34 : 0) + (c.name ? 80 : 0) + 56 + 60 + (L.panel ? 34 : 0); // stars, name, film line, breathing room
+  const nameH = c.name ? (c.photo ? 108 : 80) : 0;
+  const fixed = (c.stars ? starsR * 2 + 34 : 0) + nameH + 56 + 60 + (L.panel ? 34 : 0); // stars, name, film line, breathing room
   const qw = W - 2 * M - (L.panel ? 60 : 0);
   // the quote gets the room it needs, between a big poster (1150 tall) and a modest one (560)
   let q = { size: 0, lh: 0, lines: [] as string[] };
@@ -468,7 +489,7 @@ function story(ctx: CanvasRenderingContext2D, L: Look, c: Card, im: HTMLImageEle
   }
   const box = poster(ctx, L, im, c.f, M, top, W - 2 * M, posterH, "center");
 
-  const need = (c.stars ? starsR * 2 + 34 : 0) + q.lines.length * q.lh + (c.name ? 80 : 0) + 56;
+  const need = (c.stars ? starsR * 2 + 34 : 0) + q.lines.length * q.lh + nameH + 56;
   const room = footTop - 20 - (box.y + box.h);
   let y = box.y + box.h + Math.max(L.panel ? 70 : 36, (room - need) / 2);
   if (L.panel) L.panel(ctx, M - 10, y - 28, W - 2 * M + 20, Math.min(need + 46, footTop - 10 - (y - 28)));
@@ -480,9 +501,9 @@ function story(ctx: CanvasRenderingContext2D, L: Look, c: Card, im: HTMLImageEle
     ctx.textAlign = "left";
   }
   if (c.name) {
-    y += 80;
+    y += nameH;
     const bw = byline(ctx, L, c, face, 0, 0, 32, true);
-    byline(ctx, L, c, face, (W - bw) / 2, y - 30, 32);
+    byline(ctx, L, c, face, (W - bw) / 2, y - (c.photo ? 40 : 30), 32);
   }
   y += 56;
   ctx.fillStyle = L.dim; ctx.font = `400 28px ${SANS}`; ctx.textAlign = "center";
@@ -521,7 +542,7 @@ function post(ctx: CanvasRenderingContext2D, L: Look, c: Card, im: HTMLImageElem
     if (c.name) {
       let size = 30;
       while (size > 20 && byline(ctx, L, c, face, 0, 0, size, true) > w) size -= 2;
-      put(72, (yy) => byline(ctx, L, c, face, x, yy - 12, size));
+      put(c.photo ? 96 : 72, (yy) => byline(ctx, L, c, face, x, yy - (c.photo ? 26 : 12), size));
     }
     return y - y0;
   };

@@ -274,7 +274,7 @@ const merge = (rows: Count[]) => {
   return [...m].map(([label, n]) => ({ label, n })).sort((a, b) => b.n - a.n);
 };
 
-const ACTION: Record<string, string> = { view: "Opened", trailer: "Played the trailer of", pick: "Marked", rate: "Rated", search: "Searched for", filter: "Filtered by", sort: "Sorted by", share: "Shared", offline: "Saved for offline use", install: "Installed the app", page: "Opened", tags: "Tagged", plan: "Picked", arrive: "Arrived from" };
+const ACTION: Record<string, string> = { view: "Opened", trailer: "Played the trailer of", pick: "Marked", rate: "Rated", search: "Searched for", filter: "Filtered by", sort: "Sorted by", share: "Shared", offline: "Saved the festival for offline use", install: "Installed the app", page: "Opened", tags: "Tagged", plan: "Picked", arrive: "Arrived from" };
 const PAGE: Record<string, string> = { "/": "Home", "/films/": "Programme list", "/browse/": "Browse", "/search/": "Search", "/list/": "My festival", "/schedule/": "Schedule",
   "/taste/": "Your taste", "/profile/": "Profile", "/audience/": "Audience favourites", "/privacy/": "Privacy policy" };
 
@@ -300,6 +300,15 @@ function PersonDetail({ id, H }: { id: string; H: Record<string, string> }) {
     if (e.type === "optin") return <>Turned usage sharing back on</>;
     if (e.type === "reserve") return e.screening ? <>Reserved a seat for the {e.screening.when} screening of {film}</> : <>Unmarked the reservation for {film}</>;
     if (e.type === "missed") return <>Missed the {e.screening?.when ?? ""} screening of {film}</>;
+    if (e.type === "rshare") {
+      const [who, action, shape, style, ph] = (e.val ?? "").split(":");
+      const what = who === "own" ? "their review of" : "someone’s review of";
+      const verb: Record<string, string> = { open: "Opened the share sheet for", share: "Shared", save: "Saved the picture of", "save-fallback": "Saved the picture of", link: "Copied the link to", text: "Copied the text of", cancel: "Cancelled sharing" };
+      return <>{verb[action] ?? action} {what} {film}{action !== "open" && action !== "cancel" ? ` (${shape}, ${style}${ph === "photo" ? ", with photo" : ""})` : ""}</>;
+    }
+    if (e.type === "shareopen") return <>Opened a shared review link for {film}</>;
+    if (e.type === "net") return <>{e.val === "offline" ? "Tapped a link while offline" : e.val === "stuck" ? "Waited over 12 s for a page" : e.val === "retry" ? "Tapped “Try again” on a slow page" : `A page took ${e.num ?? "?"} s to open`}{film ? <> ({film})</> : null}</>;
+    if (e.type === "trust" || e.type === "untrust") return <>{e.type === "trust" ? "Trusted a reviewer" : "Stopped trusting a reviewer"}</>;
     if (e.type === "plan") return e.screening ? <>Picked the {e.screening.when} screening of {film} at {e.screening.venue}</> : <>Cleared the screening for {film}</>;
     return <>{ACTION[e.type] ?? e.type} {film}</>;
   };

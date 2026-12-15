@@ -225,7 +225,7 @@ input, textarea, select, [contenteditable="true"], .admin, .admin *, .admin-gate
 .block > h2 { font-family: var(--serif); font-size: 22px; margin-bottom: 12px; }
 .block .src { color: var(--kasavu-faint); font-size: 12.5px; margin-top: 8px; }
 .synopsis { font-size: 17px; line-height: 1.6; max-width: 62ch; }
-.ratings { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, minmax(0, 1fr))); gap: 10px; }
+.ratings { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
 .rating { background: var(--deep); border-radius: 12px; padding: 12px; display: block; }
 .rating b { font-family: var(--serif); font-size: 24px; font-weight: 400; color: var(--kasavu); }
 .rating b small { font-family: var(--sans); font-size: 13px; color: var(--kasavu-faint); }
@@ -524,7 +524,7 @@ body:has(.adminpage) .tabbar { display: none; }
 .admin-actions { display: flex; gap: 8px; align-items: center; }
 .admin-input { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(239,230,207,.07); color: var(--kasavu); font: inherit; font-size: 14px; }
 .admin-input option { background: var(--deep); }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, minmax(0, 1fr))); gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .tile-stat { background: var(--deep); border-radius: 14px; padding: 14px 16px; }
 .tile-stat span { color: var(--kasavu-dim); font-size: 13.5px; display: block; }
 .tile-stat b { font-family: var(--serif); font-size: 30px; font-weight: 400; display: block; margin-top: 2px; font-variant-numeric: tabular-nums; }
@@ -532,8 +532,8 @@ body:has(.adminpage) .tabbar { display: none; }
 .panel { background: var(--deep); border-radius: 16px; padding: 18px; margin-top: 14px; }
 .panel h2 { font-family: var(--serif); font-size: 21px; margin-bottom: 6px; }
 .panel .subh { font-family: var(--serif); font-size: 17px; margin-top: 18px; }
-.panel.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, minmax(0, 1fr))); gap: 24px; }
-.panel.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, minmax(0, 1fr))); gap: 24px; }
+.panel.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+.panel.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
 .chart { position: relative; margin: 10px 0 0; }
 .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
@@ -598,7 +598,7 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .admin-body.busy { opacity: .55; }
 .chip.primary { background: var(--ochre); color: var(--ochre-ink); border-color: var(--ochre); }
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, minmax(0, 1fr))); gap: 12px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .kpi { background: var(--deep); border-radius: 14px; padding: 14px 16px 10px; display: flex; flex-direction: column; gap: 3px; min-height: 132px; }
 .kpi-label { color: var(--kasavu-dim); font-size: 13.5px; font-weight: 600; }
 .kpi-value { font-family: var(--serif); font-size: 32px; font-weight: 400; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -616,15 +616,15 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .card-head h2 { font-family: var(--serif); font-size: 21px; line-height: 1.2; }
 .card-head .note { margin-top: 3px; max-width: 62ch; }
 .grid2, .grid3 { display: grid; gap: 14px; margin-top: 14px; }
-.grid2 { grid-template-columns: repeat(auto-fit, minmax(380px, minmax(0, 1fr))); }
-.grid3 { grid-template-columns: repeat(auto-fit, minmax(290px, minmax(0, 1fr))); }
+.grid2 { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+.grid3 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
 .grid2 > .card, .grid3 > .card { margin-top: 0; }
 .grid2, .grid3 { align-items: start; }
 .linkbtn.more { margin-top: 12px; display: inline-block; }
 @media (max-width: 520px) { .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
 
 .standout h2 { font-family: var(--serif); font-size: 21px; margin-bottom: 8px; }
-.standout ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, minmax(0, 1fr))); gap: 10px 24px; }
+.standout ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 24px; }
 .standout li { position: relative; padding-left: 16px; font-size: 15px; line-height: 1.5; color: var(--kasavu-dim); }
 .standout li::before { content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px; border-radius: 50%; background: var(--ochre); }
 .standout li b, .standout li a { color: var(--kasavu); }
@@ -978,7 +978,7 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .admin-table tr.open td { border-bottom-color: transparent; background: rgba(239,230,207,.04); }
 .admin-table tr.pdetail > td { text-align: left; white-space: normal; background: rgba(239,230,207,.04); padding: 4px 14px 18px; }
 .pdetail-body h3 { font-family: var(--serif); font-size: 17px; margin: 14px 0 6px; }
-.pcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, minmax(0, 1fr))); gap: 8px 28px; }
+.pcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px 28px; }
 .plist { font-size: 14px; color: var(--kasavu-dim); line-height: 1.6; margin-bottom: 6px; }
 .plist b { color: var(--kasavu); }
 .pdetail-body a { color: var(--kasavu); }
@@ -1223,6 +1223,7 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .sharecard-choices::-webkit-scrollbar { display: none; }
 .sharecard-choices .chip { flex: none; max-width: 75vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sharecard-choices .chip.on { background: var(--ochre); color: var(--ochre-ink); border-color: var(--ochre); }
+.sharecard-toggles { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .sharecard-toggle { display: flex; align-items: center; gap: 8px; font-size: 15px; }
 .sharecard-toggle input { width: 18px; height: 18px; accent-color: var(--ochre); }
 .sharecard-more { display: flex; gap: 8px; }

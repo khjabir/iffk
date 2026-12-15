@@ -12,7 +12,7 @@ import { useEffect } from "react";
 export function FilmTopBar({ title, slug }: { title: string; slug: string }) {
   useEffect(() => { track("view", slug); }, [slug]);
   const share = async () => {
-    track("share", slug);
+    track("share", slug, "film");
     const url = location.href;
     if (navigator.share) { try { await navigator.share({ title, text: `${title} at IFFK 2026`, url }); return; } catch { return; } }
     await navigator.clipboard.writeText(url);

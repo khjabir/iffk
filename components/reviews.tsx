@@ -3,7 +3,7 @@ import { Stars } from "./rate";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { actions, useStore } from "@/lib/store";
-import { backendEnabled, backendStatus, deviceId } from "@/lib/track";
+import { backendEnabled, backendStatus, deviceId, track } from "@/lib/track";
 import { toast } from "./ui";
 import { TagText, YourTake } from "./take";
 import { Avatar, photoSrc, when } from "./avatar";
@@ -53,7 +53,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   const [sharing, setSharing] = useState<Review | null>(null);
   // a shared link to one review (…/film/x/#review-123): that review comes first, and the page goes to it once loaded
   const [target, setTarget] = useState<string | null>(null);
-  useEffect(() => { const m = location.hash.match(/^#review-(\w+)$/); if (m) setTarget(m[1]); }, []);
+  useEffect(() => { const m = location.hash.match(/^#review-(\w+)$/); if (m) { setTarget(m[1]); track("shareopen", slug, m[1]); } }, [slug]);
   const [likeN, setLikeN] = useState<Record<string, number>>({}); // counts just returned by the server
   useEffect(() => { setLiked(readLikes()); setLikeN(readCounts()); }, []);
   const like = async (r: Review) => {

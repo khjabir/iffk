@@ -62,7 +62,7 @@ function OfflineCard() {
       await Promise.all(posters.slice(i, i + 8).map(async (u) => { try { if (!(await imgs.match(u))) { const r = await fetch(u, u.startsWith("/") ? {} : { mode: "no-cors" }); await imgs.put(u, r); } } catch {} }));
     }
     setState("done");
-    track("offline");
+    track("offline", null, "schedule");
     toast("Programme saved for offline use");
   };
   return (

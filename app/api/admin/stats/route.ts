@@ -115,6 +115,41 @@ export async function GET(req: Request) {
     /* 27 */ q(`SELECT count(DISTINCT device) FILTER (WHERE type = 'install')::int AS installs, count(DISTINCT device) FILTER (WHERE type = 'offline')::int AS offline,
       count(DISTINCT device) FILTER (WHERE type = 'share')::int AS sharers, count(DISTINCT device) FILTER (WHERE type = 'search')::int AS searchers,
       count(DISTINCT device) FILTER (WHERE type = 'taste')::int AS tasters FROM events WHERE ts > ${since}`),
+    // review sharing (components/sharereview.tsx): val is who:action:shape:style:photo, num the review id
+    /* 28 */ q(`SELECT split_part(val, ':', 1) AS who, split_part(val, ':', 2) AS action, split_part(val, ':', 3) AS shape, split_part(val, ':', 4) AS style,
+      split_part(val, ':', 5) AS photo, count(*)::int AS n, count(DISTINCT device)::int AS people
+    FROM events WHERE type = 'rshare' AND ts > ${since} GROUP BY 1, 2, 3, 4, 5`),
+    /* 29 */ q(`WITH s AS (
+        SELECT num::bigint AS id, count(*) FILTER (WHERE split_part(val, ':', 2) IN ('share', 'save', 'save-fallback', 'link', 'text'))::int AS shares,
+          count(DISTINCT device) FILTER (WHERE split_part(val, ':', 2) IN ('share', 'save', 'save-fallback', 'link', 'text'))::int AS sharers,
+          bool_or(split_part(val, ':', 1) = 'own') AS by_author
+        FROM events WHERE type = 'rshare' AND ts > ${since} AND num IS NOT NULL GROUP BY 1),
+      o AS (SELECT val AS id, count(*)::int AS opens, count(DISTINCT device)::int AS openers FROM events WHERE type = 'shareopen' AND ts > ${since} GROUP BY 1)
+      SELECT r.id::text AS id, r.slug, r.name, r.stars, left(r.body, 160) AS body, r.likes, coalesce(s.shares, 0) AS shares, coalesce(s.sharers, 0) AS sharers,
+        coalesce(s.by_author, false) AS by_author, coalesce(o.opens, 0) AS opens, coalesce(o.openers, 0) AS openers
+      FROM reviews r LEFT JOIN s ON s.id = r.id LEFT JOIN o ON o.id = r.id::text
+      WHERE (s.shares > 0 OR o.opens > 0) AND r.deleted_at IS NULL ORDER BY coalesce(s.shares, 0) + coalesce(o.openers, 0) DESC LIMIT 12`),
+    // people who arrived through a shared review link, and how many were new to the app
+    /* 30 */ q(`SELECT count(*)::int AS opens, count(DISTINCT e.device)::int AS people,
+      count(DISTINCT e.device) FILTER (WHERE d.first_seen >= e.ts - interval '10 minutes')::int AS new_people
+    FROM events e LEFT JOIN devices d ON d.id = e.device WHERE e.type = 'shareopen' AND e.ts > ${since}`),
+    // connection trouble while moving between pages (components/netstatus.tsx), by kind and by hour of day
+    /* 31 */ q(`SELECT val, count(*)::int AS n, count(DISTINCT device)::int AS people, avg(num)::float AS secs
+    FROM events WHERE type = 'net' AND ts > ${since} GROUP BY val`),
+    /* 32 */ q(`SELECT extract(hour FROM ts AT TIME ZONE '${TZ}')::int AS h, count(*)::int AS n
+    FROM events WHERE type = 'net' AND val IN ('slow', 'stuck', 'offline') AND ts > ${since} GROUP BY 1 ORDER BY 1`),
+    // offline saves (where from), install prompts, seat reservations and missed screenings, sort orders
+    /* 33 */ q(`SELECT type, coalesce(val, '') AS val, count(*)::int AS n, count(DISTINCT device)::int AS people
+    FROM events WHERE type IN ('offline', 'install', 'sort', 'trust', 'untrust') AND ts > ${since} GROUP BY 1, 2`),
+    /* 34 */ q(`SELECT count(DISTINCT device) FILTER (WHERE type = 'reserve' AND val <> 'none')::int AS reservers,
+      count(*) FILTER (WHERE type = 'reserve' AND val <> 'none')::int AS reserved,
+      count(DISTINCT device) FILTER (WHERE type = 'missed')::int AS missers, count(*) FILTER (WHERE type = 'missed')::int AS missed,
+      count(DISTINCT device) FILTER (WHERE type = 'plan' AND val <> 'none')::int AS planners
+    FROM events WHERE type IN ('reserve', 'missed', 'plan') AND ts > ${since}`),
+    // review likes
+    /* 35 */ q(`SELECT (SELECT count(*) FROM review_likes WHERE ts > ${since})::int AS likes, (SELECT count(DISTINCT liker) FROM review_likes WHERE ts > ${since})::int AS likers`),
+    /* 36 */ q(`SELECT id::text AS id, slug, name, stars, left(body, 160) AS body, likes FROM reviews
+    WHERE deleted_at IS NULL AND status = 'visible' AND likes > 0 ORDER BY likes DESC, ts DESC LIMIT 10`),
   ];
   for (const p of Q) p.catch(() => {}); // a failure is reported where it's awaited, not as an unhandled rejection
 
@@ -316,10 +351,40 @@ export async function GET(req: Request) {
   // what people do in the app (installs, offline saves, sharing)
   const [use] = await Q[27];
 
+  // review sharing: how people share reviews, which reviews travel, and who comes in through them
+  const rs = await Q[28];
+  const sum = (rows: Record<string, unknown>[], pick: (r: Record<string, unknown>) => boolean) => rows.filter(pick).reduce((a, r) => a + Number(r.n), 0);
+  const byKey = (key: string, pick: (r: Record<string, unknown>) => boolean = () => true) => {
+    const m = new Map<string, number>();
+    for (const r of rs.filter(pick)) m.set(String(r[key] || "unknown"), (m.get(String(r[key] || "unknown")) ?? 0) + Number(r.n));
+    return [...m].map(([label, n]) => ({ label, n })).sort((a, b) => b.n - a.n);
+  };
+  const out = (r: Record<string, unknown>) => ["share", "save", "save-fallback", "link", "text"].includes(String(r.action));
+  const [rsPeople] = await q(`SELECT count(DISTINCT device) FILTER (WHERE split_part(val, ':', 2) IN ('share', 'save', 'save-fallback', 'link', 'text'))::int AS sharers,
+      count(DISTINCT device) FILTER (WHERE split_part(val, ':', 2) = 'open')::int AS openers FROM events WHERE type = 'rshare' AND ts > ${since}`);
+  const [arrivals] = await Q[30];
+  const reviewShares = {
+    opened: sum(rs, (r) => r.action === "open"), shared: sum(rs, out), cancelled: sum(rs, (r) => r.action === "cancel"),
+    sharers: Number(rsPeople?.sharers ?? 0), openers: Number(rsPeople?.openers ?? 0),
+    own: sum(rs, (r) => out(r) && r.who === "own"), other: sum(rs, (r) => out(r) && r.who === "other"),
+    actions: byKey("action", out), shapes: byKey("shape", out), styles: byKey("style", out), photo: byKey("photo", out),
+    top: await Q[29], arrivals: arrivals ?? { opens: 0, people: 0, new_people: 0 },
+  };
+  const misc = await Q[33];
+  const pickMisc = (type: string) => misc.filter((r) => r.type === type).map((r) => ({ label: String(r.val || "unknown"), n: Number(r.n), people: Number(r.people) })).sort((a, b) => b.n - a.n);
+  const [plans] = await Q[34];
+  const [likes] = await Q[35];
+  const extra = {
+    net: { kinds: await Q[31], hourly: await Q[32] },
+    offlineSaves: pickMisc("offline"), installs: pickMisc("install"), sorts: pickMisc("sort"),
+    trust: { added: pickMisc("trust").reduce((a, r) => a + r.n, 0), removed: pickMisc("untrust").reduce((a, r) => a + r.n, 0), people: pickMisc("trust").reduce((a, r) => a + r.people, 0) },
+    plans: plans ?? {}, likes: { ...(likes ?? {}), top: await Q[36] },
+  };
+
   return json({
     reviewers, tags,
     compare: { ...cmp, ...rvCmp, ...newCmp }, daily2, reviewDaily, heat, funnel: { ...fun, ...funRv }, trailerEffect: tr, engagement, polarizing, gems, demand,
-    scheduleKnown: SCHEDULE.published, together, scatter, reviewStats: rvStats, usage: use,
+    scheduleKnown: SCHEDULE.published, together, scatter, reviewStats: rvStats, usage: use, reviewShares, extra,
     generated: new Date().toISOString(), days, overview: ov, daily, hourly, films,
     facets: { section: facet("section"), language: facet("languages"), country: facet("countries"), genre: facet("genres") },
     searches: { top: searches.slice(0, 30), zero: searches.filter((s) => s.min_results === 0).slice(0, 30) },
