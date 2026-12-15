@@ -2538,8 +2538,8 @@
    "start": "2026-12-15T20:30:00+05:30"
   },
   {
-   "id": "chronicles-from-the-siege@1215-2030@kalabhavan",
-   "slug": "chronicles-from-the-siege",
+   "id": "union-county@1215-2030@kalabhavan",
+   "slug": "union-county",
    "venue": "Kalabhavan",
    "start": "2026-12-15T20:30:00+05:30"
   },
@@ -4250,6 +4250,18 @@
    },
    "at": "2026-12-15T07:24:00+05:30",
    "notice": "If I Go Will They Miss Me will be screened at Kairali at 03:00 PM on 15-12-2026 instead of Spring (Vesna)"
+  },
+  {
+   "id": "chronicles-from-the-siege@1215-2030@kalabhavan",
+   "cancelled": true,
+   "slug": "chronicles-from-the-siege",
+   "instead": "union-county",
+   "was": {
+    "venue": "Kalabhavan",
+    "start": "2026-12-15T20:30:00+05:30"
+   },
+   "at": "2026-12-15T07:44:00+05:30",
+   "notice": "Union County will be screened at Kalabhavan at 08:30 PM on 15-12-2026 instead of Chronicles from the Siege"
   }
  ]
 }
