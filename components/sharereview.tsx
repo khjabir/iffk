@@ -476,24 +476,36 @@ function story(ctx: CanvasRenderingContext2D, L: Look, c: Card, im: HTMLImageEle
 
   const starsR = c.line ? 30 : 40;
   const nameH = c.name ? (c.photo ? 108 : 80) : 0;
-  const fixed = (c.stars ? starsR * 2 + 34 : 0) + nameH + 56 + 60 + (L.panel ? 34 : 0); // stars, name, film line, breathing room
+  // the film's title, large, right under the poster, with director, country and year beneath
+  let tSize = 66;
+  ctx.font = L.head(tSize);
+  let tLines = wrap(ctx, c.f.t, W - 2 * M);
+  if (tLines.length > 1) { tSize = 56; ctx.font = L.head(tSize); tLines = wrap(ctx, c.f.t, W - 2 * M, 2); }
+  const tLh = Math.round(tSize * 1.12);
+  const titleH = tLines.length * tLh + 50 + 30; // title, meta line, gap before the stars
+  const fixed = (c.stars ? starsR * 2 + 34 : 0) + nameH + titleH + 60 + (L.panel ? 34 : 0); // stars, name, title, breathing room
   const qw = W - 2 * M - (L.panel ? 60 : 0);
   // the quote gets the room it needs, between a big poster (1150 tall) and a modest one (560)
   let q = { size: 0, lh: 0, lines: [] as string[] };
   let posterH = c.line ? 1010 : 1150;
   if (c.line) {
     const quoted = `“${c.line}”`;
-    const most = footTop - top - fixed - 560 - 40;
+    const most = footTop - top - fixed - 480 - 40; // the poster stays at least 480 tall
     q = fitQuote(ctx, L, quoted, qw, most, 50, 34);
     posterH = Math.min(1010, footTop - top - fixed - q.lines.length * q.lh - 40);
   }
   const box = poster(ctx, L, im, c.f, M, top, W - 2 * M, posterH, "center");
 
-  const need = (c.stars ? starsR * 2 + 34 : 0) + q.lines.length * q.lh + nameH + 56;
+  const need = titleH + (c.stars ? starsR * 2 + 34 : 0) + q.lines.length * q.lh + nameH;
   const room = footTop - 20 - (box.y + box.h);
   let y = box.y + box.h + Math.max(L.panel ? 70 : 36, (room - need) / 2);
   if (L.panel) L.panel(ctx, M - 10, y - 28, W - 2 * M + 20, Math.min(need + 46, footTop - 10 - (y - 28)));
 
+  ctx.textAlign = "center"; ctx.fillStyle = L.text; ctx.font = L.head(tSize);
+  for (const l of tLines) { y += tLh; ctx.fillText(l, W / 2, y - tLh * 0.2); }
+  ctx.fillStyle = L.dim; ctx.font = `400 28px ${SANS}`;
+  y += 50; ctx.fillText(wrap(ctx, filmMeta(c.f), W - 2 * M, 1)[0], W / 2, y - 12);
+  y += 30; ctx.textAlign = "left";
   if (c.stars > 0) { drawStars(ctx, L, (W - starsWidth(starsR) + starsR * 2) / 2 - starsR, y + starsR, starsR, c.stars); y += starsR * 2 + 34; }
   if (q.lines.length) {
     ctx.fillStyle = L.text; ctx.font = L.quote(q.size); ctx.textAlign = "center";
@@ -505,10 +517,6 @@ function story(ctx: CanvasRenderingContext2D, L: Look, c: Card, im: HTMLImageEle
     const bw = byline(ctx, L, c, face, 0, 0, 32, true);
     byline(ctx, L, c, face, (W - bw) / 2, y - (c.photo ? 40 : 30), 32);
   }
-  y += 56;
-  ctx.fillStyle = L.dim; ctx.font = `400 28px ${SANS}`; ctx.textAlign = "center";
-  ctx.fillText(wrap(ctx, `${c.f.t}  ·  ${filmMeta(c.f)}`, W - 2 * M, 1)[0], W / 2, y - 8);
-  ctx.textAlign = "left";
 
   ctx.strokeStyle = L.rule; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(W / 2 - 160, footTop - 6); ctx.lineTo(W / 2 + 160, footTop - 6); ctx.stroke();

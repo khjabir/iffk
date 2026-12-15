@@ -28,6 +28,7 @@ import { AudienceShelf } from "@/components/audienceshelf";
 import { TrendingShelf } from "@/components/trending";
 import { GemsShelf } from "@/components/gems";
 import { HeaderActions } from "@/components/likes";
+import { byDelegates, usePulse } from "@/lib/pulse";
 
 /** Films with at least one screening in the published schedule (the programme announced more). */
 const scheduled = SCHEDULED_SLUGS.size;
@@ -51,6 +52,9 @@ export function HomePage() {
   const shortAll = FILMS.filter((f) => f.rt && f.rt <= 90 && f.era.startsWith("New")).sort((a, b) => a.rt! - b.rt!);
   const [winners, rated, classics, streaming, short] = [winnersAll, ratedAll, classicsAll, streamingAll, shortAll].map(onlyScheduled);
   const sectionList = facetCounts("section");
+  // section shelves show the delegates' favourites first (most shortlisted and best rated), once their numbers load
+  const pulse = usePulse();
+  const ranked = (films: typeof FILMS) => byDelegates(films, pulse);
   const { score, active } = useMatcher();
   const picked = active ? onlyScheduled(FILMS).filter((f) => !list[f.s]).map((f) => ({ f, m: score(f) })).filter((x) => x.m && x.m.pct >= 55).sort((a, b) => b.m!.pct - a.m!.pct).slice(0, 16) : [];
   const PRESTIGE = ["Cannes", "Berlin", "Venice", "TIFF", "Sundance", "Locarno", "San Sebastián", "Busan", "Rotterdam", "Karlovy Vary", "New York", "London"];
@@ -122,7 +126,7 @@ export function HomePage() {
 
       {mine.length > 0 && <Shelf title="Your shortlist" href="/list/" films={mine} />}
 
-      <Shelf title="International Competition" sub="The films competing for the Golden Crow Pheasant." href={filmsHref({ section: ["International Competition"] })} films={bySec("International Competition")} total={secAll("International Competition").length}
+      <Shelf title="International Competition" sub="The films competing for the Golden Crow Pheasant." href={filmsHref({ section: ["International Competition"] })} films={ranked(bySec("International Competition"))} total={secAll("International Competition").length}
         tileSub={(f) => [f.c[0], f.d[0]].filter(Boolean).join(", ")} />
       {highlights.length > 0 && (
         <section className="shelf">
@@ -132,18 +136,18 @@ export function HomePage() {
           </div>
         </section>
       )}
-      <Shelf title="Malayalam Cinema Today" href={filmsHref({ section: ["Malayalam Cinema Today"] })} films={bySec("Malayalam Cinema Today")} total={secAll("Malayalam Cinema Today").length} tileSub={(f) => f.d[0] ?? ""} />
-      <Shelf title="Indian Cinema Now" href={filmsHref({ section: ["Indian Cinema Now"] })} films={bySec("Indian Cinema Now")} total={secAll("Indian Cinema Now").length} tileSub={(f) => f.l[0] ?? ""} />
+      <Shelf title="Malayalam Cinema Today" href={filmsHref({ section: ["Malayalam Cinema Today"] })} films={ranked(bySec("Malayalam Cinema Today"))} total={secAll("Malayalam Cinema Today").length} tileSub={(f) => f.d[0] ?? ""} />
+      <Shelf title="Indian Cinema Now" href={filmsHref({ section: ["Indian Cinema Now"] })} films={ranked(bySec("Indian Cinema Now"))} total={secAll("Indian Cinema Now").length} tileSub={(f) => f.l[0] ?? ""} />
       <Shelf title="Prize winners elsewhere" sub="New films that have already won at other festivals." href={filmsHref({ honours: ["Won awards elsewhere"], era: ["New (2025–26)"] }, "festivals")} films={winners} total={winnersAll.length}
         tileSub={(f) => `${f.win} award${f.win > 1 ? "s" : ""}`} />
       <Shelf title="Best reviewed new films" sub="Averaged from IMDb, Letterboxd and MUBI audiences." href={filmsHref({ era: ["New (2025–26)"] }, "rating")} films={rated} total={ratedAll.length}
         tileSub={(f) => `★ ${f.sc!.toFixed(1)}/10  ${f.c[0] ?? ""}`} />
-      <Shelf title="Festival Winners" href={filmsHref({ section: ["Festival Winners"] })} films={bySec("Festival Winners")} total={secAll("Festival Winners").length} />
-      <Shelf title="Masters and retrospectives" sub="Almodóvar, Wajda, Makhmalbaf, Sciamma, Prem Nazir and more." href={filmsHref({ group: ["Retrospectives & Classics", "Masters & Awards"] }, "year-old")} films={classics} total={classicsAll.length}
+      <Shelf title="Festival Winners" href={filmsHref({ section: ["Festival Winners"] })} films={ranked(bySec("Festival Winners"))} total={secAll("Festival Winners").length} />
+      <Shelf title="Masters and retrospectives" sub="Almodóvar, Wajda, Makhmalbaf, Sciamma, Prem Nazir and more." href={filmsHref({ group: ["Retrospectives & Classics", "Masters & Awards"] }, "year-old")} films={ranked(classics)} total={classicsAll.length}
         tileSub={(f) => [f.d[0], f.y].filter(Boolean).join(", ")} />
       <Shelf title="Short on time" sub="New films that run 90 minutes or less." href={filmsHref({ runtime: ["Under 60 min", "60–90 min"], era: ["New (2025–26)"] }, "runtime-short")} films={short} total={shortAll.length}
         tileSub={(f) => fmtRuntime(f.rt) ?? ""} />
-      <Shelf title="Streaming in India" sub="Missed a screening? These can be watched online." href="/browse/streaming/" films={streaming} total={streamingAll.length} tileSub={(f) => f.ott[0]} />
+      <Shelf title="Streaming in India" sub="Missed a screening? These can be watched online." href="/browse/streaming/" films={ranked(streaming)} total={streamingAll.length} tileSub={(f) => f.ott[0]} />
 
       <section className="shelf">
         <div className="shelf-head"><h2>All sections</h2></div>

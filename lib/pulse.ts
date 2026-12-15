@@ -50,3 +50,22 @@ export function usePulse() {
 export const delegateRating = (p?: Pulse) => (p && p.rating != null && p.ratings >= MIN_RATINGS ? { avg: p.rating, n: p.ratings } : null);
 
 export const fmtCount = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
+
+/**
+ * A shelf's films with the delegates' favourites first: how many shortlisted it (against the most shortlisted
+ * film on the shelf) and how well it is rated (a few ratings count for less: they lean towards an average 3.5★).
+ * An unrated film counts as average, so a film nobody has seen yet isn't pushed below poorly rated ones.
+ * Films with no delegate data keep the shelf's own order, after the rest; with no data at all nothing moves.
+ */
+export function byDelegates<T extends { s: string }>(films: T[], p: PulseData | null | undefined): T[] {
+  if (!p || !films.some((f) => p.by.has(f.s))) return films;
+  const PRIOR = 3.5, WEIGHT = 3;
+  const most = Math.max(1, ...films.map((f) => p.by.get(f.s)?.shortlisted ?? 0));
+  const score = (f: T) => {
+    const x = p.by.get(f.s);
+    if (!x || (!x.shortlisted && !x.ratings)) return -1;
+    const rated = x.rating != null && x.ratings > 0 ? (x.rating * x.ratings + PRIOR * WEIGHT) / (x.ratings + WEIGHT) : PRIOR;
+    return 0.55 * (x.shortlisted / most) + 0.45 * ((rated - 1) / 4);
+  };
+  return films.map((f, i) => ({ f, i, v: score(f) })).sort((a, b) => b.v - a.v || a.i - b.i).map((x) => x.f);
+}
