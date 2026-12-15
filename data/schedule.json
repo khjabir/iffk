@@ -2082,8 +2082,8 @@
    "start": "2026-12-15T09:00:00+05:30"
   },
   {
-   "id": "the-mainland@1215-0900@ariesplex-audi-4",
-   "slug": "the-mainland",
+   "id": "the-friend-s-house-is-here@1215-0900@ariesplex-audi-4",
+   "slug": "the-friend-s-house-is-here",
    "venue": "Ariesplex Audi 4",
    "start": "2026-12-15T09:00:00+05:30"
   },
@@ -2142,8 +2142,8 @@
    "start": "2026-12-15T09:00:00+05:30"
   },
   {
-   "id": "iron-boy@1215-0900@new-theatre-screen-2",
-   "slug": "iron-boy",
+   "id": "heysel-85@1215-0900@new-theatre-screen-2",
+   "slug": "heysel-85",
    "venue": "New Theatre Screen 2",
    "start": "2026-12-15T09:00:00+05:30"
   },
@@ -2166,8 +2166,8 @@
    "start": "2026-12-15T09:00:00+05:30"
   },
   {
-   "id": "a-million-yard-stare@1215-1000@kripa-screen-1",
-   "slug": "a-million-yard-stare",
+   "id": "the-huntress@1215-1000@kripa-screen-1",
+   "slug": "the-huntress",
    "venue": "Kripa Screen 1",
    "start": "2026-12-15T10:00:00+05:30"
   },
@@ -2358,8 +2358,8 @@
    "start": "2026-12-15T15:00:00+05:30"
   },
   {
-   "id": "no-good-men@1215-1500@sree",
-   "slug": "no-good-men",
+   "id": "head-to-head@1215-1500@sree",
+   "slug": "head-to-head",
    "venue": "Sree",
    "start": "2026-12-15T15:00:00+05:30"
   },
@@ -2430,8 +2430,8 @@
    "start": "2026-12-15T18:00:00+05:30"
   },
   {
-   "id": "dune@1215-1800@devipriya",
-   "slug": "dune",
+   "id": "take-me-home@1215-1800@devipriya",
+   "slug": "take-me-home",
    "venue": "Devipriya",
    "start": "2026-12-15T18:00:00+05:30"
   },
@@ -2652,14 +2652,14 @@
    "start": "2026-12-15T23:00:00+05:30"
   },
   {
-   "id": "sidney-lumet-s-birthday@1215-2300@tagore",
-   "slug": "sidney-lumet-s-birthday",
+   "id": "i-matter@1215-2300@tagore",
+   "slug": "i-matter",
    "venue": "Tagore",
    "start": "2026-12-15T23:00:00+05:30"
   },
   {
-   "id": "bedford-park@1215-2315@ajantha",
-   "slug": "bedford-park",
+   "id": "beyond-the-clouds@1215-2315@ajantha",
+   "slug": "beyond-the-clouds",
    "venue": "Ajantha",
    "start": "2026-12-15T23:15:00+05:30"
   },
@@ -2682,8 +2682,8 @@
    "start": "2026-12-15T23:30:00+05:30"
   },
   {
-   "id": "girlsblade@1215-2330@devipriya",
-   "slug": "girlsblade",
+   "id": "off-the-stage@1215-2330@devipriya",
+   "slug": "off-the-stage",
    "venue": "Devipriya",
    "start": "2026-12-15T23:30:00+05:30"
   },
@@ -4142,6 +4142,102 @@
    },
    "at": "2026-12-15T01:40:00+05:30",
    "notice": "Sidney Lumet's Birthday moves from 09:45AM to 07:00AM on 18-12-2026 at Kalabhavan, per the official schedule PDF (updated 12 Dec 2026)"
+  },
+  {
+   "id": "the-mainland@1215-0900@ariesplex-audi-4",
+   "cancelled": true,
+   "slug": "the-mainland",
+   "instead": "the-friend-s-house-is-here",
+   "was": {
+    "venue": "Ariesplex Audi 4",
+    "start": "2026-12-15T09:00:00+05:30"
+   },
+   "at": "2026-12-15T07:14:00+05:30",
+   "notice": "The Friend's House Is Here will be screened at Aries Audi 4 at 9:00 AM on 15-12-2026 instead of The Mainland"
+  },
+  {
+   "id": "a-million-yard-stare@1215-1000@kripa-screen-1",
+   "cancelled": true,
+   "slug": "a-million-yard-stare",
+   "instead": "the-huntress",
+   "was": {
+    "venue": "Kripa Screen 1",
+    "start": "2026-12-15T10:00:00+05:30"
+   },
+   "at": "2026-12-15T07:14:00+05:30",
+   "notice": "The Huntress will be screened at Kripa Screen 1 at 10:00 AM on 15-12-2026 instead of A Million Yard Stare"
+  },
+  {
+   "id": "dune@1215-1800@devipriya",
+   "cancelled": true,
+   "slug": "dune",
+   "instead": "take-me-home",
+   "was": {
+    "venue": "Devipriya",
+    "start": "2026-12-15T18:00:00+05:30"
+   },
+   "at": "2026-12-15T07:14:00+05:30",
+   "notice": "Take Me Home will be screened at Devipriya at 06:00 PM on 15-12-2026 instead of Dune"
+  },
+  {
+   "id": "iron-boy@1215-0900@new-theatre-screen-2",
+   "cancelled": true,
+   "slug": "iron-boy",
+   "instead": "heysel-85",
+   "was": {
+    "venue": "New Theatre Screen 2",
+    "start": "2026-12-15T09:00:00+05:30"
+   },
+   "at": "2026-12-15T07:14:00+05:30",
+   "notice": "Heysel 85 will be screened at New Screen 2 at 9:00 AM on 15-12-2026 instead of Iron Boy"
+  },
+  {
+   "id": "girlsblade@1215-2330@devipriya",
+   "cancelled": true,
+   "slug": "girlsblade",
+   "instead": "off-the-stage",
+   "was": {
+    "venue": "Devipriya",
+    "start": "2026-12-15T23:30:00+05:30"
+   },
+   "at": "2026-12-15T07:14:00+05:30",
+   "notice": "Off the Stage will be screened at Devipriya at 11:30 PM on 15-12-2026 instead of GirlsBlade"
+  },
+  {
+   "id": "sidney-lumet-s-birthday@1215-2300@tagore",
+   "cancelled": true,
+   "slug": "sidney-lumet-s-birthday",
+   "instead": "i-matter",
+   "was": {
+    "venue": "Tagore",
+    "start": "2026-12-15T23:00:00+05:30"
+   },
+   "at": "2026-12-15T07:14:00+05:30",
+   "notice": "I Matter will be screened at Tagore at 11:00 PM on 15-12-2026 instead of Sidney Lumet's Birthday"
+  },
+  {
+   "id": "bedford-park@1215-2315@ajantha",
+   "cancelled": true,
+   "slug": "bedford-park",
+   "instead": "beyond-the-clouds",
+   "was": {
+    "venue": "Ajantha",
+    "start": "2026-12-15T23:15:00+05:30"
+   },
+   "at": "2026-12-15T07:14:00+05:30",
+   "notice": "Beyond the Clouds will be screened at Ajantha at 11:15 PM on 15-12-2026 instead of Bedford Park"
+  },
+  {
+   "id": "no-good-men@1215-1500@sree",
+   "cancelled": true,
+   "slug": "no-good-men",
+   "instead": "head-to-head",
+   "was": {
+    "venue": "Sree",
+    "start": "2026-12-15T15:00:00+05:30"
+   },
+   "at": "2026-12-15T07:14:00+05:30",
+   "notice": "Head to Head will be screened at Sree at 03:00 PM on 15-12-2026 instead of No Good Men"
   }
  ]
 }
