@@ -1241,3 +1241,23 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .netcard p a { color: var(--ochre); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .netcard-btns { display: flex; gap: 8px; margin-top: 12px; }
 .netcard-btns .btn { flex: 1; height: 40px; font-size: 14px; }
+
+/* Home during the festival: rate what you saw, your next screening, films starting soon, your recap (components/today.tsx) */
+.nowblock { display: grid; gap: 10px; padding: 0 var(--pad); margin-top: 16px; }
+.nowcard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--deep); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; color: inherit; text-align: left; width: 100%; font: inherit; }
+.nowcard .nowmain { display: grid; gap: 2px; min-width: 0; color: inherit; }
+.nowcard b { font-family: var(--serif); font-weight: 400; font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
+.nowlabel { color: var(--ochre); font-size: 12.5px; font-weight: 600; }
+.nowmeta { color: var(--kasavu-dim); font-size: 13px; }
+.nowthen { color: var(--kasavu-faint); font-size: 12.5px; margin-top: 2px; }
+.nowcard.live { border-color: rgba(226,164,58,.55); box-shadow: 0 0 0 1px rgba(226,164,58,.25) inset; }
+.nowcard.ask { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.nowcard.ask .stars-pick { margin-top: 6px; }
+.nowacts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; }
+.nowacts .linkbtn { color: var(--kasavu-faint); font-weight: 500; }
+.nowmore { color: var(--kasavu-faint); font-size: 12.5px; }
+.nowmap { align-self: center; }
+.nowthumbs { display: flex; }
+.nowthumbs > * + * { margin-left: -14px; }
+.nowthumbs > * { box-shadow: 0 2px 8px rgba(0,0,0,.4); border-radius: 4px; }
+.nowcard.soon > svg, .nowcard.recap > svg { color: var(--kasavu-faint); }

@@ -16,13 +16,13 @@ import { Sheet, toast } from "./ui";
  * Your own review, or anyone's public one. Nothing is uploaded.
  */
 
-type Format = "story" | "post";
-const SIZE: Record<Format, [number, number]> = { story: [1080, 1920], post: [1080, 1350] };
+export type Format = "story" | "post";
+export const SIZE: Record<Format, [number, number]> = { story: [1080, 1920], post: [1080, 1350] };
 /** Drawn a third larger than Instagram's 1080 px, so it stays sharp after their resizing; saved as a high-quality JPEG */
-const SCALE = 4 / 3;
-const JPEG_Q = 0.92;
-const SERIF = '"Young Serif", Georgia, serif';
-const SANS = '"Familjen Grotesk Variable", "Familjen Grotesk", system-ui, sans-serif';
+export const SCALE = 4 / 3;
+export const JPEG_Q = 0.92;
+export const SERIF = '"Young Serif", Georgia, serif';
+export const SANS = '"Familjen Grotesk Variable", "Familjen Grotesk", system-ui, sans-serif';
 /** The most of a review that goes on a picture; longer ones end with "…" */
 const MAX_QUOTE = 700;
 
@@ -70,11 +70,11 @@ const cut = (s: string, max = MAX_QUOTE) => {
 
 /* ---------- styles ---------- */
 
-type StyleKey = "classic" | "glass" | "paper" | "noir";
-const STYLES: { key: StyleKey; label: string }[] = [
+export type StyleKey = "classic" | "glass" | "paper" | "noir";
+export const STYLES: { key: StyleKey; label: string }[] = [
   { key: "classic", label: "Classic" }, { key: "glass", label: "Glass" }, { key: "paper", label: "Paper" }, { key: "noir", label: "Noir" },
 ];
-type Look = {
+export type Look = {
   text: string; dim: string; faint: string; accent: string; star: string; starEmpty: string; rule: string;
   head: (px: number) => string; quote: (px: number) => string;
   bg: (ctx: CanvasRenderingContext2D, W: number, H: number, im: HTMLImageElement | null, tint?: string | null) => void;
@@ -102,7 +102,7 @@ function vfade(ctx: CanvasRenderingContext2D, W: number, H: number, stops: [numb
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
 
-const LOOKS: Record<StyleKey, Look> = {
+export const LOOKS: Record<StyleKey, Look> = {
   classic: {
     text: "#efe6cf", dim: "rgba(239,230,207,0.72)", faint: "rgba(239,230,207,0.45)", accent: "#e2a43a", star: "#e2a43a", starEmpty: "rgba(239,230,207,0.22)", rule: "rgba(226,164,58,0.4)",
     head: (px) => `${px}px ${SERIF}`, quote: (px) => `${px}px ${SERIF}`, posterR: 14,
@@ -312,13 +312,13 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
 /* ---------- drawing ---------- */
 
 const imgs = new Map<string, Promise<HTMLImageElement | null>>();
-function loadImg(src?: string | null) {
+export function loadImg(src?: string | null) {
   if (!src || !src.startsWith("/")) return Promise.resolve(null); // same-site only, or the picture can't be saved
   if (!imgs.has(src)) imgs.set(src, new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; }));
   return imgs.get(src)!;
 }
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines = Infinity) {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines = Infinity) {
   const out: string[] = [];
   for (const para of text.split(/\n+/)) {
     let cur = "";
@@ -342,7 +342,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLine
  * The quote at the largest size that fits the box, from `max` down to `min` (the reading floor); if even the floor
  * is too big, it is cut with "…" at the floor size.
  */
-function fitQuote(ctx: CanvasRenderingContext2D, L: Look, text: string, w: number, h: number, max: number, min: number) {
+export function fitQuote(ctx: CanvasRenderingContext2D, L: Look, text: string, w: number, h: number, max: number, min: number) {
   for (let size = max; size >= min; size -= 2) {
     ctx.font = L.quote(size);
     const lh = Math.round(size * 1.36);
@@ -354,7 +354,7 @@ function fitQuote(ctx: CanvasRenderingContext2D, L: Look, text: string, w: numbe
   return { size: min, lh, lines: wrap(ctx, text, w, Math.max(1, Math.floor(h / lh))) };
 }
 
-function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
@@ -370,7 +370,7 @@ function starPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
 }
 
 /** Five stars with any fraction filled; returns the width used. */
-function drawStars(ctx: CanvasRenderingContext2D, L: Look, x: number, cy: number, r: number, value: number) {
+export function drawStars(ctx: CanvasRenderingContext2D, L: Look, x: number, cy: number, r: number, value: number) {
   const gap = r * 0.5;
   for (let i = 0; i < 5; i++) {
     const cx = x + r + i * (2 * r + gap);
@@ -383,9 +383,9 @@ function drawStars(ctx: CanvasRenderingContext2D, L: Look, x: number, cy: number
   }
   return 10 * r + 4 * gap;
 }
-const starsWidth = (r: number) => 12 * r;
+export const starsWidth = (r: number) => 12 * r;
 
-function drawTick(ctx: CanvasRenderingContext2D, x: number, cy: number, s: number) {
+export function drawTick(ctx: CanvasRenderingContext2D, x: number, cy: number, s: number) {
   const g = ctx.createLinearGradient(x, cy - s / 2, x + s, cy + s / 2);
   g.addColorStop(0, "#4cb7ff"); g.addColorStop(1, "#1773e6");
   ctx.beginPath(); ctx.arc(x + s / 2, cy, s / 2, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
@@ -394,7 +394,7 @@ function drawTick(ctx: CanvasRenderingContext2D, x: number, cy: number, s: numbe
 }
 
 /** The poster at its own shape inside a box, with a soft shadow; returns where it went. */
-function poster(ctx: CanvasRenderingContext2D, L: Look, im: HTMLImageElement | null, f: IndexFilm, x: number, y: number, maxW: number, maxH: number, align: "center" | "left") {
+export function poster(ctx: CanvasRenderingContext2D, L: Look, im: HTMLImageElement | null, f: IndexFilm, x: number, y: number, maxW: number, maxH: number, align: "center" | "left") {
   const ratio = im ? im.height / im.width : 1.5;
   let w = maxW, h = w * ratio;
   if (h > maxH) { h = maxH; w = h / ratio; }
@@ -415,7 +415,7 @@ function poster(ctx: CanvasRenderingContext2D, L: Look, im: HTMLImageElement | n
   return { x: px, y, w, h };
 }
 
-type Card = { f: IndexFilm; stars: number; line: string; name: string; verified: boolean; photo?: string; own: boolean };
+export type Card = { f: IndexFilm; stars: number; line: string; name: string; verified: boolean; photo?: string; own: boolean };
 const filmMeta = (f: IndexFilm) => [f.d[0], f.c[0], f.y].filter(Boolean).join("  ·  ");
 
 async function drawCard(cv: HTMLCanvasElement, c: Card, format: Format, style: StyleKey) {
@@ -432,7 +432,7 @@ async function drawCard(cv: HTMLCanvasElement, c: Card, format: Format, style: S
 }
 
 /** "Name ✓" with the photo, if any. Returns the width. */
-function byline(ctx: CanvasRenderingContext2D, L: Look, c: Card, face: HTMLImageElement | null, x: number, cy: number, size: number, measureOnly = false) {
+export function byline(ctx: CanvasRenderingContext2D, L: Look, c: Card, face: HTMLImageElement | null, x: number, cy: number, size: number, measureOnly = false) {
   if (!c.name) return 0;
   const ph = face ? size * 2.5 : 0, gap = size * 0.5;
   ctx.font = `600 ${size}px ${SANS}`;
@@ -453,7 +453,7 @@ function byline(ctx: CanvasRenderingContext2D, L: Look, c: Card, face: HTMLImage
   return total;
 }
 
-function footer(ctx: CanvasRenderingContext2D, L: Look, icon: HTMLImageElement | null, x: number, y: number, s: number, center: boolean, W: number) {
+export function footer(ctx: CanvasRenderingContext2D, L: Look, icon: HTMLImageElement | null, x: number, y: number, s: number, center: boolean, W: number) {
   ctx.font = L.head(s * 0.62);
   const t1 = "IFFK Planner", w1 = ctx.measureText(t1).width;
   ctx.font = `600 ${s * 0.5}px ${SANS}`;

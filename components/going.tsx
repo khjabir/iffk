@@ -11,6 +11,7 @@ import { StarPicker, rateFeedback } from "./rate";
 import type { Screening } from "@/lib/types";
 import { MovedTag } from "./moved";
 import { TakeSheet } from "./take";
+import { RecapSheet } from "./recap";
 
 export const GoingIcon = ({ size = 14 }: { size?: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -40,6 +41,8 @@ export function GoingView() {
   const [now, setNow] = useState(0);
   const [hidePast, setHidePast] = useState(false);
   const [toReserve, setToReserve] = useState(false); // show only upcoming screenings without a seat yet
+  const [recap, setRecap] = useState(false);
+  const seenAny = useStore((st) => Object.values(st.list).some((e) => e.pick === "seen"));
   useEffect(() => {
     setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 60_000);
@@ -117,8 +120,10 @@ export function GoingView() {
           </button>
         )}
         <button className="chip press" onClick={share}>Share my schedule</button>
+        {seenAny && <button className="chip press" onClick={() => setRecap(true)}>My IFFK recap</button>}
         {past.length > 0 && !toReserve && <button className="chip press" onClick={() => setHidePast(!hidePast)}>{hidePast ? `Show ${past.length} finished` : "Hide finished"}</button>}
       </div>
+      <RecapSheet open={recap} onClose={() => setRecap(false)} />
       {toReserve && (
         <p className="note goinghead">{unreserved.length ? "Reserve these in the official IFFK app, then tap Reserved on each one here." : "Every upcoming screening has a seat. Nice planning!"}</p>
       )}

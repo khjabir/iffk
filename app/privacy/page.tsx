@@ -46,7 +46,7 @@ export default function PrivacyPolicy() {
           <h3>Information collected automatically</h3>
           <ul>
             <li><b>Device identifier</b>: a random ID created by the app and stored on your device. It is not your phone’s hardware ID or advertising ID.</li>
-            <li><b>Usage data</b>: screens opened, films viewed, trailers played, shortlist and “Not interested” changes, ratings, screenings picked, searches, filters and sorting, shares (including how a review picture was shared, its shape and style, and opening a shared review link), offline saves, slow or offline page loads, app installs, taste preferences and the review hashtags you select, each with a timestamp.</li>
+            <li><b>Usage data</b>: screens opened, films viewed, trailers played, shortlist and “Not interested” changes, ratings, screenings picked, searches, filters and sorting, shares (including how a review picture was shared, its shape and style, and opening a shared review link), offline saves, slow or offline page loads, use of the Home cards and the festival recap, app installs, taste preferences and the review hashtags you select, each with a timestamp.</li>
             <li><b>Device information</b>: operating system and browser (read from your browser’s user agent), and whether the app is installed to your home screen.</li>
             <li><b>Referral information</b>: the website or app that sent you here and campaign tags in the link (such as utm_source).</li>
             <li><b>Network information</b>: your IP address is used briefly to prevent abuse. We store only a salted, one-way hash of it, never the address itself.</li>

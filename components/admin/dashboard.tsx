@@ -57,6 +57,7 @@ type Stats = {
     trust: { added: number; removed: number; people: number };
     plans: { reservers?: number; reserved?: number; missers?: number; missed?: number; planners?: number };
     likes: { likes?: number; likers?: number; top: { id: string; slug: string; name: string; stars: number; body: string; likes: number }[] };
+    homecards?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null };
   };
 };
 type Count = { label: string; n: number };
@@ -70,6 +71,7 @@ const SHARE_ACTION: Record<string, string> = { share: "Shared to an app", save: 
 const SHAPE: Record<string, string> = { story: "Story (9:16)", post: "Post (4:5)" };
 const STYLE_NAME: Record<string, string> = { classic: "Classic", glass: "Glass", paper: "Paper", noir: "Noir" };
 const NET: Record<string, string> = { slow: "Page took over 3.5 s to open", stuck: "Still loading after 12 s", offline: "Tapped while offline", retry: "Tapped “Try again”" };
+const HOMECARD: Record<string, string> = { rate: "Rated a film from the Home “How was it?” card", missed: "Marked a film missed from Home", later: "Put off the Home rating card", next: "Opened their next screening from Home", map: "Got directions from Home", soon: "Opened “films in the next 2 hours” from Home", recap: "Opened the recap from Home" };
 const titleOf = (slug: string) => BY_SLUG[slug]?.t ?? slug;
 const n1 = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
 
@@ -450,7 +452,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
                 <Columns labels={Array.from({ length: 24 }, (_, h) => `${h}`)} values={Array.from({ length: 24 }, (_, h) => x.net.hourly.find((r) => r.h === h)?.n ?? 0)} name="Slow or offline" every={3} height={160} tipLabel={(i) => `${i}:00–${i + 1}:00`} />
                 <BarList rows={x.net.kinds.map((r) => ({ label: NET[r.val] ?? r.val, v: r.n, extra: n1(r.people, "person", "people") }))} />
               </Panel>
-              <Panel title="Offline, install and planning" note={periodName}>
+              <Panel title="App features" note={`Offline, install, planning, the Home cards and the festival recap, ${periodName}.`}>
                 <BarList rows={[
                   ...x.offlineSaves.map((r) => ({ label: `Saved for offline (${r.label === "profile" ? "Profile" : r.label === "schedule" ? "Schedule page" : "earlier version"})`, v: r.people, extra: n1(r.n, "save", "saves") })),
                   ...x.installs.map((r) => ({ label: `Install: ${r.label}`, v: r.people, extra: n1(r.n, "time", "times") })),
@@ -458,6 +460,9 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
                   { label: "Marked a seat as reserved", v: x.plans.reservers ?? 0, extra: n1(x.plans.reserved ?? 0, "reservation", "reservations") },
                   { label: "Missed a planned screening", v: x.plans.missers ?? 0, extra: n1(x.plans.missed ?? 0, "screening", "screenings") },
                   { label: "Trusted a reviewer", v: x.trust.people, extra: `${fmt(x.trust.added)} trusts, ${fmt(x.trust.removed)} removed` },
+                  { label: "Opened their festival recap", v: x.recap?.openers ?? 0, extra: "people" },
+                  { label: "Shared or saved their recap", v: x.recap?.sharers ?? 0, extra: `${n1(x.recap?.shares ?? 0, "picture", "pictures")}${x.recap?.films ? `, ${fmt(x.recap.films, 1)} films each on average` : ""}` },
+                  ...(x.homecards ?? []).map((r) => ({ label: HOMECARD[r.label] ?? `Home card: ${r.label}`, v: r.people, extra: n1(r.n, "tap", "taps") })),
                 ]} value={(v) => n1(v, "person", "people")} />
               </Panel>
             </div>

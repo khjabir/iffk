@@ -306,6 +306,8 @@ function PersonDetail({ id, H }: { id: string; H: Record<string, string> }) {
       const verb: Record<string, string> = { open: "Opened the share sheet for", share: "Shared", save: "Saved the picture of", "save-fallback": "Saved the picture of", link: "Copied the link to", text: "Copied the text of", cancel: "Cancelled sharing" };
       return <>{verb[action] ?? action} {what} {film}{action !== "open" && action !== "cancel" ? ` (${shape}, ${style}${ph === "photo" ? ", with photo" : ""})` : ""}</>;
     }
+    if (e.type === "recap") { const [action, shape, style] = (e.val ?? "").split(":"); return <>{action === "open" ? "Opened their festival recap" : action === "cancel" ? "Cancelled sharing their recap" : `${action === "share" ? "Shared" : "Saved"} their festival recap (${shape}, ${style}${e.num ? `, ${e.num} films` : ""})`}</>; }
+    if (e.type === "homecard") return <>{{ rate: "Rated", missed: "Marked missed", later: "Put off rating", next: "Opened their next screening", map: "Got directions to", soon: "Opened films starting soon", recap: "Opened their recap" }[e.val ?? ""] ?? e.val} {film} from Home{e.val === "rate" && e.num ? ` (★ ${fmtStars(e.num)})` : ""}</>;
     if (e.type === "shareopen") return <>Opened a shared review link for {film}</>;
     if (e.type === "net") return <>{e.val === "offline" ? "Tapped a link while offline" : e.val === "stuck" ? "Waited over 12 s for a page" : e.val === "retry" ? "Tapped “Try again” on a slow page" : `A page took ${e.num ?? "?"} s to open`}{film ? <> ({film})</> : null}</>;
     if (e.type === "trust" || e.type === "untrust") return <>{e.type === "trust" ? "Trusted a reviewer" : "Stopped trusting a reviewer"}</>;

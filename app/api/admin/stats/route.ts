@@ -140,7 +140,7 @@ export async function GET(req: Request) {
     FROM events WHERE type = 'net' AND val IN ('slow', 'stuck', 'offline') AND ts > ${since} GROUP BY 1 ORDER BY 1`),
     // offline saves (where from), install prompts, seat reservations and missed screenings, sort orders
     /* 33 */ q(`SELECT type, coalesce(val, '') AS val, count(*)::int AS n, count(DISTINCT device)::int AS people
-    FROM events WHERE type IN ('offline', 'install', 'sort', 'trust', 'untrust') AND ts > ${since} GROUP BY 1, 2`),
+    FROM events WHERE type IN ('offline', 'install', 'sort', 'trust', 'untrust', 'homecard') AND ts > ${since} GROUP BY 1, 2`),
     /* 34 */ q(`SELECT count(DISTINCT device) FILTER (WHERE type = 'reserve' AND val <> 'none')::int AS reservers,
       count(*) FILTER (WHERE type = 'reserve' AND val <> 'none')::int AS reserved,
       count(DISTINCT device) FILTER (WHERE type = 'missed')::int AS missers, count(*) FILTER (WHERE type = 'missed')::int AS missed,
@@ -150,6 +150,12 @@ export async function GET(req: Request) {
     /* 35 */ q(`SELECT (SELECT count(*) FROM review_likes WHERE ts > ${since})::int AS likes, (SELECT count(DISTINCT liker) FROM review_likes WHERE ts > ${since})::int AS likers`),
     /* 36 */ q(`SELECT id::text AS id, slug, name, stars, left(body, 160) AS body, likes FROM reviews
     WHERE deleted_at IS NULL AND status = 'visible' AND likes > 0 ORDER BY likes DESC, ts DESC LIMIT 10`),
+    // the festival recap picture (components/recap.tsx): val is action:shape:style, num the films in it
+    /* 37 */ q(`SELECT count(DISTINCT device) FILTER (WHERE split_part(val, ':', 1) = 'open')::int AS openers,
+      count(DISTINCT device) FILTER (WHERE split_part(val, ':', 1) IN ('share', 'save', 'save-fallback'))::int AS sharers,
+      count(*) FILTER (WHERE split_part(val, ':', 1) IN ('share', 'save', 'save-fallback'))::int AS shares,
+      avg(num) FILTER (WHERE split_part(val, ':', 1) IN ('share', 'save', 'save-fallback'))::float AS films
+    FROM events WHERE type = 'recap' AND ts > ${since}`),
   ];
   for (const p of Q) p.catch(() => {}); // a failure is reported where it's awaited, not as an unhandled rejection
 
@@ -379,6 +385,7 @@ export async function GET(req: Request) {
     offlineSaves: pickMisc("offline"), installs: pickMisc("install"), sorts: pickMisc("sort"),
     trust: { added: pickMisc("trust").reduce((a, r) => a + r.n, 0), removed: pickMisc("untrust").reduce((a, r) => a + r.n, 0), people: pickMisc("trust").reduce((a, r) => a + r.people, 0) },
     plans: plans ?? {}, likes: { ...(likes ?? {}), top: await Q[36] },
+    homecards: pickMisc("homecard"), recap: (await Q[37])[0] ?? {},
   };
 
   return json({
