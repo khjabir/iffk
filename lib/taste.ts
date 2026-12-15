@@ -62,10 +62,12 @@ export function learn(list: Record<string, Entry>, extra: Record<string, Extra> 
   const aff = new Map<string, number>();
   const sources = new Map<string, string[]>();
   let n = 0;
+  let old = 0; // older films the person showed interest in: shortlisted, or seen and rated 3★ or more
   for (const [slug, e] of Object.entries(list)) {
     const f = BY_SLUG[slug];
     if (!f) continue;
     const sig = e.pick === "must" ? 1 : e.pick === "maybe" ? 0.45 : e.pick === "skip" ? -0.6 : e.stars ? (e.stars - 3) * 0.7 : 0.5;
+    if (isOlder(f) && (e.pick === "must" || e.pick === "maybe" || (e.pick === "seen" && (!e.stars || e.stars >= 3)))) old++;
     if (!sig) continue;
     n++;
     const feats = featuresOf(f, extra?.[slug]);
@@ -78,8 +80,12 @@ export function learn(list: Record<string, Entry>, extra: Record<string, Extra> 
       }
     }
   }
-  return { aff, sources, n };
+  return { aff, sources, n, old };
 }
+
+/** Older than this festival's new films (the app's "New (2025–26)" group). A film without a year counts as new. */
+export const NEW_FROM = 2025;
+const isOlder = (f: IndexFilm) => !!f.y && f.y < NEW_FROM;
 
 const label = (p: number) => (p >= 80 ? "Strong match" : p >= 63 ? "Good match" : p >= 42 ? "Worth a look" : "Not your usual");
 
@@ -112,6 +118,16 @@ export function match(f: IndexFilm, taste: Taste | null, learned: ReturnType<typ
     const isNew = f.y >= 2024;
     if ((t.era === "new") === isNew) { s += 0.2; reasons.push({ text: isNew ? "A new film, as you prefer" : "A classic, as you prefer", sign: 1, weight: 0.2 }); }
     else { s -= 0.6; reasons.push({ text: isNew ? "A new release; you lean to classics" : "An older film; you lean to new ones", sign: -1, weight: 0.6 }); }
+  }
+  // No year preference set: this year's films come first. Older ones are held back until the person shows interest in
+  // them (each older film shortlisted or enjoyed eases it; three lift it). A strong reason, like a director they follow,
+  // still carries an older film through.
+  if ((!t.era || t.era === "both") && isOlder(f)) {
+    const w = [1.1, 0.55, 0.25][learned?.old ?? 0] ?? 0;
+    if (w) {
+      s -= w;
+      reasons.push({ text: "An older film; this year’s films come first until you shortlist a few classics", sign: -1, weight: w });
+    }
   }
   if (t.maxRuntime && f.rt && f.rt > t.maxRuntime) {
     const w = 0.4 + Math.min(0.8, (f.rt - t.maxRuntime) / 40);
