@@ -10,16 +10,23 @@ import { photoSrc } from "./avatar";
 import { Sheet, toast } from "./ui";
 
 /**
- * Share your review as a picture: the film's poster as large as the format allows, your stars, your name and one line
- * from your review, drawn on the phone and handed to the share sheet (Instagram, Facebook, WhatsApp…). Nothing is uploaded.
+ * Share a review as a picture: the film's poster as large as the shape allows, the stars, the reviewer's name and a line
+ * (or all) of the review, drawn on the phone and handed to the share sheet (Instagram, Facebook, WhatsApp…).
+ * Your own review, or anyone's public one. Nothing is uploaded.
  */
 
 type Format = "story" | "post";
 const SIZE: Record<Format, [number, number]> = { story: [1080, 1920], post: [1080, 1350] };
-const C = { bg: "#0f2b2d", cream: "#efe6cf", dim: "rgba(239,230,207,0.7)", faint: "rgba(239,230,207,0.45)", gold: "#e2a43a", empty: "rgba(239,230,207,0.22)" };
+/** Drawn a third larger than Instagram's 1080 px, so it stays sharp after their resizing; saved as a high-quality JPEG */
+const SCALE = 4 / 3;
+const JPEG_Q = 0.92;
 const SERIF = '"Young Serif", Georgia, serif';
 const SANS = '"Familjen Grotesk Variable", "Familjen Grotesk", system-ui, sans-serif';
-const MAX_LINE = 220;
+/** The most of a review that goes on a picture; longer ones end with "…" */
+const MAX_QUOTE = 700;
+
+/** Someone else's public review, as the film page has it */
+export type SharedReview = { name: string; stars: number; body: string; verified?: boolean; rid?: string; av?: string };
 
 /* ---------- choosing the line ---------- */
 
@@ -40,6 +47,7 @@ const STRONG = /\b(masterpiece|masterful|stunning|beautiful|beautifully|brillian
 export function pickLine(text: string) {
   const all = sentences(text);
   if (!all.length) return "";
+  if (all.length === 1) return cut(all[0]);
   let best = all[0], top = -Infinity;
   all.forEach((s, i) => {
     const n = s.length;
@@ -49,55 +57,155 @@ export function pickLine(text: string) {
     score -= i * 0.35;
     if (score > top) { top = score; best = s; }
   });
-  return trim(best);
+  return cut(best);
 }
 
-const trim = (s: string) => {
-  if (s.length <= MAX_LINE) return s;
-  const cut = s.slice(0, MAX_LINE - 1);
-  return cut.slice(0, Math.max(cut.lastIndexOf(" "), 120)).replace(/[,;:\s]+$/, "") + "…";
+/** Shortened at a word, with "…", when over the limit */
+const cut = (s: string, max = MAX_QUOTE) => {
+  if (s.length <= max) return s;
+  const c = s.slice(0, max - 1);
+  return c.slice(0, Math.max(c.lastIndexOf(" "), max * 0.6)).replace(/[,;:\s]+$/, "") + "…";
+};
+
+/* ---------- styles ---------- */
+
+type StyleKey = "classic" | "glass" | "paper" | "noir";
+const STYLES: { key: StyleKey; label: string }[] = [
+  { key: "classic", label: "Classic" }, { key: "glass", label: "Glass" }, { key: "paper", label: "Paper" }, { key: "noir", label: "Noir" },
+];
+type Look = {
+  text: string; dim: string; faint: string; accent: string; star: string; starEmpty: string; rule: string;
+  head: (px: number) => string; quote: (px: number) => string;
+  bg: (ctx: CanvasRenderingContext2D, W: number, H: number, im: HTMLImageElement | null, tint?: string | null) => void;
+  panel?: (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => void;
+  posterR: number; posterEdge?: string;
+};
+
+/** a soft wash of an image: drawn tiny and stretched, which blurs it the same in every browser */
+function wash(ctx: CanvasRenderingContext2D, im: HTMLImageElement, W: number, H: number, alpha: number) {
+  const tiny = document.createElement("canvas");
+  tiny.width = 20; tiny.height = Math.round(20 * H / W);
+  const t = tiny.getContext("2d")!;
+  const s = Math.max(tiny.width / im.width, tiny.height / im.height);
+  t.drawImage(im, (tiny.width - im.width * s) / 2, (tiny.height - im.height * s) / 2, im.width * s, im.height * s);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = alpha; ctx.drawImage(tiny, 0, 0, W, H); ctx.restore();
+}
+function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+function vfade(ctx: CanvasRenderingContext2D, W: number, H: number, stops: [number, string][]) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  for (const [o, c] of stops) g.addColorStop(o, c);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+const LOOKS: Record<StyleKey, Look> = {
+  classic: {
+    text: "#efe6cf", dim: "rgba(239,230,207,0.72)", faint: "rgba(239,230,207,0.45)", accent: "#e2a43a", star: "#e2a43a", starEmpty: "rgba(239,230,207,0.22)", rule: "rgba(226,164,58,0.4)",
+    head: (px) => `${px}px ${SERIF}`, quote: (px) => `${px}px ${SERIF}`, posterR: 14,
+    bg: (ctx, W, H, im, tint) => {
+      ctx.fillStyle = "#0f2b2d"; ctx.fillRect(0, 0, W, H);
+      if (im) wash(ctx, im, W, H, 0.55);
+      else if (tint) { ctx.globalAlpha = 0.35; ctx.fillStyle = tint; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+      vfade(ctx, W, H, [[0, "rgba(15,43,45,0.55)"], [0.55, "rgba(15,43,45,0.78)"], [1, "rgba(15,43,45,0.97)"]]);
+    },
+  },
+  glass: {
+    text: "#ffffff", dim: "rgba(255,255,255,0.8)", faint: "rgba(255,255,255,0.58)", accent: "#ffd58a", star: "#ffd58a", starEmpty: "rgba(255,255,255,0.28)", rule: "rgba(255,255,255,0.3)",
+    head: (px) => `700 ${px}px ${SANS}`, quote: (px) => `500 ${px}px ${SANS}`, posterR: 22,
+    bg: (ctx, W, H, im) => {
+      ctx.fillStyle = "#13262b"; ctx.fillRect(0, 0, W, H);
+      if (im) wash(ctx, im, W, H, 0.75);
+      glow(ctx, W * 0.92, H * 0.06, W * 0.85, "rgba(226,164,58,0.65)");
+      glow(ctx, W * 0.02, H * 0.85, W * 0.95, "rgba(24,150,140,0.7)");
+      glow(ctx, W * 0.7, H * 0.6, W * 0.55, "rgba(194,65,47,0.45)");
+      ctx.fillStyle = "rgba(8,16,22,0.32)"; ctx.fillRect(0, 0, W, H);
+    },
+    panel: (ctx, x, y, w, h) => {
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
+      rr(ctx, x, y, w, h, 36); ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fill(); ctx.restore();
+      ctx.save(); rr(ctx, x, y, w, h, 36); ctx.clip();
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, "rgba(255,255,255,0.18)"); g.addColorStop(0.4, "rgba(255,255,255,0.04)"); g.addColorStop(1, "rgba(255,255,255,0.02)");
+      ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.restore();
+      rr(ctx, x + 0.75, y + 0.75, w - 1.5, h - 1.5, 36); ctx.strokeStyle = "rgba(255,255,255,0.34)"; ctx.lineWidth = 1.5; ctx.stroke();
+    },
+  },
+  paper: {
+    text: "#0f2b2d", dim: "rgba(15,43,45,0.7)", faint: "rgba(15,43,45,0.5)", accent: "#b23a2a", star: "#c8891d", starEmpty: "rgba(15,43,45,0.15)", rule: "rgba(15,43,45,0.3)",
+    head: (px) => `${px}px ${SERIF}`, quote: (px) => `${px}px ${SERIF}`, posterR: 4, posterEdge: "rgba(15,43,45,0.4)",
+    bg: (ctx, W, H) => {
+      ctx.fillStyle = "#f3ecdc"; ctx.fillRect(0, 0, W, H);
+      const g = ctx.createRadialGradient(W / 2, H * 0.4, W * 0.2, W / 2, H * 0.4, W);
+      g.addColorStop(0, "rgba(255,255,255,0.55)"); g.addColorStop(1, "rgba(120,96,60,0.10)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#173c3e"; ctx.lineWidth = 3; ctx.strokeRect(34, 34, W - 68, H - 68);
+      ctx.lineWidth = 1; ctx.strokeRect(44, 44, W - 88, H - 88);
+    },
+  },
+  noir: {
+    text: "#f6f3ea", dim: "rgba(246,243,234,0.7)", faint: "rgba(246,243,234,0.45)", accent: "#f2b544", star: "#f2b544", starEmpty: "rgba(246,243,234,0.2)", rule: "rgba(246,243,234,0.2)",
+    head: (px) => `800 ${px}px ${SANS}`, quote: (px) => `600 ${px}px ${SANS}`, posterR: 4,
+    bg: (ctx, W, H) => {
+      ctx.fillStyle = "#0b0b0c"; ctx.fillRect(0, 0, W, H);
+      glow(ctx, W * 0.2, -H * 0.04, W * 0.9, "rgba(242,181,68,0.14)");
+      ctx.fillStyle = "#f2b544"; ctx.fillRect(0, 0, W, 10);
+    },
+  },
 };
 
 /* ---------- the sheet ---------- */
 
-export function ShareReviewSheet({ slug, open, onClose }: { slug: string; open: boolean; onClose: () => void }) {
+/**
+ * With `review`, shares someone else's public review: their words stay theirs (pick among their sentences, or all of it)
+ * and their name always shows. Without it, shares your own: edit the line freely, hide your name, copy the text.
+ */
+export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string; open: boolean; onClose: () => void; review?: SharedReview }) {
   const f = BY_SLUG[slug];
   const e = useStore((s) => s.list[slug]);
   const mine = useStore((s) => s.me?.reviews?.[slug]);
   const me = useStore((s) => s.me);
-  const stars = mine?.stars ?? e?.stars ?? 0;
-  const text = (mine?.body ?? e?.note ?? "").trim();
-  const name = (mine?.name || me?.name || me?.account?.name || "").trim();
-  const verified = !!mine && mine.verified !== false;
-  const photo = verified ? photoSrc(me?.photo?.rid, me?.photo?.v) : undefined;
+  const own = !review;
+  const stars = review ? review.stars : mine?.stars ?? e?.stars ?? 0;
+  const text = (review ? review.body : mine?.body ?? e?.note ?? "").trim();
+  const name = (review ? review.name : mine?.name || me?.name || me?.account?.name || "").trim();
+  const verified = review ? !!review.verified : !!mine && mine.verified !== false;
+  const photo = review ? photoSrc(review.rid, review.av) : verified ? photoSrc(me?.photo?.rid, me?.photo?.v) : undefined;
 
-  const choices = useMemo(() => sentences(text).map(trim), [text]);
+  const whole = useMemo(() => cut(clean(text)), [text]);
+  const choices = useMemo(() => sentences(text).map((s) => cut(s)), [text]);
   const [format, setFormat] = useState<Format>("story");
+  const [style, setStyle] = useState<StyleKey>("classic");
   const [line, setLine] = useState("");
   const [showName, setShowName] = useState(true);
   const [ready, setReady] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   // a fresh pick each time it opens
-  useEffect(() => { if (open) setLine(pickLine(text)); }, [open, text]);
+  useEffect(() => { if (open) { setLine(pickLine(text)); setShowName(true); } }, [open, text]);
 
+  const nameShown = !own || showName;
   useEffect(() => {
     if (!open || !f) return;
     let live = true;
     setReady(false);
     const t = setTimeout(async () => {
-      await Promise.all([document.fonts.load(`48px ${SERIF}`), document.fonts.load(`600 30px ${SANS}`), document.fonts.load(`400 30px ${SANS}`)]).catch(() => {});
+      await Promise.all([document.fonts.load(`48px ${SERIF}`), document.fonts.load(`600 30px ${SANS}`), document.fonts.load(`400 30px ${SANS}`), document.fonts.load(`800 30px ${SANS}`)]).catch(() => {});
       if (!live || !canvas.current) return;
-      await drawCard(canvas.current, { f, stars, line: line.trim(), name: showName ? name : "", verified: showName && verified, photo: showName ? photo : undefined }, format);
+      await drawCard(canvas.current, { f, stars, line: line.trim(), name: nameShown ? name : "", verified: nameShown && verified, photo: nameShown ? photo : undefined, own }, format, style);
       if (live) setReady(true);
     }, 120); // let typing settle before redrawing
     return () => { live = false; clearTimeout(t); };
-  }, [open, f, stars, line, showName, name, verified, photo, format]);
+  }, [open, f, stars, line, nameShown, name, verified, photo, format, style, own]);
 
   if (!f) return null;
-  const fileName = `iffk-review-${slug}-${format}.png`;
-  const blob = () => new Promise<Blob | null>((ok) => canvas.current ? canvas.current.toBlob(ok, "image/png") : ok(null));
-  const caption = `My review of ${f.t} at IFFK 2026${stars ? `: ${fmtStars(stars)}/5` : ""}. Plan your festival at https://iffk.app`;
+  const fileName = `iffk-review-${slug}-${format}.jpg`;
+  const blob = () => new Promise<Blob | null>((ok) => canvas.current ? canvas.current.toBlob(ok, "image/jpeg", JPEG_Q) : ok(null));
+  const caption = own
+    ? `My review of ${f.t} at IFFK 2026${stars ? `: ${fmtStars(stars)}/5` : ""}. Plan your festival at https://iffk.app`
+    : `${name}'s review of ${f.t} at IFFK 2026${stars ? `: ${fmtStars(stars)}/5` : ""}. Plan your festival at https://iffk.app`;
 
   const download = async () => {
     const b = await blob();
@@ -110,11 +218,11 @@ export function ShareReviewSheet({ slug, open, onClose }: { slug: string; open: 
   const share = async () => {
     const b = await blob();
     if (!b) return;
-    const file = new File([b], fileName, { type: "image/png" });
+    const file = new File([b], fileName, { type: "image/jpeg" });
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], text: caption });
-        track("share", slug, "review-card");
+        track("share", slug, own ? "review-card" : "review-card-other");
       } catch (err) {
         if ((err as Error)?.name !== "AbortError") download();
       }
@@ -127,29 +235,42 @@ export function ShareReviewSheet({ slug, open, onClose }: { slug: string; open: 
     try { await navigator.clipboard.writeText(text); toast("Review copied"); }
     catch { toast("Couldn’t copy. Press and hold the text to copy it."); }
   };
+  const chip = (label: string, value: string, key: string | number) => (
+    <button key={key} className={`chip press${value === line ? " on" : ""}`} onClick={() => setLine(value)}>{label.length > 46 ? label.slice(0, 44).trimEnd() + "…" : label}</button>
+  );
 
   return (
-    <Sheet open={open} onClose={onClose} title="Share your review">
+    <Sheet open={open} onClose={onClose} title={own ? "Share your review" : `Share ${name.split(/\s+/)[0]}’s review`}>
       <div className="sharecard">
         <div className={`sharecard-preview ${format}`}>
-          <canvas ref={canvas} aria-label={`Preview of your review of ${f.t} as a picture`} />
+          <canvas ref={canvas} aria-label={`Preview of the review of ${f.t} as a picture`} />
         </div>
-        <div className="seg" role="group" aria-label="Shape">
-          <button aria-pressed={format === "story"} onClick={() => setFormat("story")}>Story</button>
-          <button aria-pressed={format === "post"} onClick={() => setFormat("post")}>Post</button>
+        <div className="sharecard-opts">
+          <div className="seg" role="group" aria-label="Shape">
+            <button aria-pressed={format === "story"} onClick={() => setFormat("story")}>Story</button>
+            <button aria-pressed={format === "post"} onClick={() => setFormat("post")}>Post</button>
+          </div>
+          <div className="seg" role="group" aria-label="Style">
+            {STYLES.map((s) => <button key={s.key} aria-pressed={style === s.key} onClick={() => setStyle(s.key)}>{s.label}</button>)}
+          </div>
         </div>
         {text ? (
           <>
-            <label htmlFor="share-line" className="sharecard-label">Line from your review</label>
-            <textarea id="share-line" className="sharecard-line" value={line} maxLength={MAX_LINE} rows={3} onChange={(ev) => setLine(ev.target.value)} placeholder="Leave empty to show just your stars" />
-            {choices.length > 1 && (
-              <div className="sharecard-choices" role="group" aria-label="Pick another line">
-                {choices.map((c, i) => <button key={i} className={`chip press${c === line ? " on" : ""}`} onClick={() => setLine(c)}>{c.length > 46 ? c.slice(0, 44).trimEnd() + "…" : c}</button>)}
+            {own ? (
+              <>
+                <label htmlFor="share-line" className="sharecard-label">Words on the picture</label>
+                <textarea id="share-line" className="sharecard-line" value={line} maxLength={MAX_QUOTE} rows={3} onChange={(ev) => setLine(ev.target.value)} placeholder="Leave empty to show just your stars" />
+              </>
+            ) : <span className="sharecard-label">Words on the picture</span>}
+            {(choices.length > 1 || whole !== line) && (
+              <div className="sharecard-choices" role="group" aria-label="Pick the words">
+                {choices.length > 1 && chip("Whole review", whole, "all")}
+                {choices.map((c, i) => chip(c, c, i))}
               </div>
             )}
           </>
-        ) : <p className="note">Add a few words to your review to put a line from it on the picture.</p>}
-        {name && (
+        ) : own ? <p className="note">Add a few words to your review to put them on the picture.</p> : null}
+        {own && name && (
           <label className="sharecard-toggle">
             <input type="checkbox" checked={showName} onChange={(ev) => setShowName(ev.target.checked)} /> Show my name
           </label>
@@ -157,9 +278,8 @@ export function ShareReviewSheet({ slug, open, onClose }: { slug: string; open: 
         <button className="btn primary block press" onClick={share} disabled={!ready}>Share</button>
         <div className="sharecard-more">
           <button className="btn quiet press" onClick={download} disabled={!ready}>Save image</button>
-          {text && <button className="btn quiet press" onClick={copy}>Copy review text</button>}
+          {own && text && <button className="btn quiet press" onClick={copy}>Copy review text</button>}
         </div>
-        <p className="note">Made on your phone. Share opens your phone’s list of apps: Instagram, Facebook, WhatsApp and others.</p>
       </div>
     </Sheet>
   );
@@ -174,22 +294,40 @@ function loadImg(src?: string | null) {
   return imgs.get(src)!;
 }
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines: number) {
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines = Infinity) {
   const out: string[] = [];
-  let cur = "";
-  for (const w of text.split(/\s+/)) {
-    const t = cur ? `${cur} ${w}` : w;
-    if (ctx.measureText(t).width <= maxW || !cur) cur = t; else { out.push(cur); cur = w; }
+  for (const para of text.split(/\n+/)) {
+    let cur = "";
+    for (const w of para.split(/\s+/).filter(Boolean)) {
+      const t = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(t).width <= maxW || !cur) cur = t; else { out.push(cur); cur = w; }
+    }
+    if (cur) out.push(cur);
   }
-  if (cur) out.push(cur);
   if (out.length > maxLines) {
     const kept = out.slice(0, maxLines);
     let last = kept[maxLines - 1];
     while (ctx.measureText(last + "…").width > maxW && last.length > 1) last = last.slice(0, -1);
-    kept[maxLines - 1] = last.trimEnd() + "…";
+    kept[maxLines - 1] = last.replace(/[\s,;:]+$/, "") + "…";
     return kept;
   }
   return out;
+}
+
+/**
+ * The quote at the largest size that fits the box, from `max` down to `min` (the reading floor); if even the floor
+ * is too big, it is cut with "…" at the floor size.
+ */
+function fitQuote(ctx: CanvasRenderingContext2D, L: Look, text: string, w: number, h: number, max: number, min: number) {
+  for (let size = max; size >= min; size -= 2) {
+    ctx.font = L.quote(size);
+    const lh = Math.round(size * 1.36);
+    const lines = wrap(ctx, text, w);
+    if (lines.length * lh <= h) return { size, lh, lines };
+  }
+  ctx.font = L.quote(min);
+  const lh = Math.round(min * 1.36);
+  return { size: min, lh, lines: wrap(ctx, text, w, Math.max(1, Math.floor(h / lh))) };
 }
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -208,19 +346,20 @@ function starPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
 }
 
 /** Five stars with any fraction filled; returns the width used. */
-function drawStars(ctx: CanvasRenderingContext2D, x: number, cy: number, r: number, value: number) {
+function drawStars(ctx: CanvasRenderingContext2D, L: Look, x: number, cy: number, r: number, value: number) {
   const gap = r * 0.5;
   for (let i = 0; i < 5; i++) {
     const cx = x + r + i * (2 * r + gap);
-    starPath(ctx, cx, cy, r); ctx.fillStyle = C.empty; ctx.fill();
+    starPath(ctx, cx, cy, r); ctx.fillStyle = L.starEmpty; ctx.fill();
     const fill = Math.max(0, Math.min(1, value - i));
     if (fill > 0) {
       ctx.save(); ctx.beginPath(); ctx.rect(cx - r, cy - r, 2 * r * fill, 2 * r); ctx.clip();
-      starPath(ctx, cx, cy, r); ctx.fillStyle = C.gold; ctx.fill(); ctx.restore();
+      starPath(ctx, cx, cy, r); ctx.fillStyle = L.star; ctx.fill(); ctx.restore();
     }
   }
   return 10 * r + 4 * gap;
 }
+const starsWidth = (r: number) => 12 * r;
 
 function drawTick(ctx: CanvasRenderingContext2D, x: number, cy: number, s: number) {
   const g = ctx.createLinearGradient(x, cy - s / 2, x + s, cy + s / 2);
@@ -230,63 +369,46 @@ function drawTick(ctx: CanvasRenderingContext2D, x: number, cy: number, s: numbe
   ctx.strokeStyle = "#fff"; ctx.lineWidth = s * 0.11; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
 }
 
-/** A soft, darkened wash of the poster across the whole card: drawn tiny and stretched, which blurs it the same in every browser. */
-function backdrop(ctx: CanvasRenderingContext2D, im: HTMLImageElement | null, W: number, H: number, tint?: string | null) {
-  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-  if (im) {
-    const tiny = document.createElement("canvas");
-    tiny.width = 18; tiny.height = Math.round(18 * H / W);
-    const t = tiny.getContext("2d")!;
-    const s = Math.max(tiny.width / im.width, tiny.height / im.height);
-    t.drawImage(im, (tiny.width - im.width * s) / 2, (tiny.height - im.height * s) / 2, im.width * s, im.height * s);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-    ctx.globalAlpha = 0.55; ctx.drawImage(tiny, 0, 0, W, H); ctx.globalAlpha = 1;
-  } else if (tint) {
-    ctx.globalAlpha = 0.35; ctx.fillStyle = tint; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
-  }
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, "rgba(15,43,45,0.55)"); g.addColorStop(0.55, "rgba(15,43,45,0.78)"); g.addColorStop(1, "rgba(15,43,45,0.97)");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-}
-
 /** The poster at its own shape inside a box, with a soft shadow; returns where it went. */
-function poster(ctx: CanvasRenderingContext2D, im: HTMLImageElement | null, f: IndexFilm, x: number, y: number, maxW: number, maxH: number, align: "center" | "left") {
+function poster(ctx: CanvasRenderingContext2D, L: Look, im: HTMLImageElement | null, f: IndexFilm, x: number, y: number, maxW: number, maxH: number, align: "center" | "left") {
   const ratio = im ? im.height / im.width : 1.5;
   let w = maxW, h = w * ratio;
   if (h > maxH) { h = maxH; w = h / ratio; }
   const px = align === "center" ? x + (maxW - w) / 2 : x;
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
-  rr(ctx, px, y, w, h, 14); ctx.fillStyle = f.pc || "#173c3e"; ctx.fill();
+  ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
+  rr(ctx, px, y, w, h, L.posterR); ctx.fillStyle = f.pc || "#173c3e"; ctx.fill();
   ctx.restore();
-  ctx.save(); rr(ctx, px, y, w, h, 14); ctx.clip();
+  ctx.save(); rr(ctx, px, y, w, h, L.posterR); ctx.clip();
   if (im) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, px, y, w, h); }
   else {
-    ctx.fillStyle = C.cream; ctx.font = `${Math.round(w / 9)}px ${SERIF}`; ctx.textAlign = "center";
+    ctx.fillStyle = "#efe6cf"; ctx.font = `${Math.round(w / 9)}px ${SERIF}`; ctx.textAlign = "center";
     wrap(ctx, f.t, w - 60, 4).forEach((l, i) => ctx.fillText(l, px + w / 2, y + h * 0.42 + i * (w / 7.5)));
     ctx.textAlign = "left";
   }
   ctx.restore();
-  ctx.strokeStyle = "rgba(239,230,207,0.16)"; ctx.lineWidth = 1.5; rr(ctx, px, y, w, h, 14); ctx.stroke();
+  rr(ctx, px, y, w, h, L.posterR); ctx.strokeStyle = L.posterEdge ?? "rgba(255,255,255,0.16)"; ctx.lineWidth = 1.5; ctx.stroke();
   return { x: px, y, w, h };
 }
 
-type Card = { f: IndexFilm; stars: number; line: string; name: string; verified: boolean; photo?: string };
+type Card = { f: IndexFilm; stars: number; line: string; name: string; verified: boolean; photo?: string; own: boolean };
 const filmMeta = (f: IndexFilm) => [f.d[0], f.c[0], f.y].filter(Boolean).join("  ·  ");
 
-async function drawCard(cv: HTMLCanvasElement, c: Card, format: Format) {
+async function drawCard(cv: HTMLCanvasElement, c: Card, format: Format, style: StyleKey) {
   const [W, H] = SIZE[format];
-  cv.width = W; cv.height = H;
+  const L = LOOKS[style];
+  cv.width = Math.round(W * SCALE); cv.height = Math.round(H * SCALE);
   const ctx = cv.getContext("2d")!;
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); // everything below is laid out on the 1080-wide grid
   ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
   const [im, face, icon] = await Promise.all([loadImg(c.f.p2 ?? c.f.p), loadImg(c.photo), loadImg("/icons/icon-192.png")]);
-  backdrop(ctx, im, W, H, c.f.pc);
-  if (format === "story") await story(ctx, c, im, face, icon, W, H);
-  else await post(ctx, c, im, face, icon, W, H);
+  L.bg(ctx, W, H, im, c.f.pc);
+  if (format === "story") story(ctx, L, c, im, face, icon, W, H);
+  else post(ctx, L, c, im, face, icon, W, H);
 }
 
-/** "— Name ✓" with the photo, if any. Returns the width. */
-function byline(ctx: CanvasRenderingContext2D, c: Card, face: HTMLImageElement | null, x: number, cy: number, size: number, measureOnly = false) {
+/** "Name ✓" with the photo, if any. Returns the width. */
+function byline(ctx: CanvasRenderingContext2D, L: Look, c: Card, face: HTMLImageElement | null, x: number, cy: number, size: number, measureOnly = false) {
   if (!c.name) return 0;
   const ph = face ? size * 1.9 : 0, gap = size * 0.45;
   ctx.font = `600 ${size}px ${SANS}`;
@@ -301,109 +423,135 @@ function byline(ctx: CanvasRenderingContext2D, c: Card, face: HTMLImageElement |
     ctx.drawImage(face, cx + ph / 2 - face.width * s / 2, cy - face.height * s / 2, face.width * s, face.height * s); ctx.restore();
     cx += ph + gap;
   }
-  ctx.fillStyle = C.cream; ctx.fillText(c.name, cx, cy + size * 0.36);
+  ctx.fillStyle = L.text; ctx.fillText(c.name, cx, cy + size * 0.36);
   if (c.verified) drawTick(ctx, cx + nameW + gap * 0.7, cy, size * 1.05);
   return total;
 }
 
-function footer(ctx: CanvasRenderingContext2D, icon: HTMLImageElement | null, x: number, y: number, s: number, center: boolean, W: number) {
-  ctx.font = `${s * 0.62}px ${SERIF}`;
-  const t1 = "IFFK Planner";
-  const w1 = ctx.measureText(t1).width;
+function footer(ctx: CanvasRenderingContext2D, L: Look, icon: HTMLImageElement | null, x: number, y: number, s: number, center: boolean, W: number) {
+  ctx.font = L.head(s * 0.62);
+  const t1 = "IFFK Planner", w1 = ctx.measureText(t1).width;
   ctx.font = `600 ${s * 0.5}px ${SANS}`;
   const t2 = "iffk.app", w2 = ctx.measureText(t2).width;
   const total = s + s * 0.35 + w1 + s * 0.4 + w2;
   const sx = center ? (W - total) / 2 : x;
   if (icon) { ctx.save(); rr(ctx, sx, y, s, s, s * 0.22); ctx.clip(); ctx.drawImage(icon, sx, y, s, s); ctx.restore(); }
-  ctx.fillStyle = C.cream; ctx.font = `${s * 0.62}px ${SERIF}`; ctx.fillText(t1, sx + s * 1.35, y + s * 0.7);
-  ctx.fillStyle = C.gold; ctx.font = `600 ${s * 0.5}px ${SANS}`; ctx.fillText(t2, sx + s * 1.35 + w1 + s * 0.4, y + s * 0.68);
+  ctx.fillStyle = L.text; ctx.font = L.head(s * 0.62); ctx.fillText(t1, sx + s * 1.35, y + s * 0.7);
+  ctx.fillStyle = L.accent; ctx.font = `600 ${s * 0.5}px ${SANS}`; ctx.fillText(t2, sx + s * 1.35 + w1 + s * 0.4, y + s * 0.68);
 }
 
-/** 9:16 for stories and status: the poster big and centred, the review beneath it. */
-async function story(ctx: CanvasRenderingContext2D, c: Card, im: HTMLImageElement | null, face: HTMLImageElement | null, icon: HTMLImageElement | null, W: number, H: number) {
-  const M = 90;
-  ctx.fillStyle = C.gold; ctx.font = `600 30px ${SANS}`; ctx.textAlign = "center";
-  ctx.fillText("My review  ·  IFFK 2026", W / 2, 128);
+const eyebrow = (c: Card) => (c.own ? "My review  ·  IFFK 2026" : "Delegate review  ·  IFFK 2026");
+
+/** 9:16 for stories and status: the poster big and centred, the review beneath it; the longer the words, the smaller the poster. */
+function story(ctx: CanvasRenderingContext2D, L: Look, c: Card, im: HTMLImageElement | null, face: HTMLImageElement | null, icon: HTMLImageElement | null, W: number, H: number) {
+  const M = 90, top = 176, footTop = H - 150;
+  ctx.fillStyle = L.accent; ctx.font = `600 30px ${SANS}`; ctx.textAlign = "center";
+  ctx.fillText(eyebrow(c), W / 2, 128);
   ctx.textAlign = "left";
-  const hasLine = !!c.line;
-  const box = poster(ctx, im, c.f, M, 176, W - 2 * M, hasLine ? 1010 : 1150, "center");
 
-  // what goes under the poster, measured first so it sits centred in the space left
-  ctx.font = `46px ${SERIF}`;
-  const q = hasLine ? wrap(ctx, `“${c.line}”`, W - 2 * M, 5) : [];
-  const starsR = hasLine ? 30 : 40;
-  const parts = [starsR * 2 + 14, q.length ? 20 + q.length * 62 : 0, c.name ? 74 : 0, 52];
-  const need = parts.reduce((a, b) => a + b, 0);
-  const footTop = H - 150;
-  let y = box.y + box.h + Math.max(40, (footTop - (box.y + box.h) - need) / 2);
-
-  if (c.stars > 0) {
-    const sw = 10 * starsR + 4 * starsR * 0.5;
-    drawStars(ctx, (W - sw) / 2, y + starsR, starsR, c.stars);
+  const starsR = c.line ? 30 : 40;
+  const fixed = (c.stars ? starsR * 2 + 34 : 0) + (c.name ? 80 : 0) + 56 + 60 + (L.panel ? 34 : 0); // stars, name, film line, breathing room
+  const qw = W - 2 * M - (L.panel ? 60 : 0);
+  // the quote gets the room it needs, between a big poster (1150 tall) and a modest one (560)
+  let q = { size: 0, lh: 0, lines: [] as string[] };
+  let posterH = c.line ? 1010 : 1150;
+  if (c.line) {
+    const quoted = `“${c.line}”`;
+    const most = footTop - top - fixed - 560 - 40;
+    q = fitQuote(ctx, L, quoted, qw, most, 50, 34);
+    posterH = Math.min(1010, footTop - top - fixed - q.lines.length * q.lh - 40);
   }
-  y += starsR * 2 + 14;
-  if (q.length) {
-    y += 20;
-    ctx.fillStyle = C.cream; ctx.font = `46px ${SERIF}`; ctx.textAlign = "center";
-    for (const l of q) { y += 62; ctx.fillText(l, W / 2, y - 12); }
+  const box = poster(ctx, L, im, c.f, M, top, W - 2 * M, posterH, "center");
+
+  const need = (c.stars ? starsR * 2 + 34 : 0) + q.lines.length * q.lh + (c.name ? 80 : 0) + 56;
+  const room = footTop - 20 - (box.y + box.h);
+  let y = box.y + box.h + Math.max(L.panel ? 70 : 36, (room - need) / 2);
+  if (L.panel) L.panel(ctx, M - 10, y - 28, W - 2 * M + 20, Math.min(need + 46, footTop - 10 - (y - 28)));
+
+  if (c.stars > 0) { drawStars(ctx, L, (W - starsWidth(starsR) + starsR * 2) / 2 - starsR, y + starsR, starsR, c.stars); y += starsR * 2 + 34; }
+  if (q.lines.length) {
+    ctx.fillStyle = L.text; ctx.font = L.quote(q.size); ctx.textAlign = "center";
+    for (const l of q.lines) { y += q.lh; ctx.fillText(l, W / 2, y - q.lh * 0.28); }
     ctx.textAlign = "left";
   }
   if (c.name) {
-    y += 74;
-    const bw = byline(ctx, c, face, 0, 0, 32, true);
-    byline(ctx, c, face, (W - bw) / 2, y - 26, 32);
+    y += 80;
+    const bw = byline(ctx, L, c, face, 0, 0, 32, true);
+    byline(ctx, L, c, face, (W - bw) / 2, y - 30, 32);
   }
-  y += 52;
-  ctx.fillStyle = C.dim; ctx.font = `400 28px ${SANS}`; ctx.textAlign = "center";
-  ctx.fillText(wrap(ctx, `${c.f.t}  ·  ${filmMeta(c.f)}`, W - 2 * M, 1)[0], W / 2, y - 6);
+  y += 56;
+  ctx.fillStyle = L.dim; ctx.font = `400 28px ${SANS}`; ctx.textAlign = "center";
+  ctx.fillText(wrap(ctx, `${c.f.t}  ·  ${filmMeta(c.f)}`, W - 2 * M, 1)[0], W / 2, y - 8);
   ctx.textAlign = "left";
 
-  ctx.strokeStyle = "rgba(226,164,58,0.4)"; ctx.lineWidth = 1;
+  ctx.strokeStyle = L.rule; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(W / 2 - 160, footTop - 6); ctx.lineTo(W / 2 + 160, footTop - 6); ctx.stroke();
-  footer(ctx, icon, 0, footTop + 30, 62, true, W);
+  footer(ctx, L, icon, 0, footTop + 30, 62, true, W);
 }
 
-/** 4:5 for feed posts: the poster on the left as tall as it fits, the film and your stars beside it, your line across the bottom. */
-async function post(ctx: CanvasRenderingContext2D, c: Card, im: HTMLImageElement | null, face: HTMLImageElement | null, icon: HTMLImageElement | null, W: number, H: number) {
-  const M = 70;
-  const hasLine = !!c.line;
-  const box = poster(ctx, im, c.f, M, M, 600, hasLine ? 830 : 1010, "left");
-  const rx = box.x + box.w + 48, rw = W - M - rx;
+/**
+ * 4:5 for feed posts: the poster with the film, stars and name beside it, the words across the full width below.
+ * The poster and the type share the height: short words get a big poster and big type, long ones a smaller poster
+ * and type that steps down to a size still easy to read, so the card is filled either way.
+ */
+function post(ctx: CanvasRenderingContext2D, L: Look, c: Card, im: HTMLImageElement | null, face: HTMLImageElement | null, icon: HTMLImageElement | null, W: number, H: number) {
+  const M = 70, footTop = H - 124, gap = 44, top = M, avail = footTop - 44 - top;
+  const quoted = c.line ? `“${c.line}”` : "";
+  const pad = L.panel ? 36 : 0;
+  const ratio = im ? im.height / im.width : 1.5;
+  const qw = W - 2 * M - pad * 2;
+  const colMin = 340, maxPW = W - 2 * M - gap - colMin;
+  const posterSize = (h: number) => { const w = Math.min(maxPW, h / ratio); return { w, h: w * ratio }; };
 
-  let y = M + 30;
-  ctx.fillStyle = C.gold; ctx.font = `600 25px ${SANS}`;
-  ctx.fillText("My review  ·  IFFK 2026", rx, y);
-  y += 30;
-  ctx.fillStyle = C.cream; ctx.font = `50px ${SERIF}`;
-  for (const l of wrap(ctx, c.f.t, rw, 4)) { y += 60; ctx.fillText(l, rx, y); }
-  ctx.fillStyle = C.dim; ctx.font = `400 25px ${SANS}`;
-  for (const l of wrap(ctx, filmMeta(c.f), rw, 3)) { y += 36; ctx.fillText(l, rx, y); }
-  if (c.stars > 0) {
-    y += 46;
-    const r = Math.min(30, rw / 12.5);
-    drawStars(ctx, rx, y + r, r, c.stars);
-    y += 2 * r;
+  // the film's details beside the poster: eyebrow, title, meta, stars, name
+  const details = (x: number, w: number, draw: boolean, y0 = 0) => {
+    let y = y0;
+    const put = (dy: number, fn: (yy: number) => void) => { y += dy; if (draw) fn(y); };
+    put(26, (yy) => { ctx.fillStyle = L.accent; ctx.font = `600 26px ${SANS}`; ctx.fillText(eyebrow(c), x, yy); });
+    ctx.font = L.head(52);
+    wrap(ctx, c.f.t, w, 3).forEach((l, i) => put(i ? 60 : 72, (yy) => { ctx.fillStyle = L.text; ctx.font = L.head(52); ctx.fillText(l, x, yy); }));
+    ctx.font = `400 26px ${SANS}`;
+    wrap(ctx, filmMeta(c.f), w, 3).forEach((l, i) => put(i ? 34 : 44, (yy) => { ctx.fillStyle = L.dim; ctx.font = `400 26px ${SANS}`; ctx.fillText(l, x, yy); }));
+    if (c.stars > 0) { const r = Math.min(28, w / 12.5); put(34 + 2 * r, (yy) => drawStars(ctx, L, x, yy - r, r, c.stars)); }
+    if (c.name) {
+      let size = 30;
+      while (size > 20 && byline(ctx, L, c, face, 0, 0, size, true) > w) size -= 2;
+      put(72, (yy) => byline(ctx, L, c, face, x, yy - 12, size));
+    }
+    return y - y0;
+  };
+
+  // the largest type that still leaves a good poster; below 38 px the poster may shrink further
+  let q = { size: 0, lh: 0, lines: [] as string[] }, P = Math.min(posterSize(avail).h, 860);
+  if (quoted) {
+    let found = false;
+    for (let size = 54; size >= 32 && !found; size -= 2) {
+      ctx.font = L.quote(size);
+      const lh = Math.round(size * 1.36), lines = wrap(ctx, quoted, qw), qh = lines.length * lh + pad * 2;
+      const room = avail - gap - qh;
+      if (room >= (size >= 38 ? 620 : 430)) { q = { size, lh, lines }; P = Math.min(P, room); found = true; }
+    }
+    if (!found) { P = 430; q = fitQuote(ctx, L, quoted, qw, avail - gap - P - pad * 2, 32, 32); }
   }
-  if (c.name) {
-    y += 62;
-    ctx.save();
-    // keep a long name inside the column
-    let size = 30;
-    while (size > 20 && byline(ctx, c, face, 0, 0, size, true) > rw) size -= 2;
-    byline(ctx, c, face, rx, y - 10, size);
-    ctx.restore();
+  const ps = posterSize(P);
+  const colX = M + ps.w + gap, colW = W - M - colX;
+  const dh = details(colX, colW, false);
+  const topH = Math.max(ps.h, dh);
+  const qh = q.lines.length ? q.lines.length * q.lh + pad * 2 : 0;
+  const total = topH + (qh ? gap + qh : 0);
+  const y0 = top + Math.max(0, (avail - total) / 2);
+
+  const box = poster(ctx, L, im, c.f, M, y0 + (topH - ps.h) / 2, ps.w, ps.h, "left");
+  if (L.panel && !qh) L.panel(ctx, colX - 30, y0 + (topH - dh) / 2 - 30, colW + 30, dh + 60);
+  details(colX, colW, true, y0 + (topH - dh) / 2);
+  if (qh) {
+    const qy = Math.max(box.y + box.h, y0 + topH) + gap;
+    if (L.panel) L.panel(ctx, M, qy, W - 2 * M, qh);
+    ctx.fillStyle = L.text; ctx.font = L.quote(q.size);
+    q.lines.forEach((l, i) => ctx.fillText(l, M + pad, qy + pad + (i + 1) * q.lh - q.lh * 0.26));
   }
 
-  const footTop = H - 120;
-  if (hasLine) {
-    const top = Math.max(box.y + box.h, y) + 56;
-    ctx.font = `44px ${SERIF}`;
-    const room = Math.max(1, Math.floor((footTop - 40 - top) / 58));
-    const q = wrap(ctx, `“${c.line}”`, W - 2 * M, Math.min(4, room));
-    ctx.fillStyle = C.cream;
-    q.forEach((l, i) => ctx.fillText(l, M, top + 44 + i * 58));
-  }
-  ctx.strokeStyle = "rgba(226,164,58,0.4)"; ctx.lineWidth = 1;
+  ctx.strokeStyle = L.rule; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(M, footTop - 10); ctx.lineTo(W - M, footTop - 10); ctx.stroke();
-  footer(ctx, icon, M, footTop + 22, 58, false, W);
+  footer(ctx, L, icon, M, footTop + 22, 58, false, W);
 }

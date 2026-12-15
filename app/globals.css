@@ -1206,8 +1206,10 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .sharecard-preview canvas { height: auto; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.4); background: var(--deep); }
 .sharecard-preview.story canvas { width: min(100%, calc(40vh * 9 / 16)); aspect-ratio: 9 / 16; }
 .sharecard-preview.post canvas { width: min(100%, calc(40vh * 4 / 5)); aspect-ratio: 4 / 5; }
-.sharecard .seg { margin: 0 auto; }
+.sharecard-opts { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sharecard .seg { margin: 0 auto; max-width: 100%; }
 .sharecard .seg button { min-width: 96px; }
+.sharecard-opts .seg + .seg button { min-width: 0; padding: 0 12px; }
 .sharecard-label { font-size: 13px; color: var(--kasavu-dim); margin-bottom: -6px; }
 .sharecard-line { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(239,230,207,.07); color: var(--kasavu); font: inherit; font-size: 15px; line-height: 1.4; resize: none; }
 .sharecard-choices { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }

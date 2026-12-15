@@ -62,6 +62,7 @@ export function PostsTab({ stats }: { stats: Stats }) {
   const gems = useGems();
   const [key, setKey] = useState<Key>("top");
   const [format, setFormat] = useState<Format>("square");
+  const [style, setStyle] = useState<StyleKey>("classic");
   const [count, setCount] = useState(5);
   const [dayPick, setDayPick] = useState<string | null>(null); // null = the template's own day
   const [title, setTitle] = useState<string | null>(null); // null = the template's own title
@@ -185,15 +186,15 @@ export function PostsTab({ stats }: { stats: Stats }) {
     (async () => {
       if (!canvas.current || !spec) return;
       setReady(false);
-      await Promise.all([document.fonts.load(`64px ${SERIF}`), document.fonts.load(`600 30px ${SANS}`), document.fonts.load(`400 30px ${SANS}`)]).catch(() => {});
+      await Promise.all([document.fonts.load(`64px ${SERIF}`), document.fonts.load(`600 30px ${SANS}`), document.fonts.load(`400 30px ${SANS}`), document.fonts.load(`800 30px ${SANS}`)]).catch(() => {});
       if (!live || !canvas.current) return;
-      await draw(canvas.current, { ...spec, title: title ?? spec.title, sub: sub ?? spec.sub }, format, site);
+      await draw(canvas.current, { ...spec, title: title ?? spec.title, sub: sub ?? spec.sub }, format, site, style);
       if (live) setReady(true);
     })();
     return () => { live = false; };
-  }, [spec, title, sub, format, site]);
+  }, [spec, title, sub, format, site, style]);
 
-  const file = () => new Promise<File | null>((ok) => canvas.current!.toBlob((b) => ok(b ? new File([b], `iffk-planner-${key}-${format}.png`, { type: "image/png" }) : null), "image/png"));
+  const file = () => new Promise<File | null>((ok) => canvas.current!.toBlob((b) => ok(b ? new File([b], `iffk-planner-${key}-${style}-${format}.png`, { type: "image/png" }) : null), "image/png"));
   const download = async () => {
     const f = await file();
     if (!f) return;
@@ -229,6 +230,10 @@ export function PostsTab({ stats }: { stats: Stats }) {
               </div>
             </>
           )}
+          <label>Style</label>
+          <div className="posts-templates" role="group" aria-label="Style">
+            {STYLES.map((s) => <button key={s.key} className={`chip press${style === s.key ? " on" : ""}`} aria-pressed={style === s.key} onClick={() => setStyle(s.key)}>{s.label}</button>)}
+          </div>
           <label>Format</label>
           <div className="seg" role="group" aria-label="Format">
             <button aria-pressed={format === "square"} onClick={() => setFormat("square")}>Square 1080 × 1080</button>
@@ -295,41 +300,150 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-async function draw(cv: HTMLCanvasElement, spec: Spec, format: Format, site: string) {
+/* ---------- styles ---------- */
+
+type Theme = {
+  label: string;
+  title: string; text: string; dim: string; faint: string; accent: string; rank: string; rule: string; rowRule: string;
+  head: (px: number) => string;      // headline font
+  rowTitle: (px: number) => string;  // film-title font in lists
+  number: (px: number) => string;    // big figures
+  posterR: number;
+  /** paints the background (and any frame); `hero` is the first film's poster, for styles that use it */
+  bg: (ctx: CanvasRenderingContext2D, W: number, H: number, hero: HTMLImageElement | null) => void;
+  /** a frosted or tinted panel behind a block of content, if the style has one */
+  panel?: (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => void;
+  card: { fill: string; stroke: string };
+};
+
+/** a soft wash of an image: drawn tiny and stretched, which blurs it the same in every browser */
+function wash(ctx: CanvasRenderingContext2D, im: HTMLImageElement, W: number, H: number, alpha: number) {
+  const tiny = document.createElement("canvas");
+  tiny.width = 24; tiny.height = Math.round(24 * H / W);
+  const t = tiny.getContext("2d")!;
+  const s = Math.max(tiny.width / im.width, tiny.height / im.height);
+  t.drawImage(im, (tiny.width - im.width * s) / 2, (tiny.height - im.height * s) / 2, im.width * s, im.height * s);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = alpha; ctx.drawImage(tiny, 0, 0, W, H); ctx.restore();
+}
+function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+
+const THEMES = {
+  classic: {
+    label: "Classic",
+    title: C.cream, text: C.cream, dim: C.dim, faint: C.faint, accent: C.gold, rank: C.gold, rule: "rgba(226,164,58,0.45)", rowRule: "rgba(239,230,207,0.10)",
+    head: (px) => `${px}px ${SERIF}`, rowTitle: (px) => `${px}px ${SERIF}`, number: (px) => `${px}px ${SERIF}`,
+    posterR: 8,
+    bg: (ctx, W, H) => {
+      ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+      const g = ctx.createRadialGradient(W * 0.3, 0, 40, W * 0.3, 0, H * 0.9);
+      g.addColorStop(0, "rgba(30,74,76,0.95)"); g.addColorStop(1, "rgba(15,43,45,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // kasavu border: a thin gold double rule
+      ctx.strokeStyle = C.gold; ctx.lineWidth = 2; ctx.strokeRect(36, 36, W - 72, H - 72);
+      ctx.globalAlpha = 0.45; ctx.lineWidth = 1; ctx.strokeRect(46, 46, W - 92, H - 92); ctx.globalAlpha = 1;
+    },
+    card: { fill: "rgba(239,230,207,0.05)", stroke: "rgba(226,164,58,0.28)" },
+  },
+  glass: {
+    label: "Glass",
+    title: "#ffffff", text: "#ffffff", dim: "rgba(255,255,255,0.78)", faint: "rgba(255,255,255,0.55)", accent: "#ffd58a", rank: "rgba(255,255,255,0.92)", rule: "rgba(255,255,255,0.30)", rowRule: "rgba(255,255,255,0.16)",
+    head: (px) => `700 ${px}px ${SANS}`, rowTitle: (px) => `650 ${px}px ${SANS}`, number: (px) => `700 ${px}px ${SANS}`,
+    posterR: 14,
+    bg: (ctx, W, H, hero) => {
+      ctx.fillStyle = "#13262b"; ctx.fillRect(0, 0, W, H);
+      if (hero) wash(ctx, hero, W, H, 0.7);
+      // colour behind the glass: warm gold, festival teal and kumkum red, strong enough to tint even a grey poster
+      glow(ctx, W * 0.92, H * 0.08, W * 0.85, "rgba(226,164,58,0.75)");
+      glow(ctx, W * 0.02, H * 0.8, W * 0.9, "rgba(24,150,140,0.75)");
+      glow(ctx, W * 0.65, H * 0.6, W * 0.55, "rgba(194,65,47,0.5)");
+      ctx.fillStyle = "rgba(8,16,22,0.28)"; ctx.fillRect(0, 0, W, H);
+      // a little shade behind the headline
+      const top = ctx.createLinearGradient(0, 0, 0, H * 0.32);
+      top.addColorStop(0, "rgba(6,12,16,0.45)"); top.addColorStop(1, "rgba(6,12,16,0)");
+      ctx.fillStyle = top; ctx.fillRect(0, 0, W, H * 0.32);
+    },
+    panel: (ctx, x, y, w, h) => {
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.28)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
+      roundRect(ctx, x, y, w, h, 32); ctx.fillStyle = "rgba(255,255,255,0.11)"; ctx.fill();
+      ctx.restore();
+      ctx.save(); roundRect(ctx, x, y, w, h, 32); ctx.clip();
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, "rgba(255,255,255,0.16)"); g.addColorStop(0.35, "rgba(255,255,255,0.04)"); g.addColorStop(1, "rgba(255,255,255,0.02)");
+      ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+      ctx.restore();
+      roundRect(ctx, x + 0.75, y + 0.75, w - 1.5, h - 1.5, 32); ctx.strokeStyle = "rgba(255,255,255,0.32)"; ctx.lineWidth = 1.5; ctx.stroke();
+    },
+    card: { fill: "rgba(255,255,255,0.10)", stroke: "rgba(255,255,255,0.30)" },
+  },
+  paper: {
+    label: "Paper",
+    title: "#0f2b2d", text: "#14302f", dim: "rgba(15,43,45,0.68)", faint: "rgba(15,43,45,0.48)", accent: "#b23a2a", rank: "#b23a2a", rule: "rgba(15,43,45,0.35)", rowRule: "rgba(15,43,45,0.14)",
+    head: (px) => `${px}px ${SERIF}`, rowTitle: (px) => `${px}px ${SERIF}`, number: (px) => `${px}px ${SERIF}`,
+    posterR: 3,
+    bg: (ctx, W, H) => {
+      ctx.fillStyle = "#f3ecdc"; ctx.fillRect(0, 0, W, H);
+      const g = ctx.createRadialGradient(W / 2, H * 0.4, W * 0.2, W / 2, H * 0.4, W);
+      g.addColorStop(0, "rgba(255,255,255,0.55)"); g.addColorStop(1, "rgba(120,96,60,0.10)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // a printed programme's frame: a fine green rule inside a heavier one
+      ctx.strokeStyle = "#173c3e"; ctx.lineWidth = 3; ctx.strokeRect(34, 34, W - 68, H - 68);
+      ctx.lineWidth = 1; ctx.strokeRect(44, 44, W - 88, H - 88);
+    },
+    card: { fill: "rgba(15,43,45,0.04)", stroke: "rgba(15,43,45,0.25)" },
+  },
+  noir: {
+    label: "Noir",
+    title: "#f6f3ea", text: "#f6f3ea", dim: "rgba(246,243,234,0.66)", faint: "rgba(246,243,234,0.42)", accent: "#f2b544", rank: "#f2b544", rule: "rgba(246,243,234,0.18)", rowRule: "rgba(246,243,234,0.10)",
+    head: (px) => `800 ${px}px ${SANS}`, rowTitle: (px) => `700 ${px}px ${SANS}`, number: (px) => `800 ${px}px ${SANS}`,
+    posterR: 4,
+    bg: (ctx, W, H) => {
+      ctx.fillStyle = "#0b0b0c"; ctx.fillRect(0, 0, W, H);
+      glow(ctx, W * 0.15, -H * 0.05, W * 0.9, "rgba(242,181,68,0.13)");
+      // a single gold bar, like a marquee's edge
+      ctx.fillStyle = "#f2b544"; ctx.fillRect(0, 0, W, 10);
+    },
+    card: { fill: "rgba(246,243,234,0.05)", stroke: "rgba(242,181,68,0.35)" },
+  },
+} satisfies Record<string, Theme>;
+export type StyleKey = keyof typeof THEMES;
+export const STYLES = Object.entries(THEMES).map(([key, t]) => ({ key: key as StyleKey, label: t.label }));
+
+async function draw(cv: HTMLCanvasElement, spec: Spec, format: Format, site: string, styleKey: StyleKey = "classic") {
+  const T: Theme = THEMES[styleKey];
   const [W, H] = SIZE[format];
   cv.width = W; cv.height = H;
   const ctx = cv.getContext("2d")!;
   const story = format === "story";
   const M = 84;
-
-  // background: deep backwater, a soft glow from the top
-  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-  const g = ctx.createRadialGradient(W * 0.3, 0, 40, W * 0.3, 0, H * 0.9);
-  g.addColorStop(0, "rgba(30,74,76,0.95)"); g.addColorStop(1, "rgba(15,43,45,0)");
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // kasavu border: a thin gold double rule
-  ctx.strokeStyle = C.gold; ctx.lineWidth = 2; ctx.strokeRect(36, 36, W - 72, H - 72);
-  ctx.globalAlpha = 0.45; ctx.lineWidth = 1; ctx.strokeRect(46, 46, W - 92, H - 92); ctx.globalAlpha = 1;
+  const imgs = spec.rows?.length ? await Promise.all(spec.rows.map((r) => loadImg(r.f.p2 ?? r.f.p))) : [];
+  const icon = await loadImg("/icons/icon-192.png");
+  T.bg(ctx, W, H, imgs.find(Boolean) ?? null);
 
   // header
   let y = story ? 150 : 118;
-  ctx.fillStyle = C.gold; ctx.font = `600 ${story ? 28 : 24}px ${SANS}`; ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = T.accent; ctx.font = `600 ${story ? 28 : 24}px ${SANS}`; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
   ctx.fillText("IFFK 2026  ·  Thiruvananthapuram", M, y);
   y += story ? 92 : 78;
   // headline: shrink to fit one line (down to ~3/4 size); only then wrap to two
   const base = story ? 84 : 66;
   let size = base;
-  ctx.font = `${size}px ${SERIF}`;
-  while (size > base * 0.74 && ctx.measureText(spec.title).width > W - 2 * M) { size -= 2; ctx.font = `${size}px ${SERIF}`; }
-  if (ctx.measureText(spec.title).width > W - 2 * M && !story) { size = Math.round(base * 0.74); ctx.font = `${size}px ${SERIF}`; }
-  ctx.fillStyle = C.cream;
+  ctx.font = T.head(size);
+  while (size > base * 0.74 && ctx.measureText(spec.title).width > W - 2 * M) { size -= 2; ctx.font = T.head(size); }
+  if (ctx.measureText(spec.title).width > W - 2 * M && !story) { size = Math.round(base * 0.74); ctx.font = T.head(size); }
+  ctx.fillStyle = T.title;
   const tl = wrap(ctx, spec.title, W - 2 * M, 2);
   for (const l of tl) { ctx.fillText(l, M, y); y += size * 1.14; }
-  ctx.fillStyle = C.dim; ctx.font = `400 ${story ? 32 : 27}px ${SANS}`;
+  ctx.fillStyle = T.dim; ctx.font = `400 ${story ? 32 : 27}px ${SANS}`;
   const sl = wrap(ctx, spec.sub, W - 2 * M, 2);
   y -= story ? 36 : 28;
   for (const l of sl) { y += story ? 44 : 37; ctx.fillText(l, M, y); }
   y += story ? 60 : 40;
+  if (T.panel) y += story ? 20 : 14; // the panel's edge needs a little air below the subtitle
 
   const footTop = H - (story ? 230 : 176);
 
@@ -346,29 +460,30 @@ async function draw(cv: HTMLCanvasElement, spec: Spec, format: Format, site: str
     const full = story ? 218 : 135, tight = story ? 128 : 97;
     const dense = ph / full < 0.85;
     const k = Math.max(0.6, Math.min(1, ph / (dense ? tight : full)));
-    const imgs = await Promise.all(spec.rows.map((r) => loadImg(r.f.p2 ?? r.f.p)));
+    if (T.panel) T.panel(ctx, M - 30, y - 30, W - 2 * M + 60, perCol * rowH - (story ? 30 : 22) + 60 + moreH);
     spec.rows.forEach((r, i) => {
       const col = Math.floor(i / perCol), x0 = M + col * (colW + colGap), right = x0 + colW;
       const top = y + (i % perCol) * rowH;
       // rank, for lists that are a ranking
       ctx.textAlign = "left";
       if (!spec.unranked) {
-        ctx.fillStyle = C.gold; ctx.font = `${Math.round((story ? 64 : 52) * k)}px ${SERIF}`;
+        ctx.fillStyle = T.rank; ctx.font = T.number(Math.round((story ? 64 : 52) * k));
         ctx.fillText(String(i + 1), x0, top + ph / 2 + (story ? 22 : 18) * k);
       }
       // poster
       const px = spec.unranked ? x0 : x0 + (story ? 74 : 62) * Math.max(k, 0.8);
-      ctx.save(); roundRect(ctx, px, top, pw, ph, 8); ctx.clip();
+      ctx.save(); roundRect(ctx, px, top, pw, ph, T.posterR); ctx.clip();
       const im = imgs[i];
       if (im) {
         const s = Math.max(pw / im.width, ph / im.height), w = im.width * s, h = im.height * s;
         ctx.drawImage(im, px + (pw - w) / 2, top + (ph - h) / 2, w, h);
       } else { ctx.fillStyle = r.f.pc || C.deep; ctx.fillRect(px, top, pw, ph); }
       ctx.restore();
+      if (styleKey === "paper") { roundRect(ctx, px, top, pw, ph, T.posterR); ctx.strokeStyle = "rgba(15,43,45,0.35)"; ctx.lineWidth = 1; ctx.stroke(); }
       // text, centred against the poster
       const tx = px + pw + (story ? 34 : 28), tw = right - tx;
       const z = (v: number) => Math.round(v * k);
-      const fTag = `600 ${z(story ? 26 : 21)}px ${SANS}`, fTitle = `${z(story ? 42 : 34)}px ${SERIF}`, fMeta = `400 ${z(story ? 27 : 22)}px ${SANS}`, fLine = `600 ${z(story ? 28 : 23)}px ${SANS}`;
+      const fTag = `600 ${z(story ? 26 : 21)}px ${SANS}`, fTitle = T.rowTitle(z(story ? 42 : 34)), fMeta = `400 ${z(story ? 27 : 22)}px ${SANS}`, fLine = `600 ${z(story ? 28 : 23)}px ${SANS}`;
       const lhTag = z(story ? 40 : 31), lhTitle = z(story ? 50 : 38), lhMeta = z(story ? 38 : 29), lhLine = z(story ? 40 : 30);
       // a square post, or a crowded one, has no room for a separate time-and-venue line: it takes the director's place
       const tagLine = !!r.tag && story && !dense;
@@ -378,15 +493,15 @@ async function draw(cv: HTMLCanvasElement, spec: Spec, format: Format, site: str
       const block = (tagLine ? lhTag : 0) + lines.length * lhTitle + lhMeta + lhLine;
       let ty = top + Math.max(0, (ph - block) / 2);
       const put = (font: string, color: string, text: string, lh: number) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(text, tx, ty + lh * 0.78); ty += lh; };
-      if (tagLine) { ctx.font = fTag; put(fTag, C.gold, wrap(ctx, r.tag!, tw, 1)[0], lhTag); }
-      for (const l of lines) put(fTitle, C.cream, l, lhTitle);
-      ctx.font = fMeta; put(fMeta, C.dim, wrap(ctx, r.tag && !tagLine ? r.tag : meta(r.f), tw, 1)[0] ?? "", lhMeta);
-      ctx.font = fLine; put(fLine, C.gold, wrap(ctx, r.line, tw, 1)[0] ?? "", lhLine);
+      if (tagLine) { ctx.font = fTag; put(fTag, T.accent, wrap(ctx, r.tag!, tw, 1)[0], lhTag); }
+      for (const l of lines) put(fTitle, T.text, l, lhTitle);
+      ctx.font = fMeta; put(fMeta, T.dim, wrap(ctx, r.tag && !tagLine ? r.tag : meta(r.f), tw, 1)[0] ?? "", lhMeta);
+      ctx.font = fLine; put(fLine, T.accent, wrap(ctx, r.line, tw, 1)[0] ?? "", lhLine);
       // hairline between rows
-      if (i % perCol < perCol - 1 && i < n - 1) { ctx.strokeStyle = "rgba(239,230,207,0.10)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, top + rowH - (story ? 14 : 10)); ctx.lineTo(right, top + rowH - (story ? 14 : 10)); ctx.stroke(); }
+      if (i % perCol < perCol - 1 && i < n - 1) { ctx.strokeStyle = T.rowRule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, top + rowH - (story ? 14 : 10)); ctx.lineTo(right, top + rowH - (story ? 14 : 10)); ctx.stroke(); }
     });
     if (spec.more) {
-      ctx.fillStyle = C.dim; ctx.font = `400 ${story ? 28 : 22}px ${SANS}`;
+      ctx.fillStyle = T.dim; ctx.font = `400 ${story ? 28 : 22}px ${SANS}`;
       ctx.fillText(spec.more, M, y + perCol * rowH + (story ? 36 : 26));
     }
   } else if (spec.numbers?.length) {
@@ -395,27 +510,26 @@ async function draw(cv: HTMLCanvasElement, spec: Spec, format: Format, site: str
     const ch = Math.min(story ? 330 : 200, (footTop - y - 20 - gap * (rows - 1)) / rows);
     spec.numbers.forEach((x, i) => {
       const cx = M + (i % cols) * (cw + gap), cy = y + Math.floor(i / cols) * (ch + gap);
-      roundRect(ctx, cx, cy, cw, ch, 18); ctx.fillStyle = "rgba(239,230,207,0.05)"; ctx.fill();
-      ctx.strokeStyle = "rgba(226,164,58,0.28)"; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = C.gold; ctx.font = `${story ? 96 : 68}px ${SERIF}`;
+      if (T.panel) T.panel(ctx, cx, cy, cw, ch);
+      else { roundRect(ctx, cx, cy, cw, ch, 18); ctx.fillStyle = T.card.fill; ctx.fill(); ctx.strokeStyle = T.card.stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.fillStyle = T.accent; ctx.font = T.number(story ? 96 : 68);
       ctx.fillText(x.n, cx + 28, cy + (story ? 130 : 92));
-      ctx.fillStyle = C.dim; ctx.font = `400 ${story ? 30 : 23}px ${SANS}`;
+      ctx.fillStyle = T.dim; ctx.font = `400 ${story ? 30 : 23}px ${SANS}`;
       wrap(ctx, x.label, cw - 56, 2).forEach((l, j) => ctx.fillText(l, cx + 28, cy + (story ? 190 : 132) + j * (story ? 38 : 29)));
     });
   }
 
   // footer: the app, where to get it, when the numbers are from
-  ctx.strokeStyle = "rgba(226,164,58,0.45)"; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(M, footTop); ctx.lineTo(W - M, footTop); ctx.stroke();
-  const icon = await loadImg("/icons/icon-192.png");
   const is = story ? 96 : 78, iy = footTop + (story ? 46 : 36);
+  if (T.panel) T.panel(ctx, M - 30, iy - 26, W - 2 * M + 60, is + 52);
+  else { ctx.strokeStyle = T.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(M, footTop); ctx.lineTo(W - M, footTop); ctx.stroke(); }
   if (icon) { ctx.save(); roundRect(ctx, M, iy, is, is, is * 0.22); ctx.clip(); ctx.drawImage(icon, M, iy, is, is); ctx.restore(); }
   const fx = M + is + 24;
-  ctx.fillStyle = C.cream; ctx.font = `${story ? 40 : 32}px ${SERIF}`; ctx.fillText("IFFK Planner", fx, iy + (story ? 42 : 34));
-  ctx.fillStyle = C.dim; ctx.font = `400 ${story ? 28 : 23}px ${SANS}`; ctx.fillText("Plan your festival at", fx, iy + (story ? 84 : 68));
+  ctx.fillStyle = T.title; ctx.font = T.head(story ? 40 : 32); ctx.fillText("IFFK Planner", fx, iy + (story ? 42 : 34));
+  ctx.fillStyle = T.dim; ctx.font = `400 ${story ? 28 : 23}px ${SANS}`; ctx.fillText("Plan your festival at", fx, iy + (story ? 84 : 68));
   const lead = ctx.measureText("Plan your festival at ").width;
-  ctx.fillStyle = C.gold; ctx.font = `600 ${story ? 28 : 23}px ${SANS}`; ctx.fillText(site, fx + lead, iy + (story ? 84 : 68));
-  ctx.textAlign = "right"; ctx.fillStyle = C.faint; ctx.font = `400 ${story ? 22 : 19}px ${SANS}`;
+  ctx.fillStyle = T.accent; ctx.font = `600 ${story ? 28 : 23}px ${SANS}`; ctx.fillText(site, fx + lead, iy + (story ? 84 : 68));
+  ctx.textAlign = "right"; ctx.fillStyle = T.faint; ctx.font = `400 ${story ? 22 : 19}px ${SANS}`;
   ctx.fillText(`As of ${stamp()}`, W - M, iy + (story ? 84 : 68));
   ctx.textAlign = "left";
 }

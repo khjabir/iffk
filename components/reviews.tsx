@@ -9,6 +9,7 @@ import { TagText, YourTake } from "./take";
 import { Avatar, photoSrc, when } from "./avatar";
 export { Avatar } from "./avatar";
 import { VerifiedTick } from "./verified";
+import { ShareReviewSheet } from "./sharereview";
 
 type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean; rid?: string; av?: string; likes?: number };
 
@@ -49,6 +50,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   const [showAll, setShowAll] = useState(false);
   const [reported, setReported] = useState<Set<string>>(new Set());
   const [liked, setLiked] = useState<Record<string, 1>>({});
+  const [sharing, setSharing] = useState<Review | null>(null);
   const [likeN, setLikeN] = useState<Record<string, number>>({}); // counts just returned by the server
   useEffect(() => { setLiked(readLikes()); setLikeN(readCounts()); }, []);
   const like = async (r: Review) => {
@@ -160,6 +162,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
             <button className={`likebtn press${liked[r.id] ? " on" : ""}`} aria-pressed={!!liked[r.id]} aria-label={liked[r.id] ? "Unlike this review" : "Like this review"} onClick={() => like(r)}>
               <Heart on={!!liked[r.id]} /><span>{liked[r.id] ? "Liked" : "Like"}</span>{(likeN[r.id] ?? r.likes ?? 0) > 0 && <b>{likeN[r.id] ?? r.likes}</b>}
             </button>
+            <button className="linkbtn press" style={{ fontWeight: 500 }} onClick={() => setSharing(r)}>Share</button>
             {reported.has(r.id) ? <small>Reported</small> : <button className="linkbtn press" style={{ fontWeight: 500, color: "var(--kasavu-faint)" }} onClick={() => report(r.id)}>Report</button>}
           </footer>
         </article>
@@ -168,6 +171,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
       {shown.some((r) => r.verified === false) && <p className="note" style={{ marginTop: 8 }}>Reviews with a blue tick are from people signed in with Google. Unverified reviews were posted without signing in: they’re shown, but don’t count towards the review score above.</p>}
       {reviews.length > shown.length && <button className="linkbtn press" onClick={() => setShowAll(true)}>All {reviews.length} reviews</button>}
       {!reviews.length && !mine && <p className="note" style={{ marginTop: 10 }}>No reviews from festival-goers yet.</p>}
+      {sharing && <ShareReviewSheet slug={slug} open onClose={() => setSharing(null)} review={sharing} />}
     </section>
   );
 }
