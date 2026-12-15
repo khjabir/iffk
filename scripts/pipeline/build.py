@@ -256,7 +256,7 @@ for f in films_raw:
     crew = [c for c in crew if c["role"].lower() not in ("producer", "producers", "writer", "writers")]
 
     # synopsis
-    syn, syn_src = f.get("synopsis"), ("festival press" if fx.get("synopsis") else "IFFK")
+    syn, syn_src = f.get("synopsis"), ((fx.get("synopsisSource") or "festival press") if fx.get("synopsis") else "IFFK")
     if not syn and mb.get("short_synopsis"):
         syn, syn_src = mb["short_synopsis"], "MUBI"
     if not syn and jc.get("shortDescription"):

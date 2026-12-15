@@ -1,9 +1,29 @@
 {
-  "_help": "Manual corrections, keyed by the film's IFFK id (iffkId in data/films.json). 'imdb' forces the IMDb match; everything else (Letterboxd, MUBI, JustWatch, ratings, Wikidata) is then derived from it. 'imdb': \"\" means no IMDb record exists (drops a wrong title-only match). 'facts' are hand-checked details (year, directors, cast, synopsis, runtime, genres, wikipedia, festivals) that win over every source, for films whose IFFK listing is too thin to match on.",
+  "_help": "Manual corrections, keyed by the film's IFFK id (iffkId in data/films.json). 'imdb' forces the IMDb match; everything else (Letterboxd, MUBI, JustWatch, ratings, Wikidata) is then derived from it. 'imdb': \"\" means no IMDb record exists (drops a wrong title-only match). 'facts' are hand-checked details (year, directors, cast, synopsis and synopsisSource, runtime, genres, wikipedia, festivals) that win over every source, for films whose IFFK listing is too thin to match on.",
   "MTI3MTI4NzA4LjA4": {
     "title": "C.I.D",
-    "imdb": "tt0257461",
-    "note": "C.I.D. Nazir (1971, P. Venu). Confirmed by Jabir."
+    "imdb": "",
+    "note": "M. Krishnan Nair's C.I.D (1955), as the official IFFK schedule PDF lists it (Dir: M Krishnan Nair, 170 min, 1955), in the Prem Nazir centenary retrospective. Was pinned to C.I.D. Nazir (1971, P. Venu, tt0257461) until 15 Dec 2026, when Jabir agreed to switch. The 1955 film's IMDb id is not confirmed yet.",
+    "facts": {
+      "year": 1955,
+      "directors": [
+        "M. Krishnan Nair"
+      ],
+      "cast": [
+        "Prem Nazir",
+        "Miss Kumari",
+        "Kottarakkara Sreedharan Nair",
+        "Kumari Thankam"
+      ],
+      "synopsis": "C.I.D. officer Sudhakaran is sent to investigate the murder of Mukunda Menon, a wealthy planter, and tracks down the man behind it. Often called Malayalam cinema's first crime thriller, it was the first film directed by M. Krishnan Nair.",
+      "runtime": 170,
+      "genres": [
+        "Crime",
+        "Thriller"
+      ],
+      "wikipedia": "https://en.wikipedia.org/wiki/C.I.D._(1955_film)",
+      "synopsisSource": "Wikipedia"
+    }
   },
   "MTMxMzMxMzEw": {
     "title": "Stray Dogs",
