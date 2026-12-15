@@ -57,7 +57,7 @@ type Stats = {
     trust: { added: number; removed: number; people: number };
     plans: { reservers?: number; reserved?: number; missers?: number; missed?: number; planners?: number };
     likes: { likes?: number; likers?: number; top: { id: string; slug: string; name: string; stars: number; body: string; likes: number }[] };
-    homecards?: CountP[]; invite?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null };
+    homecards?: CountP[]; invite?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null }; recapKinds?: CountP[];
   };
 };
 type Count = { label: string; n: number };
@@ -71,7 +71,8 @@ const SHARE_ACTION: Record<string, string> = { share: "Shared to an app", save: 
 const SHAPE: Record<string, string> = { story: "Story (9:16)", post: "Post (4:5)" };
 const STYLE_NAME: Record<string, string> = { classic: "Classic", glass: "Glass", paper: "Paper", noir: "Noir" };
 const NET: Record<string, string> = { slow: "Page took over 3.5 s to open", stuck: "Still loading after 12 s", offline: "Tapped while offline", retry: "Tapped “Try again”" };
-const HOMECARD: Record<string, string> = { rate: "Rated a film from the Home “How was it?” card", missed: "Marked a film missed from Home", later: "Put off the Home rating card", next: "Opened their next screening from Home", map: "Got directions from Home", soon: "Opened “films in the next 2 hours” from Home", recap: "Opened the recap from Home" };
+const HOMECARD: Record<string, string> = { rate: "Rated a film from the Home “How was it?” card", missed: "Marked a film missed from Home", later: "Put off the Home rating card", next: "Opened their next screening from Home", map: "Got directions from Home", soon: "Opened “films in the next 2 hours” from Home", recap: "Opened the recap from Home", glimpse: "Opened “Share your IFFK” from Home (no films seen yet)" };
+const RECAP_KIND: Record<string, string> = { festival: "festival recap", ratings: "ratings", film: "one film", shortlist: "must-see list", plan: "day plan" };
 const titleOf = (slug: string) => BY_SLUG[slug]?.t ?? slug;
 const n1 = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
 
@@ -460,8 +461,8 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
                   { label: "Marked a seat as reserved", v: x.plans.reservers ?? 0, extra: n1(x.plans.reserved ?? 0, "reservation", "reservations") },
                   { label: "Missed a planned screening", v: x.plans.missers ?? 0, extra: n1(x.plans.missed ?? 0, "screening", "screenings") },
                   { label: "Trusted a reviewer", v: x.trust.people, extra: `${fmt(x.trust.added)} trusts, ${fmt(x.trust.removed)} removed` },
-                  { label: "Opened their festival recap", v: x.recap?.openers ?? 0, extra: "people" },
-                  { label: "Shared or saved their recap", v: x.recap?.sharers ?? 0, extra: `${n1(x.recap?.shares ?? 0, "picture", "pictures")}${x.recap?.films ? `, ${fmt(x.recap.films, 1)} films each on average` : ""}` },
+                  { label: "Opened Share your IFFK", v: x.recap?.openers ?? 0, extra: "people" },
+                  { label: "Shared or saved a Share your IFFK picture", v: x.recap?.sharers ?? 0, extra: `${n1(x.recap?.shares ?? 0, "picture", "pictures")}${(x.recapKinds ?? []).length ? `: ${(x.recapKinds ?? []).map((k) => `${RECAP_KIND[k.label] ?? k.label} ${fmt(k.n)}`).join(", ")}` : ""}` },
                   ...(() => {
                     const iv = x.invite ?? [], ppl = (k: string) => iv.filter((r) => r.label.startsWith(k)).reduce((a, r) => a + r.people, 0);
                     const shown = ppl("shown"), start = ppl("start");

@@ -1281,3 +1281,31 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .invite-x { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: inherit; opacity: .7; }
 @keyframes invitein { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .invite { animation: none; } }
+
+/* the delegates' rating on a poster (components/ui.tsx Poster) */
+.ratetag { position: absolute; left: 6px; bottom: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px 3px 5px; border-radius: 999px;
+  background: rgba(12,30,32,.86); color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1; letter-spacing: .01em; box-shadow: 0 1px 6px rgba(0,0,0,.45); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.ratetag svg { width: 12px; height: 12px; fill: var(--ochre); }
+.ratetag.small { left: 4px; bottom: 4px; padding: 2px 5px 2px 4px; font-size: 10.5px; gap: 2px; }
+.ratetag.small svg { width: 10px; height: 10px; }
+.ratetag.overband { bottom: 28px; }
+.ratetag.small.overband { bottom: 19px; }
+
+/* Share your IFFK: one picture per swipe (components/recap.tsx) */
+.recap-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); }
+.recap-tabs::-webkit-scrollbar { display: none; }
+.recap-tabs .chip { flex: none; }
+.recap-tabs .chip.on { background: var(--ochre); color: var(--ochre-ink); border-color: var(--ochre); }
+.recap-rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); overscroll-behavior-x: contain; }
+.recap-rail::-webkit-scrollbar { display: none; }
+.recap-slide { flex: 0 0 100%; scroll-snap-align: center; display: flex; justify-content: center; padding: 4px var(--pad) 10px; }
+.recap-slide canvas { height: auto; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.4); background: var(--deep); }
+.recap-rail.story canvas { width: min(100%, calc(42vh * 9 / 16)); aspect-ratio: 9 / 16; }
+.recap-rail.post canvas { width: min(100%, calc(42vh * 4 / 5)); aspect-ratio: 4 / 5; }
+.recap-dots { display: flex; justify-content: center; gap: 6px; margin-top: -4px; }
+.recap-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background .2s, transform .2s; }
+.recap-dots i.on { background: var(--ochre); transform: scale(1.25); }
+.recap-locked { background: rgba(239,230,207,.06); border: 1px dashed var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 6px; }
+.recap-locked > b { font-family: var(--serif); font-weight: 400; font-size: 17px; }
+.recap-locked p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--kasavu-dim); }
+.recap-locked .btn { margin-top: 6px; }

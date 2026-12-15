@@ -72,7 +72,11 @@ export function FestivalNow() {
 
   const seenN = recap.films.length;
   const showRecap = seenN > 0 && (seenN >= 3 || today === lastDay || over);
-  if (!ask && !next && !soon.length && !showRecap) return null;
+  // before anything is marked Seen: a glimpse of the pictures your list and plan already make
+  const listed = Object.values(list).filter((e) => e.pick === "must" || e.pick === "maybe");
+  const listFilms = Object.entries(list).filter(([slug, e]) => (e.pick === "must" || e.pick === "maybe") && BY_SLUG[slug]).map(([slug]) => BY_SLUG[slug]);
+  const showGlimpse = !showRecap && (listed.length > 0 || items.length > 0) && (!!today || over);
+  if (!ask && !next && !soon.length && !showRecap && !showGlimpse) return null;
 
   const putOff = (id: string) => {
     const l = { ...readLater(), [id]: 1 as const };
@@ -148,6 +152,18 @@ export function FestivalNow() {
             <small className="nowlabel">{over || today === lastDay ? "Your IFFK 2026 in one picture" : "Your IFFK 2026 so far"}</small>
             <b>{seenN} {seenN === 1 ? "film" : "films"}, {hoursLabel(recap.minutes)} of cinema, {recap.countries} {recap.countries === 1 ? "country" : "countries"}</b>
             <small className="nowmeta">Make a picture to share</small>
+          </div>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
+        </button>
+      )}
+
+      {showGlimpse && (
+        <button className="nowcard recap glimpse press" onClick={() => { setRecapOpen(true); track("homecard", null, "glimpse"); }}>
+          <div className="nowthumbs" aria-hidden>{(listFilms.length ? listFilms : items.map((x) => BY_SLUG[x.slug])).slice(0, 3).map((f) => <Poster key={f.s} f={f} width={34} noMark />)}</div>
+          <div className="nowmain">
+            <small className="nowlabel">New: share your IFFK</small>
+            <b>Turn your list and plan into a story</b>
+            <small className="nowmeta">Mark films as Seen to unlock your festival recap</small>
           </div>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
         </button>

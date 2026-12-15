@@ -1,6 +1,7 @@
 "use client";
 import { EVENT_LABEL, sectionCode } from "@/lib/sections";
 import { DelegateFact } from "./delegate";
+import { delegateRating, usePulse } from "@/lib/pulse";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ViewTransition, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
@@ -122,6 +123,10 @@ export const ARM_EVENT = "iffk:arm";
 
 export function Poster({ f, width, priority, noMark, hero }: { f: Pick<IndexFilm, "p" | "t" | "s"> & { pc?: string | null; p2?: string | null; sec?: string; ev?: IndexFilm["ev"]; wp?: boolean }; width?: number; priority?: boolean; /** hide the Must see / Maybe badge where the row already says it */ noMark?: boolean;
   /** the film page's own poster: the tapped poster grows into it */ hero?: boolean }) {
+  // the delegates' rating as a tag on the poster, wherever there is one (3 or more ratings); not on the film page's
+  // own poster (the page shows it big) or on thumbnails too small to read
+  const pulse = usePulse();
+  const dr = !hero && (width ?? 118) >= 52 ? delegateRating(pulse?.by.get(f.s)) : null;
   const code = sectionCode(f.sec);
   const [broken, setBroken] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -166,6 +171,11 @@ export function Poster({ f, width, priority, noMark, hero }: { f: Pick<IndexFilm
       {code && <span className={`seccode${(width ?? 118) < 80 ? " small" : ""}`} title={f.sec} aria-label={f.sec}>{code}</span>}
       {f.ev && <span className={`evband${(width ?? 118) < 80 ? " small" : ""}`}>{(width ?? 118) < 80 ? (f.ev === "opening" ? "Opening" : "Closing") : EVENT_LABEL[f.ev]}</span>}
       {f.wp && !f.ev && <span className={`evband wp${(width ?? 118) < 80 ? " small" : ""}`}>{(width ?? 118) < 80 ? "Premiere" : "World premiere"}</span>}
+      {dr && (
+        <span className={`ratetag${(width ?? 118) < 80 ? " small" : ""}${f.ev || f.wp ? " overband" : ""}`} aria-label={`Delegates rate it ${dr.avg.toFixed(1)} out of 5, from ${dr.n} ratings`}>
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17.1l-5.8 3.2 1.4-6.4-4.9-4.4 6.5-.7z" /></svg>{dr.avg.toFixed(1)}
+        </span>
+      )}
       {pick && !noMark && <span className={`mark ${pick}`} role="img" aria-label={pick === "must" ? "Must see" : pick === "maybe" ? "Maybe" : pick === "skip" ? "Not interested" : "Seen"}><PickIcon pick={pick} size={pick === "seen" ? 12 : 13} /></span>}
     </div>
     </ViewTransition>

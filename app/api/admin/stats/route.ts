@@ -156,6 +156,9 @@ export async function GET(req: Request) {
       count(*) FILTER (WHERE split_part(val, ':', 1) IN ('share', 'save', 'save-fallback'))::int AS shares,
       avg(num) FILTER (WHERE split_part(val, ':', 1) IN ('share', 'save', 'save-fallback'))::float AS films
     FROM events WHERE type = 'recap' AND ts > ${since}`),
+    // which "Share your IFFK" pictures get shared: festival, ratings, film, shortlist, plan
+    /* 38 */ q(`SELECT coalesce(nullif(split_part(val, ':', 4), ''), 'festival') AS label, count(*)::int AS n, count(DISTINCT device)::int AS people
+    FROM events WHERE type = 'recap' AND ts > ${since} AND split_part(val, ':', 1) IN ('share', 'save', 'save-fallback') GROUP BY 1 ORDER BY n DESC`),
   ];
   for (const p of Q) p.catch(() => {}); // a failure is reported where it's awaited, not as an unhandled rejection
 
@@ -385,7 +388,7 @@ export async function GET(req: Request) {
     offlineSaves: pickMisc("offline"), installs: pickMisc("install"), sorts: pickMisc("sort"),
     trust: { added: pickMisc("trust").reduce((a, r) => a + r.n, 0), removed: pickMisc("untrust").reduce((a, r) => a + r.n, 0), people: pickMisc("trust").reduce((a, r) => a + r.people, 0) },
     plans: plans ?? {}, likes: { ...(likes ?? {}), top: await Q[36] },
-    homecards: pickMisc("homecard"), invite: pickMisc("invite"), recap: (await Q[37])[0] ?? {},
+    homecards: pickMisc("homecard"), invite: pickMisc("invite"), recap: (await Q[37])[0] ?? {}, recapKinds: await Q[38],
   };
 
   return json({

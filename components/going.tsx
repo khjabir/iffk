@@ -42,7 +42,7 @@ export function GoingView() {
   const [hidePast, setHidePast] = useState(false);
   const [toReserve, setToReserve] = useState(false); // show only upcoming screenings without a seat yet
   const [recap, setRecap] = useState(false);
-  const seenAny = useStore((st) => Object.values(st.list).some((e) => e.pick === "seen"));
+  const anyList = useStore((st) => Object.values(st.list).some((e) => e.pick !== "skip"));
   useEffect(() => {
     setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 60_000);
@@ -120,7 +120,7 @@ export function GoingView() {
           </button>
         )}
         <button className="chip press" onClick={share}>Share my schedule</button>
-        {seenAny && <button className="chip press" onClick={() => setRecap(true)}>My IFFK recap</button>}
+        {anyList && <button className="chip press" onClick={() => setRecap(true)}>Share my IFFK</button>}
         {past.length > 0 && !toReserve && <button className="chip press" onClick={() => setHidePast(!hidePast)}>{hidePast ? `Show ${past.length} finished` : "Hide finished"}</button>}
       </div>
       <RecapSheet open={recap} onClose={() => setRecap(false)} />

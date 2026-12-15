@@ -1,92 +1,170 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BY_SLUG } from "@/lib/data";
+import { BY_SLUG, FILMS, SCHEDULED_SLUGS } from "@/lib/data";
+import { delegateRating, usePulse, type PulseData } from "@/lib/pulse";
+import { BY_ID, VENUES, dayLong, festDay, isAfterMidnight, timeLabel, todayFestDay } from "@/lib/schedule";
+import { fmtStars } from "@/lib/stars";
 import { useStore } from "@/lib/store";
 import { track } from "@/lib/track";
-import type { IndexFilm } from "@/lib/types";
+import type { IndexFilm, Screening } from "@/lib/types";
 import { photoSrc } from "./avatar";
 import {
-  JPEG_Q, LOOKS, SANS, SCALE, SERIF, SIZE, STYLES, drawStars, fitQuote, footer, loadImg, pickLine, rr, starsWidth, wrap,
+  JPEG_Q, LOOKS, SANS, SCALE, SERIF, SIZE, STYLES, drawStars, fitQuote, footer, loadImg, pickLine, poster, rr, starsWidth, wrap,
   type Format, type Look, type StyleKey,
 } from "./sharereview";
 import { Sheet, toast } from "./ui";
 
 /**
- * "My IFFK 2026": the films you saw as one picture to share, with how many, how many hours, how many countries and
- * languages, and your top film with a line from what you wrote. Made on the phone from your own list; nothing is uploaded.
+ * "Share your IFFK": pictures of your festival to post, one per swipe. Your festival so far, your ratings, one film
+ * with your rating, your must-see list and your plan for the day. Each appears once you have what it needs; until
+ * you've marked films as Seen, the festival picture shows as an example of what you'll get.
+ * Everything is drawn on the phone from your own list; nothing is uploaded.
  */
 
+type Seen = { f: IndexFilm; stars: number; note: string; added: number };
 export type Recap = {
   films: IndexFilm[]; minutes: number; countries: number; languages: number;
   top: { f: IndexFilm; stars: number; line: string } | null; avg: number | null;
 };
+type Data = {
+  recap: Recap; rated: Seen[]; shortlist: IndexFilm[];
+  plan: { day: string; items: { f: IndexFilm; s: Screening }[] } | null;
+};
 
-/** What you saw, best rated first. */
-export function useRecap(): Recap {
+const summarise = (seen: Seen[]): Recap => {
+  const rated = seen.filter((x) => x.stars > 0);
+  const t = seen[0];
+  return {
+    films: seen.map((x) => x.f),
+    minutes: seen.reduce((n, x) => n + (x.f.rt ?? 0), 0),
+    countries: new Set(seen.flatMap((x) => x.f.c)).size,
+    languages: new Set(seen.flatMap((x) => x.f.l)).size,
+    top: t && t.stars > 0 ? { f: t.f, stars: t.stars, line: t.note ? pickLine(t.note) : "" } : null,
+    avg: rated.length ? rated.reduce((n, x) => n + x.stars, 0) / rated.length : null,
+  };
+};
+
+function useData(): Data {
   const list = useStore((s) => s.list);
   const reviews = useStore((s) => s.me?.reviews);
   return useMemo(() => {
-    const seen = Object.entries(list).filter(([slug, e]) => e.pick === "seen" && BY_SLUG[slug])
+    const seen: Seen[] = Object.entries(list).filter(([slug, e]) => e.pick === "seen" && BY_SLUG[slug])
       .map(([slug, e]) => ({ f: BY_SLUG[slug], stars: e.stars ?? 0, note: (reviews?.[slug]?.body ?? e.note ?? "").trim(), added: e.added ?? 0 }))
       .sort((a, b) => b.stars - a.stars || Number(!!b.note) - Number(!!a.note) || (b.f.sc ?? 0) - (a.f.sc ?? 0) || a.added - b.added);
-    const rated = seen.filter((x) => x.stars > 0);
-    const t = seen[0];
+    const shortlist = Object.entries(list).filter(([slug, e]) => (e.pick === "must" || e.pick === "maybe") && BY_SLUG[slug])
+      .sort((a, b) => Number(b[1].pick === "must") - Number(a[1].pick === "must") || (a[1].added ?? 0) - (b[1].added ?? 0)).map(([slug]) => BY_SLUG[slug]);
+    // the plan for today if anything is left today, else the next day with something planned
+    const now = Date.now(), today = todayFestDay(now);
+    const going = Object.entries(list).filter(([slug, e]) => e.screening && e.pick !== "skip" && BY_ID[e.screening] && BY_SLUG[slug])
+      .map(([slug, e]) => ({ f: BY_SLUG[slug], s: BY_ID[e.screening!] })).sort((a, b) => a.s.start.localeCompare(b.s.start));
+    const upcoming = going.filter((x) => Date.parse(x.s.start) + (x.f.rt ?? 120) * 60000 > now);
+    const day = upcoming.length ? (today && upcoming.some((x) => festDay(x.s.start) === today) ? today : festDay(upcoming[0].s.start)) : null;
     return {
-      films: seen.map((x) => x.f),
-      minutes: seen.reduce((n, x) => n + (x.f.rt ?? 0), 0),
-      countries: new Set(seen.flatMap((x) => x.f.c)).size,
-      languages: new Set(seen.flatMap((x) => x.f.l)).size,
-      top: t && t.stars > 0 ? { f: t.f, stars: t.stars, line: t.note ? pickLine(t.note) : "" } : null,
-      avg: rated.length ? rated.reduce((n, x) => n + x.stars, 0) / rated.length : null,
+      recap: summarise(seen), rated: seen.filter((x) => x.stars > 0), shortlist,
+      plan: day ? { day, items: going.filter((x) => festDay(x.s.start) === day) } : null,
     };
   }, [list, reviews]);
 }
 
+/** Your festival so far (Home's card uses the numbers). */
+export function useRecap(): Recap { return useData().recap; }
+
 export const hoursLabel = (min: number) => (min >= 60 ? `${Math.round(min / 60)}h` : `${min}m`);
 
-export function RecapSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const r = useRecap();
+type Key = "festival" | "ratings" | "film" | "shortlist" | "plan";
+type Slide = { key: Key; label: string; example?: boolean };
+const PREVIEW = 0.5; // previews are drawn at half the size of the shared picture
+
+export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: () => void; start?: Key }) {
+  const d = useData();
+  const pulse = usePulse();
   const me = useStore((s) => s.me);
   const name = (me?.name || me?.account?.name || "").trim();
   const photo = me?.account ? photoSrc(me?.photo?.rid, me?.photo?.v) : undefined;
   const [format, setFormat] = useState<Format>("story");
   const [style, setStyle] = useState<StyleKey>("classic");
   const [showName, setShowName] = useState(true);
-  const [ready, setReady] = useState(false);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const log = (action: string) => track("recap", null, `${action}:${format}:${style}`, r.films.length);
+  const [film, setFilm] = useState<string | null>(null);
+  const [active, setActive] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const rail = useRef<HTMLDivElement>(null);
+  const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
+
+  const hasSeen = d.recap.films.length > 0;
+  const slides: Slide[] = [
+    ...(hasSeen ? [{ key: "festival" as Key, label: "My festival" }] : []),
+    ...(d.rated.length >= 2 ? [{ key: "ratings" as Key, label: "My ratings" }] : []),
+    ...(d.rated.length >= 1 ? [{ key: "film" as Key, label: "One film" }] : []),
+    ...(d.plan ? [{ key: "plan" as Key, label: d.plan.day === todayFestDay() ? "My day" : "My next day" }] : []),
+    ...(d.shortlist.length ? [{ key: "shortlist" as Key, label: "My list" }] : []),
+    ...(!hasSeen ? [{ key: "festival" as Key, label: "Recap (example)", example: true }] : []),
+  ];
+  const cur = slides[Math.min(active, slides.length - 1)];
+  const filmSlug = film && d.rated.some((x) => x.f.s === film) ? film : d.rated[0]?.f.s ?? null;
+
+  const log = (action: string) => track("recap", null, `${action}:${format}:${style}:${cur?.key ?? "none"}${cur?.example ? "-example" : ""}`, d.recap.films.length);
   const logRef = useRef(log);
   logRef.current = log;
-  useEffect(() => { if (open) logRef.current("open"); }, [open]);
-
   useEffect(() => {
-    if (!open || !r.films.length) return;
-    let live = true;
-    setReady(false);
-    const t = setTimeout(async () => {
-      await Promise.all([document.fonts.load(`48px ${SERIF}`), document.fonts.load(`600 30px ${SANS}`), document.fonts.load(`800 30px ${SANS}`)]).catch(() => {});
-      if (!live || !canvas.current) return;
-      await drawRecap(canvas.current, r, showName ? name : "", showName ? photo : undefined, format, style);
-      if (live) setReady(true);
-    }, 80);
-    return () => { live = false; clearTimeout(t); };
-  }, [open, r, name, photo, showName, format, style]);
+    if (!open) return;
+    logRef.current("open");
+    const i = start ? slides.findIndex((s) => s.key === start && !s.example) : -1;
+    setActive(i > 0 ? i : 0);
+    requestAnimationFrame(() => rail.current?.scrollTo({ left: (i > 0 ? i : 0) * (rail.current?.clientWidth ?? 0) }));
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const n = r.films.length;
-  const fileName = `my-iffk-2026-${format}.jpg`;
-  const caption = `My IFFK 2026: ${n} ${n === 1 ? "film" : "films"}, ${hoursLabel(r.minutes).replace("h", " hours").replace("m", " minutes")} of cinema from ${r.countries} ${r.countries === 1 ? "country" : "countries"}. Plan yours at https://iffk.app`;
-  const blob = () => new Promise<Blob | null>((ok) => (canvas.current ? canvas.current.toBlob(ok, "image/jpeg", JPEG_Q) : ok(null)));
+  const spec = (s: Slide) => ({ key: s.key, example: !!s.example, d, film: filmSlug, name: showName ? name : "", photo: showName ? photo : undefined, pulse });
+  // previews: every slide, redrawn when the shape, style or choices change
+  const sig = `${format}|${style}|${showName}|${filmSlug}|${slides.map((s) => s.key + (s.example ? "x" : "")).join()}|${d.recap.films.length}|${d.rated.length}|${d.shortlist.length}|${!!pulse}`;
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    (async () => {
+      await Promise.all([document.fonts.load(`48px ${SERIF}`), document.fonts.load(`600 30px ${SANS}`), document.fonts.load(`800 30px ${SANS}`)]).catch(() => {});
+      for (let i = 0; i < slides.length && live; i++) {
+        const cv = canvases.current[i];
+        if (cv) await draw(cv, spec(slides[i]), format, style, PREVIEW);
+      }
+    })();
+    return () => { live = false; };
+  }, [open, sig]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const onScroll = () => {
+    const el = rail.current;
+    if (!el) return;
+    const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    if (i !== active) setActive(i);
+  };
+  const go = (i: number) => { setActive(i); rail.current?.scrollTo({ left: i * (rail.current?.clientWidth ?? 0), behavior: "smooth" }); };
+
+  const n = d.recap.films.length;
+  const caption = !cur ? "" : cur.key === "festival"
+    ? `My IFFK 2026: ${n} ${n === 1 ? "film" : "films"}, ${hoursLabel(d.recap.minutes).replace("h", " hours").replace("m", " minutes")} of cinema from ${d.recap.countries} ${d.recap.countries === 1 ? "country" : "countries"}. Plan yours at https://iffk.app`
+    : cur.key === "ratings" ? `My IFFK 2026 ratings so far. Plan yours at https://iffk.app`
+    : cur.key === "film" && filmSlug ? `${BY_SLUG[filmSlug].t} at IFFK 2026: ${fmtStars(d.rated.find((x) => x.f.s === filmSlug)?.stars ?? 0)}/5 from me. https://iffk.app/film/${filmSlug}/`
+    : cur.key === "plan" ? `My IFFK 2026 plan for ${d.plan ? dayLong(d.plan.day) : "the day"}. Plan yours at https://iffk.app`
+    : `The films I don’t want to miss at IFFK 2026. Plan yours at https://iffk.app`;
+  const fileName = `my-iffk-2026-${cur?.key ?? "post"}-${format}.jpg`;
+
+  const render = async () => {
+    const cv = document.createElement("canvas");
+    await draw(cv, spec(cur!), format, style, SCALE);
+    return new Promise<Blob | null>((ok) => cv.toBlob(ok, "image/jpeg", JPEG_Q));
+  };
   const download = async (how = "save") => {
-    log(how);
-    const b = await blob();
+    setBusy(true);
+    const b = await render().finally(() => setBusy(false));
     if (!b) return;
+    log(how);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(b); a.download = fileName; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast("Image saved");
   };
   const share = async () => {
-    const b = await blob();
+    setBusy(true);
+    const b = await render().finally(() => setBusy(false));
     if (!b) return;
     const file = new File([b], fileName, { type: "image/jpeg" });
     if (navigator.canShare?.({ files: [file] })) {
@@ -99,13 +177,32 @@ export function RecapSheet({ open, onClose }: { open: boolean; onClose: () => vo
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="My IFFK 2026">
+    <Sheet open={open} onClose={onClose} title="Share your IFFK">
       <div className="sharecard">
-        {!n ? <p className="note">Mark films as Seen (or rate them) and your festival in one picture appears here.</p> : (
+        {!slides.length ? (
+          <p className="note">Add films to your list, pick screenings, or mark films as Seen, and pictures of your festival to share appear here.</p>
+        ) : (
           <>
-            <div className={`sharecard-preview ${format}`}>
-              <canvas ref={canvas} aria-label="Preview of your IFFK 2026 recap picture" />
+            <div className="recap-tabs" role="tablist" aria-label="Pictures">
+              {slides.map((s, i) => <button key={s.key + i} role="tab" aria-selected={i === active} className={`chip press${i === active ? " on" : ""}`} onClick={() => go(i)}>{s.label}</button>)}
             </div>
+            <div className={`recap-rail ${format}`} ref={rail} onScroll={onScroll}>
+              {slides.map((s, i) => (
+                <div className="recap-slide" key={s.key + i}>
+                  <canvas ref={(el) => { canvases.current[i] = el; }} aria-label={`Preview: ${s.label}`} />
+                </div>
+              ))}
+            </div>
+            {slides.length > 1 && <div className="recap-dots" aria-hidden>{slides.map((s, i) => <i key={i} className={i === active ? "on" : ""} />)}</div>}
+            {cur?.key === "film" && d.rated.length > 1 && (
+              <div className="sharecard-choices" role="group" aria-label="Pick the film">
+                {d.rated.map((x) => (
+                  <button key={x.f.s} className={`chip press${x.f.s === filmSlug ? " on" : ""}`} onClick={() => setFilm(x.f.s)}>
+                    {x.f.t.length > 26 ? x.f.t.slice(0, 24).trimEnd() + "…" : x.f.t} · ★{fmtStars(x.stars)}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="sharecard-opts">
               <div className="seg" role="group" aria-label="Shape">
                 <button aria-pressed={format === "story"} onClick={() => setFormat("story")}>Story</button>
@@ -115,16 +212,25 @@ export function RecapSheet({ open, onClose }: { open: boolean; onClose: () => vo
                 {STYLES.map((s) => <button key={s.key} aria-pressed={style === s.key} onClick={() => setStyle(s.key)}>{s.label}</button>)}
               </div>
             </div>
-            {name && (
-              <label className="sharecard-toggle">
-                <input type="checkbox" checked={showName} onChange={(ev) => setShowName(ev.target.checked)} /> Show my name{photo ? " and photo" : ""}
-              </label>
+            {cur?.example ? (
+              <div className="recap-locked">
+                <b>Your festival recap, once you’ve seen a few films</b>
+                <p>After a screening, tap <b>Seen</b> on the film (or rate it on Home), and this picture fills with your films, hours, countries and your top film.</p>
+                <Link href="/list/?show=going" className="btn quiet block press" onClick={onClose}>Open My festival</Link>
+              </div>
+            ) : (
+              <>
+                {name && (
+                  <label className="sharecard-toggle">
+                    <input type="checkbox" checked={showName} onChange={(ev) => setShowName(ev.target.checked)} /> Show my name{photo ? " and photo" : ""}
+                  </label>
+                )}
+                <button className="btn primary block press" onClick={share} disabled={busy}>{busy ? "Preparing…" : "Share"}</button>
+                <div className="sharecard-more">
+                  <button className="btn quiet press" onClick={() => download()} disabled={busy}>Save image</button>
+                </div>
+              </>
             )}
-            <p className="note" style={{ margin: 0 }}>Made from the films you marked as Seen. Rate them to choose your top film.</p>
-            <button className="btn primary block press" onClick={share} disabled={!ready}>Share</button>
-            <div className="sharecard-more">
-              <button className="btn quiet press" onClick={() => download()} disabled={!ready}>Save image</button>
-            </div>
           </>
         )}
       </div>
@@ -134,96 +240,119 @@ export function RecapSheet({ open, onClose }: { open: boolean; onClose: () => vo
 
 /* ---------- drawing ---------- */
 
+type Spec = { key: Key; example: boolean; d: Data; film: string | null; name: string; photo?: string; pulse: PulseData | null | undefined };
+
+async function draw(cv: HTMLCanvasElement, s: Spec, format: Format, style: StyleKey, scale: number) {
+  const [W, H] = SIZE[format];
+  const L = LOOKS[style];
+  cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
+  const ctx = cv.getContext("2d")!;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+  const story = format === "story";
+  const [face, icon] = await Promise.all([loadImg(s.photo), loadImg("/icons/icon-192.png")]);
+  const g: G = { ctx, L, W, H, story, M: story ? 80 : 70, footTop: H - (story ? 150 : 124), face, icon, name: s.name };
+  if (s.key === "festival") await festival(g, s.example ? exampleRecap(s.pulse) : s.d.recap, s.example);
+  else if (s.key === "ratings") await ratings(g, s.d.rated);
+  else if (s.key === "film") { const x = s.d.rated.find((r) => r.f.s === s.film) ?? s.d.rated[0]; if (x) await oneFilm(g, x, delegateRating(s.pulse?.by.get(x.f.s))); }
+  else if (s.key === "shortlist") await shortlist(g, s.d.shortlist);
+  else if (s.key === "plan" && s.d.plan) await plan(g, s.d.plan);
+  ctx.strokeStyle = L.rule; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(W / 2 - 160, g.footTop - 6); ctx.lineTo(W / 2 + 160, g.footTop - 6); ctx.stroke();
+  footer(ctx, L, icon, 0, g.footTop + (story ? 30 : 22), story ? 62 : 56, true, W);
+}
+
+type G = { ctx: CanvasRenderingContext2D; L: Look; W: number; H: number; story: boolean; M: number; footTop: number; face: HTMLImageElement | null; icon: HTMLImageElement | null; name: string };
+
+/** A sample for people who haven't marked anything as Seen yet: the delegates' favourite films, clearly an example. */
+function exampleRecap(p: PulseData | null | undefined): Recap {
+  const pool = (p?.films.length ? [...p.films].sort((a, b) => b.shortlisted - a.shortlisted).map((x) => x.f) : FILMS.filter((f) => SCHEDULED_SLUGS.has(f.s) && f.p)).slice(0, 9);
+  const seen = pool.map((f, i) => ({ f, stars: [5, 4.5, 4.5, 4, 4, 3.5, 3.5, 3, 3][i] ?? 3, note: i === 0 ? "The one I’ll be talking about all year." : "", added: i }));
+  return summarise(seen);
+}
+
+/** "Name's …" heading with the photo above it; returns the y below it. */
+function heading(g: G, title: string, sub: string, y: number) {
+  const { ctx, L, W, M, story } = g;
+  ctx.textAlign = "center";
+  if (g.face && g.name) {
+    const d = story ? 120 : 84;
+    ctx.save(); ctx.beginPath(); ctx.arc(W / 2, y + d / 2, d / 2, 0, Math.PI * 2); ctx.clip();
+    const s = Math.max(d / g.face.width, d / g.face.height);
+    ctx.drawImage(g.face, W / 2 - g.face.width * s / 2, y + d / 2 - g.face.height * s / 2, g.face.width * s, g.face.height * s); ctx.restore();
+    ctx.beginPath(); ctx.arc(W / 2, y + d / 2, d / 2 - 1, 0, Math.PI * 2); ctx.strokeStyle = L.rule; ctx.lineWidth = 2; ctx.stroke();
+    y += d + (story ? 26 : 18);
+  }
+  ctx.fillStyle = L.accent; ctx.font = `600 ${story ? 28 : 24}px ${SANS}`;
+  y += story ? 28 : 24; ctx.fillText(sub, W / 2, y);
+  let hs = story ? 84 : 66;
+  ctx.font = L.head(hs);
+  while (ctx.measureText(title).width > W - 2 * M && hs > 44) { hs -= 4; ctx.font = L.head(hs); }
+  y += Math.round(hs * 1.15); ctx.fillStyle = L.text; ctx.fillText(title, W / 2, y);
+  ctx.textAlign = "left";
+  return y;
+}
+const whose = (g: G, what: string) => { const first = g.name.split(/\s+/)[0]; return first ? `${first}’s ${what}` : `My ${what}`; };
+
 /** Posters in a grid, each filling its cell (cropped, not squeezed); "+N" on the last when there are more. */
 function grid(ctx: CanvasRenderingContext2D, L: Look, films: IndexFilm[], ims: (HTMLImageElement | null)[], more: number, x: number, y: number, w: number, h: number) {
   const k = films.length;
   const cols = k <= 1 ? 1 : k <= 4 ? 2 : 3;
   const rows = Math.ceil(k / cols);
-  const g = k <= 4 ? 22 : 16;
-  let cw = (w - (cols - 1) * g) / cols, ch = cw * 1.48;
-  if (rows * ch + (rows - 1) * g > h) { ch = (h - (rows - 1) * g) / rows; cw = ch / 1.48; }
-  const gw = cols * cw + (cols - 1) * g, gh = rows * ch + (rows - 1) * g;
+  const gap = k <= 4 ? 22 : 16;
+  let cw = (w - (cols - 1) * gap) / cols, ch = cw * 1.48;
+  if (rows * ch + (rows - 1) * gap > h) { ch = (h - (rows - 1) * gap) / rows; cw = ch / 1.48; }
+  const gw = cols * cw + (cols - 1) * gap, gh = rows * ch + (rows - 1) * gap;
   const x0 = x + (w - gw) / 2, y0 = y + (h - gh) / 2;
   films.forEach((f, i) => {
     const r = Math.floor(i / cols), c = i % cols;
-    // a short last row is centred
     const inRow = r === rows - 1 ? k - r * cols : cols;
-    const rowX = x0 + (gw - (inRow * cw + (inRow - 1) * g)) / 2;
-    const px = rowX + c * (cw + g), py = y0 + r * (ch + g);
-    const im = ims[i];
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
-    rr(ctx, px, py, cw, ch, L.posterR); ctx.fillStyle = f.pc || "#173c3e"; ctx.fill();
-    ctx.restore();
-    ctx.save(); rr(ctx, px, py, cw, ch, L.posterR); ctx.clip();
-    if (im) {
-      const s = Math.max(cw / im.width, ch / im.height);
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(im, px + (cw - im.width * s) / 2, py + (ch - im.height * s) / 2, im.width * s, im.height * s);
-    } else {
-      ctx.fillStyle = "#efe6cf"; ctx.font = `${Math.round(cw / 8)}px ${SERIF}`; ctx.textAlign = "center";
-      wrap(ctx, f.t, cw - 30, 4).forEach((l, j) => ctx.fillText(l, px + cw / 2, py + ch * 0.4 + j * (cw / 6.5)));
-      ctx.textAlign = "left";
-    }
-    if (more > 0 && i === k - 1) {
-      ctx.fillStyle = "rgba(10,20,22,0.66)"; ctx.fillRect(px, py, cw, ch);
-      ctx.fillStyle = "#fff"; ctx.font = `${Math.round(cw / 4)}px ${SERIF}`; ctx.textAlign = "center";
-      ctx.fillText(`+${more + 1}`, px + cw / 2, py + ch / 2 + cw / 12); ctx.textAlign = "left";
-    }
-    ctx.restore();
-    rr(ctx, px, py, cw, ch, L.posterR); ctx.strokeStyle = L.posterEdge ?? "rgba(255,255,255,0.14)"; ctx.lineWidth = 1.5; ctx.stroke();
+    const rowX = x0 + (gw - (inRow * cw + (inRow - 1) * gap)) / 2;
+    cover(ctx, L, f, ims[i], rowX + c * (cw + gap), y0 + r * (ch + gap), cw, ch, more > 0 && i === k - 1 ? more + 1 : 0);
   });
 }
 
-async function drawRecap(cv: HTMLCanvasElement, r: Recap, name: string, photo: string | undefined, format: Format, style: StyleKey) {
-  const [W, H] = SIZE[format];
-  const L = LOOKS[style];
-  const story = format === "story";
-  cv.width = Math.round(W * SCALE); cv.height = Math.round(H * SCALE);
-  const ctx = cv.getContext("2d")!;
-  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-  ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+/** One poster filling a box, with "+N" over it if asked. */
+function cover(ctx: CanvasRenderingContext2D, L: Look, f: IndexFilm, im: HTMLImageElement | null, px: number, py: number, cw: number, ch: number, plus = 0) {
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+  rr(ctx, px, py, cw, ch, L.posterR); ctx.fillStyle = f.pc || "#173c3e"; ctx.fill();
+  ctx.restore();
+  ctx.save(); rr(ctx, px, py, cw, ch, L.posterR); ctx.clip();
+  if (im) {
+    const s = Math.max(cw / im.width, ch / im.height);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(im, px + (cw - im.width * s) / 2, py + (ch - im.height * s) / 2, im.width * s, im.height * s);
+  } else {
+    ctx.fillStyle = "#efe6cf"; ctx.font = `${Math.round(cw / 8)}px ${SERIF}`; ctx.textAlign = "center";
+    wrap(ctx, f.t, cw - 20, 4).forEach((l, j) => ctx.fillText(l, px + cw / 2, py + ch * 0.4 + j * (cw / 6.5)));
+    ctx.textAlign = "left";
+  }
+  if (plus) {
+    ctx.fillStyle = "rgba(10,20,22,0.66)"; ctx.fillRect(px, py, cw, ch);
+    ctx.fillStyle = "#fff"; ctx.font = `${Math.round(cw / 4)}px ${SERIF}`; ctx.textAlign = "center";
+    ctx.fillText(`+${plus}`, px + cw / 2, py + ch / 2 + cw / 12); ctx.textAlign = "left";
+  }
+  ctx.restore();
+  rr(ctx, px, py, cw, ch, L.posterR); ctx.strokeStyle = L.posterEdge ?? "rgba(255,255,255,0.14)"; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+const imgs = (films: IndexFilm[]) => Promise.all(films.map((f) => loadImg(f.p2 ?? f.p)));
+
+/** My festival: posters, four numbers, the top film. */
+async function festival(g: G, r: Recap, example: boolean) {
+  const { ctx, L, W, story, M, footTop } = g;
   const cap = story ? 9 : 6;
   const shown = r.films.slice(0, cap), more = r.films.length - shown.length;
-  const [ims, face, icon, topIm] = await Promise.all([
-    Promise.all(shown.map((f) => loadImg(f.p2 ?? f.p))), loadImg(photo), loadImg("/icons/icon-192.png"), loadImg(r.films[0]?.p2 ?? r.films[0]?.p),
-  ]);
-  L.bg(ctx, W, H, topIm, r.films[0]?.pc);
+  const [ims, bg] = await Promise.all([imgs(shown), loadImg(r.films[0]?.p2 ?? r.films[0]?.p)]);
+  L.bg(ctx, W, g.H, bg, r.films[0]?.pc);
+  let y = heading(g, example ? "Your festival" : whose(g, "festival"), "IFFK 2026  ·  Thiruvananthapuram", story ? 96 : 70);
 
-  const M = story ? 80 : 70;
-  const footTop = H - (story ? 150 : 124);
-  let y = story ? 96 : 70;
-
-  // who and what
-  ctx.textAlign = "center";
-  if (face) {
-    const d = story ? 120 : 84;
-    ctx.save(); ctx.beginPath(); ctx.arc(W / 2, y + d / 2, d / 2, 0, Math.PI * 2); ctx.clip();
-    const s = Math.max(d / face.width, d / face.height);
-    ctx.drawImage(face, W / 2 - face.width * s / 2, y + d / 2 - face.height * s / 2, face.width * s, face.height * s); ctx.restore();
-    ctx.beginPath(); ctx.arc(W / 2, y + d / 2, d / 2 - 1, 0, Math.PI * 2); ctx.strokeStyle = L.rule; ctx.lineWidth = 2; ctx.stroke();
-    y += d + (story ? 26 : 18);
-  }
-  ctx.fillStyle = L.accent; ctx.font = `600 ${story ? 28 : 24}px ${SANS}`;
-  y += story ? 28 : 24; ctx.fillText("IFFK 2026  ·  Thiruvananthapuram", W / 2, y);
-  const first = name.split(/\s+/)[0];
-  const head = first ? `${first}’s festival` : "My festival";
-  let hs = story ? 84 : 66;
-  ctx.font = L.head(hs);
-  while (ctx.measureText(head).width > W - 2 * M && hs > 44) { hs -= 4; ctx.font = L.head(hs); }
-  y += Math.round(hs * 1.15); ctx.fillStyle = L.text; ctx.fillText(head, W / 2, y);
-  ctx.textAlign = "left";
-
-  // the numbers
   const stats: [string, string][] = [
-    [String(r.films.length), r.films.length === 1 ? "film" : "films"],
-    [hoursLabel(r.minutes), "of cinema"],
-    [String(r.countries), r.countries === 1 ? "country" : "countries"],
-    [String(r.languages), r.languages === 1 ? "language" : "languages"],
+    [String(r.films.length), r.films.length === 1 ? "film" : "films"], [hoursLabel(r.minutes), "of cinema"],
+    [String(r.countries), r.countries === 1 ? "country" : "countries"], [String(r.languages), r.languages === 1 ? "language" : "languages"],
   ];
   const statsH = story ? 150 : 124;
-
-  // the top film: title, stars and (in a story) a line from what you wrote
   const t = r.top;
   let topH = 0, q: ReturnType<typeof fitQuote> | null = null, tLines: string[] = [];
   const ts = story ? 50 : 40;
@@ -233,8 +362,6 @@ async function drawRecap(cv: HTMLCanvasElement, r: Recap, name: string, photo: s
     if (story && t.line) { q = fitQuote(ctx, L, `“${t.line}”`, W - 2 * M - (L.panel ? 60 : 0), 3 * 50, 38, 32); topH += q.lines.length * q.lh + 12; }
     topH += L.panel ? 40 : 0;
   }
-
-  // the posters get the room left in between
   const gTop = y + (story ? 46 : 34);
   const gH = footTop - 30 - topH - (t ? (story ? 40 : 30) : 0) - statsH - (story ? 40 : 30) - gTop;
   grid(ctx, L, shown, ims, more, M, gTop, W - 2 * M, gH);
@@ -255,7 +382,7 @@ async function drawRecap(cv: HTMLCanvasElement, r: Recap, name: string, photo: s
   if (t) {
     if (L.panel) L.panel(ctx, M - 10, y - 10, W - 2 * M + 20, topH);
     ctx.textAlign = "center";
-    ctx.fillStyle = L.accent; ctx.font = `600 ${story ? 26 : 22}px ${SANS}`; y += 26; ctx.fillText("My top film", W / 2, y);
+    ctx.fillStyle = L.accent; ctx.font = `600 ${story ? 26 : 22}px ${SANS}`; y += 26; ctx.fillText(example ? "Your top film" : "My top film", W / 2, y);
     ctx.fillStyle = L.text; ctx.font = L.head(ts);
     for (const l of tLines) { y += Math.round(ts * 1.15); ctx.fillText(l, W / 2, y - 6); }
     const sr = story ? 24 : 20;
@@ -268,8 +395,135 @@ async function drawRecap(cv: HTMLCanvasElement, r: Recap, name: string, photo: s
     }
     ctx.textAlign = "left";
   }
+  if (example) ribbon(g, "EXAMPLE");
+}
 
-  ctx.strokeStyle = L.rule; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(W / 2 - 160, footTop - 6); ctx.lineTo(W / 2 + 160, footTop - 6); ctx.stroke();
-  footer(ctx, L, icon, 0, footTop + (story ? 30 : 22), story ? 62 : 56, true, W);
+/** A diagonal band across a corner, for the example picture. */
+function ribbon(g: G, text: string) {
+  const { ctx, W } = g;
+  ctx.save();
+  ctx.translate(W - 150, 150); ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = "#c2412f"; ctx.fillRect(-300, -34, 600, 68);
+  ctx.fillStyle = "#fff"; ctx.font = `800 34px ${SANS}`; ctx.textAlign = "center"; ctx.fillText(text, 0, 12);
+  ctx.restore();
+}
+
+/** My ratings: the films you rated, best first, each with its poster and stars. */
+async function ratings(g: G, rated: Seen[]) {
+  const { ctx, L, W, story, M, footTop } = g;
+  const cap = story ? 7 : 5;
+  const shown = rated.slice(0, cap), more = rated.length - shown.length;
+  const [ims, bg] = await Promise.all([imgs(shown.map((x) => x.f)), loadImg(shown[0]?.f.p2 ?? shown[0]?.f.p)]);
+  L.bg(ctx, W, g.H, bg, shown[0]?.f.pc);
+  let y = heading(g, whose(g, "ratings"), `IFFK 2026  ·  ${rated.length} ${rated.length === 1 ? "film" : "films"} rated`, story ? 96 : 70);
+  y += story ? 40 : 28;
+  const bottom = footTop - (more ? 70 : 30);
+  const rowH = Math.min(story ? 200 : 170, (bottom - y) / shown.length);
+  y += Math.max(0, (bottom - y - rowH * shown.length) / 2.4); // a short list sits in the middle, not at the top
+  const pw = (rowH - 22) / 1.48;
+  if (L.panel) L.panel(ctx, M - 16, y - 12, W - 2 * M + 32, rowH * shown.length + 14);
+  shown.forEach((x, i) => {
+    const ry = y + i * rowH;
+    cover(ctx, L, x.f, ims[i], M, ry + 4, pw, rowH - 22);
+    const tx = M + pw + 26, tw = W - M - tx;
+    ctx.fillStyle = L.accent; ctx.font = L.head(Math.min(40, rowH * 0.24)); ctx.fillText(String(i + 1), tx, ry + rowH * 0.32);
+    const nW = ctx.measureText(String(i + 1)).width + 16;
+    ctx.fillStyle = L.text; ctx.font = L.head(Math.min(40, rowH * 0.22));
+    ctx.fillText(wrap(ctx, x.f.t, tw - nW, 1)[0], tx + nW, ry + rowH * 0.32);
+    ctx.fillStyle = L.dim; ctx.font = `400 ${Math.min(26, rowH * 0.14)}px ${SANS}`;
+    ctx.fillText(wrap(ctx, [x.f.d[0], x.f.c[0]].filter(Boolean).join("  ·  "), tw, 1)[0] ?? "", tx, ry + rowH * 0.52);
+    const sr = Math.min(22, rowH * 0.11);
+    drawStars(ctx, L, tx, ry + rowH * 0.72, sr, x.stars);
+    ctx.fillStyle = L.text; ctx.font = `700 ${Math.round(sr * 1.2)}px ${SANS}`; ctx.fillText(fmtStars(x.stars), tx + starsWidth(sr) + 4, ry + rowH * 0.72 + sr * 0.45);
+    if (i < shown.length - 1 && !L.panel) { ctx.strokeStyle = L.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx, ry + rowH - 9); ctx.lineTo(W - M, ry + rowH - 9); ctx.stroke(); }
+  });
+  if (more) { ctx.fillStyle = L.dim; ctx.font = `500 ${story ? 28 : 24}px ${SANS}`; ctx.textAlign = "center"; ctx.fillText(`and ${more} more`, W / 2, footTop - 34); ctx.textAlign = "left"; }
+}
+
+/** One film with your rating, and the delegates' rating beside it when there is one. */
+async function oneFilm(g: G, x: Seen, dele: { avg: number; n: number } | null) {
+  const { ctx, L, W, story, M, footTop } = g;
+  const im = await loadImg(x.f.p2 ?? x.f.p);
+  L.bg(ctx, W, g.H, im, x.f.pc);
+  ctx.textAlign = "center"; ctx.fillStyle = L.accent; ctx.font = `600 ${story ? 30 : 24}px ${SANS}`;
+  ctx.fillText(g.name ? `${g.name.split(/\s+/)[0]}’s rating  ·  IFFK 2026` : "My rating  ·  IFFK 2026", W / 2, story ? 128 : 92);
+  ctx.textAlign = "left";
+  const meta = [x.f.d[0], x.f.c[0], x.f.y].filter(Boolean).join("  ·  ");
+  if (story) {
+    const ts = 66; ctx.font = L.head(ts); const tl = wrap(ctx, x.f.t, W - 2 * M, 2);
+    const below = tl.length * 76 + 50 + 150 + (dele ? 70 : 0) + 40;
+    const box = poster(ctx, L, im, x.f, M, 176, W - 2 * M, footTop - 40 - below - 176, "center");
+    let y = box.y + box.h + 30;
+    ctx.textAlign = "center"; ctx.fillStyle = L.text; ctx.font = L.head(ts);
+    for (const l of tl) { y += 76; ctx.fillText(l, W / 2, y - 14); }
+    ctx.fillStyle = L.dim; ctx.font = `400 28px ${SANS}`; y += 46; ctx.fillText(meta, W / 2, y - 8);
+    const sr = 46; y += 30;
+    drawStars(ctx, L, (W - starsWidth(sr) + sr * 2) / 2 - sr, y + sr, sr, x.stars);
+    y += sr * 2 + 12;
+    ctx.fillStyle = L.text; ctx.font = L.head(44); ctx.fillText(`${fmtStars(x.stars)} / 5`, W / 2, y + 30);
+    if (dele) { ctx.fillStyle = L.dim; ctx.font = `500 28px ${SANS}`; ctx.fillText(`Delegates: ★ ${dele.avg.toFixed(1)} from ${dele.n} ratings`, W / 2, y + 88); }
+    ctx.textAlign = "left";
+  } else {
+    const ratio = im ? im.height / im.width : 1.5;
+    const ph = footTop - 50 - 130, pw = Math.min(520, ph / ratio);
+    const box = poster(ctx, L, im, x.f, M, 130, pw, ph, "left");
+    const cx = M + box.w + 44, cw = W - M - cx;
+    let ts = 56; ctx.font = L.head(ts); let tl = wrap(ctx, x.f.t, cw);
+    if (tl.length > 3) { ts = 44; ctx.font = L.head(ts); tl = wrap(ctx, x.f.t, cw, 4); }
+    const blockH = tl.length * ts * 1.15 + 40 + 110 + 60 + (dele ? 60 : 0);
+    let y = box.y + Math.max(0, (box.h - blockH) / 2);
+    ctx.fillStyle = L.text; ctx.font = L.head(ts);
+    for (const l of tl) { y += ts * 1.15; ctx.fillText(l, cx, y); }
+    ctx.fillStyle = L.dim; ctx.font = `400 24px ${SANS}`; y += 40;
+    wrap(ctx, meta, cw, 2).forEach((l, i) => ctx.fillText(l, cx, y + i * 30));
+    const sr = Math.min(32, cw / 12.5); y += 60;
+    drawStars(ctx, L, cx, y + sr, sr, x.stars);
+    y += sr * 2 + 50;
+    ctx.fillStyle = L.text; ctx.font = L.head(48); ctx.fillText(`${fmtStars(x.stars)} / 5`, cx, y);
+    if (dele) { ctx.fillStyle = L.dim; ctx.font = `500 24px ${SANS}`; wrap(ctx, `Delegates: ★ ${dele.avg.toFixed(1)} from ${dele.n} ratings`, cw, 2).forEach((l, i) => ctx.fillText(l, cx, y + 52 + i * 30)); }
+  }
+}
+
+/** My must-see list: the posters, must-sees first. */
+async function shortlist(g: G, films: IndexFilm[]) {
+  const { ctx, L, W, story, M, footTop } = g;
+  const cap = story ? 9 : 6;
+  const shown = films.slice(0, cap), more = films.length - shown.length;
+  const [ims, bg] = await Promise.all([imgs(shown), loadImg(shown[0]?.p2 ?? shown[0]?.p)]);
+  L.bg(ctx, W, g.H, bg, shown[0]?.pc);
+  const y = heading(g, "Don’t miss these", `${whose(g, "IFFK 2026 list")}  ·  ${films.length} ${films.length === 1 ? "film" : "films"}`, story ? 96 : 70);
+  const gTop = y + (story ? 50 : 34);
+  grid(ctx, L, shown, ims, more, M, gTop, W - 2 * M, footTop - 50 - gTop);
+}
+
+/** My plan for the day: time, poster, film and venue, in order. */
+async function plan(g: G, p: { day: string; items: { f: IndexFilm; s: Screening }[] }) {
+  const { ctx, L, W, story, M, footTop } = g;
+  const cap = story ? 6 : 4;
+  const shown = p.items.slice(0, cap), more = p.items.length - shown.length;
+  const [ims, bg] = await Promise.all([imgs(shown.map((x) => x.f)), loadImg(shown[0]?.f.p2 ?? shown[0]?.f.p)]);
+  L.bg(ctx, W, g.H, bg, shown[0]?.f.pc);
+  let y = heading(g, dayLong(p.day).replace(/,? \d{4}$/, ""), `${whose(g, "IFFK day")}  ·  ${p.items.length} ${p.items.length === 1 ? "screening" : "screenings"}`, story ? 96 : 70);
+  y += story ? 44 : 30;
+  const bottom = footTop - (more ? 70 : 30);
+  const rowH = Math.min(story ? (shown.length <= 2 ? 300 : 230) : (shown.length <= 2 ? 240 : 190), (bottom - y) / shown.length);
+  y += Math.max(0, (bottom - y - rowH * shown.length) / 2.4); // a short day sits in the middle, not at the top
+  const pw = (rowH - 26) / 1.48, timeW = story ? 170 : 150;
+  if (L.panel) L.panel(ctx, M - 16, y - 12, W - 2 * M + 32, rowH * shown.length + 14);
+  shown.forEach((x, i) => {
+    const ry = y + i * rowH;
+    ctx.fillStyle = L.accent; ctx.font = L.head(Math.min(44, rowH * 0.22));
+    const t = timeLabel(x.s.start).replace(/\s?(AM|PM)$/, ""), ap = timeLabel(x.s.start).match(/(AM|PM)$/)?.[1] ?? "";
+    ctx.fillText(t, M, ry + rowH * 0.36);
+    ctx.fillStyle = L.dim; ctx.font = `600 ${Math.min(24, rowH * 0.12)}px ${SANS}`; ctx.fillText(ap + (isAfterMidnight(x.s.start) ? " (late)" : ""), M, ry + rowH * 0.36 + 32);
+    cover(ctx, L, x.f, ims[i], M + timeW, ry + 6, pw, rowH - 26);
+    const tx = M + timeW + pw + 24, tw = W - M - tx;
+    ctx.fillStyle = L.text; ctx.font = L.head(Math.min(38, rowH * 0.18));
+    wrap(ctx, x.f.t, tw, 2).forEach((l, j) => ctx.fillText(l, tx, ry + rowH * 0.3 + j * Math.min(44, rowH * 0.2)));
+    const v = VENUES[x.s.venue];
+    ctx.fillStyle = L.dim; ctx.font = `400 ${Math.min(26, rowH * 0.12)}px ${SANS}`;
+    ctx.fillText(wrap(ctx, `${x.s.venue}${v?.area ? `, ${v.area}` : ""}`, tw, 1)[0] ?? "", tx, ry + rowH * 0.74);
+    if (i < shown.length - 1 && !L.panel) { ctx.strokeStyle = L.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(M, ry + rowH - 10); ctx.lineTo(W - M, ry + rowH - 10); ctx.stroke(); }
+  });
+  if (more) { ctx.fillStyle = L.dim; ctx.font = `500 ${story ? 28 : 24}px ${SANS}`; ctx.textAlign = "center"; ctx.fillText(`and ${more} more`, W / 2, footTop - 34); ctx.textAlign = "left"; }
 }
