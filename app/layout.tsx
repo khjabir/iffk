@@ -11,6 +11,7 @@ import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, KEYWORDS } from "@/l
 import { ScheduleChangeNotice } from "@/components/moved";
 import { Updater } from "@/components/updater";
 import { RailMemory } from "@/components/railmemory";
+import { NetStatus } from "@/components/netstatus";
 
 const verification: Metadata["verification"] = {
   ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="app">{children}</div>
         <TabBar />
         <Toaster />
+        <NetStatus />
         <SWRegister />
         <CloudSync />
         <PageTrack />

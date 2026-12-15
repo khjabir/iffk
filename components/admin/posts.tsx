@@ -120,6 +120,7 @@ export function PostsTab({ stats }: { stats: Stats }) {
           }
           const s = BY_ID[c.id], f = s && BY.get(s.slug);
           if (!f) return [];
+          if (c.added) return [{ at: s.start, row: { f, tag: `${when(s.start)}  ·  ${s.venue}`, line: "New screening" } }];
           const from = festDay(c.was.start) !== festDay(s.start) ? `${dayLabel(festDay(c.was.start))}, ${when(c.was.start)}` : c.was.venue !== s.venue ? `${c.was.venue}, ${when(c.was.start)}` : when(c.was.start);
           return [{ at: s.start, row: { f, tag: `${when(s.start)}  ·  ${s.venue}`, line: `Moved from ${from}` } }];
         });

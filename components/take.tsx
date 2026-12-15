@@ -301,7 +301,7 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
     toast(err ?? "Review deleted. Your rating and words are still saved privately on this device.");
   };
   return (
-    <article className={`areview mine${status ? " held" : ""}`} aria-label="Your review">
+    <article id={mine?.id ? `review-${mine.id}` : undefined} className={`areview mine${status ? " held" : ""}`} aria-label="Your review">
       <header>
         <Avatar name={name || "You"} seed={me?.photo?.rid ?? (name || "you")} src={mine && mine.verified !== false ? photoSrc(me?.photo?.rid, me?.photo?.v) : undefined} />
         <span className="rvwho">

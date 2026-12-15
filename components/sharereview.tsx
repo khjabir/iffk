@@ -26,7 +26,7 @@ const SANS = '"Familjen Grotesk Variable", "Familjen Grotesk", system-ui, sans-s
 const MAX_QUOTE = 700;
 
 /** Someone else's public review, as the film page has it */
-export type SharedReview = { name: string; stars: number; body: string; verified?: boolean; rid?: string; av?: string };
+export type SharedReview = { id?: string; name: string; stars: number; body: string; verified?: boolean; rid?: string; av?: string };
 
 /* ---------- choosing the line ---------- */
 
@@ -203,9 +203,13 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
   if (!f) return null;
   const fileName = `iffk-review-${slug}-${format}.jpg`;
   const blob = () => new Promise<Blob | null>((ok) => canvas.current ? canvas.current.toBlob(ok, "image/jpeg", JPEG_Q) : ok(null));
-  const caption = own
-    ? `My review of ${f.t} at IFFK 2026${stars ? `: ${fmtStars(stars)}/5` : ""}. Plan your festival at https://iffk.app`
-    : `${name}'s review of ${f.t} at IFFK 2026${stars ? `: ${fmtStars(stars)}/5` : ""}. Plan your festival at https://iffk.app`;
+  // the link goes to the review itself on the film page; a review that was never posted links to the film
+  const rid = review ? review.id : mine?.id;
+  const link = `https://iffk.app/film/${slug}/${rid ? `#review-${rid}` : ""}`;
+  const rating = stars ? ` (${fmtStars(stars)}/5)` : "";
+  const caption = rid
+    ? `${own ? "My" : `${name}’s`} review of ${f.t} at IFFK 2026${rating}. Read the full review: ${link}`
+    : `My take on ${f.t} at IFFK 2026${rating}. See the film: ${link}`;
 
   const download = async () => {
     const b = await blob();
@@ -231,9 +235,9 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
       toast("Image saved. Post it from your gallery to Instagram, Facebook or anywhere else.");
     }
   };
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(text); toast("Review copied"); }
-    catch { toast("Couldn’t copy. Press and hold the text to copy it."); }
+  const copy = async (what: string, done: string) => {
+    try { await navigator.clipboard.writeText(what); toast(done); }
+    catch { toast("Couldn’t copy. Try again."); }
   };
   const chip = (label: string, value: string, key: string | number) => (
     <button key={key} className={`chip press${value === line ? " on" : ""}`} onClick={() => setLine(value)}>{label.length > 46 ? label.slice(0, 44).trimEnd() + "…" : label}</button>
@@ -278,7 +282,8 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
         <button className="btn primary block press" onClick={share} disabled={!ready}>Share</button>
         <div className="sharecard-more">
           <button className="btn quiet press" onClick={download} disabled={!ready}>Save image</button>
-          {own && text && <button className="btn quiet press" onClick={copy}>Copy review text</button>}
+          <button className="btn quiet press" onClick={() => copy(link, "Link copied")}>Copy link</button>
+          {own && text && <button className="btn quiet press" onClick={() => copy(text, "Review copied")}>Copy text</button>}
         </div>
       </div>
     </Sheet>

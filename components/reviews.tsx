@@ -51,6 +51,9 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   const [reported, setReported] = useState<Set<string>>(new Set());
   const [liked, setLiked] = useState<Record<string, 1>>({});
   const [sharing, setSharing] = useState<Review | null>(null);
+  // a shared link to one review (…/film/x/#review-123): that review comes first, and the page goes to it once loaded
+  const [target, setTarget] = useState<string | null>(null);
+  useEffect(() => { const m = location.hash.match(/^#review-(\w+)$/); if (m) setTarget(m[1]); }, []);
   const [likeN, setLikeN] = useState<Record<string, number>>({}); // counts just returned by the server
   useEffect(() => { setLiked(readLikes()); setLikeN(readCounts()); }, []);
   const like = async (r: Review) => {
@@ -78,6 +81,17 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
     try { setData(await (await fetch(`/api/reviews/?slug=${encodeURIComponent(slug)}`)).json()); } catch { setData({ enabled: false }); }
   }, [slug]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if (!target || !data) return;
+    const t = setTimeout(() => {
+      const el = document.getElementById(`review-${target}`);
+      if (!el) return;
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 2600);
+    }, 150);
+    return () => clearTimeout(t);
+  }, [target, data]);
 
   if (data === undefined) return null;
   if (!data?.enabled) {
@@ -92,7 +106,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
   // your own review is shown in the Your take card, so it isn't repeated in the list
   // reviews from reviewers you trust come first (sorted here, on the phone: no extra work for the server)
   const isTrusted = (r: Review) => !!r.rid && !!trust?.[r.rid] && !trust[r.rid].off;
-  const reviews = (data.reviews ?? []).filter((r) => !(mine?.id && r.id === mine.id)).sort((a, b) => Number(isTrusted(b)) - Number(isTrusted(a)) || (b.likes ?? 0) - (a.likes ?? 0));
+  const reviews = (data.reviews ?? []).filter((r) => !(mine?.id && r.id === mine.id)).sort((a, b) => Number(b.id === target) - Number(a.id === target) || Number(isTrusted(b)) - Number(isTrusted(a)) || (b.likes ?? 0) - (a.likes ?? 0));
   const shown = showAll ? reviews : reviews.slice(0, 5);
   const max = Math.max(1, ...a.dist);
 
@@ -141,7 +155,7 @@ export function AudienceReviews({ slug, title }: { slug: string; title: string }
       <YourTake slug={slug} title={title} />
 
       {shown.map((r) => (
-        <article key={r.id} className="areview">
+        <article key={r.id} id={`review-${r.id}`} className="areview">
           <header>
             <Avatar name={r.name} seed={r.rid ?? r.name} src={photoSrc(r.rid, r.av)} />
             <span className="rvwho">

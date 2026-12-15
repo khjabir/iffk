@@ -1,10 +1,16 @@
 // IFFK 2026 planner service worker: app shell offline, pages network-first, images stale-while-revalidate.
-const VERSION = "v5";
+// On a crawling connection a page already on the phone is shown after a few seconds instead of waiting on the network.
+const VERSION = "v6";
 const SHELL = "iffk-shell-" + VERSION;
 const PAGES = "iffk-pages-v1";
 const IMG = "iffk-img-v1";
 const STATIC = "iffk-static-" + VERSION;
-const CORE = ["/", "/search-extra.json", "/taste/", "/browse/", "/search/", "/list/", "/schedule/", "/films/", "/manifest.webmanifest", "/icons/icon-192.png"];
+const OFFLINE = "iffk-offline-v1"; // scripts saved by "Save for offline" in Profile
+const CORE = ["/", "/search-extra.json", "/taste/", "/browse/", "/search/", "/list/", "/schedule/", "/films/", "/profile/", "/manifest.webmanifest", "/icons/icon-192.png"];
+const PATIENCE = 4000; // how long to wait on the network before using the copy on the phone
+
+/** The network's answer, or null after `ms` (the fetch carries on and still updates the cache). */
+const within = (p, ms) => Promise.race([p.catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -13,7 +19,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => ![SHELL, PAGES, IMG, STATIC].includes(k)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => ![SHELL, PAGES, IMG, STATIC, OFFLINE].includes(k)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -30,17 +36,27 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin === location.origin && (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin"))) return; // live data, never cached
 
-  // pages: network first, fall back to anything cached for that path
+  // pages: network first; if the network is crawling and the page is on the phone, show that copy after a few seconds
   if (req.mode === "navigate") {
     e.respondWith((async () => {
       const path = url.pathname.endsWith("/") ? url.pathname : url.pathname + "/";
-      try {
-        const res = await fetch(req);
-        if (res.ok) (await caches.open(PAGES)).put(path, res.clone());
-        return res;
-      } catch {
-        return (await caches.match(path)) || (await caches.match(url.pathname)) || (await caches.match("/films/")) || (await caches.match("/"));
-      }
+      const kept = (await caches.match(path)) || (await caches.match(url.pathname));
+      const net = fetch(req).then(async (res) => { if (res.ok) await (await caches.open(PAGES)).put(path, res.clone()); return res; });
+      e.waitUntil(net.catch(() => {}));
+      const res = kept ? await within(net, PATIENCE) : await net.catch(() => null);
+      return res || kept || (await caches.match("/films/")) || (await caches.match("/")) || Response.error();
+    })());
+    return;
+  }
+
+  // in-app page changes (Next.js RSC data): if it is crawling and the page itself is saved, give up after a few
+  // seconds, so the app loads the saved page instead of sitting on a frozen screen
+  if (url.origin === location.origin && (url.searchParams.has("_rsc") || req.headers.get("RSC") === "1") && !req.headers.get("Next-Router-Prefetch")) {
+    e.respondWith((async () => {
+      const path = url.pathname.endsWith("/") ? url.pathname : url.pathname + "/";
+      const net = fetch(req);
+      if (!(await caches.match(path))) return net;
+      return (await within(net, PATIENCE)) || Response.error();
     })());
     return;
   }
