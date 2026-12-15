@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { FILMS, SCHEDULED_SLUGS } from "@/lib/data";
-import { toast } from "./ui";
+import { getState } from "@/lib/store";
+import { ARM_EVENT, toast } from "./ui";
 import { track } from "@/lib/track";
 
 /**
@@ -22,6 +23,9 @@ type Phase = "idle" | "busy" | "slow" | "stuck" | "offline";
 function Progress() {
   const path = usePathname() || "/";
   const params = useSearchParams();
+  const router = useRouter();
+  const routerRef = useRef(router);
+  routerRef.current = router;
   const here = path + (params?.toString() ? `?${params}` : "");
   const shown = useRef(here); // the page on screen
   const target = useRef<string | null>(null);
@@ -64,21 +68,37 @@ function Progress() {
       if (u.origin !== location.origin || u.pathname.startsWith("/api/")) return;
       start(norm(u));
     };
+    // a finger on a link: start fetching that page now (a tap takes 100–300 ms to become a click), once per page
+    const fetched = new Set<string>();
+    const onDown = (e: PointerEvent) => {
+      if (e.button > 0) return;
+      const a = (e.target as Element)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank") return;
+      const u = new URL(a.href, location.href);
+      if (u.origin !== location.origin || u.pathname.startsWith("/api/") || u.pathname.startsWith("/admin")) return;
+      const film = u.pathname.match(/^\/film\/([^/]+)\/?$/)?.[1];
+      if (film) window.dispatchEvent(new CustomEvent(ARM_EVENT, { detail: { slug: film, el: a } }));
+      const to = norm(u);
+      if (fetched.has(to) || to === norm(new URL(shown.current, location.origin))) return;
+      fetched.add(to);
+      try { routerRef.current.prefetch(to); } catch {}
+    };
     const onPop = () => setTimeout(() => { const to = norm(new URL(location.href)); if (to !== norm(new URL(shown.current, location.origin))) start(to); }, 0);
     const off = () => toast("You’re offline. Your lists and plan still work.");
     const on = () => { toast("Back online"); setPhase((p) => (p === "offline" ? "idle" : p)); };
     document.addEventListener("click", onClick, true);
+    document.addEventListener("pointerdown", onDown, { capture: true, passive: true });
     window.addEventListener("popstate", onPop);
     window.addEventListener("offline", off);
     window.addEventListener("online", on);
-    return () => { document.removeEventListener("click", onClick, true); window.removeEventListener("popstate", onPop); window.removeEventListener("offline", off); window.removeEventListener("online", on); clear(); };
+    return () => { document.removeEventListener("click", onClick, true); document.removeEventListener("pointerdown", onDown, true); window.removeEventListener("popstate", onPop); window.removeEventListener("offline", off); window.removeEventListener("online", on); clear(); };
   }, []);
 
   const dismiss = () => { clear(); setPhase("idle"); };
   const retry = () => { if (target.current) { track("net", null, "retry"); location.assign(target.current); } };
   const tip = saved
     ? <p>You saved the festival for offline, so films and the schedule open from your phone even when the network can’t.</p>
-    : <p>Tip: on good Wi‑Fi, tap <Link href="/profile/#offline" onClick={dismiss}>Save for offline</Link> in Profile. The schedule, every film and its poster then open straight from your phone, with or without signal.</p>;
+    : <p>Tip: on good Wi‑Fi, tap <Link href="/profile/#offline" onClick={dismiss}>Save for offline</Link> in Profile or on the Schedule page. The schedule, every film and its poster then open straight from your phone, with or without signal.</p>;
 
   return (
     <>
@@ -102,17 +122,25 @@ function Progress() {
 }
 
 export function NetStatus() {
-  return <Suspense fallback={null}><Progress /></Suspense>;
+  return <><Suspense fallback={null}><Progress /></Suspense><AutoSave /></>;
 }
 
 /* ---------- save for offline ---------- */
 
 const PAGES = "iffk-pages-v1", IMG = "iffk-img-v1", OFFLINE = "iffk-offline-v1";
-const CORE = ["/", "/films/", "/schedule/", "/search/", "/browse/", "/list/", "/taste/", "/trending/", "/gems/", "/profile/"];
+const CORE = ["/", "/films/", "/schedule/", "/search/", "/browse/", "/list/", "/taste/", "/trending/", "/gems/", "/profile/", "/taste.json", "/search-extra.json"];
+const AUTO_KEY = "iffk26.offlineAuto";
+const SAVED_EVENT = "iffk:offline-saved";
 
-/** Fetches every page of the festival and the small posters into the phone's cache, a few at a time. */
-async function saveAll(onStep: (done: number, total: number) => void) {
-  const films = FILMS.filter((f) => SCHEDULED_SLUGS.size === 0 || SCHEDULED_SLUGS.has(f.s));
+/**
+ * Fetches pages and small posters into the phone's cache, four at a time, plus the scripts the pages need.
+ * "all": every scheduled film (Save for offline). "mine": just the films on your list (the quiet automatic save).
+ */
+async function saveForOffline(scope: "all" | "mine", onStep: (done: number, total: number) => void) {
+  const list = getState().list;
+  const films = scope === "mine"
+    ? FILMS.filter((f) => list[f.s] && list[f.s].pick !== "skip")
+    : FILMS.filter((f) => SCHEDULED_SLUGS.size === 0 || SCHEDULED_SLUGS.has(f.s));
   const pages = [...CORE, ...films.map((f) => `/film/${f.s}/`)];
   const posters = films.map((f) => f.p).filter((p): p is string => !!p && p.startsWith("/"));
   const [pc, ic, oc] = await Promise.all([caches.open(PAGES), caches.open(IMG), caches.open(OFFLINE)]);
@@ -121,56 +149,101 @@ async function saveAll(onStep: (done: number, total: number) => void) {
     ...pages.map((u, i) => async () => {
       const r = await fetch(u, { credentials: "same-origin" });
       if (!r.ok) return;
-      // the scripts and styles a page needs to come alive: same for every film, so read them from the first few
-      if (i < CORE.length + 1) { const html = await r.clone().text(); for (const m of html.matchAll(/["'](\/_next\/static\/[^"'?#\s]+)/g)) assets.add(m[1]); }
+      // the scripts and styles a page needs to come alive: the same for every film, so read them from the first few
+      if (u.endsWith("/") && i < CORE.length + 1) { const html = await r.clone().text(); for (const m of html.matchAll(/["'](\/_next\/static\/[^"'?#\s]+)/g)) assets.add(m[1]); }
       await pc.put(u, r);
     }),
     ...posters.map((u) => async () => { if (await ic.match(u)) return; const r = await fetch(u); if (r.ok) await ic.put(u, r); }),
   ];
   const total = jobs.length;
   let done = 0, failed = 0;
-  const run = async (list: (() => Promise<void>)[]) => {
+  const run = async (list: (() => Promise<void>)[], lanes: number) => {
     const q = [...list];
-    await Promise.all(Array.from({ length: 4 }, async () => {
+    await Promise.all(Array.from({ length: lanes }, async () => {
       for (let job = q.shift(); job; job = q.shift()) {
         try { await job(); } catch { failed++; }
         onStep(++done, total + assets.size);
       }
     }));
   };
-  await run(jobs);
-  await run([...assets].map((u) => async () => { if (await caches.match(u)) return; const r = await fetch(u); if (r.ok) await oc.put(u, r); }));
+  const lanes = scope === "mine" ? 2 : 4; // the automatic save stays out of the way
+  await run(jobs, lanes);
+  await run([...assets].map((u) => async () => { if (await caches.match(u)) return; const r = await fetch(u); if (r.ok) await oc.put(u, r); }), lanes);
   if (failed > total / 10) throw new Error("Too many pages didn’t download. Try again on a better connection.");
-  const s: Saved = { at: Date.now(), films: films.length, build: process.env.NEXT_PUBLIC_BUILD };
-  localStorage.setItem(SAVED_KEY, JSON.stringify(s));
-  return s;
+  return films.length;
 }
 
-export function OfflineSave() {
+/** Save for offline, shared by Profile and the Schedule page: one saved copy, one state, in step across both. */
+export function useOfflineSave() {
   const [saved, setSaved] = useState<Saved | null>(null);
   const [prog, setProg] = useState<[number, number] | null>(null);
   const [can, setCan] = useState(true);
-  useEffect(() => { setSaved(readSaved()); setCan(typeof caches !== "undefined"); }, []);
-  const go = async () => {
+  useEffect(() => {
+    setSaved(readSaved()); setCan(typeof caches !== "undefined");
+    const on = () => setSaved(readSaved());
+    window.addEventListener(SAVED_EVENT, on);
+    return () => window.removeEventListener(SAVED_EVENT, on);
+  }, []);
+  const save = async (from: string) => {
     if (!navigator.onLine) return toast("You’re offline. Save when you have a connection.");
     setProg([0, 1]);
-    try { setSaved(await saveAll((d, t) => setProg([d, t]))); track("offline", null, "profile"); toast("Saved. The festival now opens without internet."); }
-    catch (e) { toast((e as Error).message || "Couldn’t save. Try again on a better connection."); }
+    try {
+      const films = await saveForOffline("all", (d, t) => setProg([d, t]));
+      const s: Saved = { at: Date.now(), films, build: process.env.NEXT_PUBLIC_BUILD };
+      localStorage.setItem(SAVED_KEY, JSON.stringify(s));
+      setSaved(s); window.dispatchEvent(new Event(SAVED_EVENT));
+      track("offline", null, from);
+      toast("Saved. The festival now opens without internet.");
+    } catch (e) { toast((e as Error).message || "Couldn’t save. Try again on a better connection."); }
     finally { setProg(null); }
   };
-  if (!can) return null;
-  const stale = saved && saved.build && saved.build !== process.env.NEXT_PUBLIC_BUILD;
-  const when = saved && new Date(saved.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).replace(/\b(am|pm)\b/, (m) => m.toUpperCase());
+  const stale = !!saved?.build && saved.build !== process.env.NEXT_PUBLIC_BUILD;
+  const when = saved ? new Date(saved.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).replace(/\b(am|pm)\b/, (m) => m.toUpperCase()) : null;
+  const pct = prog ? Math.round((prog[0] / Math.max(1, prog[1])) * 100) : null;
+  return { saved, stale, when, pct, busy: !!prog, can, save };
+}
+
+/**
+ * The quiet save: on an installed app, on Wi‑Fi, a while after it opens, the pages of the films on your list are
+ * kept on the phone. At most every 6 hours, and again after an update. Phones that can't tell Wi‑Fi from mobile
+ * data (iPhones) are left alone: they have the Save for offline button.
+ */
+function AutoSave() {
+  useEffect(() => {
+    const t = setTimeout(async () => {
+      try {
+        if (typeof caches === "undefined" || !navigator.onLine) return;
+        const standalone = matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone;
+        const c = (navigator as { connection?: { type?: string; saveData?: boolean } }).connection;
+        if (!standalone || !c || c.saveData || (c.type !== "wifi" && c.type !== "ethernet")) return;
+        if (!Object.keys(getState().list).length) return;
+        const last = JSON.parse(localStorage.getItem(AUTO_KEY) || "null") as { at: number; build?: string } | null;
+        if (last && Date.now() - last.at < 6 * 3600_000) return;
+        const full = readSaved();
+        if (full && full.build === process.env.NEXT_PUBLIC_BUILD && last?.build === process.env.NEXT_PUBLIC_BUILD) return;
+        const n = await saveForOffline("mine", () => {});
+        localStorage.setItem(AUTO_KEY, JSON.stringify({ at: Date.now(), build: process.env.NEXT_PUBLIC_BUILD, films: n }));
+        track("offline", null, "auto", n);
+      } catch {}
+    }, 20_000);
+    return () => clearTimeout(t);
+  }, []);
+  return null;
+}
+
+export function OfflineSave() {
+  const o = useOfflineSave();
+  if (!o.can) return null;
   return (
     <>
       <h2 className="group-title" id="offline">Offline</h2>
       <div className="group">
-        <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={go} disabled={!!prog}>
+        <button className="cell press" style={{ width: "100%", textAlign: "left" }} onClick={() => o.save("profile")} disabled={o.busy}>
           <div className="main">
-            <b>{prog ? `Saving… ${Math.round((prog[0] / Math.max(1, prog[1])) * 100)}%` : saved ? (stale ? "Update the saved copy" : "Saved for offline") : "Save for offline"}</b>
+            <b>{o.busy ? `Saving… ${o.pct}%` : o.saved ? (o.stale ? "Update the saved copy" : "Saved for offline") : "Save for offline"}</b>
             <small>
-              {prog ? "Keep this screen open. It takes a minute on good Wi‑Fi."
-                : saved ? `${saved.films} films, the schedule and posters, saved ${when}.${stale ? " The app has changed since: update to get the latest schedule." : " Tap to refresh it."}`
+              {o.busy ? "Keep this screen open. It takes a minute on good Wi‑Fi."
+                : o.saved ? `${o.saved.films} films, the schedule and posters, saved ${o.when}.${o.stale ? " The app has changed since: update to get the latest schedule." : " Tap to refresh it."}`
                 : "Keeps the schedule, every film and its poster on this phone (about 10 MB), so they open in a crowd or with no signal. Best done on Wi‑Fi."}
             </small>
           </div>

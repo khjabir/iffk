@@ -194,7 +194,7 @@ export default async function FilmPage({ params }: { params: Promise<{ slug: str
           )}
         </div>
         <div className="head">
-          <Poster f={{ p: f.poster, p2: f.posterLarge, t: f.title, s: f.slug, pc: f.posterColor }} width={112} priority />
+          <Poster f={{ p: f.poster, p2: f.posterLarge, t: f.title, s: f.slug, pc: f.posterColor }} width={112} priority hero />
           <div style={{ paddingBottom: 4 }}>
             {idx.ev && <span className="evbadge">{EVENT_LABEL[idx.ev]} of IFFK 2026</span>}
             {idx.wp && <span className="evbadge wp">World premiere at IFFK 2026</span>}

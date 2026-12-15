@@ -1261,3 +1261,8 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .nowthumbs > * + * { margin-left: -14px; }
 .nowthumbs > * { box-shadow: 0 2px 8px rgba(0,0,0,.4); border-radius: 4px; }
 .nowcard.soon > svg, .nowcard.recap > svg { color: var(--kasavu-faint); }
+
+/* a tapped poster grows into the film page's poster (components/ui.tsx Poster, React <ViewTransition>) */
+::view-transition-group(.morph) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-image-pair(.morph) { isolation: isolate; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

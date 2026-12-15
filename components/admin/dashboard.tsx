@@ -454,7 +454,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
               </Panel>
               <Panel title="App features" note={`Offline, install, planning, the Home cards and the festival recap, ${periodName}.`}>
                 <BarList rows={[
-                  ...x.offlineSaves.map((r) => ({ label: `Saved for offline (${r.label === "profile" ? "Profile" : r.label === "schedule" ? "Schedule page" : "earlier version"})`, v: r.people, extra: n1(r.n, "save", "saves") })),
+                  ...x.offlineSaves.map((r) => ({ label: r.label === "auto" ? "Saved their list for offline automatically (installed app, Wi‑Fi)" : `Saved for offline (${r.label === "profile" ? "Profile" : r.label === "schedule" ? "Schedule page" : "earlier version"})`, v: r.people, extra: n1(r.n, "save", "saves") })),
                   ...x.installs.map((r) => ({ label: `Install: ${r.label}`, v: r.people, extra: n1(r.n, "time", "times") })),
                   { label: "Picked screenings to attend", v: x.plans.planners ?? 0, extra: "people" },
                   { label: "Marked a seat as reserved", v: x.plans.reservers ?? 0, extra: n1(x.plans.reserved ?? 0, "reservation", "reservations") },

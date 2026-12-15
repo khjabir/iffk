@@ -16,6 +16,7 @@ import { tier, useMatcher } from "@/components/match";
 import { fmtStars } from "@/lib/stars";
 import type { Screening } from "@/lib/types";
 import { MovedTag } from "@/components/moved";
+import { useOfflineSave } from "@/components/netstatus";
 
 const TAB_KEY = "iffk26.schedTab";
 /** A screening of a film on your list (or one you're going to). */
@@ -42,37 +43,20 @@ const TOP_SHARE = 0.3;
 const hourIST = (iso: string) => Number(new Date(iso).toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }));
 
 function OfflineCard() {
-  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
-  const [prog, setProg] = useState(0);
+  const o = useOfflineSave(); // the same saved copy as Save for offline in Profile
   const inst = useInstall(); // Chrome's install prompt is caught when the app starts (lib/install)
   const standalone = !!inst?.standalone;
-  const saveAll = async () => {
-    setState("busy");
-    const urls = ["/", "/browse/", "/search/", "/list/", "/schedule/", "/films/", "/taste/", "/taste.json", "/search-extra.json", ...FILMS.map((f) => `/film/${f.s}/`)];
-    const cache = await caches.open("iffk-pages-v1");
-    let n = 0;
-    for (let i = 0; i < urls.length; i += 6) {
-      await Promise.all(urls.slice(i, i + 6).map(async (u) => { try { const r = await fetch(u); if (r.ok) await cache.put(u, r); } catch {} }));
-      n = Math.min(urls.length, i + 6);
-      setProg(Math.round((n / urls.length) * 100));
-    }
-    const imgs = await caches.open("iffk-img-v1");
-    const posters = FILMS.map((f) => f.p).filter(Boolean) as string[];
-    for (let i = 0; i < posters.length; i += 8) {
-      await Promise.all(posters.slice(i, i + 8).map(async (u) => { try { if (!(await imgs.match(u))) { const r = await fetch(u, u.startsWith("/") ? {} : { mode: "no-cors" }); await imgs.put(u, r); } } catch {} }));
-    }
-    setState("done");
-    track("offline", null, "schedule");
-    toast("Programme saved for offline use");
-  };
   return (
     <>
       <div className="notice">
         <h2>Use it without signal</h2>
-        <p>Theatre halls often have no network. Save every film page and poster to this phone now.</p>
+        <p>Theatre halls often have no network. Save every film page, the schedule and the posters to this phone now.</p>
         <div style={{ marginTop: 12 }}>
-          {state === "done" ? <p style={{ color: "var(--leaf)", fontWeight: 600 }}>Saved. The whole programme works offline.</p> :
-            <button className="btn primary press" disabled={state === "busy"} onClick={saveAll}>{state === "busy" ? `Saving… ${prog}%` : "Save programme offline"}</button>}
+          {o.saved && !o.stale && !o.busy ? (
+            <p style={{ color: "var(--leaf)", fontWeight: 600 }}>Saved {o.when}. The whole programme works offline. <button className="linkbtn press" onClick={() => o.save("schedule")}>Refresh</button></p>
+          ) : (
+            <button className="btn primary press" disabled={o.busy} onClick={() => o.save("schedule")}>{o.busy ? `Saving… ${o.pct}%` : o.stale ? "Update the saved copy" : "Save for offline"}</button>
+          )}
         </div>
       </div>
       {!standalone && (

@@ -3,7 +3,7 @@ import { EVENT_LABEL, sectionCode } from "@/lib/sections";
 import { DelegateFact } from "./delegate";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { ViewTransition, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { I, PickIcon } from "./icons";
 import { actions, useStore } from "@/lib/store";
@@ -117,13 +117,33 @@ export function TopBar({ title, back = true, right, always }: { title?: string; 
 }
 
 /* ---------------- poster ---------------- */
-export function Poster({ f, width, priority, noMark }: { f: Pick<IndexFilm, "p" | "t" | "s"> & { pc?: string | null; p2?: string | null; sec?: string; ev?: IndexFilm["ev"]; wp?: boolean }; width?: number; priority?: boolean; /** hide the Must see / Maybe badge where the row already says it */ noMark?: boolean }) {
+/** Sent when a finger lands on a link to a film (components/netstatus.tsx): that link's poster gets ready to morph. */
+export const ARM_EVENT = "iffk:arm";
+
+export function Poster({ f, width, priority, noMark, hero }: { f: Pick<IndexFilm, "p" | "t" | "s"> & { pc?: string | null; p2?: string | null; sec?: string; ev?: IndexFilm["ev"]; wp?: boolean }; width?: number; priority?: boolean; /** hide the Must see / Maybe badge where the row already says it */ noMark?: boolean;
+  /** the film page's own poster: the tapped poster grows into it */ hero?: boolean }) {
   const code = sectionCode(f.sec);
   const [broken, setBroken] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [near, setNear] = useState(!!priority);
   const box = useRef<HTMLDivElement>(null);
   const pick = useStore((s) => s.list[f.s]?.pick);
+  // the poster of the link you touch carries a name for a moment, so it can grow into the film page's poster.
+  // Only that one poster: the same film can be on screen twice, and two of a name would spoil the transition.
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (hero) return;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ slug: string; el: Element }>).detail;
+      if (d.slug !== f.s || !box.current) return;
+      const zone = d.el.closest(".tile, .row, .slot, .nowcard, .likes-item, .myreview, li") ?? d.el;
+      if (!zone.contains(box.current)) return;
+      setArmed(true); clearTimeout(t); t = setTimeout(() => setArmed(false), 2500);
+    };
+    window.addEventListener(ARM_EVENT, on);
+    return () => { window.removeEventListener(ARM_EVENT, on); clearTimeout(t); };
+  }, [f.s, hero]);
   useEffect(() => {
     if (near || !box.current) return;
     if (!("IntersectionObserver" in window)) { setNear(true); return; }
@@ -133,6 +153,7 @@ export function Poster({ f, width, priority, noMark }: { f: Pick<IndexFilm, "p" 
     return () => io.disconnect();
   }, [near]);
   return (
+    <ViewTransition name={hero || armed ? `poster-${f.s}` : undefined} share="morph" default="none">
     <div ref={box} className={`poster${pick === "skip" ? " skipped" : ""}`} style={{ ...(width ? { width } : {}), ...(f.pc ? { background: f.pc } : {}) }}>
       {f.p && !broken && near ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -147,6 +168,7 @@ export function Poster({ f, width, priority, noMark }: { f: Pick<IndexFilm, "p" 
       {f.wp && !f.ev && <span className={`evband wp${(width ?? 118) < 80 ? " small" : ""}`}>{(width ?? 118) < 80 ? "Premiere" : "World premiere"}</span>}
       {pick && !noMark && <span className={`mark ${pick}`} role="img" aria-label={pick === "must" ? "Must see" : pick === "maybe" ? "Maybe" : pick === "skip" ? "Not interested" : "Seen"}><PickIcon pick={pick} size={pick === "seen" ? 12 : 13} /></span>}
     </div>
+    </ViewTransition>
   );
 }
 
