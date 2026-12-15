@@ -2352,8 +2352,8 @@
    "start": "2026-12-15T14:15:00+05:30"
   },
   {
-   "id": "spring@1215-1500@kairali",
-   "slug": "spring",
+   "id": "if-i-go-will-they-miss-me@1215-1500@kairali",
+   "slug": "if-i-go-will-they-miss-me",
    "venue": "Kairali",
    "start": "2026-12-15T15:00:00+05:30"
   },
@@ -4238,6 +4238,18 @@
    },
    "at": "2026-12-15T07:14:00+05:30",
    "notice": "Head to Head will be screened at Sree at 03:00 PM on 15-12-2026 instead of No Good Men"
+  },
+  {
+   "id": "spring@1215-1500@kairali",
+   "cancelled": true,
+   "slug": "spring",
+   "instead": "if-i-go-will-they-miss-me",
+   "was": {
+    "venue": "Kairali",
+    "start": "2026-12-15T15:00:00+05:30"
+   },
+   "at": "2026-12-15T07:24:00+05:30",
+   "notice": "If I Go Will They Miss Me will be screened at Kairali at 03:00 PM on 15-12-2026 instead of Spring (Vesna)"
   }
  ]
 }
