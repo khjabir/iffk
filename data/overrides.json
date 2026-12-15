@@ -56,7 +56,11 @@
   },
   "NTIwMDcxOTguNzY=": {
     "title": "Special Friend",
-    "trailer": "LjwTfPKph_A"
+    "trailer": "LjwTfPKph_A",
+    "facts": {
+      "year": 2021
+    },
+    "note": "Year from the official IFFK schedule PDF (12 Dec 2026); no other source had one."
   },
   "NDM2MDE5OTQuOTI=": {
     "title": "Be Gone",
@@ -128,11 +132,19 @@
   },
   "MTA2MTE1Njk4LjQ4": {
     "title": "Sidney Lumet's Birthday",
-    "trailer": "J37gFyqB8e8"
+    "trailer": "J37gFyqB8e8",
+    "facts": {
+      "year": 2025
+    },
+    "note": "Year from the official IFFK schedule PDF (12 Dec 2026); no other source had one."
   },
   "OTgyMzU4MTkuODg=": {
     "title": "Sukho Island",
-    "trailer": "j2r7IGzwoUg"
+    "trailer": "j2r7IGzwoUg",
+    "facts": {
+      "year": 2026
+    },
+    "note": "Year from the official IFFK schedule PDF (12 Dec 2026); no other source had one."
   },
   "ODc3MjkzMTUuMDg=": {
     "title": "The Bovine with the Curved Horns",
@@ -190,5 +202,40 @@
     "title": "Moscas",
     "imdb": "",
     "note": "IMDb's 'Moscas' (tt43634525) is a different film. Fernando Eimbcke's Moscas (Flies, 2026) is on IMDb, but its id wasn't confirmed; add it here when known."
+  },
+  "MjY3OTE1ODcuMjQ=": {
+    "title": "Gabbeh",
+    "facts": {
+      "year": 1996
+    },
+    "note": "IFFK's website lists 2026; the film is Mohsen Makhmalbaf's 1996 Gabbeh (the festival's own PDF says 1996)."
+  },
+  "Mjc4NDIyMzcuNzI=": {
+    "title": "The President",
+    "facts": {
+      "year": 2014
+    },
+    "note": "IFFK's website lists 2004; Mohsen Makhmalbaf's The President is from 2014 (the festival's own PDF says 2014)."
+  },
+  "MTM4Njg1ODYzLjM2": {
+    "title": "Language of the Wind",
+    "facts": {
+      "year": 2026
+    },
+    "note": "Year from the official IFFK schedule PDF (12 Dec 2026); no other source had one."
+  },
+  "OTUwODM4NjguNDQ=": {
+    "title": "Moths",
+    "facts": {
+      "year": 2025
+    },
+    "note": "Year from the official IFFK schedule PDF (12 Dec 2026); no other source had one."
+  },
+  "OTU2MDkxOTMuNjg=": {
+    "title": "My North",
+    "facts": {
+      "year": 2025
+    },
+    "note": "Year from the official IFFK schedule PDF (12 Dec 2026); no other source had one."
   }
 }
