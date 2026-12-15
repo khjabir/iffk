@@ -43,7 +43,9 @@ function Progress() {
     return p + (q ? `?${q}` : "");
   };
   const start = (to: string) => {
-    if (to === norm(new URL(shown.current, location.origin))) return;
+    // only moves to another page: a tap on the tab you're already on (it scrolls to the top, the address keeps its
+    // "?day=…") or a change of filter on the same page doesn't load anything, and would leave the bar waiting
+    if (to.split("?")[0] === norm(new URL(shown.current, location.origin)).split("?")[0]) return;
     clear(); target.current = to; startedAt.current = Date.now();
     setSaved(readSaved());
     const film = to.match(/^\/film\/([^/]+)\//)?.[1] ?? null;
