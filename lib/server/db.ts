@@ -108,6 +108,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS review_likes (review bigint NOT NULL, liker text NOT NULL, ts timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (review, liker))`,
   `ALTER TABLE reviews ADD COLUMN IF NOT EXISTS likes int NOT NULL DEFAULT 0`,
   // profile photos of signed-in reviewers: one small image each (a few KB, compressed on the phone), served through the CDN
+  // the organisers' reply to a feedback message, shown to the sender in the app (under the heart); seen = when they opened it
+  `ALTER TABLE feedback ADD COLUMN IF NOT EXISTS reply text`,
+  `ALTER TABLE feedback ADD COLUMN IF NOT EXISTS reply_at timestamptz`,
+  `ALTER TABLE feedback ADD COLUMN IF NOT EXISTS reply_seen timestamptz`,
+  `CREATE INDEX IF NOT EXISTS feedback_device ON feedback (device) WHERE reply IS NOT NULL`,
+  `CREATE INDEX IF NOT EXISTS feedback_author ON feedback (author) WHERE reply IS NOT NULL`,
   `CREATE TABLE IF NOT EXISTS avatars (author text PRIMARY KEY, img bytea NOT NULL, v text NOT NULL, updated timestamptz NOT NULL DEFAULT now())`,
 ];
 
@@ -115,7 +121,7 @@ const SCHEMA = [
 export const RID_SQL = (col = "author") =>
   `CASE WHEN ${col} LIKE 'g:%' THEN left(md5('rv|' || ${col} || (SELECT value FROM settings WHERE key = 'rid_salt')), 12) END`;
 /** Bump when SCHEMA changes: setup then runs once on the next cold start instead of on every one. */
-const SCHEMA_VERSION = "17";
+const SCHEMA_VERSION = "18";
 
 export async function db(): Promise<Q | null> {
   if (!dbEnabled()) return null;

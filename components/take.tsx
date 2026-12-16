@@ -15,6 +15,7 @@ import { StarPicker, Stars, rateFeedback } from "./rate";
 import { fmtStars } from "@/lib/stars";
 import { VerifiedTick } from "./verified";
 import { Avatar, photoSrc, when } from "./avatar";
+import { WatchedPicker } from "./watched";
 import dynamic from "next/dynamic";
 const ShareReviewSheet = dynamic(() => import("./sharereview").then((m) => m.ShareReviewSheet), { ssr: false });
 
@@ -166,6 +167,7 @@ export function TakeSheet({ slug, title, open, onClose }: { slug: string; title:
     <Sheet open={open} onClose={dismiss} title={stars || text || mine ? "Your take" : "How was it?"}>
       <div style={{ padding: "0 var(--pad)" }} className="reviewform">
         <p style={{ color: "var(--kasavu-dim)", marginBottom: 14 }}>{title}</p>
+        <WatchedPicker slug={slug} title={title} compact />
         <StarPicker value={e?.stars} onChange={(n) => actions.setStars(slug, n)} size={38} />
         <p className="note" style={{ marginTop: 8 }}>
           {learning ? "Your rating teaches your match scores: high ratings lift similar films, low ratings push them down." : "Ratings won’t affect match scores while “Learn from my list” is off in Your taste."}

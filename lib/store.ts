@@ -5,6 +5,7 @@ import type { Taste } from "./taste";
 import { mergeDocs, RID, type SyncDoc, type TrustEntry } from "./listsync";
 import { validStars } from "./stars";
 import { analyticsOff, backendEnabled, deviceId, track } from "./track";
+import { BY_ID as SCREENING_BY_ID } from "./schedule";
 
 /**
  * Personal data (picks, ratings, notes, chosen screenings) lives on this device in localStorage.
@@ -23,7 +24,9 @@ import { analyticsOff, backendEnabled, deviceId, track } from "./track";
  *   the whole list with the account's copy.
  */
 export type Pick = "must" | "maybe" | "seen" | "skip"; // skip = Not interested
-export type Entry = { pick: Pick; added: number; u?: number; stars?: number; note?: string; screening?: string; missed?: string; reserved?: string; id?: string; t?: string }; // u = last changed, for sync; missed / reserved = that screening
+export type Entry = { pick: Pick; added: number; u?: number; stars?: number; note?: string; screening?: string; missed?: string; reserved?: string; id?: string; t?: string;
+  /** where you saw it: an IFFK screening's id, or (elsewhere) "YYYY-MM-DD|HH:MM|place" for a showing outside the festival */
+  watched?: string; elsewhere?: string }; // u = last changed, for sync; missed / reserved = that screening
 export type MyReview = { id?: string; name: string; stars: number; body: string; ts: number; status?: string; edits?: number; verified?: boolean };
 type State = { v: 1; list: Record<string, Entry>; del?: Record<string, number>; recent: string[]; taste?: Taste; tasteU?: number; syncedAt?: number; trust?: Record<string, TrustEntry>; me?: { name?: string; canRename?: boolean; renamesLeft?: number; share?: boolean; pub?: boolean; account?: { email: string | null; name: string | null } | null; reviews?: Record<string, MyReview>; photo?: { rid: string; v: string } | null } };
 
@@ -51,6 +54,14 @@ const removed = (s: State, slug: string) => ({ ...(s.del ?? {}), [slug]: Date.no
 const unremoved = (s: State, slug: string) => { if (!s.del?.[slug]) return s.del; const d = { ...s.del }; delete d[slug]; return d; };
 
 const changed = (e: Entry) => Number(e.u ?? e.added ?? 0) || 0;
+
+/** The IFFK screening you were going to, once it has started and you didn't mark it missed: where you most likely saw the film. */
+export function plannedShow(e: Entry | undefined): string | undefined {
+  const s = e?.screening ? SCREENING_BY_ID[e.screening] : undefined;
+  return s && e!.missed !== e!.screening && Date.parse(s.start) <= Date.now() ? e!.screening : undefined;
+}
+/** Marking a film seen fills in where, from your plan, unless you already said. */
+const withWatched = (e: Entry): Entry => (e.pick === "seen" && !e.watched && !e.elsewhere && plannedShow(e) ? { ...e, watched: plannedShow(e) } : e);
 
 /**
  * Re-attach entries whose slug no longer exists; never drop anything.
@@ -149,14 +160,14 @@ export const actions = {
   setPick(slug: string, pick: Pick | null) {
     const list = { ...state.list };
     if (pick == null) { delete list[slug]; save({ ...state, list, del: removed(state, slug) }); }
-    else { list[slug] = touch(slug, { ...(list[slug] ?? { added: Date.now() }), pick }); save({ ...state, list, del: unremoved(state, slug) }); }
+    else { list[slug] = touch(slug, withWatched({ ...(list[slug] ?? { added: Date.now() }), pick })); save({ ...state, list, del: unremoved(state, slug) }); }
     track("pick", slug, pick ?? "none");
     if (typeof navigator !== "undefined" && "vibrate" in navigator) try { navigator.vibrate(8); } catch {}
   },
   /** 1–5 marks the film as seen with that rating; 0 clears the rating but keeps it as seen. */
   setStars(slug: string, stars: number) {
     const cur = state.list[slug] ?? { pick: "seen" as Pick, added: Date.now() };
-    const next: Entry = touch(slug, { ...cur, pick: "seen" });
+    const next: Entry = touch(slug, withWatched({ ...cur, pick: "seen" }));
     const v = validStars(stars); // quarter steps, 0.25 to 5
     if (v) next.stars = v;
     else delete next.stars;
@@ -170,7 +181,7 @@ export const actions = {
     if (!cur && !note.trim()) return;
     if (!cur || cur.pick !== "seen") track("pick", slug, "seen");
     const base: Entry = cur ?? { pick: "seen", added: Date.now() };
-    save({ ...state, list: { ...state.list, [slug]: touch(slug, { ...base, pick: "seen", note }) }, del: unremoved(state, slug) });
+    save({ ...state, list: { ...state.list, [slug]: touch(slug, withWatched({ ...base, pick: "seen", note })) }, del: unremoved(state, slug) });
   },
   /** Choosing a screening keeps the film's existing pick; a film not yet on the list is added as Must see. */
   setScreening(slug: string, screening: string | undefined) {
@@ -182,6 +193,20 @@ export const actions = {
     delete next.reserved;
     save({ ...state, list: { ...state.list, [slug]: touch(slug, next) }, del: unremoved(state, slug) });
     track("plan", slug, screening ?? "none");
+  },
+  /**
+   * Where you saw a film you've seen: an IFFK screening's id, somewhere else ("YYYY-MM-DD|HH:MM|place"), or null to clear.
+   * Marks the film seen if it wasn't.
+   */
+  setWatched(slug: string, where: { screening: string } | { elsewhere: string } | null) {
+    const cur = state.list[slug] ?? { pick: "seen" as Pick, added: Date.now() };
+    const next: Entry = { ...cur, pick: "seen" };
+    delete next.watched; delete next.elsewhere;
+    if (where && "screening" in where) next.watched = where.screening;
+    else if (where) next.elsewhere = where.elsewhere.slice(0, 300);
+    else next.watched = "-"; // cleared: don't fill it in from the plan again
+    save({ ...state, list: { ...state.list, [slug]: touch(slug, next) }, del: unremoved(state, slug) });
+    track("watched", slug, where ? ("screening" in where ? where.screening : "elsewhere") : "none");
   },
   /** You booked a seat for the screening you're going to (in the official IFFK app), or took that back. */
   setReserved(slug: string, reserved: boolean) {

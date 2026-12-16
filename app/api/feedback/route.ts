@@ -18,6 +18,7 @@ export async function POST(req: Request) {
   if (!q) return json({ error: "Feedback isn’t available right now." }, { status: 503 });
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ error: "Couldn’t read that." }, { status: 400 }); }
+  if (Array.isArray(b.seen)) return markSeen(q, req, b);
   const kind = String(b.kind ?? "");
   if (!(FEEDBACK_KINDS as readonly string[]).includes(kind)) return json({ error: "Pick what kind of feedback this is." }, { status: 400 });
   const body = String(b.body ?? "").replace(/\s+$/g, "").slice(0, 2000);
@@ -36,5 +37,36 @@ export async function POST(req: Request) {
   if (await overQuota(q, "feedback:all", 1, ALL_DAY)) return json({ error: "We’ve had a lot of feedback today. Please try again tomorrow." }, { status: 429 });
   const ua = (req.headers.get("user-agent") ?? "").slice(0, 200) || null;
   await q(`INSERT INTO feedback (kind, body, contact, device, author, ip_hash, ua) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [kind, body, contact, device, author, ip, ua]);
+  return json({ ok: true });
+}
+
+type Q = NonNullable<Awaited<ReturnType<typeof db>>>;
+/** The sender: this phone, and the Google account if signed in (feedback sent from another phone of theirs counts too). */
+async function sender(q: Q, req: Request, d: unknown) {
+  const account = await sessionAccount(q, req).catch(() => null);
+  return { device: validDevice(d) ? String(d) : null, author: account ? `g:${account.sub}` : null };
+}
+
+/**
+ * Replies from the organisers to your feedback, for the Likes page: { replies: [{ id, ts, kind, body, reply, at, seen }] }.
+ * The app only asks when the public pulse says this phone has an unread reply, when you open the Likes page after
+ * sending feedback, or when you're signed in; one indexed query (partial indexes on replied feedback only).
+ */
+export async function GET(req: Request) {
+  const q = await db().catch(() => null);
+  if (!q) return json({ replies: [] });
+  const who = await sender(q, req, new URL(req.url).searchParams.get("d"));
+  if (!who.device && !who.author) return json({ replies: [] });
+  const rows = await q(`SELECT id::text AS id, ts, kind, body, reply, reply_at, reply_seen IS NOT NULL AS seen FROM feedback
+    WHERE reply IS NOT NULL AND status <> 'deleted' AND (device = $1 OR author = $2) ORDER BY reply_at DESC LIMIT 30`, [who.device, who.author]);
+  return json({ replies: rows.map((r) => ({ id: r.id, ts: r.ts, kind: r.kind, body: r.body, reply: r.reply, at: r.reply_at, seen: !!r.seen })) });
+}
+
+/** { d, seen: [ids] }: the sender opened these replies, so the organisers can see they were read. */
+async function markSeen(q: Q, req: Request, b: Record<string, unknown>) {
+  const ids = (b.seen as unknown[]).map(String).filter((x) => /^\d{1,18}$/.test(x)).slice(0, 30);
+  const who = await sender(q, req, b.d);
+  if (!ids.length || (!who.device && !who.author)) return json({ ok: true });
+  await q(`UPDATE feedback SET reply_seen = now() WHERE id = ANY($1::bigint[]) AND reply IS NOT NULL AND reply_seen IS NULL AND (device = $2 OR author = $3)`, [ids, who.device, who.author]);
   return json({ ok: true });
 }

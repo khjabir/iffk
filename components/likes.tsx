@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FILMS, BY_SLUG } from "@/lib/data";
 import { likesSeen, markLikesSeen, refreshLikes, useMyLikes, LIKES_FRESH_SOON } from "@/lib/likes";
+import { checkReplies, markRepliesSeen, refreshReplies, useReplies } from "@/lib/replies";
 import { useStore } from "@/lib/store";
 import { backendStatus } from "@/lib/track";
 import { Stars } from "./rate";
@@ -23,19 +24,56 @@ export const HeartIcon = ({ on, size = 18 }: { on?: boolean; size?: number }) =>
  * back to the front, at most every 5 minutes, and only if you have reviews.
  */
 export function LikesButton({ size = 38 }: { size?: number }) {
-  const { fresh, total } = useMyLikes();
+  const { fresh: likes, total } = useMyLikes();
+  const { unseen: replies } = useReplies();
   useEffect(() => {
-    refreshLikes();
-    const back = () => { if (document.visibilityState === "visible") refreshLikes(); };
+    refreshLikes(); checkReplies();
+    const back = () => { if (document.visibilityState === "visible") { refreshLikes(); checkReplies(); } };
     document.addEventListener("visibilitychange", back);
     return () => document.removeEventListener("visibilitychange", back);
   }, []);
-  const label = fresh ? `${fresh} new ${fresh === 1 ? "like" : "likes"} on your reviews` : "Likes on your reviews";
+  const fresh = likes + replies;
+  const label = [likes ? `${likes} new ${likes === 1 ? "like" : "likes"} on your reviews` : "", replies ? `${replies} new ${replies === 1 ? "reply" : "replies"} to your feedback` : ""].filter(Boolean).join(", ") || "Likes on your reviews";
   return (
-    <Link href="/likes/" className={`avatar-btn likes-btn press${total ? " has" : ""}`} aria-label={label} prefetch={false} style={{ width: size, height: size }}>
+    <Link href={replies && !likes ? "/likes/#replies" : "/likes/"} className={`avatar-btn likes-btn press${total || replies ? " has" : ""}`} aria-label={label} prefetch={false} style={{ width: size, height: size }}>
       <HeartIcon on={total > 0} size={size * 0.47} />
       {fresh > 0 && <b className="likes-badge" key={fresh}>{fresh > 99 ? "99+" : fresh}</b>}
     </Link>
+  );
+}
+
+const KIND_LABEL = { idea: "Your suggestion", problem: "Your problem report", love: "Your note" } as const;
+
+/** Replies from the app's makers to feedback you sent: a separate list below your likes. */
+function Replies() {
+  const { list, seen } = useReplies();
+  const [before, setBefore] = useState<string[] | null>(null); // unread when you opened the page: stays highlighted
+  useEffect(() => {
+    refreshReplies().finally(() => {
+      setBefore((b) => b ?? [...seen]);
+      markRepliesSeen();
+      if (location.hash === "#replies") requestAnimationFrame(() => document.getElementById("replies")?.scrollIntoView({ block: "start" }));
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (!list.length) return null;
+  return (
+    <section id="replies" className="replies" aria-label="Replies to your feedback">
+      <h2 className="group-title">Replies to your feedback</h2>
+      {list.map((x) => {
+        const fresh = before ? !before.includes(x.id) : false;
+        return (
+          <article key={x.id} className={`reply-item${fresh ? " new" : ""}`}>
+            {x.body && <blockquote><small>{KIND_LABEL[x.kind] ?? "You wrote"}, {ago(Date.parse(x.ts))}</small>{x.body}</blockquote>}
+            <div className="reply-body">
+              <small><b>IFFK planner team</b>, {ago(Date.parse(x.at))}{fresh && <em>New</em>}</small>
+              <p>{x.reply}</p>
+            </div>
+          </article>
+        );
+      })}
+      <p className="note replies-foot"><Link href="/profile/#feedback" prefetch={false} className="linkbtn">Write back</Link> from the Feedback section of your profile.</p>
+    </section>
   );
 }
 
@@ -131,6 +169,7 @@ export function LikesPage() {
           </ul>
           {google && <div className="likes-invite-btn"><GoogleButton clientId={google} /></div>}
         </section>
+        <Replies />
         <ToReview title="Seen these? Start with one" />
       </>
     );
@@ -147,6 +186,7 @@ export function LikesPage() {
           <p>{pending ? "Your review is waiting for a quick check. Once it’s up, likes on it show here." : "Review a film you’ve seen, and likes from other delegates show up here."}</p>
           {!toReviewN && <Link href="/list/?show=seen" prefetch={false} className="btn primary press">Films I’ve seen</Link>}
         </div>
+        <Replies />
         <ToReview title="Films you’ve seen" />
       </>
     );
@@ -201,6 +241,7 @@ export function LikesPage() {
           {liked.length ? "." : " haven’t been liked yet. Reviews that say why a film works (or doesn’t) tend to get liked."}
         </p>
       )}
+      <Replies />
       <ToReview title="Seen these? Review them too" />
       <p className="note likes-foot">Likes are anonymous: you see how many, not who. Counts update every few minutes.</p>
     </>

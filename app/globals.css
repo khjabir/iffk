@@ -1321,3 +1321,40 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .recap-locked > b { font-family: var(--serif); font-weight: 400; font-size: 17px; }
 .recap-locked p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--kasavu-dim); }
 .recap-locked .btn { margin-top: 6px; }
+
+/* where you saw a film you've marked Seen: one quiet line under the pick buttons, opening into the choices */
+.watched { margin: 10px var(--pad) 0; padding: 10px 12px; border-radius: 12px; background: rgba(239, 230, 207, 0.05); border: 1px solid var(--line); }
+.watched.compact { margin: -4px 0 16px; }
+.watched-line { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--kasavu-dim); }
+.watched-line > svg { flex: none; color: var(--ochre); }
+.watched-line > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.watched-line b { color: var(--kasavu); font-weight: 600; }
+.watched-line .linkbtn { flex: none; }
+.watched-pick { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.watched-h { font-size: 13px; font-weight: 700; color: var(--kasavu-dim); margin: 4px 0 8px; }
+.watched-h ~ .watched-h { margin-top: 14px; }
+.watched-shows { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.watched-pick .chip { height: auto; min-height: 34px; padding: 7px 14px; white-space: normal; text-align: left; line-height: 1.3; max-width: 100%; }
+.watched-pick .chip.on { background: var(--ochre); color: var(--ochre-ink); border-color: var(--ochre); }
+.watched-missing { margin-top: 8px; font-size: 13px; }
+.watched-other { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.watched-other label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--kasavu-dim); min-width: 0; }
+.watched-other label.wide { grid-column: 1 / -1; }
+.watched-other input { height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--deep); color: var(--kasavu); padding: 0 10px; font: inherit; font-size: 15px; min-width: 0; width: 100%; color-scheme: dark; }
+.watched-acts { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin-top: 2px; }
+.watched-clear { display: block; margin-top: 12px; font-size: 13px; }
+
+/* replies to feedback: on the Likes page, and the reply box on the admin Feedback tab */
+.replies { margin-top: 8px; }
+.reply-item { margin: 0 var(--pad) 12px; padding: 12px 14px; border-radius: 14px; background: var(--deep); border: 1px solid var(--line); }
+.reply-item.new { border-color: var(--ochre); }
+.reply-item blockquote { margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid var(--line); color: var(--kasavu-dim); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reply-item blockquote small, .reply-body small { display: block; font-size: 12.5px; color: var(--kasavu-faint); margin-bottom: 4px; }
+.reply-body small b { color: var(--ochre); font-weight: 700; }
+.reply-body small em { font-style: normal; margin-left: 8px; padding: 0 6px; border-radius: 5px; background: var(--ochre); color: var(--ochre-ink); font-weight: 800; font-size: 11.5px; }
+.reply-body p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.replies-foot { padding: 0 var(--pad); }
+.fbreply { margin: 8px 0; display: grid; gap: 8px; justify-items: start; }
+.fbreply textarea { width: 100%; }
+.fbreply-sent { width: 100%; padding: 8px 10px; border-left: 3px solid var(--ochre); background: rgba(226, 164, 58, 0.08); border-radius: 6px; }
+.fbreply-sent small { color: var(--kasavu-dim); }

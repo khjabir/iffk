@@ -6,6 +6,7 @@ import { I, PickIcon } from "@/components/icons";
 import type { Film } from "@/lib/types";
 import { SiteLogo, LINK_DOMAIN } from "@/components/logos";
 import { TakeSheet } from "@/components/take";
+import { WatchedPicker } from "@/components/watched";
 import { track } from "@/lib/track";
 import { useEffect } from "react";
 
@@ -54,6 +55,7 @@ export function Ticket({ slug, trailer, title }: { slug: string; title: string; 
           </button>
         </div>
       </div>
+      <WatchedPicker slug={slug} title={title} />
       {trailer && (
         <Sheet open={open} onClose={() => setOpen(false)} title={`${title} trailer`}>
           <div className="video">

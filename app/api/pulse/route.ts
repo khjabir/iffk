@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { db, json } from "@/lib/server/db";
 import { BY_SLUG } from "@/lib/server/films";
 
@@ -15,12 +16,16 @@ export async function GET(req: Request) {
   if (new URL(req.url).search) return json({ error: "bad request" }, { status: 400, cache: "public, s-maxage=3600" });
   const q = await db().catch(() => null);
   if (!q) return json({ enabled: false }, { cache: "public, s-maxage=300" });
-  const [now, today] = await Promise.all([
+  const [now, today, replied] = await Promise.all([
     q(`SELECT slug, count(*) FILTER (WHERE pick IN ('must','maybe'))::int AS sl, count(stars)::int AS rn, avg(stars)::float AS r
        FROM picks GROUP BY slug`),
     q(`SELECT slug, count(DISTINCT device)::int AS d FROM events
        WHERE type = 'pick' AND val IN ('must','maybe') AND ts > now() - interval '24 hours' AND slug IS NOT NULL GROUP BY slug`),
+    q(`SELECT DISTINCT device FROM feedback WHERE reply IS NOT NULL AND reply_seen IS NULL AND device IS NOT NULL AND status <> 'deleted'
+       AND reply_at > now() - interval '30 days'`).catch(() => []),
   ]);
+  // phones with an unread reply to their feedback, as one-way hashes: each phone checks for its own, then asks for the reply
+  const rp = replied.map((r) => createHash("sha256").update(`fb|${r.device}`).digest("hex").slice(0, 12));
   const d = new Map(today.map((r) => [String(r.slug), Number(r.d)]));
   const films: [string, number, number, number, number | null][] = [];
   for (const r of now) {
@@ -30,5 +35,5 @@ export async function GET(req: Request) {
     if (!sl && !rn && !d.get(slug)) continue;
     films.push([slug, sl, Math.min(d.get(slug) ?? 0, sl), rn, rn ? Math.round(Number(r.r) * 100) / 100 : null]);
   }
-  return json({ enabled: true, at: new Date().toISOString(), films }, { cache: "public, s-maxage=300, stale-while-revalidate=1800" });
+  return json({ enabled: true, at: new Date().toISOString(), films, rp }, { cache: "public, s-maxage=300, stale-while-revalidate=1800" });
 }

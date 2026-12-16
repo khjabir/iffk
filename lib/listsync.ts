@@ -35,7 +35,7 @@ function pickEntry(ea: SyncEntry | undefined, eb: SyncEntry | undefined): SyncEn
   if (ea.u != null && eb.u != null) return win;
   if (lose.pick === "seen" && win.pick !== "seen") [win, lose] = [lose, win];
   const out: SyncEntry = { ...win };
-  for (const k of ["stars", "note", "screening"]) if (!has(out[k]) && has(lose[k])) out[k] = lose[k];
+  for (const k of ["stars", "note", "screening", "watched", "elsewhere"]) if (!has(out[k]) && has(lose[k])) out[k] = lose[k];
   const added = [ea.added, eb.added].filter((x): x is number => Number.isFinite(x) && (x as number) > 0);
   if (added.length) out.added = Math.min(...added);
   return out;
@@ -85,7 +85,7 @@ export function cleanDoc(x: unknown): SyncDoc | null {
     for (const k of ["added", "u"] as const) if (Number.isFinite(e[k])) entry[k] = time(e[k]);
     const st = validStars(e.stars);
     if (st) entry.stars = st;
-    for (const k of ["note", "screening", "missed", "reserved", "id", "t"]) if (typeof e[k] === "string") entry[k] = (e[k] as string).slice(0, LIMITS.text);
+    for (const k of ["note", "screening", "missed", "reserved", "id", "t", "watched", "elsewhere"]) if (typeof e[k] === "string") entry[k] = (e[k] as string).slice(0, LIMITS.text);
     list[slug] = entry;
   }
   const del: Record<string, number> = {};

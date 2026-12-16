@@ -57,7 +57,7 @@ type Stats = {
     trust: { added: number; removed: number; people: number };
     plans: { reservers?: number; reserved?: number; missers?: number; missed?: number; planners?: number };
     likes: { likes?: number; likers?: number; top: { id: string; slug: string; name: string; stars: number; body: string; likes: number }[] };
-    homecards?: CountP[]; invite?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null }; recapKinds?: CountP[];
+    homecards?: CountP[]; invite?: CountP[]; watched?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null }; recapKinds?: CountP[];
   };
 };
 type Count = { label: string; n: number };
@@ -72,6 +72,7 @@ const SHAPE: Record<string, string> = { story: "Story (9:16)", post: "Post (4:5)
 const STYLE_NAME: Record<string, string> = { classic: "Classic", glass: "Glass", paper: "Paper", noir: "Noir" };
 const NET: Record<string, string> = { slow: "Page took over 3.5 s to open", stuck: "Still loading after 12 s", offline: "Tapped while offline", retry: "Tapped “Try again”" };
 const HOMECARD: Record<string, string> = { rate: "Rated a film from the Home “How was it?” card", missed: "Marked a film missed from Home", later: "Put off the Home rating card", next: "Opened their next screening from Home", map: "Got directions from Home", soon: "Opened “films in the next 2 hours” from Home", recap: "Opened the recap from Home", glimpse: "Opened “Share your IFFK” from Home (no films seen yet)" };
+const WATCHED: Record<string, string> = { iffk: "Chose which IFFK screening they saw a film at (planned shows fill in by themselves)", elsewhere: "Noted a showing outside IFFK", none: "Cleared where they saw a film" };
 const RECAP_KIND: Record<string, string> = { festival: "festival recap", ratings: "ratings", film: "one film", shortlist: "must-see list", plan: "day plan" };
 const titleOf = (slug: string) => BY_SLUG[slug]?.t ?? slug;
 const n1 = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
@@ -472,6 +473,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
                     ] : [];
                   })(),
                   ...(x.homecards ?? []).map((r) => ({ label: HOMECARD[r.label] ?? `Home card: ${r.label}`, v: r.people, extra: n1(r.n, "tap", "taps") })),
+                  ...(x.watched ?? []).map((r) => ({ label: WATCHED[r.label] ?? `Where seen: ${r.label}`, v: r.people, extra: n1(r.n, "film", "films") })),
                 ]} value={(v) => n1(v, "person", "people")} />
               </Panel>
             </div>
@@ -695,8 +697,39 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
 }
 
 /* ---------------- feedback from the profile page ---------------- */
-type FeedbackRow = { id: string; ts: string; kind: "idea" | "problem" | "love"; body: string; contact: string | null; status: "new" | "read" | "done"; ua: string | null; signed_in: boolean; account_email: string | null; who: string };
-type FeedbackData = { feedback: FeedbackRow[]; counts: { total: number; new: number; love: number; idea: number; problem: number } };
+type FeedbackRow = { id: string; ts: string; kind: "idea" | "problem" | "love"; body: string; contact: string | null; status: "new" | "read" | "done"; ua: string | null; signed_in: boolean; account_email: string | null; who: string;
+  reply: string | null; reply_at: string | null; reply_seen: string | null; can_reply: boolean };
+
+/** Reply in the app: the sender sees it under the heart at the top of the app, even without an email. */
+function ReplyBox({ f, send }: { f: FeedbackRow; send: (reply: string) => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(f.reply ?? "");
+  const [busy, setBusy] = useState(false);
+  const stamp = (t: string) => new Date(t).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  if (!f.can_reply) return null;
+  const go = async (v: string) => { setBusy(true); await send(v); setBusy(false); setOpen(false); };
+  return (
+    <div className="fbreply">
+      {f.reply && !open && (
+        <div className="fbreply-sent">
+          <small>Your reply in the app, {stamp(f.reply_at!)}. {f.reply_seen ? `Read ${stamp(f.reply_seen)}` : "Not read yet"}</small>
+          <p style={{ whiteSpace: "pre-wrap" }}>{f.reply}</p>
+        </div>
+      )}
+      {open ? (
+        <>
+          <textarea className="notes" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Shown to them under the heart at the top of the app" autoFocus />
+          <span className="admin-actions">
+            <button className="chip press primary" disabled={busy || !text.trim()} onClick={() => go(text)}>{busy ? "Sending…" : f.reply ? "Update reply" : "Send reply"}</button>
+            {f.reply && <button className="chip press" disabled={busy} onClick={() => confirm("Take this reply back? They won’t see it any more.") && go("")}>Take back</button>}
+            <button className="chip press" onClick={() => { setOpen(false); setText(f.reply ?? ""); }}>Cancel</button>
+          </span>
+        </>
+      ) : <button className="chip press" onClick={() => setOpen(true)}>{f.reply ? "Edit reply" : "Reply in app"}</button>}
+    </div>
+  );
+}
+type FeedbackData = { feedback: FeedbackRow[]; counts: { total: number; new: number; love: number; idea: number; problem: number; replied?: number; reply_read?: number } };
 const FB_KIND = { idea: "Suggestion", problem: "Problem", love: "Love" } as const;
 
 function device(ua: string | null) {
@@ -724,8 +757,9 @@ function FeedbackTab({ data, H, onChange }: { data: FeedbackData | null; H: Reco
         <Kpi label="Suggestions" value={fmt(c.idea)} />
         <Kpi label="Problems reported" value={fmt(c.problem)} />
         <Kpi label="Love sent" value={`♥ ${fmt(c.love)}`} />
+        <Kpi label="Replied in app" value={fmt(c.replied ?? 0)} sub={c.replied ? `${fmt(c.reply_read ?? 0)} read` : "Reply from any message"} />
       </div>
-      <Panel title="Feedback" note="Sent from the Feedback section of the profile page. Only you see it. Emails are what people chose to leave for a reply; signed-in people show their Google account too."
+      <Panel title="Feedback" note="Sent from the Feedback section of the profile page. Only you see it. Emails are what people chose to leave for a reply; signed-in people show their Google account too. Reply in app shows your answer to them under the heart at the top of the app (it can take a few minutes to reach them), with or without an email."
         right={<div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           {c.new > 0 && <button className="chip press" onClick={() => set({ all: "read" })}>Mark all read</button>}
           <div className="seg" style={{ margin: 0 }}>{tabs.map(([k, l]) => <button key={k} aria-pressed={show === k} onClick={() => { setShow(k); setLimit(30); }}>{l}</button>)}</div>
@@ -738,6 +772,7 @@ function FeedbackTab({ data, H, onChange }: { data: FeedbackData | null; H: Reco
               <small>{new Date(f.ts).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}{device(f.ua) ? `, ${device(f.ua)}` : ""}</small>
             </header>
             {f.body ? <p style={{ whiteSpace: "pre-wrap" }}>{f.body}</p> : <p className="note">No message, just love.</p>}
+            <ReplyBox key={`${f.id}:${f.reply_at ?? ""}`} f={f} send={(reply) => set({ id: f.id, reply })} />
             <footer>
               <small>
                 {f.contact ? <>Reply to <a href={`mailto:${encodeURIComponent(f.contact).replace("%40", "@")}?subject=${encodeURIComponent("Your feedback on the IFFK 2026 planner")}`}>{f.contact}</a></> : "No email left"}
