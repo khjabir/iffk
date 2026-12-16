@@ -3066,8 +3066,8 @@
    "start": "2026-12-16T17:30:00+05:30"
   },
   {
-   "id": "josephine@1216-1730@new-theatre-screen-2",
-   "slug": "josephine",
+   "id": "sidney-lumet-s-birthday@1216-1730@new-theatre-screen-2",
+   "slug": "sidney-lumet-s-birthday",
    "venue": "New Theatre Screen 2",
    "start": "2026-12-16T17:30:00+05:30"
   },
@@ -3160,12 +3160,6 @@
    "slug": "the-guest",
    "venue": "Sree",
    "start": "2026-12-16T18:00:00+05:30"
-  },
-  {
-   "id": "bonolata-sen@1216-2000@tagore",
-   "slug": "bonolata-sen",
-   "venue": "Tagore",
-   "start": "2026-12-16T20:00:00+05:30"
   },
   {
    "id": "hearing@1216-2015@ajantha",
@@ -3378,8 +3372,8 @@
    "start": "2026-12-17T09:00:00+05:30"
   },
   {
-   "id": "chronicles-from-the-siege@1217-0900@artech-screen-1",
-   "slug": "chronicles-from-the-siege",
+   "id": "the-boy-who-counted-cars@1217-0900@artech-screen-1",
+   "slug": "the-boy-who-counted-cars",
    "venue": "Artech Screen 1",
    "start": "2026-12-17T09:00:00+05:30"
   },
@@ -3441,7 +3435,8 @@
    "id": "bedford-park@1217-1100@artech-screen-2",
    "slug": "bedford-park",
    "venue": "Artech Screen 2",
-   "start": "2026-12-17T11:00:00+05:30"
+   "start": "2026-12-17T11:00:00+05:30",
+   "tbc": true
   },
   {
    "id": "lady@1217-1100@devipriya",
@@ -3486,15 +3481,15 @@
    "start": "2026-12-17T11:15:00+05:30"
   },
   {
-   "id": "furies@1218-0215@kripa-screen-1",
-   "slug": "furies",
-   "venue": "Kripa Screen 1",
-   "start": "2026-12-17T11:15:00+05:30"
-  },
-  {
    "id": "a-lone-jamun-tree@1217-1115@sree",
    "slug": "a-lone-jamun-tree",
    "venue": "Sree",
+   "start": "2026-12-17T11:15:00+05:30"
+  },
+  {
+   "id": "sheep-in-the-box@1217-1115@kripa-screen-1",
+   "slug": "sheep-in-the-box",
+   "venue": "Kripa Screen 1",
    "start": "2026-12-17T11:15:00+05:30"
   },
   {
@@ -3564,8 +3559,8 @@
    "start": "2026-12-17T14:00:00+05:30"
   },
   {
-   "id": "bucking-fastard@1218-0100@sree",
-   "slug": "bucking-fastard",
+   "id": "shame-and-money@1217-1400@sree",
+   "slug": "shame-and-money",
    "venue": "Sree",
    "start": "2026-12-17T14:00:00+05:30"
   },
@@ -3642,8 +3637,8 @@
    "start": "2026-12-17T18:00:00+05:30"
   },
   {
-   "id": "a-million-yard-stare@1217-1800@nila",
-   "slug": "a-million-yard-stare",
+   "id": "dorothy@1217-1800@nila",
+   "slug": "dorothy",
    "venue": "Nila",
    "start": "2026-12-17T18:00:00+05:30"
   },
@@ -3696,12 +3691,6 @@
    "start": "2026-12-17T20:30:00+05:30"
   },
   {
-   "id": "talk-to-her@1216-1730@tagore",
-   "slug": "talk-to-her",
-   "venue": "Artech Screen 2",
-   "start": "2026-12-17T20:30:00+05:30"
-  },
-  {
    "id": "silenced-nights@1217-2030@artech-screen-3",
    "slug": "silenced-nights",
    "venue": "Artech Screen 3",
@@ -3726,8 +3715,14 @@
    "start": "2026-12-17T20:30:00+05:30"
   },
   {
-   "id": "special-friend@1217-2045@devipriya",
-   "slug": "special-friend",
+   "id": "the-uncertainty-principle@1217-2030@artech-screen-2-r",
+   "slug": "the-uncertainty-principle",
+   "venue": "Artech Screen 2",
+   "start": "2026-12-17T20:30:00+05:30"
+  },
+  {
+   "id": "hope@1217-2045@devipriya",
+   "slug": "hope",
    "venue": "Devipriya",
    "start": "2026-12-17T20:45:00+05:30"
   },
@@ -3762,6 +3757,12 @@
    "start": "2026-12-17T23:00:00+05:30"
   },
   {
+   "id": "rivo-rukiyah@1217-2300@nila",
+   "slug": "rivo-rukiyah",
+   "venue": "Nila",
+   "start": "2026-12-17T23:00:00+05:30"
+  },
+  {
    "id": "all-of-a-sudden@1217-2315@ajantha",
    "slug": "all-of-a-sudden",
    "venue": "Ajantha",
@@ -3780,8 +3781,8 @@
    "start": "2026-12-17T23:15:00+05:30"
   },
   {
-   "id": "spring@1217-2330@ariesplex-audi-4",
-   "slug": "spring",
+   "id": "girlsblade@1217-2330@ariesplex-audi-4",
+   "slug": "girlsblade",
    "venue": "Ariesplex Audi 4",
    "start": "2026-12-17T23:30:00+05:30"
   },
@@ -3789,7 +3790,8 @@
    "id": "the-violinist@1217-2330@artech-screen-1",
    "slug": "the-violinist",
    "venue": "Artech Screen 1",
-   "start": "2026-12-17T23:30:00+05:30"
+   "start": "2026-12-17T23:30:00+05:30",
+   "tbc": true
   },
   {
    "id": "my-north@1217-2330@artech-screen-2",
@@ -3802,6 +3804,12 @@
    "slug": "the-birthday-party",
    "venue": "Nishagandhi",
    "start": "2026-12-17T23:30:00+05:30"
+  },
+  {
+   "id": "bucking-fastard@1218-0100@sree",
+   "slug": "bucking-fastard",
+   "venue": "Sree",
+   "start": "2026-12-18T01:00:00+05:30"
   },
   {
    "id": "demons@1218-0100@kairali",
@@ -3820,6 +3828,12 @@
    "slug": "moths",
    "venue": "Nishagandhi",
    "start": "2026-12-18T02:00:00+05:30"
+  },
+  {
+   "id": "furies@1218-0215@kripa-screen-1",
+   "slug": "furies",
+   "venue": "Kripa Screen 1",
+   "start": "2026-12-18T02:15:00+05:30"
   },
   {
    "id": "mosco@1218-0700@kairali",
@@ -3852,12 +3866,6 @@
    "start": "2026-12-18T09:30:00+05:30"
   },
   {
-   "id": "rivo-rukiyah@1217-2300@nila",
-   "slug": "rivo-rukiyah",
-   "venue": "Kalabhavan",
-   "start": "2026-12-18T09:45:00+05:30"
-  },
-  {
    "id": "selvi@1218-0945@nila",
    "slug": "selvi",
    "venue": "Nila",
@@ -3868,6 +3876,13 @@
    "slug": "kallalan",
    "venue": "Tagore",
    "start": "2026-12-18T09:45:00+05:30"
+  },
+  {
+   "id": "rivo-rukiyah@1218-0945@kalabhavan",
+   "slug": "rivo-rukiyah",
+   "venue": "Kalabhavan",
+   "start": "2026-12-18T09:45:00+05:30",
+   "tbc": true
   },
   {
    "id": "girlsblade@1218-1130@sree",
@@ -4052,22 +4067,15 @@
    "instead": "the-chosen-day"
   },
   {
-   "id": "talk-to-her@1216-1730@tagore",
+   "id": "the-uncertainty-principle@1217-2030@artech-screen-2",
+   "added": true,
+   "slug": "the-uncertainty-principle",
    "was": {
     "venue": "Tagore",
     "start": "2026-12-16T17:30:00+05:30"
    },
    "at": "2026-12-15T01:40:00+05:30",
-   "notice": "Talk to Her moves from Tagore, 05:30PM on 16-12-2026, to Artech Screen 2 at 08:30PM on 17-12-2026, swapping with The Uncertainty Principle, per the official schedule PDF (updated 12 Dec 2026)"
-  },
-  {
-   "id": "the-uncertainty-principle@1217-2030@artech-screen-2",
-   "was": {
-    "venue": "Artech Screen 2",
-    "start": "2026-12-17T20:30:00+05:30"
-   },
-   "at": "2026-12-15T01:40:00+05:30",
-   "notice": "The Uncertainty Principle moves from Artech Screen 2, 08:30PM on 17-12-2026, to Tagore at 05:30PM on 16-12-2026, swapping with Talk to Her, per the official schedule PDF (updated 12 Dec 2026)"
+   "notice": "The Uncertainty Principle will be screened at Tagore at 05:30 PM on 16-12-2026 instead of Talk to Her"
   },
   {
    "id": "love-is-the-monster@1216-2300@ariesplex-audi-1",
@@ -4093,52 +4101,28 @@
    "id": "furies@1218-0215@kripa-screen-1",
    "was": {
     "venue": "Kripa Screen 1",
-    "start": "2026-12-18T02:15:00+05:30"
-   },
-   "at": "2026-12-15T01:40:00+05:30",
-   "notice": "Furies moves from 02:15AM (night of 17-12-2026) to 11:15AM on 17-12-2026 at Kripa Screen 1, per the official schedule PDF (updated 12 Dec 2026)"
-  },
-  {
-   "id": "sheep-in-the-box@1217-1115@kripa-screen-1",
-   "cancelled": true,
-   "slug": "sheep-in-the-box",
-   "was": {
-    "venue": "Kripa Screen 1",
     "start": "2026-12-17T11:15:00+05:30"
    },
-   "at": "2026-12-15T01:40:00+05:30",
-   "notice": "Furies is screened at Kripa Screen 1 at 11:15AM on 17-12-2026 in place of Sheep in the Box, per the official schedule PDF (updated 12 Dec 2026)",
-   "instead": "furies"
+   "at": "2026-12-16T08:20:00+05:30",
+   "notice": "Furies is not at Kripa Screen 1 at 11:15 AM on 17-12-2026 after all: Sheep in the Box plays there, per the official IFFK reservation page (17 Dec 2026). Furies keeps its late-night screening at Kripa Screen 1, 02:15 AM (night of 17-12-2026)"
   },
   {
    "id": "bucking-fastard@1218-0100@sree",
    "was": {
     "venue": "Sree",
-    "start": "2026-12-18T01:00:00+05:30"
-   },
-   "at": "2026-12-15T01:40:00+05:30",
-   "notice": "Bucking Fastard moves from 01:00AM (night of 17-12-2026) to 02:00PM on 17-12-2026 at Sree, per the official schedule PDF (updated 12 Dec 2026)"
-  },
-  {
-   "id": "shame-and-money@1217-1400@sree",
-   "cancelled": true,
-   "slug": "shame-and-money",
-   "was": {
-    "venue": "Sree",
     "start": "2026-12-17T14:00:00+05:30"
    },
-   "at": "2026-12-15T01:40:00+05:30",
-   "notice": "Bucking Fastard is screened at Sree at 02:00PM on 17-12-2026 in place of Shame and Money, per the official schedule PDF (updated 12 Dec 2026)",
-   "instead": "bucking-fastard"
+   "at": "2026-12-16T08:20:00+05:30",
+   "notice": "Bucking Fastard is not at Sree at 02:00 PM on 17-12-2026 after all: Shame and Money plays there, per the official IFFK reservation page (17 Dec 2026). Bucking Fastard keeps its late-night screening at Sree, 01:00 AM (night of 17-12-2026)"
   },
   {
    "id": "rivo-rukiyah@1217-2300@nila",
    "was": {
-    "venue": "Nila",
-    "start": "2026-12-17T23:00:00+05:30"
+    "venue": "Kalabhavan",
+    "start": "2026-12-18T09:45:00+05:30"
    },
-   "at": "2026-12-15T01:40:00+05:30",
-   "notice": "Rivo Rukiyah moves from Nila, 11:00PM on 17-12-2026, to Kalabhavan at 09:45AM on 18-12-2026, per the official schedule PDF (updated 12 Dec 2026)"
+   "at": "2026-12-16T08:20:00+05:30",
+   "notice": "Rivo Rukiyah is screened at Nila at 11:00 PM on 17-12-2026, per the official IFFK reservation page (17 Dec 2026). The Kalabhavan screening at 09:45 AM on 18-12-2026 from the schedule PDF is not confirmed yet"
   },
   {
    "id": "sidney-lumet-s-birthday@1218-0945@kalabhavan",
@@ -4456,6 +4440,89 @@
    },
    "at": "2026-12-15T23:00:00+05:30",
    "notice": "Fragility. Little Taleteller will be screened at Devipriya at 02:00 PM on 16-12-2026 instead of Tharkam"
+  },
+  {
+   "id": "josephine@1216-1730@new-theatre-screen-2",
+   "cancelled": true,
+   "slug": "josephine",
+   "instead": "sidney-lumet-s-birthday",
+   "was": {
+    "venue": "New Theatre Screen 2",
+    "start": "2026-12-16T17:30:00+05:30"
+   },
+   "at": "2026-12-16T08:00:00+05:30",
+   "notice": "Sidney Lumet's Birthday will be screened at New Screen 2 at 05:30 PM on 16-12-2026 instead of Josephine"
+  },
+  {
+   "id": "bonolata-sen@1216-2000@tagore",
+   "cancelled": true,
+   "slug": "bonolata-sen",
+   "was": {
+    "venue": "Tagore",
+    "start": "2026-12-16T20:00:00+05:30"
+   },
+   "at": "2026-12-16T08:00:00+05:30",
+   "notice": "Bonolata Sen, to be screened at Tagore on 16-12-2026 at 08:00 PM, is cancelled. New schedule will be notified soon"
+  },
+  {
+   "id": "chronicles-from-the-siege@1217-0900@artech-screen-1",
+   "cancelled": true,
+   "slug": "chronicles-from-the-siege",
+   "instead": "the-boy-who-counted-cars",
+   "was": {
+    "venue": "Artech Screen 1",
+    "start": "2026-12-17T09:00:00+05:30"
+   },
+   "at": "2026-12-16T08:00:00+05:30",
+   "notice": "The Boy Who Counted Cars will be screened at Artech Screen 1 at 09:00 AM on 17-12-2026 instead of Chronicles from the Siege"
+  },
+  {
+   "id": "a-million-yard-stare@1217-1800@nila",
+   "cancelled": true,
+   "slug": "a-million-yard-stare",
+   "instead": "dorothy",
+   "was": {
+    "venue": "Nila",
+    "start": "2026-12-17T18:00:00+05:30"
+   },
+   "at": "2026-12-16T08:00:00+05:30",
+   "notice": "Dorothy will be screened at Nila at 06:00 PM on 17-12-2026 instead of A Million Yard Stare"
+  },
+  {
+   "id": "spring@1217-2330@ariesplex-audi-4",
+   "cancelled": true,
+   "slug": "spring",
+   "instead": "girlsblade",
+   "was": {
+    "venue": "Ariesplex Audi 4",
+    "start": "2026-12-17T23:30:00+05:30"
+   },
+   "at": "2026-12-16T08:00:00+05:30",
+   "notice": "GirlsBlade will be screened at Aries Audi 4 at 11:30 PM on 17-12-2026 instead of Spring (Vesna)"
+  },
+  {
+   "id": "talk-to-her@1216-1730@tagore",
+   "cancelled": true,
+   "slug": "talk-to-her",
+   "instead": "the-uncertainty-principle",
+   "was": {
+    "venue": "Artech Screen 2",
+    "start": "2026-12-17T20:30:00+05:30"
+   },
+   "at": "2026-12-16T08:20:00+05:30",
+   "notice": "Talk to Her is not screened at Artech Screen 2 at 08:30 PM on 17-12-2026: The Uncertainty Principle plays there, per the official IFFK reservation page (17 Dec 2026). (Its 16-12-2026 Tagore slot also went to The Uncertainty Principle.)"
+  },
+  {
+   "id": "special-friend@1217-2045@devipriya",
+   "cancelled": true,
+   "slug": "special-friend",
+   "instead": "hope",
+   "was": {
+    "venue": "Devipriya",
+    "start": "2026-12-17T20:45:00+05:30"
+   },
+   "at": "2026-12-16T08:20:00+05:30",
+   "notice": "Hope is screened at Devipriya at 08:45 PM on 17-12-2026 in place of Special Friend, per the official IFFK reservation page (17 Dec 2026)"
   }
  ]
 }

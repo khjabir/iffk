@@ -6,10 +6,15 @@ import { BY_ID, CANCELLED, CHANGES, clashesWith, dayLabel, endOf, festDay, isAft
 import { useStore } from "@/lib/store";
 import type { Screening } from "@/lib/types";
 
-/** On a screening IFFK moved: says so, and where it used to be. */
+/** On a screening IFFK moved: says so, and where it used to be. On one IFFK's latest reservation page leaves out: says it's not confirmed. */
 export function MovedTag({ s }: { s: Screening }) {
   const c = CHANGES[sid(s)];
-  return c ? <small className="movedtag"><b>Moved</b> Was {wasLabel(c)}</small> : null;
+  return (
+    <>
+      {c && <small className="movedtag"><b>Moved</b> Was {wasLabel(c)}</small>}
+      {s.tbc && <small className="movedtag tbc"><b>Not confirmed</b> Missing from IFFK’s latest reservation page</small>}
+    </>
+  );
 }
 
 const SEEN_KEY = "iffk26.changesSeen"; // changes already shown to this person: "<screening id>|<when it changed>"

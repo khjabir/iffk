@@ -1140,6 +1140,7 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 /* a screening IFFK moved after the schedule came out */
 .movedtag { display: block; margin-top: 4px; font-size: 12.5px; color: var(--kasavu-dim); }
 .movedtag b { display: inline-block; margin-right: 5px; padding: 0 6px; border-radius: 5px; background: #e8c97a; color: #2a2108; font-size: 11.5px; font-weight: 800; }
+.movedtag.tbc b { background: transparent; color: #f0b9a8; box-shadow: inset 0 0 0 1px rgba(240,185,168,.6); }
 .cancelnote { margin-top: 10px; }
 .cancelnote b { color: #ef7a6d; }
 .movenote.schedchange p { margin-top: 8px; }

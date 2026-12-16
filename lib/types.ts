@@ -45,6 +45,8 @@ export type Screening = {
   start: string; // ISO local time, e.g. 2026-12-12T09:30:00+05:30
   end?: string;
   note?: string;
+  /** listed earlier but missing from IFFK's latest reservation page: shown as "Not confirmed" until IFFK says */
+  tbc?: boolean;
 };
 
 export type ScheduleEvent = { title: string; venue: string; start: string };
