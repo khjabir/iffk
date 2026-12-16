@@ -3162,6 +3162,12 @@
    "start": "2026-12-16T18:00:00+05:30"
   },
   {
+   "id": "bonolata-sen@1216-2000@tagore",
+   "slug": "bonolata-sen",
+   "venue": "Tagore",
+   "start": "2026-12-16T20:00:00+05:30"
+  },
+  {
    "id": "hearing@1216-2015@ajantha",
    "slug": "hearing",
    "venue": "Ajantha",
@@ -3432,16 +3438,15 @@
    "start": "2026-12-17T11:00:00+05:30"
   },
   {
-   "id": "bedford-park@1217-1100@artech-screen-2",
-   "slug": "bedford-park",
-   "venue": "Artech Screen 2",
-   "start": "2026-12-17T11:00:00+05:30",
-   "tbc": true
-  },
-  {
    "id": "lady@1217-1100@devipriya",
    "slug": "lady",
    "venue": "Devipriya",
+   "start": "2026-12-17T11:00:00+05:30"
+  },
+  {
+   "id": "gabbeh@1217-1100@artech-screen-2",
+   "slug": "gabbeh",
+   "venue": "Artech Screen 2",
    "start": "2026-12-17T11:00:00+05:30"
   },
   {
@@ -3787,13 +3792,6 @@
    "start": "2026-12-17T23:30:00+05:30"
   },
   {
-   "id": "the-violinist@1217-2330@artech-screen-1",
-   "slug": "the-violinist",
-   "venue": "Artech Screen 1",
-   "start": "2026-12-17T23:30:00+05:30",
-   "tbc": true
-  },
-  {
    "id": "my-north@1217-2330@artech-screen-2",
    "slug": "my-north",
    "venue": "Artech Screen 2",
@@ -3803,6 +3801,12 @@
    "id": "the-birthday-party@1217-2330@nishagandhi",
    "slug": "the-birthday-party",
    "venue": "Nishagandhi",
+   "start": "2026-12-17T23:30:00+05:30"
+  },
+  {
+   "id": "special-friend@1217-2045@devipriya",
+   "slug": "special-friend",
+   "venue": "Artech Screen 1",
    "start": "2026-12-17T23:30:00+05:30"
   },
   {
@@ -4454,17 +4458,6 @@
    "notice": "Sidney Lumet's Birthday will be screened at New Screen 2 at 05:30 PM on 16-12-2026 instead of Josephine"
   },
   {
-   "id": "bonolata-sen@1216-2000@tagore",
-   "cancelled": true,
-   "slug": "bonolata-sen",
-   "was": {
-    "venue": "Tagore",
-    "start": "2026-12-16T20:00:00+05:30"
-   },
-   "at": "2026-12-16T08:00:00+05:30",
-   "notice": "Bonolata Sen, to be screened at Tagore on 16-12-2026 at 08:00 PM, is cancelled. New schedule will be notified soon"
-  },
-  {
    "id": "chronicles-from-the-siege@1217-0900@artech-screen-1",
    "cancelled": true,
    "slug": "chronicles-from-the-siege",
@@ -4513,16 +4506,48 @@
    "notice": "Talk to Her is not screened at Artech Screen 2 at 08:30 PM on 17-12-2026: The Uncertainty Principle plays there, per the official IFFK reservation page (17 Dec 2026). (Its 16-12-2026 Tagore slot also went to The Uncertainty Principle.)"
   },
   {
-   "id": "special-friend@1217-2045@devipriya",
+   "id": "bedford-park@1217-1100@artech-screen-2",
    "cancelled": true,
-   "slug": "special-friend",
-   "instead": "hope",
+   "slug": "bedford-park",
+   "instead": "gabbeh",
+   "was": {
+    "venue": "Artech Screen 2",
+    "start": "2026-12-17T11:00:00+05:30"
+   },
+   "at": "2026-12-16T10:30:00+05:30",
+   "notice": "Gabbeh will be screened at Artech Screen 2 at 11:00 AM on 17-12-2026 instead of Bedford Park"
+  },
+  {
+   "id": "the-violinist@1217-2330@artech-screen-1",
+   "cancelled": true,
+   "slug": "the-violinist",
+   "instead": "special-friend",
+   "was": {
+    "venue": "Artech Screen 1",
+    "start": "2026-12-17T23:30:00+05:30"
+   },
+   "at": "2026-12-16T10:30:00+05:30",
+   "notice": "The Special Friend will be screened at Artech Screen 1 at 11:30 PM on 17-12-2026 instead of The Violinist"
+  },
+  {
+   "id": "special-friend@1217-2045@devipriya",
    "was": {
     "venue": "Devipriya",
     "start": "2026-12-17T20:45:00+05:30"
    },
-   "at": "2026-12-16T08:20:00+05:30",
-   "notice": "Hope is screened at Devipriya at 08:45 PM on 17-12-2026 in place of Special Friend, per the official IFFK reservation page (17 Dec 2026)"
+   "at": "2026-12-16T10:30:00+05:30",
+   "notice": "The Special Friend moves from Devipriya, 08:45 PM on 17-12-2026, to Artech Screen 1 at 11:30 PM on 17-12-2026 (Hope plays at Devipriya), per iffk.in"
+  },
+  {
+   "id": "hope@1217-2045@devipriya",
+   "added": true,
+   "slug": "hope",
+   "was": {
+    "venue": "Devipriya",
+    "start": "2026-12-17T20:45:00+05:30"
+   },
+   "at": "2026-12-16T10:30:00+05:30",
+   "notice": "Hope will be screened at Devipriya at 08:45 PM on 17-12-2026 instead of Special Friend"
   }
  ]
 }
