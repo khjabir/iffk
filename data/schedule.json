@@ -3318,21 +3318,21 @@
    "start": "2026-12-16T23:00:00+05:30"
   },
   {
-   "id": "love-is-the-monster@1216-2300@ariesplex-audi-1",
-   "slug": "love-is-the-monster",
+   "id": "our-share-of-sand@1216-2315@kripa-screen-1",
+   "slug": "our-share-of-sand",
    "venue": "Kripa Screen 1",
    "start": "2026-12-16T23:15:00+05:30"
-  },
-  {
-   "id": "the-violinist@1216-2330@ariesplex-audi-6",
-   "slug": "the-violinist",
-   "venue": "Ariesplex Audi 6",
-   "start": "2026-12-16T23:30:00+05:30"
   },
   {
    "id": "house-of-the-wind@1216-2330@nishagandhi",
    "slug": "house-of-the-wind",
    "venue": "Nishagandhi",
+   "start": "2026-12-16T23:30:00+05:30"
+  },
+  {
+   "id": "miss-mermaid@1216-2330@ariesplex-audi-6",
+   "slug": "miss-mermaid",
+   "venue": "Ariesplex Audi 6",
    "start": "2026-12-16T23:30:00+05:30"
   },
   {
@@ -3492,8 +3492,8 @@
    "start": "2026-12-17T11:15:00+05:30"
   },
   {
-   "id": "sheep-in-the-box@1217-1115@kripa-screen-1",
-   "slug": "sheep-in-the-box",
+   "id": "furies@1217-1115@kripa-screen-1",
+   "slug": "furies",
    "venue": "Kripa Screen 1",
    "start": "2026-12-17T11:15:00+05:30"
   },
@@ -3666,8 +3666,8 @@
    "start": "2026-12-17T20:15:00+05:30"
   },
   {
-   "id": "ghost-in-the-cell@1217-2015@tagore",
-   "slug": "ghost-in-the-cell",
+   "id": "josephine@1217-2015@tagore",
+   "slug": "josephine",
    "venue": "Tagore",
    "start": "2026-12-17T20:15:00+05:30"
   },
@@ -4082,15 +4082,6 @@
    "notice": "The Uncertainty Principle will be screened at Tagore at 05:30 PM on 16-12-2026 instead of Talk to Her"
   },
   {
-   "id": "love-is-the-monster@1216-2300@ariesplex-audi-1",
-   "was": {
-    "venue": "Ariesplex Audi 1",
-    "start": "2026-12-16T23:00:00+05:30"
-   },
-   "at": "2026-12-15T01:40:00+05:30",
-   "notice": "Love is the Monster moves from Ariesplex Audi 1 at 11:00PM to Kripa Screen 1 at 11:15PM on 16-12-2026, per the official schedule PDF (updated 12 Dec 2026)"
-  },
-  {
    "id": "rivo-rukiyah@1217-0100@artech-screen-4",
    "cancelled": true,
    "slug": "rivo-rukiyah",
@@ -4100,15 +4091,6 @@
    },
    "at": "2026-12-15T23:00:00+05:30",
    "notice": "Rivo Rukiyah, to be screened at Artech Screen 4 on 17-12-2026 at 01:00 AM, is cancelled. New schedule will be notified soon"
-  },
-  {
-   "id": "furies@1218-0215@kripa-screen-1",
-   "was": {
-    "venue": "Kripa Screen 1",
-    "start": "2026-12-17T11:15:00+05:30"
-   },
-   "at": "2026-12-16T08:20:00+05:30",
-   "notice": "Furies is not at Kripa Screen 1 at 11:15 AM on 17-12-2026 after all: Sheep in the Box plays there, per the official IFFK reservation page (17 Dec 2026). Furies keeps its late-night screening at Kripa Screen 1, 02:15 AM (night of 17-12-2026)"
   },
   {
    "id": "bucking-fastard@1218-0100@sree",
@@ -4548,6 +4530,54 @@
    },
    "at": "2026-12-16T10:30:00+05:30",
    "notice": "Hope will be screened at Devipriya at 08:45 PM on 17-12-2026 instead of Special Friend"
+  },
+  {
+   "id": "sheep-in-the-box@1217-1115@kripa-screen-1",
+   "cancelled": true,
+   "slug": "sheep-in-the-box",
+   "instead": "furies",
+   "was": {
+    "venue": "Kripa Screen 1",
+    "start": "2026-12-17T11:15:00+05:30"
+   },
+   "at": "2026-12-16T23:40:00+05:30",
+   "notice": "Furies will be screened at Kripa Screen 1 at 11:15 AM on 17-12-2026 instead of Sheep in the Box"
+  },
+  {
+   "id": "ghost-in-the-cell@1217-2015@tagore",
+   "cancelled": true,
+   "slug": "ghost-in-the-cell",
+   "instead": "josephine",
+   "was": {
+    "venue": "Tagore",
+    "start": "2026-12-17T20:15:00+05:30"
+   },
+   "at": "2026-12-16T23:40:00+05:30",
+   "notice": "Josephine will be screened at Tagore at 08:15 PM on 17-12-2026 instead of Ghost in the Cell"
+  },
+  {
+   "id": "the-violinist@1216-2330@ariesplex-audi-6",
+   "cancelled": true,
+   "slug": "the-violinist",
+   "instead": "miss-mermaid",
+   "was": {
+    "venue": "Ariesplex Audi 6",
+    "start": "2026-12-16T23:30:00+05:30"
+   },
+   "at": "2026-12-16T23:40:00+05:30",
+   "notice": "Miss Mermaid will be screened at Ariesplex Audi 6 at 11:30 PM on 16-12-2026 instead of The Violinist"
+  },
+  {
+   "id": "love-is-the-monster@1216-2300@ariesplex-audi-1",
+   "cancelled": true,
+   "slug": "love-is-the-monster",
+   "instead": "our-share-of-sand",
+   "was": {
+    "venue": "Kripa Screen 1",
+    "start": "2026-12-16T23:15:00+05:30"
+   },
+   "at": "2026-12-16T23:40:00+05:30",
+   "notice": "Our Share of Sand will be screened at Kripa Screen 1 at 11:15 PM on 16-12-2026 instead of Love is the Monster"
   }
  ]
 }
