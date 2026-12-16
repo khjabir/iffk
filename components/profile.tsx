@@ -13,7 +13,8 @@ import { VerifiedTick } from "./verified";
 import { useMyLikes } from "@/lib/likes";
 import { squarePhoto } from "@/lib/photo";
 import { photoSrc } from "./avatar";
-import { ShareReviewSheet } from "./sharereview";
+import dynamic from "next/dynamic";
+const ShareReviewSheet = dynamic(() => import("./sharereview").then((m) => m.ShareReviewSheet), { ssr: false });
 
 /** Round avatar with the person's initial; links to the profile page. */
 export function ProfileButton({ size = 38 }: { size?: number }) {
@@ -282,7 +283,7 @@ export function MyReviews({ google }: { google?: string | null }) {
           )}
         </div>
       )}
-      {shareSlug && <ShareReviewSheet slug={shareSlug} open={shareOpen} onClose={() => setShareOpen(false)} />}
+      {shareSlug && shareOpen && <ShareReviewSheet slug={shareSlug} open onClose={() => setShareOpen(false)} />}
       <Sheet open={!!confirmSlug} onClose={() => setConfirmSlug(null)} title="Delete this review?">
         <div style={{ padding: "0 var(--pad)" }} className="reviewform">
           <p style={{ color: "var(--kasavu-dim)" }}>Your review of {confirmSlug ? BY_SLUG[confirmSlug]?.t ?? confirmSlug : ""} will be removed for everyone. Your rating and words stay on this device as a private note. If you post it again later, that counts as your one edit.</p>

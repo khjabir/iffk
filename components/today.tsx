@@ -7,8 +7,11 @@ import { actions, useStore } from "@/lib/store";
 import { track } from "@/lib/track";
 import { useGoing } from "./going";
 import { StarPicker, rateFeedback } from "./rate";
-import { RecapSheet, hoursLabel, useRecap } from "./recap";
-import { TakeSheet } from "./take";
+import dynamic from "next/dynamic";
+import { hoursLabel, useRecap } from "@/lib/recapdata";
+// the picture maker and the review sheet load only when opened, so Home stays light
+const RecapSheet = dynamic(() => import("./recap").then((m) => m.RecapSheet), { ssr: false });
+const TakeSheet = dynamic(() => import("./take").then((m) => m.TakeSheet), { ssr: false });
 import { Poster, toast } from "./ui";
 
 /**
@@ -170,7 +173,7 @@ export function FestivalNow() {
       )}
 
       {take && <TakeSheet slug={take} title={BY_SLUG[take]?.t ?? ""} open onClose={() => setTake(null)} />}
-      <RecapSheet open={recapOpen} onClose={() => setRecapOpen(false)} />
+      {recapOpen && <RecapSheet open onClose={() => setRecapOpen(false)} />}
     </section>
   );
 }

@@ -9,7 +9,8 @@ import { TagText, YourTake } from "./take";
 import { Avatar, photoSrc, when } from "./avatar";
 export { Avatar } from "./avatar";
 import { VerifiedTick } from "./verified";
-import { ShareReviewSheet } from "./sharereview";
+import dynamic from "next/dynamic";
+const ShareReviewSheet = dynamic(() => import("./sharereview").then((m) => m.ShareReviewSheet), { ssr: false });
 
 type Review = { id: string; name: string; stars: number; body: string; ts: string; edited?: boolean; verified?: boolean; rid?: string; av?: string; likes?: number };
 

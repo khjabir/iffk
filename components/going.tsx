@@ -11,7 +11,8 @@ import { StarPicker, rateFeedback } from "./rate";
 import type { Screening } from "@/lib/types";
 import { MovedTag } from "./moved";
 import { TakeSheet } from "./take";
-import { RecapSheet } from "./recap";
+import dynamic from "next/dynamic";
+const RecapSheet = dynamic(() => import("./recap").then((m) => m.RecapSheet), { ssr: false });
 
 export const GoingIcon = ({ size = 14 }: { size?: number }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -123,7 +124,7 @@ export function GoingView() {
         {anyList && <button className="chip press" onClick={() => setRecap(true)}>Share my IFFK</button>}
         {past.length > 0 && !toReserve && <button className="chip press" onClick={() => setHidePast(!hidePast)}>{hidePast ? `Show ${past.length} finished` : "Hide finished"}</button>}
       </div>
-      <RecapSheet open={recap} onClose={() => setRecap(false)} />
+      {recap && <RecapSheet open onClose={() => setRecap(false)} />}
       {toReserve && (
         <p className="note goinghead">{unreserved.length ? "Reserve these in the official IFFK app, then tap Reserved on each one here." : "Every upcoming screening has a seat. Nice planning!"}</p>
       )}

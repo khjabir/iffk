@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { FILMS, SCHEDULED_SLUGS } from "@/lib/data";
 import { getState } from "@/lib/store";
-import { ARM_EVENT, toast } from "./ui";
+import { armPoster, toast } from "./ui";
 import { track } from "@/lib/track";
 
 /**
@@ -74,30 +74,50 @@ function Progress() {
       if (u.origin !== location.origin || u.pathname.startsWith("/api/")) return;
       start(norm(u));
     };
-    // a finger on a link: start fetching that page now (a tap takes 100–300 ms to become a click), once per page
+    // a finger on a link: start fetching that page a moment before the tap ends (a tap takes 100–300 ms to become a
+    // click). Not when the finger moves or the browser takes over to scroll: a scroll through a list fetches nothing.
     const fetched = new Set<string>();
-    const onDown = (e: PointerEvent) => {
-      if (e.button > 0) return;
+    let pending: { a: HTMLAnchorElement; x: number; y: number; t: ReturnType<typeof setTimeout> } | null = null;
+    const linkOf = (e: Event) => {
       const a = (e.target as Element)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || a.target === "_blank") return;
+      if (!a || a.target === "_blank") return null;
       const u = new URL(a.href, location.href);
-      if (u.origin !== location.origin || u.pathname.startsWith("/api/") || u.pathname.startsWith("/admin")) return;
+      if (u.origin !== location.origin || u.pathname.startsWith("/api/") || u.pathname.startsWith("/admin")) return null;
+      return { a, u };
+    };
+    const fire = () => {
+      if (!pending) return;
+      const { a } = pending; clearTimeout(pending.t); pending = null;
+      const u = new URL(a.href, location.href);
       const film = u.pathname.match(/^\/film\/([^/]+)\/?$/)?.[1];
-      if (film) window.dispatchEvent(new CustomEvent(ARM_EVENT, { detail: { slug: film, el: a } }));
+      if (film) armPoster(film, a);
       const to = norm(u);
-      if (fetched.has(to) || to === norm(new URL(shown.current, location.origin))) return;
+      if (fetched.has(to) || to.split("?")[0] === norm(new URL(shown.current, location.origin)).split("?")[0]) return;
       fetched.add(to);
       try { routerRef.current.prefetch(to); } catch {}
     };
+    const cancel = () => { if (pending) { clearTimeout(pending.t); pending = null; } };
+    const onDown = (e: PointerEvent) => {
+      cancel();
+      if (e.button > 0) return;
+      const l = linkOf(e);
+      if (!l) return;
+      pending = { a: l.a, x: e.clientX, y: e.clientY, t: setTimeout(fire, 90) };
+    };
+    const onMove = (e: PointerEvent) => { if (pending && Math.hypot(e.clientX - pending.x, e.clientY - pending.y) > 10) cancel(); };
+    const onUp = () => fire(); // a quick tap: fetch now, ahead of the click
     const onPop = () => setTimeout(() => { const to = norm(new URL(location.href)); if (to !== norm(new URL(shown.current, location.origin))) start(to); }, 0);
     const off = () => toast("You’re offline. Your lists and plan still work.");
     const on = () => { toast("Back online"); setPhase((p) => (p === "offline" ? "idle" : p)); };
     document.addEventListener("click", onClick, true);
     document.addEventListener("pointerdown", onDown, { capture: true, passive: true });
+    document.addEventListener("pointermove", onMove, { capture: true, passive: true });
+    document.addEventListener("pointerup", onUp, { capture: true, passive: true });
+    document.addEventListener("pointercancel", cancel, { capture: true, passive: true }); // the browser took over: a scroll
     window.addEventListener("popstate", onPop);
     window.addEventListener("offline", off);
     window.addEventListener("online", on);
-    return () => { document.removeEventListener("click", onClick, true); document.removeEventListener("pointerdown", onDown, true); window.removeEventListener("popstate", onPop); window.removeEventListener("offline", off); window.removeEventListener("online", on); clear(); };
+    return () => { document.removeEventListener("click", onClick, true); document.removeEventListener("pointerdown", onDown, true); document.removeEventListener("pointermove", onMove, true); document.removeEventListener("pointerup", onUp, true); document.removeEventListener("pointercancel", cancel, true); window.removeEventListener("popstate", onPop); window.removeEventListener("offline", off); window.removeEventListener("online", on); clear(); };
   }, []);
 
   const dismiss = () => { clear(); setPhase("idle"); };

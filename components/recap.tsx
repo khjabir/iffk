@@ -1,16 +1,18 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BY_SLUG, FILMS, SCHEDULED_SLUGS } from "@/lib/data";
+import { hoursLabel, summarise, useData, type Data, type Recap, type Seen } from "@/lib/recapdata";
+export { hoursLabel, useRecap } from "@/lib/recapdata";
 import { delegateRating, usePulse, type PulseData } from "@/lib/pulse";
-import { BY_ID, VENUES, dayLong, festDay, isAfterMidnight, timeLabel, todayFestDay } from "@/lib/schedule";
+import { VENUES, dayLong, isAfterMidnight, timeLabel, todayFestDay } from "@/lib/schedule";
 import { fmtStars } from "@/lib/stars";
 import { useStore } from "@/lib/store";
 import { track } from "@/lib/track";
 import type { IndexFilm, Screening } from "@/lib/types";
 import { photoSrc } from "./avatar";
 import {
-  JPEG_Q, LOOKS, SANS, SCALE, SERIF, SIZE, STYLES, drawStars, fitQuote, footer, loadImg, pickLine, poster, rr, starsWidth, wrap,
+  JPEG_Q, LOOKS, SANS, SCALE, SERIF, SIZE, STYLES, drawStars, fitQuote, footer, loadImg, poster, rr, starsWidth, wrap,
   type Format, type Look, type StyleKey,
 } from "./sharereview";
 import { Sheet, toast } from "./ui";
@@ -21,56 +23,6 @@ import { Sheet, toast } from "./ui";
  * you've marked films as Seen, the festival picture shows as an example of what you'll get.
  * Everything is drawn on the phone from your own list; nothing is uploaded.
  */
-
-type Seen = { f: IndexFilm; stars: number; note: string; added: number };
-export type Recap = {
-  films: IndexFilm[]; minutes: number; countries: number; languages: number;
-  top: { f: IndexFilm; stars: number; line: string } | null; avg: number | null;
-};
-type Data = {
-  recap: Recap; rated: Seen[]; shortlist: IndexFilm[];
-  plan: { day: string; items: { f: IndexFilm; s: Screening }[] } | null;
-};
-
-const summarise = (seen: Seen[]): Recap => {
-  const rated = seen.filter((x) => x.stars > 0);
-  const t = seen[0];
-  return {
-    films: seen.map((x) => x.f),
-    minutes: seen.reduce((n, x) => n + (x.f.rt ?? 0), 0),
-    countries: new Set(seen.flatMap((x) => x.f.c)).size,
-    languages: new Set(seen.flatMap((x) => x.f.l)).size,
-    top: t && t.stars > 0 ? { f: t.f, stars: t.stars, line: t.note ? pickLine(t.note) : "" } : null,
-    avg: rated.length ? rated.reduce((n, x) => n + x.stars, 0) / rated.length : null,
-  };
-};
-
-function useData(): Data {
-  const list = useStore((s) => s.list);
-  const reviews = useStore((s) => s.me?.reviews);
-  return useMemo(() => {
-    const seen: Seen[] = Object.entries(list).filter(([slug, e]) => e.pick === "seen" && BY_SLUG[slug])
-      .map(([slug, e]) => ({ f: BY_SLUG[slug], stars: e.stars ?? 0, note: (reviews?.[slug]?.body ?? e.note ?? "").trim(), added: e.added ?? 0 }))
-      .sort((a, b) => b.stars - a.stars || Number(!!b.note) - Number(!!a.note) || (b.f.sc ?? 0) - (a.f.sc ?? 0) || a.added - b.added);
-    const shortlist = Object.entries(list).filter(([slug, e]) => (e.pick === "must" || e.pick === "maybe") && BY_SLUG[slug])
-      .sort((a, b) => Number(b[1].pick === "must") - Number(a[1].pick === "must") || (a[1].added ?? 0) - (b[1].added ?? 0)).map(([slug]) => BY_SLUG[slug]);
-    // the plan for today if anything is left today, else the next day with something planned
-    const now = Date.now(), today = todayFestDay(now);
-    const going = Object.entries(list).filter(([slug, e]) => e.screening && e.pick !== "skip" && BY_ID[e.screening] && BY_SLUG[slug])
-      .map(([slug, e]) => ({ f: BY_SLUG[slug], s: BY_ID[e.screening!] })).sort((a, b) => a.s.start.localeCompare(b.s.start));
-    const upcoming = going.filter((x) => Date.parse(x.s.start) + (x.f.rt ?? 120) * 60000 > now);
-    const day = upcoming.length ? (today && upcoming.some((x) => festDay(x.s.start) === today) ? today : festDay(upcoming[0].s.start)) : null;
-    return {
-      recap: summarise(seen), rated: seen.filter((x) => x.stars > 0), shortlist,
-      plan: day ? { day, items: going.filter((x) => festDay(x.s.start) === day) } : null,
-    };
-  }, [list, reviews]);
-}
-
-/** Your festival so far (Home's card uses the numbers). */
-export function useRecap(): Recap { return useData().recap; }
-
-export const hoursLabel = (min: number) => (min >= 60 ? `${Math.round(min / 60)}h` : `${min}m`);
 
 type Key = "festival" | "ratings" | "film" | "shortlist" | "plan";
 type Slide = { key: Key; label: string; example?: boolean };
@@ -89,6 +41,7 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
   const [active, setActive] = useState(0);
   const [busy, setBusy] = useState(false);
   const rail = useRef<HTMLDivElement>(null);
+  const full = useRef<{ k: string; blob: Blob | null } | null>(null);
   const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
 
   const hasSeen = d.recap.films.length > 0;
@@ -129,6 +82,20 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
     })();
     return () => { live = false; };
   }, [open, sig]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the full-size picture of the slide in view, made in the background once you stop on it, so Share is instant
+  useEffect(() => {
+    if (!open || !cur || cur.example) return;
+    let live = true;
+    const k = `${sig}|${active}`;
+    const t = setTimeout(async () => {
+      const cv = document.createElement("canvas");
+      await draw(cv, spec(cur), format, style, SCALE);
+      if (!live) return;
+      const b = await new Promise<Blob | null>((ok) => cv.toBlob(ok, "image/jpeg", JPEG_Q));
+      if (live) full.current = { k, blob: b };
+    }, 700);
+    return () => { live = false; clearTimeout(t); };
+  }, [open, sig, active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onScroll = () => {
     const el = rail.current;
@@ -148,6 +115,8 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
   const fileName = `my-iffk-2026-${cur?.key ?? "post"}-${format}.jpg`;
 
   const render = async () => {
+    const k = `${sig}|${active}`;
+    if (full.current?.k === k && full.current.blob) return full.current.blob;
     const cv = document.createElement("canvas");
     await draw(cv, spec(cur!), format, style, SCALE);
     return new Promise<Blob | null>((ok) => cv.toBlob(ok, "image/jpeg", JPEG_Q));

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { BY_SLUG } from "./data";
 import { backendEnabled } from "./track";
 import type { IndexFilm } from "./types";
@@ -38,6 +38,22 @@ function load(): Promise<PulseData | null> {
     return shape(d);
   })().catch(() => { cache = null; return null; });
   return cache;
+}
+
+/**
+ * One film's delegate rating for a poster tag, as a number (0 = none yet). Every poster on a page shares one
+ * subscription: no state or effect per poster, and only a poster whose number changes redraws.
+ */
+let shared: PulseData | null = null;
+const listeners = new Set<() => void>();
+let asked = false;
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  if (!asked) { asked = true; load().then((d) => { shared = d; listeners.forEach((l) => l()); }); }
+  return () => { listeners.delete(fn); };
+};
+export function usePosterRating(slug: string): number {
+  return useSyncExternalStore(subscribe, () => { const r = delegateRating(shared?.by.get(slug)); return r ? Math.round(r.avg * 10) / 10 : 0; }, () => 0);
 }
 
 export function usePulse() {

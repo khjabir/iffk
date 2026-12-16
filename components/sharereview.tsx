@@ -3,11 +3,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BY_SLUG } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { fmtStars } from "@/lib/stars";
-import { TAG_INFO } from "@/lib/tags";
 import { track } from "@/lib/track";
 import type { IndexFilm } from "@/lib/types";
 import Link from "next/link";
 import { photoSrc } from "./avatar";
+import { MAX_QUOTE, clean, cut, pickLine, sentences } from "@/lib/pickline";
 import { Sheet, toast } from "./ui";
 
 /**
@@ -21,52 +21,16 @@ export const SIZE: Record<Format, [number, number]> = { story: [1080, 1920], pos
 /** Drawn a third larger than Instagram's 1080 px, so it stays sharp after their resizing; saved as a high-quality JPEG */
 export const SCALE = 4 / 3;
 export const JPEG_Q = 0.92;
+/** Previews in the sheet are drawn at half the size of the shared picture: lighter to redraw while choosing */
+const PREVIEW = 0.5;
 export const SERIF = '"Young Serif", Georgia, serif';
 export const SANS = '"Familjen Grotesk Variable", "Familjen Grotesk", system-ui, sans-serif';
-/** The most of a review that goes on a picture; longer ones end with "…" */
-const MAX_QUOTE = 700;
 
 /** Someone else's public review, as the film page has it */
 export type SharedReview = { id?: string; name: string; stars: number; body: string; verified?: boolean; rid?: string; av?: string };
 
-/* ---------- choosing the line ---------- */
-
-/** The review without its hashtags, tidied. */
-const clean = (t: string) => t.replace(/#([A-Za-z]+)/g, (m, w) => (TAG_INFO[w.toLowerCase()] ? "" : m)).replace(/[ \t]+/g, " ").replace(/\s+([.,!?])/g, "$1").trim();
-
-/** The review's sentences, in order. */
-export function sentences(text: string) {
-  return clean(text)
-    .split(/(?<=[.!?…])\s+|\n+/)
-    .map((s) => s.trim())
-    .filter((s) => s.replace(/[^\p{L}\p{N}]/gu, "").length >= 3);
-}
-
-const STRONG = /\b(masterpiece|masterful|stunning|beautiful|beautifully|brilliant|powerful|haunting|moving|unforgettable|devastating|gorgeous|breathtaking|must[- ]see|best|loved|love|perfect|remarkable|extraordinary|tender|poetic|gripping|hilarious|heartbreaking|disappointing|boring|overrated|dull|mess|waste)\b/gi;
-
-/** The line most worth putting on a picture: a full sentence of quotable length, with strong words, early on. */
-export function pickLine(text: string) {
-  const all = sentences(text);
-  if (!all.length) return "";
-  if (all.length === 1) return cut(all[0]);
-  let best = all[0], top = -Infinity;
-  all.forEach((s, i) => {
-    const n = s.length;
-    let score = n < 25 ? -6 + n / 5 : n > 170 ? 6 - (n - 170) / 15 : 10 - Math.abs(n - 90) / 25;
-    score += 2.5 * Math.min(2, (s.match(STRONG) ?? []).length);
-    if (s.endsWith("!")) score += 0.6;
-    score -= i * 0.35;
-    if (score > top) { top = score; best = s; }
-  });
-  return cut(best);
-}
-
-/** Shortened at a word, with "…", when over the limit */
-const cut = (s: string, max = MAX_QUOTE) => {
-  if (s.length <= max) return s;
-  const c = s.slice(0, max - 1);
-  return c.slice(0, Math.max(c.lastIndexOf(" "), max * 0.6)).replace(/[,;:\s]+$/, "") + "…";
-};
+/* ---------- choosing the line: lib/pickline.ts ---------- */
+export { sentences, pickLine };
 
 /* ---------- styles ---------- */
 
@@ -184,6 +148,8 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
   const [showPhoto, setShowPhoto] = useState(true);
   const [ready, setReady] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const lastCard = useRef<Card | null>(null);
+  const full = useRef<{ card: Card; format: Format; style: StyleKey; blob: Blob | null } | null>(null);
 
   // a fresh pick each time it opens
   useEffect(() => { if (open) { setLine(pickLine(text)); setShowName(true); setShowPhoto(true); } }, [open, text]);
@@ -196,10 +162,24 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
     const t = setTimeout(async () => {
       await Promise.all([document.fonts.load(`48px ${SERIF}`), document.fonts.load(`600 30px ${SANS}`), document.fonts.load(`400 30px ${SANS}`), document.fonts.load(`800 30px ${SANS}`)]).catch(() => {});
       if (!live || !canvas.current) return;
-      await drawCard(canvas.current, { f, stars, line: line.trim(), name: nameShown ? name : "", verified: nameShown && verified, photo: nameShown && (!own || showPhoto) ? photo : undefined, own }, format, style);
-      if (live) setReady(true);
+      const card: Card = { f, stars, line: line.trim(), name: nameShown ? name : "", verified: nameShown && verified, photo: nameShown && (!own || showPhoto) ? photo : undefined, own };
+      lastCard.current = card;
+      await drawCard(canvas.current, card, format, style, PREVIEW); // a light preview; the shared picture is drawn full size
+      if (!live) return;
+      setReady(true);
+      // the full-size picture is made in the background once the choices settle, so Share hands it over at once
+      // (phones only open the share sheet straight from a tap: no long wait in between)
+      full.current = null;
+      idle = setTimeout(async () => {
+        const cv = document.createElement("canvas");
+        await drawCard(cv, card, format, style, SCALE);
+        if (!live) return;
+        const b = await new Promise<Blob | null>((ok) => cv.toBlob(ok, "image/jpeg", JPEG_Q));
+        if (live) full.current = { card, format, style, blob: b };
+      }, 500);
     }, 120); // let typing settle before redrawing
-    return () => { live = false; clearTimeout(t); };
+    let idle: ReturnType<typeof setTimeout> | undefined;
+    return () => { live = false; clearTimeout(t); clearTimeout(idle); };
   }, [open, f, stars, line, nameShown, name, verified, photo, showPhoto, format, style, own]);
 
   // one "open" per time the sheet opens
@@ -207,7 +187,15 @@ export function ShareReviewSheet({ slug, open, onClose, review }: { slug: string
   useEffect(() => { if (open) logRef.current("open"); }, [open]);
   if (!f) return null;
   const fileName = `iffk-review-${slug}-${format}.jpg`;
-  const blob = () => new Promise<Blob | null>((ok) => canvas.current ? canvas.current.toBlob(ok, "image/jpeg", JPEG_Q) : ok(null));
+  // the picture that goes out is drawn full size, only when it's shared or saved
+  const blob = async () => {
+    if (!lastCard.current) return null;
+    const ready = full.current;
+    if (ready && ready.card === lastCard.current && ready.format === format && ready.style === style && ready.blob) return ready.blob;
+    const cv = document.createElement("canvas");
+    await drawCard(cv, lastCard.current, format, style, SCALE);
+    return new Promise<Blob | null>((ok) => cv.toBlob(ok, "image/jpeg", JPEG_Q));
+  };
   // the link goes to the review itself on the film page; a review that was never posted links to the film
   const rid = review ? review.id : mine?.id;
   const link = `https://iffk.app/film/${slug}/${rid ? `#review-${rid}` : ""}`;
@@ -418,12 +406,12 @@ export function poster(ctx: CanvasRenderingContext2D, L: Look, im: HTMLImageElem
 export type Card = { f: IndexFilm; stars: number; line: string; name: string; verified: boolean; photo?: string; own: boolean };
 const filmMeta = (f: IndexFilm) => [f.d[0], f.c[0], f.y].filter(Boolean).join("  ·  ");
 
-async function drawCard(cv: HTMLCanvasElement, c: Card, format: Format, style: StyleKey) {
+async function drawCard(cv: HTMLCanvasElement, c: Card, format: Format, style: StyleKey, scale = SCALE) {
   const [W, H] = SIZE[format];
   const L = LOOKS[style];
-  cv.width = Math.round(W * SCALE); cv.height = Math.round(H * SCALE);
+  cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
   const ctx = cv.getContext("2d")!;
-  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); // everything below is laid out on the 1080-wide grid
+  ctx.setTransform(scale, 0, 0, scale, 0, 0); // everything below is laid out on the 1080-wide grid
   ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
   const [im, face, icon] = await Promise.all([loadImg(c.f.p2 ?? c.f.p), loadImg(c.photo), loadImg("/icons/icon-192.png")]);
   L.bg(ctx, W, H, im, c.f.pc);

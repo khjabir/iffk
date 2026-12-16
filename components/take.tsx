@@ -15,7 +15,8 @@ import { StarPicker, Stars, rateFeedback } from "./rate";
 import { fmtStars } from "@/lib/stars";
 import { VerifiedTick } from "./verified";
 import { Avatar, photoSrc, when } from "./avatar";
-import { ShareReviewSheet } from "./sharereview";
+import dynamic from "next/dynamic";
+const ShareReviewSheet = dynamic(() => import("./sharereview").then((m) => m.ShareReviewSheet), { ssr: false });
 
 /** Review text with the suggested hashtags highlighted. */
 export function TagText({ text }: { text: string }) {
@@ -326,7 +327,7 @@ export function YourTake({ slug, title }: { slug: string; title: string }) {
       </footer>
       {notes.length > 0 && <p className="note mine-note">{notes.join(" ")}</p>}
       {sheet}
-      <ShareReviewSheet slug={slug} open={sharing} onClose={() => setSharing(false)} />
+      {sharing && <ShareReviewSheet slug={slug} open onClose={() => setSharing(false)} />}
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Delete this review?">
         <div style={{ padding: "0 var(--pad)" }} className="reviewform">
           <p style={{ color: "var(--kasavu-dim)" }}>Your review of {title} will be removed for everyone. Your rating and words stay on this device as a private note. If you post it again later, that counts as your one edit.</p>
