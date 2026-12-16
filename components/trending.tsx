@@ -20,5 +20,5 @@ export function TrendingShelf() {
   const shown = all.filter((p) => isScheduled(p.f.s));
   const line = new Map(shown.map((p) => [p.f.s, tileLine(p)]));
   return <Shelf title="Trending among delegates" sub="The films most people have on their Must see and Maybe lists."
-    href="/trending/" films={shown.map((p) => p.f)} total={all.length} tileSub={(f) => line.get(f.s) ?? ""} />;
+    href="/trending/" top10 films={shown.map((p) => p.f)} total={all.length} tileSub={(f) => line.get(f.s) ?? ""} />;
 }

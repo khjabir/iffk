@@ -186,10 +186,11 @@ export function Poster({ f, width, priority, noMark, hero }: { f: Pick<IndexFilm
   );
 }
 
-export function Tile({ f, sub }: { f: IndexFilm; sub?: string }) {
+export function Tile({ f, sub, rank }: { f: IndexFilm; sub?: string; /** place in a top-10 shelf: a big numeral behind the poster, streaming-app style */ rank?: number }) {
   const skip = useStore((s) => s.list[f.s]?.pick === "skip");
   return (
-    <Link href={`/film/${f.s}/`} className={`tile press${skip ? " skipped" : ""}`} prefetch={false}>
+    <Link href={`/film/${f.s}/`} className={`tile press${skip ? " skipped" : ""}${rank ? " ranked" : ""}`} prefetch={false}>
+      {rank && <span className="rank" aria-label={`Number ${rank}`}><span aria-hidden="true">{rank}</span></span>}
       <Poster f={f} />
       <div className="t">{f.t}</div>
       {origTitle(f) && <div className="o">{origTitle(f)}</div>}
@@ -270,7 +271,7 @@ function RowBody({ f, rt }: { f: IndexFilm; rt: string | null | undefined }) {
   );
 }
 
-export function Shelf({ title, sub, href, films, tileSub, total }: { title: string; sub?: string; href?: string; films: IndexFilm[]; tileSub?: (f: IndexFilm) => string; total?: number }) {
+export function Shelf({ title, sub, href, films, tileSub, total, top10 }: { title: string; sub?: string; href?: string; films: IndexFilm[]; tileSub?: (f: IndexFilm) => string; total?: number; /** a real ranking: show the first 10, numbered */ top10?: boolean }) {
   if (!films.length) return null;
   const all = total ?? films.length; // what "See all" opens, which may hold more than the shelf shows
   return (
@@ -281,7 +282,7 @@ export function Shelf({ title, sub, href, films, tileSub, total }: { title: stri
       </div>
       {sub && <p className="shelf-sub">{sub}</p>}
       <div className="rail">
-        {films.slice(0, 16).map((f) => <Tile key={f.s} f={f} sub={tileSub?.(f)} />)}
+        {films.slice(0, top10 ? 10 : 16).map((f, i) => <Tile key={f.s} f={f} sub={tileSub?.(f)} rank={top10 ? i + 1 : undefined} />)}
       </div>
     </section>
   );
