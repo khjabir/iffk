@@ -118,14 +118,16 @@ input, textarea, select, [contenteditable="true"], .admin, .admin *, .admin-gate
 .tile .m { font-size: 12.5px; color: var(--kasavu-faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile.wide { width: 150px; }
 /* top-10 shelves: a tall outlined numeral sits left of the poster, its right edge tucked under it */
-.tile.ranked { width: 164px; position: relative; padding-left: 46px; }
+.tile.ranked { width: 140px; position: relative; padding-left: 32px; }
+.rail:has(> .tile.ranked) { gap: 6px; }
 .tile.ranked .poster { z-index: 1; box-shadow: -6px 0 14px rgba(8, 26, 27, 0.55); }
-.tile .rank { position: absolute; left: 0; top: 0; width: 64px; height: 177px; display: flex; align-items: flex-end; justify-content: flex-end; pointer-events: none; }
-.tile .rank span { font-family: var(--serif); font-size: 118px; line-height: 0.74; letter-spacing: -0.08em; color: var(--backwater); -webkit-text-stroke: 2px var(--kasavu-faint); paint-order: stroke fill; font-variant-numeric: lining-nums; }
+.tile .rank { position: absolute; left: 0; top: 0; width: 60px; height: 162px; display: flex; align-items: flex-end; justify-content: flex-end; pointer-events: none; }
+.tile .rank span { font-family: var(--serif); font-size: 104px; line-height: 0.74; letter-spacing: -0.08em; color: var(--backwater); -webkit-text-stroke: 2px var(--kasavu-faint); paint-order: stroke fill; font-variant-numeric: lining-nums; }
 .tile.ranked:first-child .rank span { -webkit-text-stroke-color: var(--ochre); }
-.tile.ranked:nth-child(n+10) { width: 196px; padding-left: 78px; }
-.tile.ranked:nth-child(n+10) .rank { width: 100px; }
-.tile.ranked:nth-child(n+10) .rank span { font-size: 100px; letter-spacing: -0.12em; }
+.tile.ranked:first-child .rank { width: 46px; } /* a 1 is narrow: tuck less of it under the poster */
+.tile.ranked:nth-child(n+10) { width: 164px; padding-left: 56px; }
+.tile.ranked:nth-child(n+10) .rank { width: 84px; }
+.tile.ranked:nth-child(n+10) .rank span { font-size: 88px; letter-spacing: -0.12em; }
 
 /* ---------- rows ---------- */
 .rows { padding: 0 var(--pad); }
