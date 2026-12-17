@@ -38,7 +38,8 @@ export function useData(): Data {
   const list = useStore((s) => s.list);
   const reviews = useStore((s) => s.me?.reviews);
   return useMemo(() => {
-    const seen: Seen[] = Object.entries(list).filter(([slug, e]) => e.pick === "seen" && BY_SLUG[slug])
+    // only films seen at the festival: one you said you saw outside IFFK stays out of your IFFK posts and numbers
+    const seen: Seen[] = Object.entries(list).filter(([slug, e]) => e.pick === "seen" && !e.elsewhere && BY_SLUG[slug])
       .map(([slug, e]) => ({ f: BY_SLUG[slug], stars: e.stars ?? 0, note: (reviews?.[slug]?.body ?? e.note ?? "").trim(), added: e.added ?? 0 }))
       .sort((a, b) => b.stars - a.stars || Number(!!b.note) - Number(!!a.note) || (b.f.sc ?? 0) - (a.f.sc ?? 0) || a.added - b.added);
     const shortlist = Object.entries(list).filter(([slug, e]) => (e.pick === "must" || e.pick === "maybe") && BY_SLUG[slug])
