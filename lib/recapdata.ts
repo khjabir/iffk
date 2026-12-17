@@ -16,7 +16,10 @@ export type Seen = { f: IndexFilm; stars: number; note: string; added: number; s
 /** Where and when you watched, from the films whose screening is known. */
 export type Where = {
   located: number; days: number; theatres: number;
-  topVenue: { v: string; n: number } | null; busiest: { day: string; n: number } | null;
+  /** the most visited theatre(s), with the films seen at each; more than one when they tie */
+  topVenue: { v: string[]; n: number } | null;
+  /** the most films seen in one day, and on which day(s); more than one when they tie */
+  busiest: { days: string[]; n: number } | null;
   earliest: Screening | null; latest: Screening | null; late: number;
 };
 export type Recap = {
@@ -31,12 +34,12 @@ export const FEST_THEATRES = new Set(SCREENINGS.map((s) => s.venue)).size;
 
 /** minutes into the festival day (which runs 5 AM to 5 AM), so a 1 AM show counts as later than 11 PM */
 const clock = (iso: string) => { const d = new Date(Date.parse(iso) + 5.5 * 3600_000); return d.getUTCHours() * 60 + d.getUTCMinutes() + (isAfterMidnight(iso) ? 1440 : 0); };
-const most = <T,>(xs: T[]) => {
+/** the commonest values and how often each occurs: every one that ties for the top, not just the first found */
+const most = <T,>(xs: T[]): { top: T[]; n: number } | null => {
   const n = new Map<T, number>();
   xs.forEach((x) => n.set(x, (n.get(x) ?? 0) + 1));
-  let best: [T, number] | null = null;
-  for (const e of n) if (!best || e[1] > best[1]) best = e;
-  return best;
+  const max = Math.max(0, ...n.values());
+  return max ? { top: [...n].filter(([, c]) => c === max).map(([x]) => x), n: max } : null;
 };
 
 function where(seen: Seen[]): Where | null {
@@ -48,8 +51,8 @@ function where(seen: Seen[]): Where | null {
     located: shows.length,
     days: new Set(shows.map((s) => festDay(s.start))).size,
     theatres: new Set(shows.map((s) => s.venue)).size,
-    topVenue: v ? { v: v[0], n: v[1] } : null,
-    busiest: d && d[1] > 1 ? { day: d[0], n: d[1] } : null,
+    topVenue: v ? { v: v.top.sort(), n: v.n } : null,
+    busiest: d && d.n > 1 ? { days: d.top.sort(), n: d.n } : null,
     earliest: byClock[0], latest: byClock[byClock.length - 1],
     late: shows.filter((s) => clock(s.start) >= 22 * 60).length,
   };

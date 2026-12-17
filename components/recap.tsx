@@ -383,7 +383,7 @@ function numbersCaption(r: Recap) {
   const w = r.where;
   const bits = [plural(r.films.length, "film"), `${hoursLabel(r.minutes).replace("h", " hours").replace("m", " minutes")} of cinema`];
   if (w) bits.push(plural(w.days, "day"), plural(w.theatres, "theatre"));
-  const fav = w?.topVenue && w.topVenue.n > 1 ? ` Most of them at ${w.topVenue.v}.` : "";
+  const fav = w?.topVenue && w.topVenue.n > 1 && w.topVenue.v.length === 1 ? ` Most of them at ${w.topVenue.v[0]}.` : "";
   return `My IFFK 2026 in numbers: ${bits.join(", ")}.${fav} Plan yours at https://iffk.app`;
 }
 
@@ -406,10 +406,11 @@ async function numbers(g: G, r: Recap) {
   hero.forEach(([v, label], i) => {
     const cx = M + hw * i + hw / 2;
     ctx.fillStyle = L.accent; ctx.font = L.head(hs); ctx.fillText(v, cx, y + hs * 0.82);
-    ctx.fillStyle = L.dim; ctx.font = `500 ${story ? 30 : 24}px ${SANS}`; ctx.fillText(label, cx, y + hs * 0.82 + (story ? 50 : 38));
+    // the serif's numerals hang below the line (a 7, a 9), so the label sits clear of them
+    ctx.fillStyle = L.dim; ctx.font = `500 ${story ? 30 : 24}px ${SANS}`; ctx.fillText(label, cx, y + hs * 1.12 + (story ? 20 : 14));
   });
   if (!L.panel) { ctx.strokeStyle = L.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(W / 2, y + 16); ctx.lineTo(W / 2, y + hs + (story ? 40 : 30)); ctx.stroke(); }
-  y += hs + (story ? 90 : 62);
+  y += hs + (story ? 110 : 76);
 
   // the facts, most telling first; as many as fit
   const w = r.where;
@@ -417,8 +418,14 @@ async function numbers(g: G, r: Recap) {
   if (w) {
     t.push({ v: `${w.days}`, label: w.days === 1 ? "day at the festival" : "days at the festival", sub: `of ${FEST_DAYS}` });
     t.push({ v: `${w.theatres}`, label: w.theatres === 1 ? "theatre" : "theatres", sub: `of ${FEST_THEATRES}` });
-    if (w.topVenue && w.theatres > 1) t.push({ v: w.topVenue.v, label: "most visited theatre", sub: plural(w.topVenue.n, "film") });
-    if (w.busiest) t.push({ v: dayLabel(w.busiest.day).replace(/,/g, ""), label: "busiest day", sub: plural(w.busiest.n, "film") });
+    // a tie is said as a tie: never one theatre or day picked out of several that are level
+    const tv = w.topVenue;
+    if (tv && w.theatres > 1 && tv.v.length === 1) t.push({ v: tv.v[0], label: "most visited theatre", sub: plural(tv.n, "film") });
+    else if (tv && w.theatres > 1 && tv.v.length === 2) t.push({ v: tv.v.join(" & "), label: "most visited theatres", sub: `${plural(tv.n, "film")} each` });
+    const bd = w.busiest;
+    if (bd && bd.days.length === 1) t.push({ v: dayLabel(bd.days[0]).replace(/,/g, ""), label: "busiest day", sub: plural(bd.n, "film") });
+    else if (bd && bd.days.length === w.days) t.push({ v: `${bd.n} a day`, label: "films, every day", sub: `all ${w.days} days` });
+    else if (bd) t.push({ v: plural(bd.n, "film"), label: "most in a day", sub: `on ${bd.days.length} days` });
     if (w.latest) t.push({ v: timeLabel(w.latest.start).toUpperCase(), label: "latest show", sub: w.late > 1 ? `${w.late} shows after 10 PM` : w.latest.venue });
     if (w.earliest && w.located > 1 && w.earliest !== w.latest) t.push({ v: timeLabel(w.earliest.start).toUpperCase(), label: "earliest show", sub: w.earliest.venue });
   }
