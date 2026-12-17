@@ -3768,6 +3768,12 @@
    "start": "2026-12-17T23:00:00+05:30"
   },
   {
+   "id": "metro-paramo@1217-2300@devipriya",
+   "slug": "metro-paramo",
+   "venue": "Devipriya",
+   "start": "2026-12-17T23:00:00+05:30"
+  },
+  {
    "id": "all-of-a-sudden@1217-2315@ajantha",
    "slug": "all-of-a-sudden",
    "venue": "Ajantha",
@@ -3855,6 +3861,18 @@
    "id": "the-diary-of-a-chambermaid@1218-0700@nila",
    "slug": "the-diary-of-a-chambermaid",
    "venue": "Nila",
+   "start": "2026-12-18T07:00:00+05:30"
+  },
+  {
+   "id": "iron-boy@1218-0700@sree",
+   "slug": "iron-boy",
+   "venue": "Sree",
+   "start": "2026-12-18T07:00:00+05:30"
+  },
+  {
+   "id": "the-mainland@1218-0700@tagore",
+   "slug": "the-mainland",
+   "venue": "Tagore",
    "start": "2026-12-18T07:00:00+05:30"
   },
   {
@@ -4590,6 +4608,39 @@
    },
    "at": "2026-12-17T10:20:00+05:30",
    "notice": "Flies / Moscas will be screened at Kairali at 11:15 AM on 17-12-2026 instead of The Bad Son"
+  },
+  {
+   "id": "iron-boy@1218-0700@sree",
+   "added": true,
+   "slug": "iron-boy",
+   "was": {
+    "venue": "Sree",
+    "start": "2026-12-18T07:00:00+05:30"
+   },
+   "at": "2026-12-17T13:50:00+05:30",
+   "notice": "Iron Boy / Le Corset will be screened at Sree at 07:00 AM on 18-12-2026"
+  },
+  {
+   "id": "metro-paramo@1217-2300@devipriya",
+   "added": true,
+   "slug": "metro-paramo",
+   "was": {
+    "venue": "Devipriya",
+    "start": "2026-12-17T23:00:00+05:30"
+   },
+   "at": "2026-12-17T13:50:00+05:30",
+   "notice": "Metro Paramo will be screened at Devipriya at 11:00 PM on 17-12-2026"
+  },
+  {
+   "id": "the-mainland@1218-0700@tagore",
+   "added": true,
+   "slug": "the-mainland",
+   "was": {
+    "venue": "Tagore",
+    "start": "2026-12-18T07:00:00+05:30"
+   },
+   "at": "2026-12-17T13:50:00+05:30",
+   "notice": "The Mainland / Bolshaya zemlya will be screened at Tagore at 07:00 AM on 18-12-2026"
   }
  ]
 }
