@@ -3816,6 +3816,12 @@
    "start": "2026-12-17T23:30:00+05:30"
   },
   {
+   "id": "stray-dogs@1217-2330@sree",
+   "slug": "stray-dogs",
+   "venue": "Sree",
+   "start": "2026-12-17T23:30:00+05:30"
+  },
+  {
    "id": "bucking-fastard@1218-0100@sree",
    "slug": "bucking-fastard",
    "venue": "Sree",
@@ -3837,6 +3843,12 @@
    "id": "moths@1218-0200@nishagandhi",
    "slug": "moths",
    "venue": "Nishagandhi",
+   "start": "2026-12-18T02:00:00+05:30"
+  },
+  {
+   "id": "talk-to-her@1218-0200@tagore",
+   "slug": "talk-to-her",
+   "venue": "Tagore",
    "start": "2026-12-18T02:00:00+05:30"
   },
   {
@@ -3876,9 +3888,21 @@
    "start": "2026-12-18T07:00:00+05:30"
   },
   {
+   "id": "a-duck-tale@1218-0700@artech-screen-2",
+   "slug": "a-duck-tale",
+   "venue": "Artech Screen 2",
+   "start": "2026-12-18T07:00:00+05:30"
+  },
+  {
    "id": "ghost-song@1218-0900@sree",
    "slug": "ghost-song",
    "venue": "Sree",
+   "start": "2026-12-18T09:00:00+05:30"
+  },
+  {
+   "id": "two-legged-horse@1218-0900@artech-screen-2",
+   "slug": "two-legged-horse",
+   "venue": "Artech Screen 2",
    "start": "2026-12-18T09:00:00+05:30"
   },
   {
@@ -3905,6 +3929,12 @@
    "venue": "Kalabhavan",
    "start": "2026-12-18T09:45:00+05:30",
    "tbc": true
+  },
+  {
+   "id": "dune@1218-1120@artech-screen-2",
+   "slug": "dune",
+   "venue": "Artech Screen 2",
+   "start": "2026-12-18T11:20:00+05:30"
   },
   {
    "id": "girlsblade@1218-1130@sree",
@@ -3961,10 +3991,22 @@
    "start": "2026-12-18T14:15:00+05:30"
   },
   {
+   "id": "bedford-park@1218-1430@artech-screen-2",
+   "slug": "bedford-park",
+   "venue": "Artech Screen 2",
+   "start": "2026-12-18T14:30:00+05:30"
+  },
+  {
    "id": "domestic-circus@1218-1500@tagore",
    "slug": "domestic-circus",
    "venue": "Tagore",
    "start": "2026-12-18T15:00:00+05:30"
+  },
+  {
+   "id": "a-lone-jamun-tree@1218-1610@nila",
+   "slug": "a-lone-jamun-tree",
+   "venue": "Nila",
+   "start": "2026-12-18T16:10:00+05:30"
   }
  ],
  "changes": [
@@ -4641,6 +4683,83 @@
    },
    "at": "2026-12-17T13:50:00+05:30",
    "notice": "The Mainland / Bolshaya zemlya will be screened at Tagore at 07:00 AM on 18-12-2026"
+  },
+  {
+   "id": "a-lone-jamun-tree@1218-1610@nila",
+   "added": true,
+   "slug": "a-lone-jamun-tree",
+   "was": {
+    "venue": "Nila",
+    "start": "2026-12-18T16:10:00+05:30"
+   },
+   "at": "2026-12-17T23:05:00+05:30",
+   "notice": "A Lone Jamun Tree will be screened at Nila at 04:10 PM on 18-12-2026"
+  },
+  {
+   "id": "two-legged-horse@1218-0900@artech-screen-2",
+   "added": true,
+   "slug": "two-legged-horse",
+   "was": {
+    "venue": "Artech Screen 2",
+    "start": "2026-12-18T09:00:00+05:30"
+   },
+   "at": "2026-12-17T23:05:00+05:30",
+   "notice": "Two-Legged Horse will be screened at Artech Screen 2 at 09:00 AM on 18-12-2026"
+  },
+  {
+   "id": "stray-dogs@1217-2330@sree",
+   "added": true,
+   "slug": "stray-dogs",
+   "was": {
+    "venue": "Sree",
+    "start": "2026-12-17T23:30:00+05:30"
+   },
+   "at": "2026-12-17T23:05:00+05:30",
+   "notice": "Stray Dogs will be screened at Sree at 11:30 PM on 17-12-2026"
+  },
+  {
+   "id": "dune@1218-1120@artech-screen-2",
+   "added": true,
+   "slug": "dune",
+   "was": {
+    "venue": "Artech Screen 2",
+    "start": "2026-12-18T11:20:00+05:30"
+   },
+   "at": "2026-12-17T23:05:00+05:30",
+   "notice": "Dune will be screened at Artech Screen 2 at 11:20 AM on 18-12-2026"
+  },
+  {
+   "id": "talk-to-her@1218-0200@tagore",
+   "added": true,
+   "slug": "talk-to-her",
+   "was": {
+    "venue": "Tagore",
+    "start": "2026-12-18T02:00:00+05:30"
+   },
+   "at": "2026-12-17T23:05:00+05:30",
+   "notice": "Talk to Her will be screened at Tagore at 02:00 AM on 18-12-2026 (the night of 17 Dec)"
+  },
+  {
+   "id": "bedford-park@1218-1430@artech-screen-2",
+   "added": true,
+   "slug": "bedford-park",
+   "was": {
+    "venue": "Artech Screen 2",
+    "start": "2026-12-18T14:30:00+05:30"
+   },
+   "at": "2026-12-17T23:05:00+05:30",
+   "notice": "Bedford Park will be screened at Artech Screen 2 at 02:30 PM on 18-12-2026"
+  },
+  {
+   "id": "a-duck-tale@1218-0700@artech-screen-2",
+   "added": true,
+   "slug": "a-duck-tale",
+   "was": {
+    "venue": "Artech Screen 2",
+    "start": "2026-12-18T07:00:00+05:30"
+   },
+   "at": "2026-12-17T23:05:00+05:30",
+   "notice": "A Duck Tale will be screened at Artech Screen 2 at 07:00 AM on 18-12-2026"
   }
  ]
 }
