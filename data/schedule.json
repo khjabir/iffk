@@ -3474,12 +3474,6 @@
    "start": "2026-12-17T11:15:00+05:30"
   },
   {
-   "id": "the-bad-son@1217-1115@kairali",
-   "slug": "the-bad-son",
-   "venue": "Kairali",
-   "start": "2026-12-17T11:15:00+05:30"
-  },
-  {
    "id": "domestic-circus@1217-1115@kalabhavan",
    "slug": "domestic-circus",
    "venue": "Kalabhavan",
@@ -3495,6 +3489,12 @@
    "id": "furies@1217-1115@kripa-screen-1",
    "slug": "furies",
    "venue": "Kripa Screen 1",
+   "start": "2026-12-17T11:15:00+05:30"
+  },
+  {
+   "id": "moscas@1217-1115@kairali",
+   "slug": "moscas",
+   "venue": "Kairali",
    "start": "2026-12-17T11:15:00+05:30"
   },
   {
@@ -4578,6 +4578,18 @@
    },
    "at": "2026-12-16T23:40:00+05:30",
    "notice": "Our Share of Sand will be screened at Kripa Screen 1 at 11:15 PM on 16-12-2026 instead of Love is the Monster"
+  },
+  {
+   "id": "the-bad-son@1217-1115@kairali",
+   "cancelled": true,
+   "slug": "the-bad-son",
+   "instead": "moscas",
+   "was": {
+    "venue": "Kairali",
+    "start": "2026-12-17T11:15:00+05:30"
+   },
+   "at": "2026-12-17T10:20:00+05:30",
+   "notice": "Flies / Moscas will be screened at Kairali at 11:15 AM on 17-12-2026 instead of The Bad Son"
   }
  ]
 }
