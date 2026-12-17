@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { BY_SLUG, FILMS, SCHEDULED_SLUGS } from "@/lib/data";
 import { FEST_DAYS, FEST_THEATRES, hoursLabel, summarise, useData, type Data, type Recap, type Seen } from "@/lib/recapdata";
 export { hoursLabel, useRecap } from "@/lib/recapdata";
@@ -27,6 +28,7 @@ import { Sheet, toast } from "./ui";
 type Key = "festival" | "numbers" | "films" | "ratings" | "film" | "shortlist" | "plan";
 type Slide = { key: Key; label: string; example?: boolean };
 const PREVIEW = 0.5; // previews are drawn at half the size of the shared picture
+const HIDE_KEY = "iffk26.recap.hide";
 
 export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: () => void; start?: Key }) {
   const d = useData();
@@ -38,6 +40,10 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
   const [style, setStyle] = useState<StyleKey>("classic");
   const [showName, setShowName] = useState(true);
   const [film, setFilm] = useState<string | null>(null);
+  // films left out of "Films I saw" (kept on this phone; a film you see later is in until you take it out)
+  const [hidden, setHidden] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(HIDE_KEY) || "[]"); } catch { return []; } });
+  const [choosing, setChoosing] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
   const [active, setActive] = useState(0);
   const [busy, setBusy] = useState(false);
   const rail = useRef<HTMLDivElement>(null);
@@ -69,9 +75,16 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
     requestAnimationFrame(() => rail.current?.scrollTo({ left: (i > 0 ? i : 0) * (rail.current?.clientWidth ?? 0) }));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const spec = (s: Slide) => ({ key: s.key, example: !!s.example, d, film: filmSlug, name: showName ? name : "", photo: showName ? photo : undefined, pulse });
+  const shown = d.seen.filter((x) => !hidden.includes(x.f.s));
+  const toggleHidden = (slug: string) => {
+    const next = hidden.includes(slug) ? hidden.filter((x) => x !== slug) : [...hidden, slug];
+    if (d.seen.every((x) => next.includes(x.f.s))) { toast("Keep at least one film"); return; }
+    setHidden(next);
+    try { localStorage.setItem(HIDE_KEY, JSON.stringify(next)); } catch {}
+  };
+  const spec = (s: Slide) => ({ key: s.key, example: !!s.example, d, film: filmSlug, name: showName ? name : "", photo: showName ? photo : undefined, pulse, seen: shown });
   // previews: every slide, redrawn when the shape, style or choices change
-  const sig = `${format}|${style}|${showName}|${filmSlug}|${slides.map((s) => s.key + (s.example ? "x" : "")).join()}|${d.recap.films.length}|${d.rated.length}|${d.shortlist.length}|${!!pulse}`;
+  const sig = `${format}|${style}|${showName}|${filmSlug}|${hidden.join()}|${slides.map((s) => s.key + (s.example ? "x" : "")).join()}|${d.recap.films.length}|${d.rated.length}|${d.shortlist.length}|${!!pulse}`;
   useEffect(() => {
     if (!open) return;
     let live = true;
@@ -111,7 +124,7 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
   const caption = !cur ? "" : cur.key === "festival"
     ? `My IFFK 2026: ${n} ${n === 1 ? "film" : "films"}, ${hoursLabel(d.recap.minutes).replace("h", " hours").replace("m", " minutes")} of cinema from ${d.recap.countries} ${d.recap.countries === 1 ? "country" : "countries"}. Plan yours at https://iffk.app`
     : cur.key === "numbers" ? numbersCaption(d.recap)
-    : cur.key === "films" ? `The ${n === 1 ? "film" : `${n} films`} I saw at IFFK 2026, with my ratings. Plan yours at https://iffk.app`
+    : cur.key === "films" ? `${shown.length === n ? "The" : "Some of the"} ${shown.length === 1 ? "film" : `${shown.length} films`} I saw at IFFK 2026, with my ratings. Plan yours at https://iffk.app`
     : cur.key === "ratings" ? `My IFFK 2026 ratings so far. Plan yours at https://iffk.app`
     : cur.key === "film" && filmSlug ? `${BY_SLUG[filmSlug].t} at IFFK 2026: ${fmtStars(d.rated.find((x) => x.f.s === filmSlug)?.stars ?? 0)}/5 from me. https://iffk.app/film/${filmSlug}/`
     : cur.key === "plan" ? `My IFFK 2026 plan for ${d.plan ? dayLong(d.plan.day) : "the day"}. Plan yours at https://iffk.app`
@@ -149,8 +162,16 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
     }
   };
 
+  const openPreview = async () => {
+    setBusy(true);
+    const b = await render().finally(() => setBusy(false));
+    if (b) { setPreview(URL.createObjectURL(b)); log("preview"); }
+  };
+  const closePreview = () => setPreview((u) => { if (u) URL.revokeObjectURL(u); return null; });
+
   return (
     <Sheet open={open} onClose={onClose} title="Share your IFFK">
+      {preview && <Preview src={preview} alt={`${cur?.label ?? "Picture"}, full size`} onClose={closePreview} onShare={() => { closePreview(); share(); }} />}
       <div className="sharecard">
         {!slides.length ? (
           <p className="note">Add films to your list, pick screenings, or mark films as Seen, and pictures of your festival to share appear here.</p>
@@ -162,11 +183,30 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
             <div className={`recap-rail ${format}`} ref={rail} onScroll={onScroll}>
               {slides.map((s, i) => (
                 <div className="recap-slide" key={s.key + i}>
-                  <canvas ref={(el) => { canvases.current[i] = el; }} aria-label={`Preview: ${s.label}`} />
+                  <canvas ref={(el) => { canvases.current[i] = el; }} aria-label={`Preview: ${s.label}`} onClick={() => !s.example && i === active && !busy && openPreview()} />
                 </div>
               ))}
             </div>
             {slides.length > 1 && <div className="recap-dots" aria-hidden>{slides.map((s, i) => <i key={i} className={i === active ? "on" : ""} />)}</div>}
+            {cur?.key === "films" && d.seen.length > 1 && (
+              <div className="recap-choose">
+                <button className="linkbtn press" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
+                  {choosing ? "Done choosing" : shown.length < d.seen.length ? `Showing ${shown.length} of ${d.seen.length} films · Change` : "Choose films"}
+                </button>
+                {choosing && (
+                  <div className="recap-choose-list" role="group" aria-label="Films in the picture">
+                    {d.seen.map((x) => {
+                      const on = !hidden.includes(x.f.s);
+                      return (
+                        <button key={x.f.s} role="checkbox" aria-checked={on} className={`chip press${on ? " on" : ""}`} onClick={() => toggleHidden(x.f.s)}>
+                          {x.f.t}{x.stars > 0 && <> · ★{fmtStars(x.stars)}</>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
             {cur?.key === "film" && d.rated.length > 1 && (
               <div className="sharecard-choices" role="group" aria-label="Pick the film">
                 {d.rated.map((x) => (
@@ -200,6 +240,7 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
                 )}
                 <button className="btn primary block press" onClick={share} disabled={busy}>{busy ? "Preparing…" : "Share"}</button>
                 <div className="sharecard-more">
+                  <button className="btn quiet press" onClick={openPreview} disabled={busy}>Preview</button>
                   <button className="btn quiet press" onClick={() => download()} disabled={busy}>Save image</button>
                 </div>
               </>
@@ -211,9 +252,29 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
   );
 }
 
+/** The picture at full size over everything, as it will look once shared; tap anywhere or press Escape to go back. */
+function Preview({ src, alt, onClose, onShare }: { src: string; alt: string; onClose: () => void; onShare: () => void }) {
+  useEffect(() => {
+    // Escape closes only the preview, not the sheet under it
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } };
+    document.addEventListener("keydown", k, true);
+    return () => document.removeEventListener("keydown", k, true);
+  }, [onClose]);
+  return createPortal(
+    <div className="imgpreview" role="dialog" aria-modal="true" aria-label={alt} onClick={onClose}>
+      <img src={src} alt={alt} />
+      <div className="imgpreview-bar" onClick={(e) => e.stopPropagation()}>
+        <button className="btn quiet press" onClick={onClose}>Back</button>
+        <button className="btn primary press" onClick={onShare}>Share</button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 /* ---------- drawing ---------- */
 
-type Spec = { key: Key; example: boolean; d: Data; film: string | null; name: string; photo?: string; pulse: PulseData | null | undefined };
+type Spec = { key: Key; example: boolean; d: Data; film: string | null; name: string; photo?: string; pulse: PulseData | null | undefined; seen: Seen[] };
 
 async function draw(cv: HTMLCanvasElement, s: Spec, format: Format, style: StyleKey, scale: number) {
   const [W, H] = SIZE[format];
@@ -224,17 +285,17 @@ async function draw(cv: HTMLCanvasElement, s: Spec, format: Format, style: Style
   ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
   const story = format === "story";
   const [face, icon] = await Promise.all([loadImg(s.photo), loadImg("/icons/icon-192.png")]);
-  const g: G = { ctx, L, W, H, story, M: story ? 80 : 70, footTop: H - (story ? 150 : 124), face, icon, name: s.name };
+  const g: G = { ctx, L, W, H, story, M: story ? 80 : 70, footTop: H - (story ? 112 : 94), face, icon, name: s.name };
   if (s.key === "festival") await festival(g, s.example ? exampleRecap(s.pulse) : s.d.recap, s.example);
   else if (s.key === "numbers") await numbers(g, s.d.recap);
-  else if (s.key === "films") await filmList(g, s.d.seen);
+  else if (s.key === "films") await filmList(g, s.seen, s.d.seen.length);
   else if (s.key === "ratings") await ratings(g, s.d.rated);
   else if (s.key === "film") { const x = s.d.rated.find((r) => r.f.s === s.film) ?? s.d.rated[0]; if (x) await oneFilm(g, x, delegateRating(s.pulse?.by.get(x.f.s))); }
   else if (s.key === "shortlist") await shortlist(g, s.d.shortlist);
   else if (s.key === "plan" && s.d.plan) await plan(g, s.d.plan);
   ctx.strokeStyle = L.rule; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(W / 2 - 160, g.footTop - 6); ctx.lineTo(W / 2 + 160, g.footTop - 6); ctx.stroke();
-  footer(ctx, L, icon, 0, g.footTop + (story ? 30 : 22), story ? 62 : 56, true, W);
+  ctx.beginPath(); ctx.moveTo(W / 2 - 120, g.footTop - 4); ctx.lineTo(W / 2 + 120, g.footTop - 4); ctx.stroke();
+  footer(ctx, L, icon, 0, g.footTop + (story ? 26 : 20), story ? 50 : 46, true, W); // smaller, but still the app's mark
 }
 
 type G = { ctx: CanvasRenderingContext2D; L: Look; W: number; H: number; story: boolean; M: number; footTop: number; face: HTMLImageElement | null; icon: HTMLImageElement | null; name: string };
@@ -462,12 +523,13 @@ async function numbers(g: G, r: Recap) {
  * large with their directors and the stars alongside; past 18 (12 in a post) two columns, each title on its own line
  * with the stars under it while there's room, else title and stars side by side; up to 40 in either size, then "+N more".
  */
-async function filmList(g: G, seen: Seen[]) {
+async function filmList(g: G, seen: Seen[], total = seen.length) {
   const { ctx, L, W, story, M, footTop } = g;
   const bg = await loadImg(seen[0]?.f.p2 ?? seen[0]?.f.p);
   L.bg(ctx, W, g.H, bg, seen[0]?.f.pc);
   const n = seen.length;
-  const top = heading(g, whose(g, "IFFK films"), `IFFK 2026  ·  ${n} ${n === 1 ? "film" : "films"} seen`, story ? 96 : 70) + (story ? 54 : 36);
+  const count = n < total ? `${n} of ${total} films seen` : `${n} ${n === 1 ? "film" : "films"} seen`;
+  const top = heading(g, whose(g, "IFFK films"), `IFFK 2026  ·  ${count}`, story ? 96 : 70) + (story ? 54 : 36);
 
   const cap = 40;
   const more = Math.max(0, n - cap);

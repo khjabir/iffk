@@ -1240,6 +1240,20 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .sharecard-toggle input { width: 18px; height: 18px; accent-color: var(--ochre); }
 .sharecard-more { display: flex; gap: 8px; }
 .sharecard-more .btn { flex: 1; height: 42px; font-size: 14px; padding: 0 12px; }
+/* "Films I saw": pick which films are in the picture */
+.recap-choose { margin: 2px 0 4px; }
+.recap-choose > .linkbtn { font-size: 14px; }
+.recap-choose-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 30dvh; overflow-y: auto; }
+.recap-choose-list .chip { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recap-choose-list .chip.on { background: var(--ochre); color: var(--ochre-ink); border-color: var(--ochre); }
+.recap-choose-list .chip:not(.on) { opacity: .7; text-decoration: line-through; }
+.recap-slide canvas { cursor: zoom-in; }
+/* the full-size picture before sharing */
+.imgpreview { position: fixed; inset: 0; z-index: 90; background: rgba(4, 10, 11, .94); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(var(--safe-top, 0px) + 12px) 12px calc(var(--safe-bottom, 0px) + 12px); animation: fade .18s ease; }
+.imgpreview img { flex: 1 1 auto; min-height: 0; max-width: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+.imgpreview-bar { flex: none; display: flex; gap: 10px; margin-top: 12px; width: min(420px, 100%); }
+.imgpreview-bar .btn { flex: 1; height: 44px; }
 .sharecard .note { margin: 0; }
 
 /* page on its way: a thin bar at once, a note when slow, a card when very slow or offline (components/netstatus.tsx) */
