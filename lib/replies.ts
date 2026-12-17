@@ -14,7 +14,7 @@ import { backendEnabled, deviceId } from "./track";
 /** One message after the first reply: from the team, or your answer. */
 export type Msg = { w: "team" | "user"; b: string; t: string };
 /** A conversation: what you sent (body), the team's first reply (at), then the messages after it; last = the team's latest. */
-export type Reply = { id: string; ts: string; kind: "idea" | "problem" | "love"; body: string; reply: string; at: string; last?: string; seen?: boolean; thread?: Msg[] };
+export type Reply = { id: string; ts: string; kind: "idea" | "problem" | "love" | "note"; body: string; reply: string; at: string; last?: string; seen?: boolean; thread?: Msg[] };
 /** read-state is per conversation and per team message: a new message from the team makes it unread again */
 export const replyKey = (x: Reply) => `${x.id}@${x.last ?? x.at}`;
 const key = replyKey;

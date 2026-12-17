@@ -42,7 +42,7 @@ export function LikesButton({ size = 38 }: { size?: number }) {
   );
 }
 
-const KIND_LABEL = { idea: "Your suggestion", problem: "Your problem report", love: "Your note" } as const;
+const KIND_LABEL = { idea: "Your suggestion", problem: "Your problem report", love: "Your note", note: "Your reply to the developer’s note" } as const;
 
 /** Replies from the app's makers to feedback you sent: a separate list below your likes. */
 function Replies() {

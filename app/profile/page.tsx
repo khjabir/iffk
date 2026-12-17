@@ -14,6 +14,7 @@ import {
   useReviewerBackend,
 } from "@/components/profile";
 import { Feedback } from "@/components/feedback";
+import { NoteLink } from "@/components/devnote";
 import { OfflineSave } from "@/components/netstatus";
 import { VerifiedTick } from "@/components/verified";
 import { analyticsOff, setAnalyticsOff } from "@/lib/track";
@@ -220,6 +221,8 @@ export default function Profile() {
           <Feedback />
         </>
       )}
+
+      <NoteLink />
 
       <OfflineSave />
 

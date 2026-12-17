@@ -57,7 +57,7 @@ type Stats = {
     trust: { added: number; removed: number; people: number };
     plans: { reservers?: number; reserved?: number; missers?: number; missed?: number; planners?: number };
     likes: { likes?: number; likers?: number; top: { id: string; slug: string; name: string; stars: number; body: string; likes: number }[] };
-    homecards?: CountP[]; invite?: CountP[]; watched?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null }; recapKinds?: CountP[];
+    homecards?: CountP[]; invite?: CountP[]; watched?: CountP[]; note?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null }; recapKinds?: CountP[];
   };
 };
 type Count = { label: string; n: number };
@@ -72,6 +72,7 @@ const SHAPE: Record<string, string> = { story: "Story (9:16)", post: "Post (4:5)
 const STYLE_NAME: Record<string, string> = { classic: "Classic", glass: "Glass", paper: "Paper", noir: "Noir" };
 const NET: Record<string, string> = { slow: "Page took over 3.5 s to open", stuck: "Still loading after 12 s", offline: "Tapped while offline", retry: "Tapped “Try again”" };
 const HOMECARD: Record<string, string> = { rate: "Rated a film from the Home “How was it?” card", missed: "Marked a film missed from Home", later: "Put off the Home rating card", next: "Opened their next screening from Home", map: "Got directions from Home", soon: "Opened “films in the next 2 hours” from Home", recap: "Opened the recap from Home", glimpse: "Opened “Share your IFFK” from Home (no films seen yet)" };
+const NOTE: Record<string, string> = { open: "Read the developer’s note (from Home)", "open-profile": "Read the developer’s note (from Profile)", like: "Liked the developer’s note", reply: "Replied to the developer’s note", hide: "Closed the note card without reading" };
 const WATCHED: Record<string, string> = { iffk: "Chose which IFFK screening they saw a film at (planned shows fill in by themselves)", elsewhere: "Noted a showing outside IFFK", none: "Cleared where they saw a film" };
 const RECAP_KIND: Record<string, string> = { festival: "festival recap", ratings: "ratings", film: "one film", shortlist: "must-see list", plan: "day plan" };
 const titleOf = (slug: string) => BY_SLUG[slug]?.t ?? slug;
@@ -474,6 +475,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
                   })(),
                   ...(x.homecards ?? []).map((r) => ({ label: HOMECARD[r.label] ?? `Home card: ${r.label}`, v: r.people, extra: n1(r.n, "tap", "taps") })),
                   ...(x.watched ?? []).map((r) => ({ label: WATCHED[r.label] ?? `Where seen: ${r.label}`, v: r.people, extra: n1(r.n, "film", "films") })),
+                  ...(x.note ?? []).map((r) => ({ label: NOTE[r.label] ?? `Developer’s note: ${r.label}`, v: r.people, extra: n1(r.n, "time", "times") })),
                 ]} value={(v) => n1(v, "person", "people")} />
               </Panel>
             </div>
@@ -697,7 +699,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
 }
 
 /* ---------------- feedback from the profile page ---------------- */
-type FeedbackRow = { id: string; ts: string; kind: "idea" | "problem" | "love"; body: string; contact: string | null; status: "new" | "read" | "done"; ua: string | null; signed_in: boolean; account_email: string | null; who: string;
+type FeedbackRow = { id: string; ts: string; kind: "idea" | "problem" | "love" | "note"; body: string; contact: string | null; status: "new" | "read" | "done"; ua: string | null; signed_in: boolean; account_email: string | null; who: string;
   reply: string | null; reply_at: string | null; reply_seen: string | null; can_reply: boolean;
   /** the conversation after the first reply: more from you (team) and their answers (user) */
   thread?: { id: string; w: "team" | "user"; b: string; t: string }[]; thread_at?: string | null };
@@ -744,8 +746,8 @@ function ReplyBox({ f, send }: { f: FeedbackRow; send: (body: object) => Promise
     </div>
   );
 }
-type FeedbackData = { feedback: FeedbackRow[]; counts: { total: number; new: number; love: number; idea: number; problem: number; replied?: number; reply_read?: number } };
-const FB_KIND = { idea: "Suggestion", problem: "Problem", love: "Love" } as const;
+type FeedbackData = { feedback: FeedbackRow[]; counts: { total: number; new: number; love: number; idea: number; problem: number; note?: number; replied?: number; reply_read?: number } };
+const FB_KIND = { idea: "Suggestion", problem: "Problem", love: "Love", note: "Reply to the note" } as const;
 
 function device(ua: string | null) {
   if (!ua) return null;
@@ -755,7 +757,7 @@ function device(ua: string | null) {
 }
 
 function FeedbackTab({ data, H, onChange }: { data: FeedbackData | null; H: Record<string, string>; onChange: () => void }) {
-  const [show, setShow] = useState<"open" | "idea" | "problem" | "love" | "done">("open");
+  const [show, setShow] = useState<"open" | "idea" | "problem" | "love" | "note" | "done">("open");
   const [limit, setLimit] = useState(30);
   if (!data) return <p className="note empty-chart">Loading feedback…</p>;
   const set = async (body: object) => {
@@ -764,7 +766,7 @@ function FeedbackTab({ data, H, onChange }: { data: FeedbackData | null; H: Reco
   };
   const c = data.counts;
   const rows = data.feedback.filter((f) => show === "done" ? f.status === "done" : f.status !== "done" && (show === "open" || f.kind === show));
-  const tabs = [["open", `Open (${data.feedback.filter((f) => f.status !== "done").length})`], ["idea", `Suggestions (${c.idea})`], ["problem", `Problems (${c.problem})`], ["love", `Love (${c.love})`], ["done", "Done"]] as const;
+  const tabs = [["open", `Open (${data.feedback.filter((f) => f.status !== "done").length})`], ["idea", `Suggestions (${c.idea})`], ["problem", `Problems (${c.problem})`], ["love", `Love (${c.love})`], ["note", `Note replies (${c.note ?? 0})`], ["done", "Done"]] as const;
   return (
     <>
       <div className="kpis">

@@ -4,7 +4,7 @@ import { BANNED_MESSAGE, banned, extrasPaused, overQuota } from "@/lib/server/gu
 
 export const dynamic = "force-dynamic";
 
-const FEEDBACK_KINDS = ["idea", "problem", "love"] as const;
+const FEEDBACK_KINDS = ["idea", "problem", "love", "note"] as const; // note = a reply to the developer's thank-you note
 const PER_DEVICE_DAY = 15;
 const PER_NETWORK_DAY = 60; // a festival venue shares one network
 const ALL_DAY = 1000; // everyone together: a flood from many networks can't fill the database

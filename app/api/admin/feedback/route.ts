@@ -14,7 +14,7 @@ export async function GET(req: Request) {
     FROM feedback f LEFT JOIN accounts a ON f.author = 'g:' || a.sub
     WHERE f.status <> 'deleted' ORDER BY greatest(f.ts, f.thread_at) DESC LIMIT 2000`);
   const [c] = await q(`SELECT count(*)::int AS total, count(*) FILTER (WHERE status = 'new')::int AS new,
-      count(*) FILTER (WHERE kind = 'love')::int AS love, count(*) FILTER (WHERE kind = 'idea')::int AS idea, count(*) FILTER (WHERE kind = 'problem')::int AS problem,
+      count(*) FILTER (WHERE kind = 'love')::int AS love, count(*) FILTER (WHERE kind = 'idea')::int AS idea, count(*) FILTER (WHERE kind = 'problem')::int AS problem, count(*) FILTER (WHERE kind = 'note')::int AS note,
       count(reply)::int AS replied, count(reply_seen)::int AS reply_read
     FROM feedback WHERE status <> 'deleted'`);
   return json({ feedback: rows, counts: c });
