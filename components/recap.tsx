@@ -24,7 +24,7 @@ import { Sheet, toast } from "./ui";
  * Everything is drawn on the phone from your own list; nothing is uploaded.
  */
 
-type Key = "festival" | "numbers" | "ratings" | "film" | "shortlist" | "plan";
+type Key = "festival" | "numbers" | "films" | "ratings" | "film" | "shortlist" | "plan";
 type Slide = { key: Key; label: string; example?: boolean };
 const PREVIEW = 0.5; // previews are drawn at half the size of the shared picture
 
@@ -48,6 +48,7 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
   const slides: Slide[] = [
     ...(hasSeen ? [{ key: "festival" as Key, label: "My festival" }] : []),
     ...(hasSeen ? [{ key: "numbers" as Key, label: "In numbers" }] : []),
+    ...(hasSeen ? [{ key: "films" as Key, label: "Films I saw" }] : []),
     ...(d.rated.length >= 2 ? [{ key: "ratings" as Key, label: "My ratings" }] : []),
     ...(d.rated.length >= 1 ? [{ key: "film" as Key, label: "One film" }] : []),
     ...(d.plan ? [{ key: "plan" as Key, label: d.plan.day === todayFestDay() ? "My day" : "My next day" }] : []),
@@ -110,6 +111,7 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
   const caption = !cur ? "" : cur.key === "festival"
     ? `My IFFK 2026: ${n} ${n === 1 ? "film" : "films"}, ${hoursLabel(d.recap.minutes).replace("h", " hours").replace("m", " minutes")} of cinema from ${d.recap.countries} ${d.recap.countries === 1 ? "country" : "countries"}. Plan yours at https://iffk.app`
     : cur.key === "numbers" ? numbersCaption(d.recap)
+    : cur.key === "films" ? `The ${n === 1 ? "film" : `${n} films`} I saw at IFFK 2026, with my ratings. Plan yours at https://iffk.app`
     : cur.key === "ratings" ? `My IFFK 2026 ratings so far. Plan yours at https://iffk.app`
     : cur.key === "film" && filmSlug ? `${BY_SLUG[filmSlug].t} at IFFK 2026: ${fmtStars(d.rated.find((x) => x.f.s === filmSlug)?.stars ?? 0)}/5 from me. https://iffk.app/film/${filmSlug}/`
     : cur.key === "plan" ? `My IFFK 2026 plan for ${d.plan ? dayLong(d.plan.day) : "the day"}. Plan yours at https://iffk.app`
@@ -225,6 +227,7 @@ async function draw(cv: HTMLCanvasElement, s: Spec, format: Format, style: Style
   const g: G = { ctx, L, W, H, story, M: story ? 80 : 70, footTop: H - (story ? 150 : 124), face, icon, name: s.name };
   if (s.key === "festival") await festival(g, s.example ? exampleRecap(s.pulse) : s.d.recap, s.example);
   else if (s.key === "numbers") await numbers(g, s.d.recap);
+  else if (s.key === "films") await filmList(g, s.d.seen);
   else if (s.key === "ratings") await ratings(g, s.d.rated);
   else if (s.key === "film") { const x = s.d.rated.find((r) => r.f.s === s.film) ?? s.d.rated[0]; if (x) await oneFilm(g, x, delegateRating(s.pulse?.by.get(x.f.s))); }
   else if (s.key === "shortlist") await shortlist(g, s.d.shortlist);
@@ -445,6 +448,78 @@ async function numbers(g: G, r: Recap) {
     if (x.sub) { ctx.fillStyle = L.faint; ctx.font = `500 ${story ? 24 : 22}px ${SANS}`; ctx.fillText(wrap(ctx, x.sub, inner, 1)[0], px, ty + (story ? 156 : 140)); }
   });
   ctx.textAlign = "left";
+}
+
+/**
+ * Films I saw: a plain list, title and stars, best first and unrated last. It grows to fit: a handful of films set
+ * large with their directors and the stars alongside; past 18 (12 in a post) two columns, each title on its own line
+ * with the stars under it while there's room, else title and stars side by side; up to 40 in either size, then "+N more".
+ */
+async function filmList(g: G, seen: Seen[]) {
+  const { ctx, L, W, story, M, footTop } = g;
+  const bg = await loadImg(seen[0]?.f.p2 ?? seen[0]?.f.p);
+  L.bg(ctx, W, g.H, bg, seen[0]?.f.pc);
+  const n = seen.length;
+  const top = heading(g, whose(g, "IFFK films"), `IFFK 2026  ·  ${n} ${n === 1 ? "film" : "films"} seen`, story ? 96 : 70) + (story ? 54 : 36);
+
+  const cap = 40;
+  const more = Math.max(0, n - cap);
+  const list = seen.slice(0, more ? cap - 1 : cap); // room for the "+N more" line
+  const cols = list.length > (story ? 18 : 12) ? 2 : 1;
+  const perCol = Math.ceil((list.length + (more ? 1 : 0)) / cols);
+  const bottom = footTop - (story ? 44 : 30);
+  const rowH = Math.min(story ? 150 : 112, (bottom - top) / perCol);
+  const stacked = cols === 2 && rowH >= 64; // title over stars; a dense post (up to 40) keeps them side by side
+  const gap = 40;
+  const colW = (W - 2 * M - (cols - 1) * gap) / cols;
+  const y0 = top + Math.max(0, (bottom - top - perCol * rowH) * 0.42); // a short list sits a little above the middle
+  const big = !stacked && rowH >= 104; // room for the director under the title
+  const ts = stacked ? Math.max(18, Math.min(story ? 34 : 28, rowH * 0.36))
+    : cols === 2 ? Math.max(17, Math.min(26, rowH * 0.42))
+    : Math.max(20, Math.min(story ? 50 : 42, rowH * (big ? 0.3 : 0.38)));
+  const r = stacked ? Math.max(6, Math.min(10, rowH * 0.1)) : cols === 2 ? Math.max(5.5, Math.min(9, rowH * 0.11)) : Math.max(7, Math.min(story ? 19 : 16, rowH * 0.12));
+  const sw = starsWidth(r);
+  const small = `500 ${Math.round(Math.max(15, r * 1.6))}px ${SANS}`;
+  /** the title at full size if it fits, else a little smaller, else cut short */
+  const fitTitle = (t: string, w: number) => {
+    let z = ts; ctx.font = L.head(z);
+    while (ctx.measureText(t).width > w && z > ts * 0.82) { z -= 1; ctx.font = L.head(z); }
+    return wrap(ctx, t, w, 1)[0] ?? t;
+  };
+
+  if (L.panel) L.panel(ctx, M - 18, y0 - 10, W - 2 * M + 36, perCol * rowH + 20);
+  ctx.textAlign = "left";
+  list.forEach((x, i) => {
+    const c = Math.floor(i / perCol), row = i % perCol;
+    const lx = M + c * (colW + gap), ry = y0 + row * rowH, cy = ry + rowH / 2;
+    const rated = x.stars > 0;
+    if (stacked) {
+      const by = ry + rowH * 0.47;
+      ctx.fillStyle = L.text; ctx.fillText(fitTitle(x.f.t, colW), lx, by);
+      if (rated) drawStars(ctx, L, lx, by + r * 2.1, r, x.stars);
+      else { ctx.fillStyle = L.faint; ctx.font = small; ctx.fillText("not rated", lx, by + r * 2.6); }
+    } else {
+      ctx.font = small;
+      const tw = colW - (rated ? sw : ctx.measureText("not rated").width) - (cols === 2 ? 16 : 24);
+      ctx.fillStyle = L.text;
+      const title = fitTitle(x.f.t, tw);
+      if (big && x.f.d.length) {
+        ctx.fillText(title, lx, cy - ts * 0.08);
+        ctx.fillStyle = L.dim; ctx.font = `500 ${Math.round(ts * 0.5)}px ${SANS}`;
+        ctx.fillText(wrap(ctx, x.f.d.join(", "), tw, 1)[0] ?? "", lx, cy + ts * 0.72);
+      } else ctx.fillText(title, lx, cy + ts * 0.34);
+      if (rated) drawStars(ctx, L, lx + colW - sw, cy, r, x.stars);
+      else { ctx.fillStyle = L.faint; ctx.font = small; ctx.textAlign = "right"; ctx.fillText("not rated", lx + colW, cy + r * 0.5); ctx.textAlign = "left"; }
+    }
+    if (row < perCol - 1 && !(i === list.length - 1 && !more)) {
+      ctx.strokeStyle = L.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lx, ry + rowH); ctx.lineTo(lx + colW, ry + rowH); ctx.stroke();
+    }
+  });
+  if (more) {
+    const i = list.length, c = Math.floor(i / perCol), row = i % perCol;
+    ctx.fillStyle = L.accent; ctx.font = `600 ${Math.round(ts * 0.8)}px ${SANS}`;
+    ctx.fillText(`+${more} more`, M + c * (colW + gap), y0 + row * rowH + rowH / 2 + ts * 0.3);
+  }
 }
 
 /** A diagonal band across a corner, for the example picture. */

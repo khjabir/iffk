@@ -56,6 +56,8 @@ function where(seen: Seen[]): Where | null {
 }
 export type Data = {
   recap: Recap; rated: Seen[]; shortlist: IndexFilm[];
+  /** every film seen at IFFK, best rated first, unrated last */
+  seen: Seen[];
   plan: { day: string; items: { f: IndexFilm; s: Screening }[] } | null;
 };
 
@@ -95,7 +97,7 @@ export function useData(): Data {
     const upcoming = going.filter((x) => Date.parse(x.s.start) + (x.f.rt ?? 120) * 60000 > now);
     const day = upcoming.length ? (today && upcoming.some((x) => festDay(x.s.start) === today) ? today : festDay(upcoming[0].s.start)) : null;
     return {
-      recap: summarise(seen), rated: seen.filter((x) => x.stars > 0), shortlist,
+      recap: summarise(seen), rated: seen.filter((x) => x.stars > 0), shortlist, seen,
       plan: day ? { day, items: going.filter((x) => festDay(x.s.start) === day) } : null,
     };
   }, [list, reviews]);
