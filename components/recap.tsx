@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BY_SLUG, FILMS, SCHEDULED_SLUGS } from "@/lib/data";
-import { hoursLabel, summarise, useData, type Data, type Recap, type Seen } from "@/lib/recapdata";
+import { FEST_DAYS, FEST_THEATRES, hoursLabel, summarise, useData, type Data, type Recap, type Seen } from "@/lib/recapdata";
 export { hoursLabel, useRecap } from "@/lib/recapdata";
 import { delegateRating, usePulse, type PulseData } from "@/lib/pulse";
-import { VENUES, dayLong, isAfterMidnight, timeLabel, todayFestDay } from "@/lib/schedule";
+import { VENUES, dayLabel, dayLong, isAfterMidnight, timeLabel, todayFestDay } from "@/lib/schedule";
 import { fmtStars } from "@/lib/stars";
 import { useStore } from "@/lib/store";
 import { track } from "@/lib/track";
@@ -24,7 +24,7 @@ import { Sheet, toast } from "./ui";
  * Everything is drawn on the phone from your own list; nothing is uploaded.
  */
 
-type Key = "festival" | "ratings" | "film" | "shortlist" | "plan";
+type Key = "festival" | "numbers" | "ratings" | "film" | "shortlist" | "plan";
 type Slide = { key: Key; label: string; example?: boolean };
 const PREVIEW = 0.5; // previews are drawn at half the size of the shared picture
 
@@ -47,6 +47,7 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
   const hasSeen = d.recap.films.length > 0;
   const slides: Slide[] = [
     ...(hasSeen ? [{ key: "festival" as Key, label: "My festival" }] : []),
+    ...(hasSeen ? [{ key: "numbers" as Key, label: "In numbers" }] : []),
     ...(d.rated.length >= 2 ? [{ key: "ratings" as Key, label: "My ratings" }] : []),
     ...(d.rated.length >= 1 ? [{ key: "film" as Key, label: "One film" }] : []),
     ...(d.plan ? [{ key: "plan" as Key, label: d.plan.day === todayFestDay() ? "My day" : "My next day" }] : []),
@@ -108,6 +109,7 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
   const n = d.recap.films.length;
   const caption = !cur ? "" : cur.key === "festival"
     ? `My IFFK 2026: ${n} ${n === 1 ? "film" : "films"}, ${hoursLabel(d.recap.minutes).replace("h", " hours").replace("m", " minutes")} of cinema from ${d.recap.countries} ${d.recap.countries === 1 ? "country" : "countries"}. Plan yours at https://iffk.app`
+    : cur.key === "numbers" ? numbersCaption(d.recap)
     : cur.key === "ratings" ? `My IFFK 2026 ratings so far. Plan yours at https://iffk.app`
     : cur.key === "film" && filmSlug ? `${BY_SLUG[filmSlug].t} at IFFK 2026: ${fmtStars(d.rated.find((x) => x.f.s === filmSlug)?.stars ?? 0)}/5 from me. https://iffk.app/film/${filmSlug}/`
     : cur.key === "plan" ? `My IFFK 2026 plan for ${d.plan ? dayLong(d.plan.day) : "the day"}. Plan yours at https://iffk.app`
@@ -222,6 +224,7 @@ async function draw(cv: HTMLCanvasElement, s: Spec, format: Format, style: Style
   const [face, icon] = await Promise.all([loadImg(s.photo), loadImg("/icons/icon-192.png")]);
   const g: G = { ctx, L, W, H, story, M: story ? 80 : 70, footTop: H - (story ? 150 : 124), face, icon, name: s.name };
   if (s.key === "festival") await festival(g, s.example ? exampleRecap(s.pulse) : s.d.recap, s.example);
+  else if (s.key === "numbers") await numbers(g, s.d.recap);
   else if (s.key === "ratings") await ratings(g, s.d.rated);
   else if (s.key === "film") { const x = s.d.rated.find((r) => r.f.s === s.film) ?? s.d.rated[0]; if (x) await oneFilm(g, x, delegateRating(s.pulse?.by.get(x.f.s))); }
   else if (s.key === "shortlist") await shortlist(g, s.d.shortlist);
@@ -317,9 +320,11 @@ async function festival(g: G, r: Recap, example: boolean) {
   L.bg(ctx, W, g.H, bg, r.films[0]?.pc);
   let y = heading(g, example ? "Your festival" : whose(g, "festival"), "IFFK 2026  ·  Thiruvananthapuram", story ? 96 : 70);
 
+  const w = r.where;
   const stats: [string, string][] = [
     [String(r.films.length), r.films.length === 1 ? "film" : "films"], [hoursLabel(r.minutes), "of cinema"],
-    [String(r.countries), r.countries === 1 ? "country" : "countries"], [String(r.languages), r.languages === 1 ? "language" : "languages"],
+    ...(w && !example ? [[String(w.days), w.days === 1 ? "day" : "days"], [String(w.theatres), w.theatres === 1 ? "theatre" : "theatres"]] as [string, string][]
+      : [[String(r.countries), r.countries === 1 ? "country" : "countries"], [String(r.languages), r.languages === 1 ? "language" : "languages"]] as [string, string][]),
   ];
   const statsH = story ? 150 : 124;
   const t = r.top;
@@ -365,6 +370,81 @@ async function festival(g: G, r: Recap, example: boolean) {
     ctx.textAlign = "left";
   }
   if (example) ribbon(g, "EXAMPLE");
+}
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const runtime = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60 ? `${m % 60}m` : ""}`.trim() : `${m}m`);
+
+/** The words to post with "In numbers". */
+function numbersCaption(r: Recap) {
+  const w = r.where;
+  const bits = [plural(r.films.length, "film"), `${hoursLabel(r.minutes).replace("h", " hours").replace("m", " minutes")} of cinema`];
+  if (w) bits.push(plural(w.days, "day"), plural(w.theatres, "theatre"));
+  const fav = w?.topVenue && w.topVenue.n > 1 ? ` Most of them at ${w.topVenue.v}.` : "";
+  return `My IFFK 2026 in numbers: ${bits.join(", ")}.${fav} Plan yours at https://iffk.app`;
+}
+
+/**
+ * In numbers: the films and hours big, then a grid of facts about where and when you watched (days, theatres, your
+ * most visited theatre, busiest day, latest and earliest shows), what (longest film, countries, languages) and how
+ * you rated. Facts about where come only from films whose screening is known; the rest from every film you've seen.
+ */
+async function numbers(g: G, r: Recap) {
+  const { ctx, L, W, story, M, footTop } = g;
+  const bg = await loadImg(r.films[0]?.p2 ?? r.films[0]?.p);
+  L.bg(ctx, W, g.H, bg, r.films[0]?.pc);
+  let y = heading(g, whose(g, "IFFK in numbers"), "IFFK 2026  ·  Thiruvananthapuram", story ? 96 : 70);
+
+  // the two big ones
+  y += story ? 60 : 34;
+  const hero: [string, string][] = [[String(r.films.length), r.films.length === 1 ? "film" : "films"], [hoursLabel(r.minutes), "of cinema"]];
+  const hw = (W - 2 * M) / 2, hs = story ? 150 : 104;
+  ctx.textAlign = "center";
+  hero.forEach(([v, label], i) => {
+    const cx = M + hw * i + hw / 2;
+    ctx.fillStyle = L.accent; ctx.font = L.head(hs); ctx.fillText(v, cx, y + hs * 0.82);
+    ctx.fillStyle = L.dim; ctx.font = `500 ${story ? 30 : 24}px ${SANS}`; ctx.fillText(label, cx, y + hs * 0.82 + (story ? 50 : 38));
+  });
+  if (!L.panel) { ctx.strokeStyle = L.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(W / 2, y + 16); ctx.lineTo(W / 2, y + hs + (story ? 40 : 30)); ctx.stroke(); }
+  y += hs + (story ? 90 : 62);
+
+  // the facts, most telling first; as many as fit
+  const w = r.where;
+  const t: { v: string; label: string; sub?: string }[] = [];
+  if (w) {
+    t.push({ v: `${w.days}`, label: w.days === 1 ? "day at the festival" : "days at the festival", sub: `of ${FEST_DAYS}` });
+    t.push({ v: `${w.theatres}`, label: w.theatres === 1 ? "theatre" : "theatres", sub: `of ${FEST_THEATRES}` });
+    if (w.topVenue && w.theatres > 1) t.push({ v: w.topVenue.v, label: "most visited theatre", sub: plural(w.topVenue.n, "film") });
+    if (w.busiest) t.push({ v: dayLabel(w.busiest.day).replace(/,/g, ""), label: "busiest day", sub: plural(w.busiest.n, "film") });
+    if (w.latest) t.push({ v: timeLabel(w.latest.start).toUpperCase(), label: "latest show", sub: w.late > 1 ? `${w.late} shows after 10 PM` : w.latest.venue });
+    if (w.earliest && w.located > 1 && w.earliest !== w.latest) t.push({ v: timeLabel(w.earliest.start).toUpperCase(), label: "earliest show", sub: w.earliest.venue });
+  }
+  if (r.longest?.rt) t.push({ v: runtime(r.longest.rt), label: "longest film", sub: r.longest.t });
+  t.push({ v: `${r.countries}`, label: r.countries === 1 ? "country" : "countries" });
+  t.push({ v: `${r.languages}`, label: r.languages === 1 ? "language" : "languages" });
+  if (r.avg != null && r.rated > 1) t.push({ v: `${r.avg.toFixed(1)}★`, label: "average rating", sub: `${r.rated} films rated` });
+
+  const cols = 2, gap = story ? 22 : 18;
+  const bottom = footTop - (story ? 40 : 26);
+  const tileH = story ? 184 : 166;
+  // a post keeps to six facts, big enough to read in a feed; a story fits more
+  const rows = Math.max(1, Math.min(Math.ceil(t.length / cols), story ? 5 : 3, Math.floor((bottom - y + gap) / (tileH + gap))));
+  const shown = t.slice(0, rows * cols);
+  const tw = (W - 2 * M - gap) / cols;
+  y += Math.max(0, (bottom - y - rows * (tileH + gap) + gap) / 2); // a short grid sits in the middle
+  shown.forEach((x, i) => {
+    const tx = M + (i % cols) * (tw + gap), ty = y + Math.floor(i / cols) * (tileH + gap);
+    if (L.panel) L.panel(ctx, tx, ty, tw, tileH);
+    else { rr(ctx, tx, ty, tw, tileH, 22); ctx.strokeStyle = L.rule; ctx.lineWidth = 1.5; ctx.stroke(); }
+    const px = tx + (story ? 30 : 24), inner = tw - 2 * (story ? 30 : 24);
+    let vs = story ? 64 : 50;
+    ctx.textAlign = "left"; ctx.font = L.head(vs);
+    while (ctx.measureText(x.v).width > inner && vs > 28) { vs -= 2; ctx.font = L.head(vs); }
+    ctx.fillStyle = L.text; ctx.fillText(x.v, px, ty + (story ? 80 : 64));
+    ctx.fillStyle = L.dim; ctx.font = `600 ${story ? 26 : 24}px ${SANS}`; ctx.fillText(x.label, px, ty + (story ? 122 : 106));
+    if (x.sub) { ctx.fillStyle = L.faint; ctx.font = `500 ${story ? 24 : 22}px ${SANS}`; ctx.fillText(wrap(ctx, x.sub, inner, 1)[0], px, ty + (story ? 156 : 140)); }
+  });
+  ctx.textAlign = "left";
 }
 
 /** A diagonal band across a corner, for the example picture. */
