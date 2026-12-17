@@ -1353,3 +1353,16 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .fbreply textarea { width: 100%; }
 .fbreply-sent { width: 100%; padding: 8px 10px; border-left: 3px solid var(--ochre); background: rgba(226, 164, 58, 0.08); border-radius: 6px; }
 .fbreply-sent small { color: var(--kasavu-dim); }
+.fbthread { width: 100%; display: grid; gap: 6px; }
+.fbreply-theirs { width: 100%; padding: 8px 10px; border-left: 3px solid var(--kasavu-faint); background: rgba(239, 230, 207, 0.06); border-radius: 6px; }
+.fbreply-theirs small { color: var(--kasavu-dim); }
+.fbthread .linkbtn { font-size: inherit; }
+/* a conversation on the Likes page: your answers set off from the team's, then a Reply box */
+.reply-mine { margin: 10px 0 0 28px; padding: 8px 12px; border-radius: 12px; background: rgba(239, 230, 207, 0.06); }
+.reply-mine small { display: block; font-size: 12.5px; color: var(--kasavu-faint); margin-bottom: 4px; }
+.reply-mine p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.reply-item .reply-body + .reply-body, .reply-mine + .reply-body { margin-top: 10px; }
+.reply-open { margin-top: 10px; }
+.reply-form { margin-top: 10px; display: grid; gap: 8px; }
+.reply-form textarea { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: var(--backwater); color: var(--kasavu); padding: 10px 12px; font: inherit; font-size: 15px; resize: vertical; }
+.reply-acts { display: flex; align-items: center; gap: 14px; }

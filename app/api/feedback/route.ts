@@ -19,6 +19,7 @@ export async function POST(req: Request) {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ error: "Couldn’t read that." }, { status: 400 }); }
   if (Array.isArray(b.seen)) return markSeen(q, req, b);
+  if (b.fid != null) return answer(q, req, b);
   const kind = String(b.kind ?? "");
   if (!(FEEDBACK_KINDS as readonly string[]).includes(kind)) return json({ error: "Pick what kind of feedback this is." }, { status: 400 });
   const body = String(b.body ?? "").replace(/\s+$/g, "").slice(0, 2000);
@@ -57,9 +58,13 @@ export async function GET(req: Request) {
   if (!q) return json({ replies: [] });
   const who = await sender(q, req, new URL(req.url).searchParams.get("d"));
   if (!who.device && !who.author) return json({ replies: [] });
-  const rows = await q(`SELECT id::text AS id, ts, kind, body, reply, reply_at, reply_seen IS NOT NULL AS seen FROM feedback
-    WHERE reply IS NOT NULL AND status <> 'deleted' AND (device = $1 OR author = $2) ORDER BY reply_at DESC LIMIT 30`, [who.device, who.author]);
-  return json({ replies: rows.map((r) => ({ id: r.id, ts: r.ts, kind: r.kind, body: r.body, reply: r.reply, at: r.reply_at, seen: !!r.seen })) });
+  // last = the team's latest message (the first reply, or a later one): what makes a conversation unread again
+  const rows = await q(`SELECT f.id::text AS id, f.ts, f.kind, f.body, f.reply, f.reply_at, f.reply_seen IS NOT NULL AS seen,
+      (SELECT coalesce(json_agg(json_build_object('w', t.who, 'b', t.body, 't', t.ts) ORDER BY t.ts), '[]'::json) FROM feedback_thread t WHERE t.fid = f.id) AS thread,
+      greatest(f.reply_at, (SELECT max(t.ts) FROM feedback_thread t WHERE t.fid = f.id AND t.who = 'team')) AS last
+    FROM feedback f WHERE f.reply IS NOT NULL AND f.status <> 'deleted' AND (f.device = $1 OR f.author = $2)
+    ORDER BY greatest(f.reply_at, f.thread_at, (SELECT max(t.ts) FROM feedback_thread t WHERE t.fid = f.id)) DESC NULLS LAST LIMIT 30`, [who.device, who.author]);
+  return json({ replies: rows.map((r) => ({ id: r.id, ts: r.ts, kind: r.kind, body: r.body, reply: r.reply, at: r.reply_at, last: r.last, seen: !!r.seen, thread: r.thread ?? [] })) });
 }
 
 /** { d, seen: [ids] }: the sender opened these replies, so the organisers can see they were read. */
@@ -69,4 +74,29 @@ async function markSeen(q: Q, req: Request, b: Record<string, unknown>) {
   if (!ids.length || (!who.device && !who.author)) return json({ ok: true });
   await q(`UPDATE feedback SET reply_seen = now() WHERE id = ANY($1::bigint[]) AND reply IS NOT NULL AND reply_seen IS NULL AND (device = $2 OR author = $3)`, [ids, who.device, who.author]);
   return json({ ok: true });
+}
+
+const PER_THREAD = 30; // answers from the sender in one conversation
+
+/**
+ * { d, fid, body }: the sender answers the team's reply, in the same conversation. Only on their own feedback, and only
+ * once the team has replied; it shows up as new on the insights page's Feedback tab.
+ */
+async function answer(q: Q, req: Request, b: Record<string, unknown>) {
+  const fid = String(b.fid);
+  const body = String(b.body ?? "").trim().slice(0, 2000);
+  if (!/^\d{1,18}$/.test(fid) || body.length < 2) return json({ error: "Write a few words first." }, { status: 400 });
+  const who = await sender(q, req, b.d);
+  if (!who.device && !who.author) return json({ error: "Couldn’t send that." }, { status: 400 });
+  const ip = await ipHash(req);
+  if (await banned(q, { author: who.author, device: who.device, ip })) return json({ error: BANNED_MESSAGE, code: "banned" }, { status: 403 });
+  if (await overQuota(q, `feedback:ip:${ip}`, 1, PER_NETWORK_DAY) || (who.device && await overQuota(q, `feedback:d:${who.device}`, 1, PER_DEVICE_DAY)))
+    return json({ error: "Thanks, we’ve had a lot from you today. Try again tomorrow." }, { status: 429 });
+  const [f] = await q(`SELECT (SELECT count(*) FROM feedback_thread t WHERE t.fid = f.id AND t.who = 'user')::int AS n FROM feedback f
+    WHERE f.id = $1 AND f.reply IS NOT NULL AND f.status <> 'deleted' AND (f.device = $2 OR f.author = $3)`, [fid, who.device, who.author]);
+  if (!f) return json({ error: "Couldn’t find that conversation." }, { status: 404 });
+  if (Number(f.n) >= PER_THREAD) return json({ error: "This conversation is full. Send new feedback from your profile instead." }, { status: 429 });
+  const [t] = await q(`INSERT INTO feedback_thread (fid, who, body) VALUES ($1, 'user', $2) RETURNING ts`, [fid, body]);
+  await q(`UPDATE feedback SET thread_at = now(), status = 'new' WHERE id = $1`, [fid]);
+  return json({ ok: true, ts: t.ts });
 }

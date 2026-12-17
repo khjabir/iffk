@@ -698,34 +698,49 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
 
 /* ---------------- feedback from the profile page ---------------- */
 type FeedbackRow = { id: string; ts: string; kind: "idea" | "problem" | "love"; body: string; contact: string | null; status: "new" | "read" | "done"; ua: string | null; signed_in: boolean; account_email: string | null; who: string;
-  reply: string | null; reply_at: string | null; reply_seen: string | null; can_reply: boolean };
+  reply: string | null; reply_at: string | null; reply_seen: string | null; can_reply: boolean;
+  /** the conversation after the first reply: more from you (team) and their answers (user) */
+  thread?: { id: string; w: "team" | "user"; b: string; t: string }[]; thread_at?: string | null };
 
-/** Reply in the app: the sender sees it under the heart at the top of the app, even without an email. */
-function ReplyBox({ f, send }: { f: FeedbackRow; send: (reply: string) => Promise<void> }) {
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState(f.reply ?? "");
+/**
+ * Reply in the app: the sender sees it under the heart at the top of the app, even without an email, and can answer;
+ * their answers come back here (and bring the message back to the top, marked new). Reply again to keep talking.
+ */
+function ReplyBox({ f, send }: { f: FeedbackRow; send: (body: object) => Promise<void> }) {
+  const [mode, setMode] = useState<"" | "first" | "edit" | "more">("");
+  const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const stamp = (t: string) => new Date(t).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
   if (!f.can_reply) return null;
-  const go = async (v: string) => { setBusy(true); await send(v); setBusy(false); setOpen(false); };
+  const go = async (body: object) => { setBusy(true); await send(body); setBusy(false); setMode(""); setText(""); };
+  const open = (m: "first" | "edit" | "more") => { setMode(m); setText(m === "edit" ? f.reply ?? "" : ""); };
+  const thread = f.thread ?? [];
   return (
     <div className="fbreply">
-      {f.reply && !open && (
-        <div className="fbreply-sent">
-          <small>Your reply in the app, {stamp(f.reply_at!)}. {f.reply_seen ? `Read ${stamp(f.reply_seen)}` : "Not read yet"}</small>
-          <p style={{ whiteSpace: "pre-wrap" }}>{f.reply}</p>
+      {f.reply && (
+        <div className="fbthread">
+          <div className="fbreply-sent">
+            <small>You, in the app, {stamp(f.reply_at!)}{mode !== "edit" && <> · <button className="linkbtn" onClick={() => open("edit")}>Edit</button> · <button className="linkbtn" onClick={() => confirm("Take this reply back? They won’t see it, or anything after it, any more.") && go({ id: f.id, reply: "" })}>Take back</button></>}</small>
+            {mode !== "edit" && <p style={{ whiteSpace: "pre-wrap" }}>{f.reply}</p>}
+          </div>
+          {thread.map((m) => (
+            <div key={m.id} className={m.w === "team" ? "fbreply-sent" : "fbreply-theirs"}>
+              <small>{m.w === "team" ? "You" : "Their answer"}, {stamp(m.t)}{m.w === "team" && <> · <button className="linkbtn" onClick={() => confirm("Take this message back?") && go({ id: f.id, drop: m.id })}>Take back</button></>}</small>
+              <p style={{ whiteSpace: "pre-wrap" }}>{m.b}</p>
+            </div>
+          ))}
+          <small className="note">{f.reply_seen ? `Read ${stamp(f.reply_seen)}` : "Your latest isn’t read yet"}</small>
         </div>
       )}
-      {open ? (
+      {mode ? (
         <>
           <textarea className="notes" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Shown to them under the heart at the top of the app" autoFocus />
           <span className="admin-actions">
-            <button className="chip press primary" disabled={busy || !text.trim()} onClick={() => go(text)}>{busy ? "Sending…" : f.reply ? "Update reply" : "Send reply"}</button>
-            {f.reply && <button className="chip press" disabled={busy} onClick={() => confirm("Take this reply back? They won’t see it any more.") && go("")}>Take back</button>}
-            <button className="chip press" onClick={() => { setOpen(false); setText(f.reply ?? ""); }}>Cancel</button>
+            <button className="chip press primary" disabled={busy || !text.trim()} onClick={() => go({ id: f.id, reply: text, more: mode === "more" })}>{busy ? "Sending…" : mode === "edit" ? "Update reply" : "Send"}</button>
+            <button className="chip press" onClick={() => setMode("")}>Cancel</button>
           </span>
         </>
-      ) : <button className="chip press" onClick={() => setOpen(true)}>{f.reply ? "Edit reply" : "Reply in app"}</button>}
+      ) : <button className="chip press" onClick={() => open(f.reply ? "more" : "first")}>{f.reply ? "Reply again" : "Reply in app"}</button>}
     </div>
   );
 }
@@ -772,7 +787,7 @@ function FeedbackTab({ data, H, onChange }: { data: FeedbackData | null; H: Reco
               <small>{new Date(f.ts).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}{device(f.ua) ? `, ${device(f.ua)}` : ""}</small>
             </header>
             {f.body ? <p style={{ whiteSpace: "pre-wrap" }}>{f.body}</p> : <p className="note">No message, just love.</p>}
-            <ReplyBox key={`${f.id}:${f.reply_at ?? ""}`} f={f} send={(reply) => set({ id: f.id, reply })} />
+            <ReplyBox key={`${f.id}:${f.reply_at ?? ""}:${f.thread?.length ?? 0}`} f={f} send={set} />
             <footer>
               <small>
                 {f.contact ? <>Reply to <a href={`mailto:${encodeURIComponent(f.contact).replace("%40", "@")}?subject=${encodeURIComponent("Your feedback on the IFFK 2026 planner")}`}>{f.contact}</a></> : "No email left"}

@@ -114,6 +114,11 @@ const SCHEMA = [
   `ALTER TABLE feedback ADD COLUMN IF NOT EXISTS reply_seen timestamptz`,
   `CREATE INDEX IF NOT EXISTS feedback_device ON feedback (device) WHERE reply IS NOT NULL`,
   `CREATE INDEX IF NOT EXISTS feedback_author ON feedback (author) WHERE reply IS NOT NULL`,
+  // the conversation after the first reply: more from the team, and the sender's answers (who = 'team' | 'user');
+  // thread_at = when the sender last wrote, so their answer brings the message back to the top for the team
+  `CREATE TABLE IF NOT EXISTS feedback_thread (id bigserial PRIMARY KEY, fid bigint NOT NULL, ts timestamptz NOT NULL DEFAULT now(), who text NOT NULL, body text NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS feedback_thread_fid ON feedback_thread (fid, ts)`,
+  `ALTER TABLE feedback ADD COLUMN IF NOT EXISTS thread_at timestamptz`,
   `CREATE TABLE IF NOT EXISTS avatars (author text PRIMARY KEY, img bytea NOT NULL, v text NOT NULL, updated timestamptz NOT NULL DEFAULT now())`,
 ];
 
@@ -121,7 +126,7 @@ const SCHEMA = [
 export const RID_SQL = (col = "author") =>
   `CASE WHEN ${col} LIKE 'g:%' THEN left(md5('rv|' || ${col} || (SELECT value FROM settings WHERE key = 'rid_salt')), 12) END`;
 /** Bump when SCHEMA changes: setup then runs once on the next cold start instead of on every one. */
-const SCHEMA_VERSION = "18";
+const SCHEMA_VERSION = "19";
 
 export async function db(): Promise<Q | null> {
   if (!dbEnabled()) return null;

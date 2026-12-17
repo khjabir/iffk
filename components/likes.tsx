@@ -3,11 +3,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FILMS, BY_SLUG } from "@/lib/data";
 import { likesSeen, markLikesSeen, refreshLikes, useMyLikes, LIKES_FRESH_SOON } from "@/lib/likes";
-import { checkReplies, markRepliesSeen, refreshReplies, useReplies } from "@/lib/replies";
+import { checkReplies, markRepliesSeen, refreshReplies, replyKey, sendAnswer, useReplies, type Reply } from "@/lib/replies";
 import { useStore } from "@/lib/store";
 import { backendStatus } from "@/lib/track";
 import { Stars } from "./rate";
-import { Poster } from "./ui";
+import { Poster, toast } from "./ui";
 import { GoogleButton, syncReviewer } from "./google";
 import { ProfileButton } from "./profile";
 import { TakeSheet } from "./take";
@@ -60,20 +60,47 @@ function Replies() {
   return (
     <section id="replies" className="replies" aria-label="Replies to your feedback">
       <h2 className="group-title">Replies to your feedback</h2>
-      {list.map((x) => {
-        const fresh = before ? !before.includes(x.id) : false;
-        return (
-          <article key={x.id} className={`reply-item${fresh ? " new" : ""}`}>
-            {x.body && <blockquote><small>{KIND_LABEL[x.kind] ?? "You wrote"}, {ago(Date.parse(x.ts))}</small>{x.body}</blockquote>}
-            <div className="reply-body">
-              <small><b>IFFK planner team</b>, {ago(Date.parse(x.at))}{fresh && <em>New</em>}</small>
-              <p>{x.reply}</p>
-            </div>
-          </article>
-        );
-      })}
-      <p className="note replies-foot"><Link href="/profile/#feedback" prefetch={false} className="linkbtn">Write back</Link> from the Feedback section of your profile.</p>
+      {list.map((x) => <Conversation key={x.id} x={x} fresh={before ? !before.includes(replyKey(x)) : false} />)}
+      <p className="note replies-foot">For something new, use <Link href="/profile/#feedback" prefetch={false} className="linkbtn">Feedback</Link> on your profile.</p>
     </section>
+  );
+}
+
+/** One conversation: what you sent, the team's replies and your answers in order, and a box to answer again. */
+function Conversation({ x, fresh }: { x: Reply; fresh: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const msgs = [{ w: "team" as const, b: x.reply, t: x.at }, ...(x.thread ?? [])];
+  const lastTeam = msgs.map((m) => m.w).lastIndexOf("team");
+  const send = async () => {
+    const v = text.trim();
+    if (v.length < 2) return;
+    setBusy(true);
+    const err = await sendAnswer(x.id, v);
+    setBusy(false);
+    if (err) { toast(err); return; }
+    setText(""); setOpen(false); toast("Sent to the team");
+  };
+  return (
+    <article className={`reply-item${fresh ? " new" : ""}`}>
+      {x.body && <blockquote><small>{KIND_LABEL[x.kind] ?? "You wrote"}, {ago(Date.parse(x.ts))}</small>{x.body}</blockquote>}
+      {msgs.map((m, i) => (
+        <div key={i} className={m.w === "team" ? "reply-body" : "reply-mine"}>
+          <small>{m.w === "team" ? <b>IFFK planner team</b> : "You"}, {ago(Date.parse(m.t))}{fresh && i === lastTeam && <em>New</em>}</small>
+          <p>{m.b}</p>
+        </div>
+      ))}
+      {open ? (
+        <div className="reply-form">
+          <textarea rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} placeholder="Your reply to the team" aria-label="Your reply to the team" autoFocus />
+          <div className="reply-acts">
+            <button className="btn primary press" onClick={send} disabled={busy || text.trim().length < 2}>{busy ? "Sending…" : "Send"}</button>
+            <button className="linkbtn press" onClick={() => setOpen(false)}>Cancel</button>
+          </div>
+        </div>
+      ) : <button className="linkbtn press reply-open" onClick={() => setOpen(true)}>Reply</button>}
+    </article>
   );
 }
 
