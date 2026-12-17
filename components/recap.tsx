@@ -274,6 +274,17 @@ function Preview({ src, alt, onClose, onShare }: { src: string; alt: string; onC
 
 /* ---------- drawing ---------- */
 
+/** Stars with the rating written after them ("4.5/5"), so it reads exactly; rateWidth is how wide the two are together. */
+const rateFont = (r: number) => `700 ${Math.round(Math.max(17, r * 1.4))}px ${SANS}`;
+const rateText = (v: number) => `${fmtStars(v)}/5`;
+function rateWidth(ctx: CanvasRenderingContext2D, r: number, v: number) { ctx.font = rateFont(r); return starsWidth(r) + r * 0.6 + ctx.measureText(rateText(v)).width; }
+function drawRate(ctx: CanvasRenderingContext2D, L: Look, x: number, cy: number, r: number, v: number) {
+  drawStars(ctx, L, x, cy, r, v);
+  const a = ctx.textAlign; ctx.textAlign = "left";
+  ctx.fillStyle = L.text; ctx.font = rateFont(r); ctx.fillText(rateText(v), x + starsWidth(r) + r * 0.6, cy + r * 0.45);
+  ctx.textAlign = a;
+}
+
 type Spec = { key: Key; example: boolean; d: Data; film: string | null; name: string; photo?: string; pulse: PulseData | null | undefined; seen: Seen[] };
 
 async function draw(cv: HTMLCanvasElement, s: Spec, format: Format, style: StyleKey, scale: number) {
@@ -425,7 +436,7 @@ async function festival(g: G, r: Recap, example: boolean) {
     for (const l of tLines) { y += Math.round(ts * 1.15); ctx.fillText(l, W / 2, y - 6); }
     const sr = story ? 24 : 20;
     y += 14;
-    drawStars(ctx, L, (W - starsWidth(sr) + sr * 2) / 2 - sr, y + sr, sr, t.stars);
+    drawRate(ctx, L, (W - rateWidth(ctx, sr, t.stars)) / 2, y + sr, sr, t.stars);
     y += story ? 52 : 44;
     if (q) {
       ctx.fillStyle = L.dim; ctx.font = L.quote(q.size);
@@ -547,7 +558,6 @@ async function filmList(g: G, seen: Seen[], total = seen.length) {
     : cols === 2 ? Math.max(17, Math.min(26, rowH * 0.42))
     : Math.max(20, Math.min(story ? 50 : 42, rowH * (big ? 0.3 : 0.38)));
   const r = stacked ? Math.max(6, Math.min(10, rowH * 0.1)) : cols === 2 ? Math.max(5.5, Math.min(9, rowH * 0.11)) : Math.max(7, Math.min(story ? 19 : 16, rowH * 0.12));
-  const sw = starsWidth(r);
   const small = `500 ${Math.round(Math.max(15, r * 1.6))}px ${SANS}`;
   /** the title at full size if it fits, else a little smaller, else cut short */
   const fitTitle = (t: string, w: number) => {
@@ -565,11 +575,12 @@ async function filmList(g: G, seen: Seen[], total = seen.length) {
     if (stacked) {
       const by = ry + rowH * 0.47;
       ctx.fillStyle = L.text; ctx.fillText(fitTitle(x.f.t, colW), lx, by);
-      if (rated) drawStars(ctx, L, lx, by + r * 2.1, r, x.stars);
+      if (rated) drawRate(ctx, L, lx, by + r * 2.1, r, x.stars);
       else { ctx.fillStyle = L.faint; ctx.font = small; ctx.fillText("not rated", lx, by + r * 2.6); }
     } else {
       ctx.font = small;
-      const tw = colW - (rated ? sw : ctx.measureText("not rated").width) - (cols === 2 ? 16 : 24);
+      const rw = rated ? rateWidth(ctx, r, x.stars) : (ctx.font = small, ctx.measureText("not rated").width);
+      const tw = colW - rw - (cols === 2 ? 16 : 24);
       ctx.fillStyle = L.text;
       const title = fitTitle(x.f.t, tw);
       if (big && x.f.d.length) {
@@ -577,7 +588,7 @@ async function filmList(g: G, seen: Seen[], total = seen.length) {
         ctx.fillStyle = L.dim; ctx.font = `500 ${Math.round(ts * 0.5)}px ${SANS}`;
         ctx.fillText(wrap(ctx, x.f.d.join(", "), tw, 1)[0] ?? "", lx, cy + ts * 0.72);
       } else ctx.fillText(title, lx, cy + ts * 0.34);
-      if (rated) drawStars(ctx, L, lx + colW - sw, cy, r, x.stars);
+      if (rated) drawRate(ctx, L, lx + colW - rw, cy, r, x.stars);
       else { ctx.fillStyle = L.faint; ctx.font = small; ctx.textAlign = "right"; ctx.fillText("not rated", lx + colW, cy + r * 0.5); ctx.textAlign = "left"; }
     }
     if (row < perCol - 1 && !(i === list.length - 1 && !more)) {
@@ -626,8 +637,7 @@ async function ratings(g: G, rated: Seen[]) {
     ctx.fillStyle = L.dim; ctx.font = `400 ${Math.min(26, rowH * 0.14)}px ${SANS}`;
     ctx.fillText(wrap(ctx, [x.f.d[0], x.f.c[0]].filter(Boolean).join("  ·  "), tw, 1)[0] ?? "", tx, ry + rowH * 0.52);
     const sr = Math.min(22, rowH * 0.11);
-    drawStars(ctx, L, tx, ry + rowH * 0.72, sr, x.stars);
-    ctx.fillStyle = L.text; ctx.font = `700 ${Math.round(sr * 1.2)}px ${SANS}`; ctx.fillText(fmtStars(x.stars), tx + starsWidth(sr) + 4, ry + rowH * 0.72 + sr * 0.45);
+    drawRate(ctx, L, tx, ry + rowH * 0.72, sr, x.stars);
     if (i < shown.length - 1 && !L.panel) { ctx.strokeStyle = L.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx, ry + rowH - 9); ctx.lineTo(W - M, ry + rowH - 9); ctx.stroke(); }
   });
   if (more) { ctx.fillStyle = L.dim; ctx.font = `500 ${story ? 28 : 24}px ${SANS}`; ctx.textAlign = "center"; ctx.fillText(`and ${more} more`, W / 2, footTop - 34); ctx.textAlign = "left"; }
