@@ -31,6 +31,7 @@ import { HeaderActions } from "@/components/likes";
 import { byDelegates, usePulse } from "@/lib/pulse";
 import { FestivalNow } from "@/components/today";
 import { NoteCard } from "@/components/devnote";
+import { WinnersSection } from "@/components/winners";
 
 /** Films with at least one screening in the published schedule (the programme announced more). */
 const scheduled = SCHEDULED_SLUGS.size;
@@ -92,6 +93,7 @@ export function HomePage() {
       </div>
       <NoteCard />
       <FestivalNow />
+      <WinnersSection />
 
       {scheduled > 0 && scheduled < FILMS.length && (
         <p className="note statnote">

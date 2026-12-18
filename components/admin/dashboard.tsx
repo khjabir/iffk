@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { PeopleTab } from "./people";
 import { PostsTab } from "./posts";
+import { WinnersTab } from "./winners";
 import { BY_SLUG } from "@/lib/data";
 import { BarList, Columns, Diverging, Funnel, Heatmap, Kpi, Legend, Limited, LineChart, Scatter, StackedColumns, ToneBar, fmt, pct } from "./charts";
 
@@ -71,7 +72,7 @@ const SHARE_ACTION: Record<string, string> = { share: "Shared to an app", save: 
 const SHAPE: Record<string, string> = { story: "Story (9:16)", post: "Post (4:5)" };
 const STYLE_NAME: Record<string, string> = { classic: "Classic", glass: "Glass", paper: "Paper", noir: "Noir" };
 const NET: Record<string, string> = { slow: "Page took over 3.5 s to open", stuck: "Still loading after 12 s", offline: "Tapped while offline", retry: "Tapped “Try again”" };
-const HOMECARD: Record<string, string> = { rate: "Rated a film from the Home “How was it?” card", missed: "Marked a film missed from Home", later: "Put off the Home rating card", next: "Opened their next screening from Home", map: "Got directions from Home", soon: "Opened “films in the next 2 hours” from Home", recap: "Opened the recap from Home", glimpse: "Opened “Share your IFFK” from Home (no films seen yet)" };
+const HOMECARD: Record<string, string> = { rate: "Rated a film from the Home “How was it?” card", missed: "Marked a film missed from Home", later: "Put off the Home rating card", next: "Opened their next screening from Home", map: "Got directions from Home", soon: "Opened “films in the next 2 hours” from Home", recap: "Opened the recap from Home", glimpse: "Opened “Share your IFFK” from Home (no films seen yet)", winner: "Opened a winning film from Home" };
 const NOTE: Record<string, string> = { open: "Read the developer’s note (from Home)", "open-profile": "Read the developer’s note (from Profile)", like: "Liked the developer’s note", reply: "Replied to the developer’s note", hide: "Closed the note card without reading" };
 const WATCHED: Record<string, string> = { iffk: "Chose which IFFK screening they saw a film at (planned shows fill in by themselves)", elsewhere: "Noted a showing outside IFFK", none: "Cleared where they saw a film" };
 const RECAP_KIND: Record<string, string> = { festival: "festival recap", ratings: "ratings", film: "one film", shortlist: "must-see list", plan: "day plan" };
@@ -140,7 +141,7 @@ const SORTS: { key: keyof FilmRow | "shortlist"; label: string }[] = [
   { key: "must", label: "Must see" }, { key: "seen", label: "Seen" }, { key: "skip", label: "Not interested" }, { key: "trailers", label: "Trailer plays" },
   { key: "avg", label: "Audience ★" }, { key: "reviews", label: "Reviews" }, { key: "shortlistRate", label: "Shortlist rate" },
 ];
-const TABS = ["Overview", "People", "Films", "Audience", "Reviews", "Feedback", "Posts", "Safety & data"] as const;
+const TABS = ["Overview", "People", "Films", "Audience", "Reviews", "Feedback", "Winners", "Posts", "Safety & data"] as const;
 type Tab = (typeof TABS)[number];
 const DAYNAMES = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
 const hour12 = (h: number) => `${((h + 11) % 12) + 1} ${h < 12 ? "am" : "pm"}`;
@@ -691,6 +692,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
         {tab === "Audience" && audienceTab}
         {tab === "Reviews" && reviewsTab}
         {tab === "Feedback" && <FeedbackTab data={fb} H={H} onChange={load} />}
+        {tab === "Winners" && <Panel title="IFFK 2026 winners" note="What Home shows under “IFFK 2026 winners”."><WinnersTab H={H} /></Panel>}
         {tab === "Posts" && <PostsTab stats={s} />}
         {tab === "Safety & data" && dataTab}
       </div>
