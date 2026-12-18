@@ -16,7 +16,7 @@ import {
   JPEG_Q, LOOKS, SANS, SCALE, SERIF, SIZE, STYLES, drawStars, fitQuote, footer, loadImg, poster, rr, starsWidth, wrap,
   type Format, type Look, type StyleKey,
 } from "./sharereview";
-import { Sheet, toast } from "./ui";
+import { Sheet, toast, useBackToClose } from "./ui";
 
 /**
  * "Share your IFFK": pictures of your festival to post, one per swipe. Your festival so far, your ratings, one film
@@ -284,6 +284,7 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
 
 /** The picture at full size over everything, as it will look once shared; tap anywhere or press Escape to go back. */
 function Preview({ src, alt, onClose, onShare }: { src: string; alt: string; onClose: () => void; onShare: () => void }) {
+  useBackToClose(true, onClose);
   useEffect(() => {
     // Escape closes only the preview, not the sheet under it
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); onClose(); } };
@@ -525,18 +526,26 @@ async function numbers(g: G, r: Recap) {
     // a tie is said as a tie: never one theatre or day picked out of several that are level
     const tv = w.topVenue;
     if (tv && w.theatres > 1 && tv.v.length === 1) t.push({ v: tv.v[0], label: "most visited theatre", sub: plural(tv.n, "film") });
-    else if (tv && w.theatres > 1 && tv.v.length === 2) t.push({ v: tv.v.join(" & "), label: "most visited theatres", sub: `${plural(tv.n, "film")} each` });
+    else if (tv && w.theatres > 1 && tv.v.length === 2) t.push({ v: `${tv.v[0]}\n& ${tv.v[1]}`, label: "most visited theatres", sub: `${plural(tv.n, "film")} each` });
     const bd = w.busiest;
     if (bd && bd.days.length === 1) t.push({ v: dayLabel(bd.days[0]).replace(/,/g, ""), label: "busiest day", sub: plural(bd.n, "film") });
     else if (bd && bd.days.length === w.days) t.push({ v: `${bd.n} a day`, label: "films, every day", sub: `all ${w.days} days` });
     else if (bd) t.push({ v: plural(bd.n, "film"), label: "most in a day", sub: `on ${bd.days.length} days` });
-    if (w.latest) t.push({ v: timeLabel(w.latest.start).toUpperCase(), label: "latest show", sub: w.late > 1 ? `${w.late} shows after 10 PM` : w.latest.venue });
-    if (w.earliest && w.located > 1 && w.earliest !== w.latest) t.push({ v: timeLabel(w.earliest.start).toUpperCase(), label: "earliest show", sub: w.earliest.venue });
+  }
+  // ratings early, so a post (six facts) shows them too
+  if (r.avg != null && r.rated > 1) t.push({ v: `${r.avg.toFixed(1)}★`, label: "average rating", sub: `${r.rated} films rated` });
+  if (r.hi && r.lo && r.hi.v !== r.lo.v) t.push({ v: `${fmtStars(r.hi.v)}★ vs ${fmtStars(r.lo.v)}★`, label: "highest vs lowest", sub: `${plural(r.hi.n, "film")} at ${fmtStars(r.hi.v)}★, ${r.lo.n} at ${fmtStars(r.lo.v)}★` });
+  if (w) {
+    // the time a show started, and which film; when several started at that same time, how many, not one picked out
+    const film = (s: Screening) => BY_SLUG[s.slug]?.t ?? "";
+    const hour = (s: Screening) => Number(new Date(Date.parse(s.start) + 5.5 * 3600_000).toISOString().slice(11, 13));
+    const owl = w.latest && (hour(w.latest) >= 22 || isAfterMidnight(w.latest.start)), lark = w.earliest && hour(w.earliest) < 10;
+    if (w.latest) t.push({ v: timeLabel(w.latest.start).toUpperCase(), label: owl ? "night owl: latest start" : "latest start", sub: w.latestN > 1 ? `${w.latestN} shows at this time` : film(w.latest) });
+    if (w.earliest && w.located > 1 && timeLabel(w.earliest.start) !== timeLabel(w.latest!.start)) t.push({ v: timeLabel(w.earliest.start).toUpperCase(), label: lark ? "early bird: earliest start" : "earliest start", sub: w.earliestN > 1 ? `${w.earliestN} shows at this time` : film(w.earliest) });
   }
   if (r.longest?.rt) t.push({ v: runtime(r.longest.rt), label: "longest film", sub: r.longest.t });
   t.push({ v: `${r.countries}`, label: r.countries === 1 ? "country" : "countries" });
   t.push({ v: `${r.languages}`, label: r.languages === 1 ? "language" : "languages" });
-  if (r.avg != null && r.rated > 1) t.push({ v: `${r.avg.toFixed(1)}★`, label: "average rating", sub: `${r.rated} films rated` });
 
   const cols = 2, gap = story ? 22 : 18;
   const bottom = footTop - (story ? 40 : 26);
@@ -551,10 +560,15 @@ async function numbers(g: G, r: Recap) {
     if (L.panel) L.panel(ctx, tx, ty, tw, tileH);
     else { rr(ctx, tx, ty, tw, tileH, 22); ctx.strokeStyle = L.rule; ctx.lineWidth = 1.5; ctx.stroke(); }
     const px = tx + (story ? 30 : 24), inner = tw - 2 * (story ? 30 : 24);
-    let vs = story ? 64 : 50;
+    // the value: as large as fits; two lines (a tie between theatres) set smaller; anything still too wide is cut short
+    const lines = x.v.split("\n");
+    let vs = lines.length > 1 ? (story ? 36 : 30) : story ? 64 : 50;
+    const widest = () => Math.max(...lines.map((l) => ctx.measureText(l).width));
     ctx.textAlign = "left"; ctx.font = L.head(vs);
-    while (ctx.measureText(x.v).width > inner && vs > 28) { vs -= 2; ctx.font = L.head(vs); }
-    ctx.fillStyle = L.text; ctx.fillText(x.v, px, ty + (story ? 80 : 64));
+    while (widest() > inner && vs > 24) { vs -= 2; ctx.font = L.head(vs); }
+    ctx.fillStyle = L.text;
+    const top0 = lines.length > 1 ? ty + (story ? 46 : 38) : ty + (story ? 80 : 64);
+    lines.forEach((l, k) => ctx.fillText(wrap(ctx, l, inner, 1)[0] ?? l, px, top0 + k * vs * 1.08));
     ctx.fillStyle = L.dim; ctx.font = `600 ${story ? 26 : 24}px ${SANS}`; ctx.fillText(x.label, px, ty + (story ? 122 : 106));
     if (x.sub) { ctx.fillStyle = L.faint; ctx.font = `500 ${story ? 24 : 22}px ${SANS}`; ctx.fillText(wrap(ctx, x.sub, inner, 1)[0], px, ty + (story ? 156 : 140)); }
   });

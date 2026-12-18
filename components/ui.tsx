@@ -34,11 +34,11 @@ const NAV = "iffk26.nav"; // sessionStorage: { home: true when Home is under us,
 type Nav = { home: boolean; depth: number };
 const readNav = (): Nav => { try { return { home: false, depth: 0, ...JSON.parse(sessionStorage.getItem(NAV) || "{}") }; } catch { return { home: false, depth: 0 }; } };
 const saveNav = (n: Nav) => { try { sessionStorage.setItem(NAV, JSON.stringify(n)); } catch {} };
-const how = { popping: false, replacing: false }; // what the next page change is
+const how = { popping: false, replacing: false, ignorePop: 0 }; // what the next page change is; ignorePop = Back steps a closing sheet took itself
 
 function useNavDepth(path: string) {
   useEffect(() => {
-    const pop = () => { how.popping = true; };
+    const pop = () => { if (how.ignorePop > 0) { how.ignorePop--; return; } how.popping = true; };
     addEventListener("popstate", pop);
     return () => removeEventListener("popstate", pop);
   }, []);
@@ -289,11 +289,40 @@ export function Shelf({ title, sub, href, films, tileSub, total, top10 }: { titl
 }
 
 /* ---------------- bottom sheet ---------------- */
+/*
+ * The phone's Back button closes what's open on top (a sheet, a full-screen preview) instead of leaving the page or
+ * the app. Opening adds a history step on the same address (keeping the router's own state in it); Back takes that
+ * step and closes only the topmost; closing any other way (×, the scrim, a swipe, Escape) takes the step back itself.
+ */
+let overlays = 0;
+export function useBackToClose(open: boolean, onClose: () => void) {
+  const cb = useRef(onClose);
+  cb.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const my = ++overlays;
+    try { history.pushState({ ...(history.state ?? {}), __overlay: my }, ""); } catch {}
+    let popped = false;
+    const pop = () => {
+      if ((history.state?.__overlay ?? 0) >= my) return; // Back closed something above this one
+      popped = true; how.popping = false; // not a page change, so My festival's Back count stays right
+      cb.current();
+    };
+    addEventListener("popstate", pop);
+    return () => {
+      removeEventListener("popstate", pop);
+      overlays = my - 1;
+      if (!popped && history.state?.__overlay === my) { how.ignorePop++; history.back(); }
+    };
+  }, [open]);
+}
+
 export function Sheet({ open, onClose, title, children, right }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; right?: ReactNode }) {
   const [mounted, setMounted] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; dy: number } | null>(null);
   useEffect(() => setMounted(true), []);
+  useBackToClose(open, onClose);
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;

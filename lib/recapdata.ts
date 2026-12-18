@@ -21,10 +21,14 @@ export type Where = {
   /** the most films seen in one day, and on which day(s); more than one when they tie */
   busiest: { days: string[]; n: number } | null;
   earliest: Screening | null; latest: Screening | null; late: number;
+  /** how many of your shows started at that same earliest / latest time (on different days, say) */
+  earliestN: number; latestN: number;
 };
 export type Recap = {
   films: IndexFilm[]; minutes: number; countries: number; languages: number;
   top: { f: IndexFilm; stars: number; line: string } | null; avg: number | null; rated: number;
+  /** your highest and lowest ratings, and how many films got each */
+  hi: { v: number; n: number } | null; lo: { v: number; n: number } | null;
   where: Where | null; longest: IndexFilm | null;
 };
 
@@ -55,6 +59,8 @@ function where(seen: Seen[]): Where | null {
     busiest: d && d.n > 1 ? { days: d.top.sort(), n: d.n } : null,
     earliest: byClock[0], latest: byClock[byClock.length - 1],
     late: shows.filter((s) => clock(s.start) >= 22 * 60).length,
+    earliestN: shows.filter((s) => clock(s.start) === clock(byClock[0].start)).length,
+    latestN: shows.filter((s) => clock(s.start) === clock(byClock[byClock.length - 1].start)).length,
   };
 }
 export type Data = {
@@ -75,6 +81,8 @@ export const summarise = (seen: Seen[]): Recap => {
     top: t && t.stars > 0 ? { f: t.f, stars: t.stars, line: t.note ? pickLine(t.note) : "" } : null,
     avg: rated.length ? rated.reduce((n, x) => n + x.stars, 0) / rated.length : null,
     rated: rated.length,
+    hi: rated.length ? (() => { const v = Math.max(...rated.map((x) => x.stars)); return { v, n: rated.filter((x) => x.stars === v).length }; })() : null,
+    lo: rated.length ? (() => { const v = Math.min(...rated.map((x) => x.stars)); return { v, n: rated.filter((x) => x.stars === v).length }; })() : null,
     where: where(seen),
     longest: seen.reduce<IndexFilm | null>((m, x) => ((x.f.rt ?? 0) > (m?.rt ?? 0) ? x.f : m), null),
   };
