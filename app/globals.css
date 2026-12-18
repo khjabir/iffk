@@ -1464,3 +1464,8 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .export-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
 .export-acts .btn { height: 46px; }
 .export-foot { text-align: center; font-size: 12.5px; }
+
+/* Home: an unread reply from the developer */
+.replycard { margin: 14px var(--pad) 0; width: auto; text-decoration: none; }
+.replycard-mark { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(226,164,58,.16); color: var(--ochre); }
+.replycard .replycard-text { font-size: 16px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

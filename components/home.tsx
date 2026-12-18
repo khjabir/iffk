@@ -32,6 +32,7 @@ import { byDelegates, usePulse } from "@/lib/pulse";
 import { FestivalNow } from "@/components/today";
 import { NoteCard } from "@/components/devnote";
 import { WinnersSection } from "@/components/winners";
+import { ReplyCard } from "@/components/replycard";
 
 /** Films with at least one screening in the published schedule (the programme announced more). */
 const scheduled = SCHEDULED_SLUGS.size;
@@ -91,6 +92,7 @@ export function HomePage() {
         <Link href="/browse/country/" className="press" prefetch={false}><b>{countries}</b><span>countries<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg></span></Link>
         <Link href="/browse/section/" className="press" prefetch={false}><b>{sections}</b><span>sections<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m9 6 6 6-6 6" /></svg></span></Link>
       </div>
+      <ReplyCard />
       <NoteCard />
       <FestivalNow />
       <WinnersSection />
