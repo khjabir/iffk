@@ -1247,7 +1247,9 @@ ol.ranked .rankrow .row { padding-left: 0; border-bottom: 0; padding-bottom: 6px
 .recap-choose-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 30dvh; overflow-y: auto; }
 .recap-choose-list .chip { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .recap-choose-list .chip.on { background: var(--ochre); color: var(--ochre-ink); border-color: var(--ochre); }
-.recap-choose-list .chip:not(.on) { opacity: .7; text-decoration: line-through; }
+.recap-choose-list:not(.front) .chip:not(.on) { opacity: .7; text-decoration: line-through; }
+.recap-choose-list.front .chip b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 6px; border-radius: 10px; background: var(--ochre-ink); color: var(--ochre); font-size: 12px; }
+.recap-choose-hint { margin: 6px 0 0; font-size: 13px; }
 .recap-slide canvas { cursor: zoom-in; }
 /* the full-size picture before sharing */
 .imgpreview { position: fixed; inset: 0; z-index: 90; background: rgba(4, 10, 11, .94); display: flex; flex-direction: column; align-items: center; justify-content: center;

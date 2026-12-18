@@ -29,6 +29,7 @@ type Key = "festival" | "numbers" | "films" | "ratings" | "film" | "shortlist" |
 type Slide = { key: Key; label: string; example?: boolean };
 const PREVIEW = 0.5; // previews are drawn at half the size of the shared picture
 const HIDE_KEY = "iffk26.recap.hide";
+const FRONT_KEY = "iffk26.recap.front"; // films picked to lead My festival's posters, in the order picked
 
 export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: () => void; start?: Key }) {
   const d = useData();
@@ -43,8 +44,10 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
   // films left out of "Films I saw" (kept on this phone; a film you see later is in until you take it out)
   const [hidden, setHidden] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(HIDE_KEY) || "[]"); } catch { return []; } });
   const [choosing, setChoosing] = useState(false);
+  const [front, setFront] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(FRONT_KEY) || "[]"); } catch { return []; } });
   const [preview, setPreview] = useState<string | null>(null);
   const [active, setActive] = useState(0);
+  useEffect(() => setChoosing(false), [active]); // each picture has its own chooser
   const [busy, setBusy] = useState(false);
   const rail = useRef<HTMLDivElement>(null);
   const full = useRef<{ k: string; blob: Blob | null } | null>(null);
@@ -82,9 +85,14 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
     setHidden(next);
     try { localStorage.setItem(HIDE_KEY, JSON.stringify(next)); } catch {}
   };
-  const spec = (s: Slide) => ({ key: s.key, example: !!s.example, d, film: filmSlug, name: showName ? name : "", photo: showName ? photo : undefined, pulse, seen: shown });
+  const toggleFront = (slug: string) => {
+    const next = front.includes(slug) ? front.filter((x) => x !== slug) : [...front, slug];
+    setFront(next);
+    try { localStorage.setItem(FRONT_KEY, JSON.stringify(next)); } catch {}
+  };
+  const spec = (s: Slide) => ({ key: s.key, example: !!s.example, d, film: filmSlug, name: showName ? name : "", photo: showName ? photo : undefined, pulse, seen: shown, front });
   // previews: every slide, redrawn when the shape, style or choices change
-  const sig = `${format}|${style}|${showName}|${filmSlug}|${hidden.join()}|${slides.map((s) => s.key + (s.example ? "x" : "")).join()}|${d.recap.films.length}|${d.rated.length}|${d.shortlist.length}|${!!pulse}`;
+  const sig = `${format}|${style}|${showName}|${filmSlug}|${hidden.join()}|${front.join()}|${slides.map((s) => s.key + (s.example ? "x" : "")).join()}|${d.recap.films.length}|${d.rated.length}|${d.shortlist.length}|${!!pulse}`;
   useEffect(() => {
     if (!open) return;
     let live = true;
@@ -188,6 +196,28 @@ export function RecapSheet({ open, onClose, start }: { open: boolean; onClose: (
               ))}
             </div>
             {slides.length > 1 && <div className="recap-dots" aria-hidden>{slides.map((s, i) => <i key={i} className={i === active ? "on" : ""} />)}</div>}
+            {cur?.key === "festival" && !cur.example && d.recap.films.length > 1 && (
+              <div className="recap-choose">
+                <button className="linkbtn press" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
+                  {choosing ? "Done choosing" : front.length ? `${front.length} picked to show first · Change` : "Choose the posters in front"}
+                </button>
+                {choosing && (
+                  <>
+                    <p className="note recap-choose-hint">Tap films in the order you want them. The first {format === "story" ? 9 : 6} posters show; the rest count as “more”.{front.length > 0 && <> <button className="linkbtn" onClick={() => { setFront([]); try { localStorage.removeItem(FRONT_KEY); } catch {} }}>Reset</button></>}</p>
+                    <div className="recap-choose-list front" role="group" aria-label="Posters to show first">
+                      {d.recap.films.map((f) => {
+                        const at = front.indexOf(f.s);
+                        return (
+                          <button key={f.s} aria-pressed={at >= 0} className={`chip press${at >= 0 ? " on" : ""}`} onClick={() => toggleFront(f.s)}>
+                            {at >= 0 && <b>{at + 1}</b>}{f.t}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
             {cur?.key === "films" && d.seen.length > 1 && (
               <div className="recap-choose">
                 <button className="linkbtn press" aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>
@@ -285,7 +315,7 @@ function drawRate(ctx: CanvasRenderingContext2D, L: Look, x: number, cy: number,
   ctx.textAlign = a;
 }
 
-type Spec = { key: Key; example: boolean; d: Data; film: string | null; name: string; photo?: string; pulse: PulseData | null | undefined; seen: Seen[] };
+type Spec = { key: Key; example: boolean; d: Data; film: string | null; name: string; photo?: string; pulse: PulseData | null | undefined; seen: Seen[]; front: string[] };
 
 async function draw(cv: HTMLCanvasElement, s: Spec, format: Format, style: StyleKey, scale: number) {
   const [W, H] = SIZE[format];
@@ -297,7 +327,7 @@ async function draw(cv: HTMLCanvasElement, s: Spec, format: Format, style: Style
   const story = format === "story";
   const [face, icon] = await Promise.all([loadImg(s.photo), loadImg("/icons/icon-192.png")]);
   const g: G = { ctx, L, W, H, story, M: story ? 80 : 70, footTop: H - (story ? 112 : 94), face, icon, name: s.name };
-  if (s.key === "festival") await festival(g, s.example ? exampleRecap(s.pulse) : s.d.recap, s.example);
+  if (s.key === "festival") await festival(g, s.example ? exampleRecap(s.pulse) : s.d.recap, s.example, s.example ? [] : s.front);
   else if (s.key === "numbers") await numbers(g, s.d.recap);
   else if (s.key === "films") await filmList(g, s.seen, s.d.seen.length);
   else if (s.key === "ratings") await ratings(g, s.d.rated);
@@ -387,12 +417,14 @@ function cover(ctx: CanvasRenderingContext2D, L: Look, f: IndexFilm, im: HTMLIma
 const imgs = (films: IndexFilm[]) => Promise.all(films.map((f) => loadImg(f.p2 ?? f.p)));
 
 /** My festival: posters, four numbers, the top film. */
-async function festival(g: G, r: Recap, example: boolean) {
+async function festival(g: G, r: Recap, example: boolean, front: string[] = []) {
   const { ctx, L, W, story, M, footTop } = g;
   const cap = story ? 9 : 6;
-  const shown = r.films.slice(0, cap), more = r.films.length - shown.length;
-  const [ims, bg] = await Promise.all([imgs(shown), loadImg(r.films[0]?.p2 ?? r.films[0]?.p)]);
-  L.bg(ctx, W, g.H, bg, r.films[0]?.pc);
+  // the films you picked lead, in the order you picked them; the rest follow, best rated first
+  const order = [...front.map((s) => r.films.find((f) => f.s === s)).filter((f): f is IndexFilm => !!f), ...r.films.filter((f) => !front.includes(f.s))];
+  const shown = order.slice(0, cap), more = order.length - shown.length;
+  const [ims, bg] = await Promise.all([imgs(shown), loadImg(order[0]?.p2 ?? order[0]?.p)]);
+  L.bg(ctx, W, g.H, bg, order[0]?.pc);
   let y = heading(g, example ? "Your festival" : whose(g, "festival"), "IFFK 2026  ·  Thiruvananthapuram", story ? 96 : 70);
 
   const w = r.where;
