@@ -142,7 +142,7 @@ export async function GET(req: Request) {
     // (where people saw a film: an IFFK screening's id counts as "iffk", so it stays one row)
     /* 33 */ q(`SELECT type, CASE WHEN type = 'watched' AND val NOT IN ('elsewhere', 'none') THEN 'iffk' ELSE coalesce(val, '') END AS val,
       count(*)::int AS n, count(DISTINCT device)::int AS people
-    FROM events WHERE type IN ('offline', 'install', 'sort', 'trust', 'untrust', 'homecard', 'invite', 'watched', 'note') AND ts > ${since} GROUP BY 1, 2`),
+    FROM events WHERE type IN ('offline', 'install', 'sort', 'trust', 'untrust', 'homecard', 'invite', 'watched', 'note', 'export') AND ts > ${since} GROUP BY 1, 2`),
     /* 34 */ q(`SELECT count(DISTINCT device) FILTER (WHERE type = 'reserve' AND val <> 'none')::int AS reservers,
       count(*) FILTER (WHERE type = 'reserve' AND val <> 'none')::int AS reserved,
       count(DISTINCT device) FILTER (WHERE type = 'missed')::int AS missers, count(*) FILTER (WHERE type = 'missed')::int AS missed,
@@ -390,7 +390,7 @@ export async function GET(req: Request) {
     offlineSaves: pickMisc("offline"), installs: pickMisc("install"), sorts: pickMisc("sort"),
     trust: { added: pickMisc("trust").reduce((a, r) => a + r.n, 0), removed: pickMisc("untrust").reduce((a, r) => a + r.n, 0), people: pickMisc("trust").reduce((a, r) => a + r.people, 0) },
     plans: plans ?? {}, likes: { ...(likes ?? {}), top: await Q[36] },
-    homecards: pickMisc("homecard"), invite: pickMisc("invite"), watched: pickMisc("watched"), note: pickMisc("note"), recap: (await Q[37])[0] ?? {}, recapKinds: await Q[38],
+    homecards: pickMisc("homecard"), invite: pickMisc("invite"), watched: pickMisc("watched"), note: pickMisc("note"), export: pickMisc("export"), recap: (await Q[37])[0] ?? {}, recapKinds: await Q[38],
   };
 
   return json({

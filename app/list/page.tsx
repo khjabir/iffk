@@ -11,6 +11,8 @@ import { StarPicker, rateFeedback } from "@/components/rate";
 import { HeaderActions } from "@/components/likes";
 import { GoingIcon, GoingView, useGoing } from "@/components/going";
 import type { Screening } from "@/lib/types";
+import dynamic from "next/dynamic";
+const ExportSeen = dynamic(() => import("@/components/exportseen").then((m) => m.ExportSeen), { ssr: false });
 
 const TABS: { key: Pick; label: string; empty: string }[] = [
   { key: "must", label: "Must see", empty: "Films you won’t miss. Open any film and tap Must see on its ticket." },
@@ -73,6 +75,7 @@ export default function MyFestival() {
   const notInterested = FILMS.filter((f) => list[f.s]?.pick === "skip");
   const learning = useStore((s) => s.taste?.learn !== false);
   const [showSkip, setShowSkip] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const minutes = films.reduce((n, f) => n + (f.rt ?? 0), 0);
   const unknown = films.filter((f) => !f.rt).length;
 
@@ -107,10 +110,19 @@ export default function MyFestival() {
       )}
       {goingTab && <GoingView />}
       {films.length > 0 && !rated && (
-        <p className="note" style={{ padding: "12px var(--pad) 0" }}>
-          {films.length} {films.length === 1 ? "film" : "films"}, about {fmtRuntime(minutes) ?? "0m"} of cinema{unknown ? ` (running time unknown for ${unknown})` : ""}.
-        </p>
+        <div className={tab === "seen" ? "seenhead" : undefined}>
+          <p className="note" style={{ padding: "12px var(--pad) 0" }}>
+            {films.length} {films.length === 1 ? "film" : "films"}, about {fmtRuntime(minutes) ?? "0m"} of cinema{unknown ? ` (running time unknown for ${unknown})` : ""}.
+          </p>
+          {tab === "seen" && (
+            <button className="linkbtn press seen-export" onClick={() => setExporting(true)}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" /></svg>
+              Download list
+            </button>
+          )}
+        </div>
       )}
+      {exporting && <ExportSeen open onClose={() => setExporting(false)} />}
       <div className="rows">
         {films.map((f) => (
           <div key={f.s} className={tab === "seen" || rated ? "seenitem" : (tab === "must" || tab === "maybe") && SCHEDULE.published ? "planitem" : undefined}>

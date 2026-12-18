@@ -58,7 +58,7 @@ type Stats = {
     trust: { added: number; removed: number; people: number };
     plans: { reservers?: number; reserved?: number; missers?: number; missed?: number; planners?: number };
     likes: { likes?: number; likers?: number; top: { id: string; slug: string; name: string; stars: number; body: string; likes: number }[] };
-    homecards?: CountP[]; invite?: CountP[]; watched?: CountP[]; note?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null }; recapKinds?: CountP[];
+    homecards?: CountP[]; invite?: CountP[]; watched?: CountP[]; note?: CountP[]; export?: CountP[]; recap?: { openers?: number; sharers?: number; shares?: number; films?: number | null }; recapKinds?: CountP[];
   };
 };
 type Count = { label: string; n: number };
@@ -477,6 +477,7 @@ function Dashboard({ adminKey, onLogout }: { adminKey: string; onLogout: () => v
                   ...(x.homecards ?? []).map((r) => ({ label: HOMECARD[r.label] ?? `Home card: ${r.label}`, v: r.people, extra: n1(r.n, "tap", "taps") })),
                   ...(x.watched ?? []).map((r) => ({ label: WATCHED[r.label] ?? `Where seen: ${r.label}`, v: r.people, extra: n1(r.n, "film", "films") })),
                   ...(x.note ?? []).map((r) => ({ label: NOTE[r.label] ?? `Developer’s note: ${r.label}`, v: r.people, extra: n1(r.n, "time", "times") })),
+                  ...(x.export ?? []).map((r) => ({ label: r.label === "csv" ? "Downloaded their seen films as a spreadsheet" : "Downloaded their seen films as text", v: r.people, extra: n1(r.n, "time", "times") })),
                 ]} value={(v) => n1(v, "person", "people")} />
               </Panel>
             </div>
